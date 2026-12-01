@@ -33,7 +33,10 @@ mission:
 build:
   - part: "Part 1: Wire the lights"
     title: The red light on P0
-    say: You built this circuit last lesson. The red LED goes on pin **P0**, through a resistor, and back to GND.
+    say: |
+      A **traffic light** needs three LEDs, so you'll wire them one at a time. Red comes first. It's the same circuit you built last lesson: pin **P0**, a resistor, the LED, and back to GND.
+
+      Follow the wiring steps below to wire the red LED. Leave room on the breadboard for two more lights.
     wiring:
       - "Run a **black** jumper wire from **GND** on the breakout board to the **blue (–) rail**."
       - "Run a jumper wire from **P0** to an empty row. Put a **resistor** from that row to a new row."
@@ -58,7 +61,12 @@ build:
 
   - part: "Part 1: Wire the lights"
     title: Add yellow on P1 and green on P2
-    say: Each LED gets its **own pin** and its **own resistor**. All three short legs **share** the same GND rail.
+    say: |
+      Each LED gets its **own pin** and its **own resistor**. That way, your code can turn each color on and off by itself.
+
+      All three short legs **share** the same GND rail, the blue (–) strip.
+
+      Wire yellow to **P1** and green to **P2**, following the steps below. Line them up red, yellow, green, like a real traffic light.
     wiring:
       - "Run a jumper wire from **P1** to an empty row. Add a **resistor** and the **yellow** LED, just like red."
       - "Run a jumper wire from **P2** to an empty row. Add a **resistor** and the **green** LED."
@@ -93,10 +101,10 @@ build:
 
   - part: "Part 1: Wire the lights"
     title: Test every light
-    say: Before you write the real program, test the wiring. Turn all three lights on.
-    do:
-      - Open MakeCode. Make a **New Project** named **Traffic Light**. Switch to **Python** and delete the starter code.
-      - Type these three lines and click **Download**.
+    say: |
+      Before you write the real program, **test** the wiring. If all three lights turn on now, any later problem must be in the code, not the wires.
+
+      Open MakeCode and start a **New Project** named **Traffic Light**. Switch to **Python** and delete the starter code. Then type these three lines and click **Download**.
     code: |
       pins.digital_write_pin(DigitalPin.P0, 1)
       pins.digital_write_pin(DigitalPin.P1, 1)
@@ -111,12 +119,11 @@ build:
   - part: "Part 2: Functions"
     title: Your first function
     say: |
-      A **function** is a group of lines with a **name**. You write it once with `def`. Then you **call** it by its name
-      whenever you need it. It's like a recipe card: write it once, use it many times.
-    do:
-      - Delete your test lines.
-      - Type this function. Then add the last line, all the way to the left.
-      - Download it. All three lights should go off.
+      A **function** is a group of lines with a name. It's like a recipe card: write it once, then use it many times.
+
+      You write it with `def`, short for define. Then you **call** it by typing its name with `()`. Nothing inside runs until you call it!
+
+      Delete your test lines and type this function, with the last line all the way to the left. Download it: all three lights should go off.
     code: |
       def all_off():
           pins.digital_write_pin(DigitalPin.P0, 0)
@@ -135,11 +142,10 @@ build:
 
   - part: "Part 2: Functions"
     title: A function for red
-    say: Functions can call other functions. `red_light()` first turns everything off, then turns on just the red LED.
-    do:
-      - Add the highlighted lines.
-      - Change the last line so it calls `red_light()`.
-      - Download it.
+    say: |
+      Functions can **call other functions**. `red_light()` first calls `all_off()`, then turns on just the red LED. That way, two lights are never on by mistake.
+
+      Add the highlighted lines, and change the last line so it calls `red_light()`. Then download it.
     code: |
       def all_off():
           pins.digital_write_pin(DigitalPin.P0, 0)
@@ -159,10 +165,10 @@ build:
 
   - part: "Part 2: Functions"
     title: Yellow and green functions
-    say: Now make one function for each color. They follow the same pattern as `red_light()`.
-    do:
-      - Add the two highlighted functions under `red_light`.
-      - Change the last line to call `green_light()`. Download it. Then try `yellow_light()`.
+    say: |
+      Now each color needs **its own function**. Yellow and green follow the same pattern as `red_light()`: turn everything off, then turn on one pin.
+
+      Add the two highlighted functions under `red_light`. Change the last line to call `green_light()` and download it. Then try `yellow_light()`.
     code: |
       def all_off():
           pins.digital_write_pin(DigitalPin.P0, 0)
@@ -190,10 +196,12 @@ build:
 
   - part: "Part 3: Run the light"
     title: The main loop
-    say: Now the fun part. Your **main loop** just calls the functions in order, with a pause after each one.
-    do:
-      - Replace the last line, `green_light()`, with the highlighted loop.
-      - Download it and watch it cycle.
+    say: |
+      The **main loop** is the part that runs your traffic light forever. It just calls your color functions in order, with a pause after each one.
+
+      Only the loop is shown here. Your four functions stay **above** it, because Python must read a function before it can call it.
+
+      Replace the last line, `green_light()`, with this loop. Download it and watch the lights cycle.
     code: |
       while True:
           green_light()
@@ -213,15 +221,16 @@ build:
   - part: "Part 3: Run the light"
     title: Why bother with functions?
     say: |
-      Without functions, every color change would need **four pin lines**. Your loop would be over 20 lines long and
-      hard to read. With functions, the details are **hidden** inside the recipe, and the loop shows the big idea.
+      Without functions, every color change would need four pin lines. Your loop would be over 20 lines long and hard to read.
+
+      Functions **hide the details** inside the recipe, so the loop shows the big idea: green, yellow, red. And with all the pauses in one short loop, the timing is easy to change.
+
+      Change the pause numbers so it feels more like a real traffic light. Download it, then write your three numbers below.
     picture:
       type: compare
       items:
         - {icon: "😵", title: "Without functions", text: "20+ lines of pin numbers in the loop"}
         - {icon: "😎", title: "With functions", text: "6 lines that say green, yellow, red"}
-    do:
-      - Change the timing so it feels more like a real traffic light. Write your numbers below.
     test:
       - I changed the timing and it still works
     fields: ["Green (ms)", "Yellow (ms)", "Red (ms)"]
@@ -229,11 +238,10 @@ build:
 
   - part: "Part 3: Run the light"
     title: A walk sign
-    say: A function can do more than turn on one LED. Make the micro:bit screen show a **walking person** while the light is red.
-    do:
-      - Add the highlighted line to `red_light()`.
-      - Add the highlighted line to `all_off()`, so the walk sign goes away when the light changes.
-      - Download it.
+    say: |
+      A function can do more than turn on one LED. While the light is red, the micro:bit's screen can show a **walking person**, so people know it's safe to cross.
+
+      Add the highlighted line to `red_light()`. Add the other highlighted line to `all_off()`, so the walk sign goes away when the light changes. Then download it.
     code: |
       def all_off():
           pins.digital_write_pin(DigitalPin.P0, 0)
@@ -254,7 +262,10 @@ build:
 
   - part: "Part 3: Run the light"
     title: "Checkpoint: the whole traffic light"
-    say: Your program should match this. Compare it line by line, then compare your circuit with your partner's.
+    say: |
+      Your traffic light is finished, so check both halves: the code and the circuit. A small slip in either one can light the wrong color.
+
+      Compare your program with this one, line by line. Then compare your circuit with your partner's, and download the final version to the real micro:bit.
     code: |
       def all_off():
           pins.digital_write_pin(DigitalPin.P0, 0)

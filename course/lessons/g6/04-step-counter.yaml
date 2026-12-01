@@ -26,20 +26,23 @@ mission:
 build:
   - part: Set up
     title: A new project
-    do:
-      - Open MakeCode and click **New Project**. Name it **Step Counter**.
-      - Make sure you are in **Blocks** (not Python or JavaScript).
-      - You start with an empty **on start** and **forever**. Leave them for now.
+    say: |
+      Each invention gets its own **project**, so your step counter won't mix with your earlier programs. You will build it in **Blocks**, where you drag blocks instead of typing.
+
+      A new project starts with two empty blocks, **on start** and **forever**. Leave them there for now.
+
+      Open MakeCode and click **New Project**. Name it **Step Counter**, and check that you are in **Blocks**, not Python or JavaScript.
     test:
       - I have a new project called Step Counter in Blocks
 
   - part: "Part 1: Count"
     title: Make a variable
-    say: A **variable** is a box with a name that remembers a number. Our box is called **steps**.
-    do:
-      - Open the red **Variables** drawer. Click **Make a Variable...** and name it **steps**.
-      - Drag **set steps to 0** into **on start**.
-      - Add **show number** under it and drop the round **steps** block in its slot.
+    say: |
+      A step counter has to remember how many steps you took. It uses a **variable**, a box with a name that remembers a number. Ours is **steps**, and it starts at 0.
+
+      **show number** puts that number on the screen.
+
+      In the red **Variables** drawer, click **Make a Variable...** and name it **steps**. Drag **set steps to 0** into **on start**. Under it, add **show number** holding the round **steps** block.
     blocks: |
       on start:
         set [steps] to [0]
@@ -52,12 +55,12 @@ build:
 
   - part: "Part 1: Count"
     title: Shake to count
-    say: The micro:bit has an **accelerometer**. It feels movement. Each step you take gives it a little **shake**.
-    do:
-      - From the pink **Input** drawer, drag out **on shake**.
-      - Inside it, put **change steps by 1** from **Variables**.
-      - Then add **show number (steps)**.
-      - In the simulator, click the **SHAKE** button a few times.
+    say: |
+      The micro:bit has an **accelerometer**, a sensor that feels movement. Each step you take gives it a little **shake**, and **on shake** runs every time it feels one.
+
+      **change steps by 1** adds 1 to the number already in the box, so each shake counts one more step.
+
+      Drag **on shake** from the pink **Input** drawer. Inside, put **change steps by 1**, then **show number (steps)**. Click **SHAKE** in the simulator a few times.
     blocks: |
       on start:
         set [steps] to [0]
@@ -74,11 +77,12 @@ build:
 
   - part: "Part 1: Count"
     title: A reset button
-    say: You need a way to start over without unplugging. Button **A** will set steps back to 0.
-    do:
-      - Drag in **on button A pressed**.
-      - Put **set steps to 0** inside, then **show number (steps)**.
-      - Shake a few times, then press **A**.
+    say: |
+      Right now the only way to start over is to unplug the micro:bit. A **reset button** is easier: button **A** will put steps back to 0.
+
+      This uses **set**, not change. **set** throws away the old number and puts in a new one.
+
+      Drag in **on button A pressed**. Inside, put **set steps to 0**, then **show number (steps)**. Shake a few times, then press **A**.
     blocks: |
       on start:
         set [steps] to [0]
@@ -97,11 +101,12 @@ build:
 
   - part: "Part 2: Walk test"
     title: Put it on the micro:bit
-    say: The simulator can't walk! Download your code to a real micro:bit and give it a battery pack.
-    do:
-      - Plug in the micro:bit. Click **Download** (or **Connect device** first if MakeCode asks).
-      - Unplug the USB cable. Plug in the **battery pack**.
-      - Shake it gently. Does the number go up?
+    say: |
+      The simulator can't walk, so your counter must run on a real micro:bit. **Download** copies your program onto it through the USB cable.
+
+      A **battery pack** powers the micro:bit without the cable, so you can carry it anywhere.
+
+      Plug in the micro:bit and click **Download** (click **Connect device** first if MakeCode asks). Then unplug the cable, plug in the battery pack and shake it gently. Does the number go up?
     tip: "**Battery pack:** the plug only goes in one way. Don't force it."
     stuck:
       - "No number? Press the **reset** button on the back of the micro:bit."
@@ -112,12 +117,12 @@ build:
 
   - part: "Part 2: Walk test"
     title: Take 20 steps
-    say: Let's test it like a scientist. You will walk **exactly 20 steps** and see what the micro:bit counts.
-    do:
-      - Hold the micro:bit in your hand, or put it in your pocket.
-      - Press **A** to reset to 0.
-      - Walk 20 steps while your partner counts out loud.
-      - Write down what the micro:bit shows. Swap and try again.
+    say: |
+      Let's test it like a scientist. You walk **exactly 20 steps**, so you know the right answer, and see if the micro:bit matches it.
+
+      Your partner counts out loud, so you have a real count to compare.
+
+      Hold the micro:bit or put it in your pocket. Press **A** to reset, then walk 20 steps while your partner counts. Write down what the micro:bit shows, then swap and try again.
     picture:
       type: compare
       items:
@@ -130,11 +135,12 @@ build:
 
   - part: "Part 2: Walk test"
     title: Too many or too few?
-    say: A shake is a **guess** that you stepped. Swinging your arm can look like a step. A soft step might not shake it enough.
-    do:
-      - Try holding the micro:bit still in your hand while you walk. Then try swinging your arm.
-      - Try it in your pocket.
-      - Which way gave the closest count to 20?
+    say: |
+      The micro:bit can't see your feet. A shake is only its **guess** that you stepped. Swinging your arm can look like a step, and a soft step might not shake it enough.
+
+      So where you hold it changes what it counts.
+
+      Walk 20 steps with the micro:bit held still in your hand, then with your arm swinging, then in your pocket. Write down which place gave the count closest to 20.
     picture:
       type: compare
       items:
@@ -148,7 +154,12 @@ build:
 
   - part: "Part 3: Show off"
     title: "Checkpoint: the whole step counter"
-    say: Your program should match this. Check each block is inside the right event.
+    say: |
+      Your step counter is finished. It has three **events**, and each one runs at a different time: **on start** sets steps to 0, **on shake** counts, and button **A** resets.
+
+      A block in the wrong event runs at the wrong time, and the count goes wrong.
+
+      Compare your program with this one, block by block. Move anything that sits in a different event, then test it once more on your micro:bit.
     blocks: |
       on start:
         set [steps] to [0]

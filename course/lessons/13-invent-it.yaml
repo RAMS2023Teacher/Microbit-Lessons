@@ -35,13 +35,11 @@ build:
   - part: "Part 1: Plan"
     title: Pick a problem and a person
     say: |
-      Good inventions start with a **person** and a **problem**, not with a part. "A plant that tells
-      you when it's too dark" is better than "something with the light sensor." Small is good. You can
-      always add more later.
-    do:
-      - With your partner, list three ideas. For each, say who it's for.
-      - Pick the one you can build in about two class periods.
-      - Fill in the two blanks.
+      Good inventions start with a **person** and a **problem**, not with a part. "A plant that tells you when it's too dark" is better than "something with the light sensor."
+
+      Small is good, because you can always add more later.
+
+      With your partner, list three ideas and say who each one is for. Pick the one you can build in about two class periods, then fill in the two blanks.
     test:
       - We listed at least three ideas
       - We picked one, and it's for a real person
@@ -50,7 +48,12 @@ build:
 
   - part: "Part 1: Plan"
     title: Choose your parts
-    say: You've already used all of these. Pick **at least one input** and **at least one output**.
+    say: |
+      An **input** is how your invention senses the world, like a button or the light sensor. An **output** is how it acts, like the LEDs, a tone or a servo.
+
+      You've already used every part in the picture, so earlier lessons have code you can borrow.
+
+      Pick at least one input and one output, and check with your teacher that they're available. Then write them and the lesson you'll borrow from below.
     picture:
       type: compare
       items:
@@ -58,9 +61,6 @@ build:
         - {icon: "🧠", title: "Decide", text: "if / elif / else, thresholds, counting, random, timers"}
         - {icon: "💡", title: "Outputs (act)", text: "LED screen, LEDs on a breadboard, music and tones, servos and wheels"}
         - {icon: "📡", title: "Talk", text: "Radio to a second micro:bit"}
-    do:
-      - Look back at the lesson where you used each part. That's your code to borrow.
-      - Check with your teacher that the parts you need are available.
     test:
       - We picked at least one input and one output
       - The parts we need are available
@@ -69,8 +69,11 @@ build:
   - part: "Part 1: Plan"
     title: Sense → decide → act
     say: |
-      Almost every invention follows one pattern. **Sense**: read an input. **Decide**: use `if` to
-      choose what to do. **Act**: do it with an output. Then **repeat**. Write your plan in that shape.
+      Almost every invention follows one pattern. **Sense**: read an input. **Decide**: use `if` to choose what to do. **Act**: do it with an output. Then **repeat**.
+
+      For example, a night light senses the light level, decides if it's under 50, and turns on an LED.
+
+      Fill in the three blanks for your invention in plain English, using that shape.
     picture:
       type: flow
       steps:
@@ -79,9 +82,6 @@ build:
         - {icon: "⚡", label: "Act"}
       loop: true
       loop_label: repeat
-    do:
-      - Fill in the three blanks for your invention, in plain English.
-      - "Example. Sense: read the light level. Decide: is it under 50? Act: turn on the LED."
     test:
       - I can say what my invention senses, decides and does
     fields: ["Sense", "Decide", "Act"]
@@ -90,16 +90,16 @@ build:
   - part: "Part 1: Plan"
     title: Write pseudo-code
     say: |
-      **Pseudo-code** is a plan that *looks* like code but is written in plain English. It's how
-      programmers think before they type. Use the same indentation as Python.
+      **Pseudo-code** is a plan that *looks* like code but is written in plain English. Programmers write it to think a plan through before they type real code.
+
+      Use the same indentation as Python, so the lines inside a loop or an `if` are pushed in.
+
+      Write your pseudo-code, with a loop and at least one `if`, in the answer box below. Then read it to your partner. Can they tell what your invention does?
     picture:
       type: compare
       items:
         - {icon: "📝", title: "Pseudo-code", text: "forever: read distance. if it's under 10 cm, beep and show X. otherwise show a check."}
         - {icon: "🐍", title: "Python", text: "while True: d = sonar.ping(...) if d < 10: ..."}
-    do:
-      - Write your pseudo-code in the answer box below.
-      - Read it to your partner. Can they tell what your invention does?
     test:
       - My pseudo-code has a loop and at least one if
       - My partner understood my plan
@@ -107,11 +107,12 @@ build:
 
   - part: "Part 2: Build"
     title: "Pattern 1: the forever loop"
-    say: Here is the **sense → decide → act** pattern as Python. Most inventions start from this. Swap in your own input, decision and output.
-    do:
-      - Make a **New Project** in MakeCode with your invention's name. Switch to **Python**.
-      - Type this starter. Run it and cover the light sensor (in the simulator, drag the light level).
-      - Then change it to use **your** input and output.
+    say: |
+      Here is **sense → decide → act** as Python. Line 2 senses the light level, line 3 decides using a **threshold** of 50, and lines 4 and 6 act.
+
+      Most inventions can start from this. Test the starter first, so you know it works before you change it.
+
+      Make a **New Project** with your invention's name, in Python. Type this, run it and drag the simulator's light level down. Then swap in **your** input and output.
     code: |
       while True:
           reading = input.light_level()
@@ -129,10 +130,12 @@ build:
 
   - part: "Part 2: Build"
     title: "Pattern 2: events"
-    say: Some inventions don't loop. They **wait** for something to happen, like a button, a shake or a radio message. That's an **event**.
-    do:
-      - "If your invention reacts to a button, shake or radio message, add an event like this one."
-      - "If it doesn't, read it anyway, then tick the box."
+    say: |
+      Some inventions don't loop. They **wait** for something to happen, like a button, a shake or a radio message. That's an **event**.
+
+      This event switches the invention on and off with button A. `global armed` lets the function change the variable made at the top, and `not armed` flips it.
+
+      If your invention reacts to a button, shake or radio message, add an event like this. If not, read it anyway and tick the box.
     code: |
       armed = False
 
@@ -154,8 +157,11 @@ build:
   - part: "Part 2: Build"
     title: Build version 1
     say: |
-      **Version 1** is the smallest thing that works. Get one input and one output working together
-      first. No extras yet. Fancy features can wait until it works.
+      **Version 1** is the smallest thing that works: one input and one output working together. Fancy features can wait.
+
+      Most parts need three wires: power, ground, and a signal wire to the pin your code uses. No circuit in your idea? Skip the wiring.
+
+      Wire one part at a time, as the list and picture below show. Build version 1, test it in the simulator, then **Download** it to the real micro:bit.
     wiring:
       - "**Unplug the USB** (or battery) before you change any wires."
       - "Wire one part at a time. Test it, then add the next part."
@@ -169,10 +175,6 @@ build:
         - {type: wire, color: black, from: mb.GND, to: part.ground}
       check: [[mb.3V, part.power], [mb.P0, part.signal], [mb.GND, part.ground]]
       caption: "An example: most parts need power, ground and one signal wire. Use the pin your code uses for the signal."
-    do:
-      - "No circuit in your idea? Skip the wiring and just build the code."
-      - Build version 1. Test it in the simulator, then on the real micro:bit.
-      - Save often. MakeCode saves automatically, but **download** a copy too.
     stuck:
       - "**Is the pin in your code the pin on your wire?** P0, P1 and P2 are easy to mix up."
       - "**Show the reading.** Add `basic.show_number(reading)` to see what your sensor really reads."
@@ -185,12 +187,11 @@ build:
   - part: "Part 3: Test and improve"
     title: Test it with someone else
     say: |
-      You know how your invention is *supposed* to work. Someone else doesn't. That's why real
-      engineers watch **users** try their designs. Don't explain it. Just hand it over and watch.
-    do:
-      - Find a tester from another pair. Tell them only who it's for, not how it works.
-      - Watch them use it. Don't help! Write down where they get stuck or confused.
-      - Ask them what they'd change.
+      You know how your invention is *supposed* to work, but someone else doesn't. That's why real engineers watch **users**, the people a design is for, try it out.
+
+      So don't explain how it works. Just hand it over and watch.
+
+      Find a tester from another pair and tell them only who it's for. Watch without helping, write down where they get stuck, and ask what they'd change.
     test:
       - Someone outside our pair tested it
       - We wrote down at least one problem they found
@@ -199,12 +200,9 @@ build:
   - part: "Part 3: Test and improve"
     title: Fix one bug
     say: |
-      A **bug** is anything that doesn't work the way you planned, even if it doesn't crash. Pick the
-      biggest problem from testing and fix it. Change **one thing at a time**, then test again.
-    do:
-      - Pick one bug or problem.
-      - Guess the cause. Change one thing. Test.
-      - Still broken? Undo it and try a different guess.
+      A **bug** is anything that doesn't work the way you planned, even if nothing crashes. Fixing one is like an experiment: guess the cause, change **one thing**, and test.
+
+      Pick the biggest problem from testing. Guess its cause, change one thing, and test again. If it's still broken, undo that change and try a different guess.
     stuck:
       - "**Threshold wrong?** Show the sensor reading on the screen and pick a better number."
       - "**Too fast or too slow?** Change the `basic.pause` time."
@@ -216,10 +214,12 @@ build:
 
   - part: "Part 3: Test and improve"
     title: Add one improvement
-    say: Now that version 1 works, make **version 2**. Add one thing that makes it better for your user.
-    do:
-      - "Ideas: a sound, a start button, a counter, a second sensor, radio to a second micro:bit, a box or case."
-      - Add it, then test the **whole** invention again. New code can break old code.
+    say: |
+      Now that version 1 works, make **version 2** by adding one thing that helps your user. You could add a sound, a start button, a counter, a second sensor, radio or a case.
+
+      New code can break old code. So after any change, test the **whole** invention again.
+
+      Add your one improvement. Then test everything, including the parts that already worked.
     test:
       - We added one improvement
       - Everything that worked before still works
@@ -228,11 +228,12 @@ build:
 
   - part: "Part 3: Test and improve"
     title: Get ready to demo
-    say: Inventors show their work. Get ready to show yours in **one minute**.
-    do:
-      - "Practice a 1-minute demo: **who** it's for, the **problem**, then show it working."
-      - Clean up your code. Give variables clear names, like `distance` instead of `d`.
-      - "In MakeCode, click **Share** and copy the link. You'll paste it in **Ship it**."
+    say: |
+      Inventors show their work. Your demo is **one minute**: say **who** it's for and the **problem**, then show it working.
+
+      Clear code is part of a good demo too. Give variables names that say what they hold, like `distance` instead of `d`.
+
+      Practice your demo and tidy your variable names. Then click **Share** in MakeCode and copy the link to paste in **Ship it**.
     test:
       - We practiced our 1-minute demo
       - We have our MakeCode share link

@@ -12,7 +12,7 @@ mission:
   picture:
     type: graph
     points: [180, 175, 160, 120, 70, 30, 20, 25, 90, 170]
-    line: {y: 50, label: "threshold: below = dark"}
+    line: {y: 90, label: "threshold: below = dark"}
     x_label: "time →"
     y_label: "light level"
     caption: When the light level drops below the threshold, the LED turns on.
@@ -45,11 +45,11 @@ build:
 
       `input.light_level()` gives a number from **0** (dark) to **255** (very bright).
 
-      Type this code and **Download** it to the real micro:bit. Cover the screen with your hand, then shine a flashlight on it. Write your three numbers below.
+      Type this code, then click **Download** to copy it onto your micro:bit. Read the number in normal room light, with your hand over the screen, and with a flashlight. Write all three below.
     code: |
       while True:
           basic.show_number(input.light_level())
-    tip: "In the simulator, a **sun slider** appears next to the micro:bit. Drag it to change the light. The very first reading can be 0 while the sensor wakes up."
+    tip: "In the simulator, a **sun slider** appears next to the micro:bit. Drag it to change the light. The very first reading can be 0 while the sensor wakes up. The numbers on the screen are lit LEDs too, so readings can wobble a little: that's normal."
     test:
       - The number goes down when I cover the screen
       - The number goes up with a flashlight
@@ -76,11 +76,11 @@ build:
   - part: "Part 1: Measure light"
     title: Choose a threshold
     say: |
-      A **threshold** is the cutoff number for a decision, like the tilt thresholds in Dodge the Drop. Below it is **dark**. Above it is **light**.
+      A **threshold** is the cutoff number for a decision, like your tilt thresholds in Dodge the Drop. Below it is **dark**. Above it is **light**.
 
-      A good threshold sits between your **Covered** and **Room light** numbers.
+      A good threshold sits between your **Covered** and **Room light** numbers. In the picture, covered is about 40 and room light is about 150, so **90** works.
 
-      Delete your code and type this, using **your own** threshold in place of 50. Run it, then cover the screen. Write your threshold below.
+      Write your own threshold below. Replace your code with this, using your number instead of 90. Run it and cover the screen.
     picture:
       type: graph
       points: [150, 148, 152, 40, 35, 38, 150]
@@ -90,7 +90,7 @@ build:
       caption: Pick a number between the low readings and the high readings.
     code: |
       while True:
-          if input.light_level() < 50:
+          if input.light_level() < 90:
               basic.show_icon(IconNames.ASLEEP)
           else:
               basic.show_icon(IconNames.HAPPY)
@@ -112,7 +112,7 @@ build:
     picture:
       type: part
       part: led
-      color: white
+      color: red
       caption: The long leg (+) goes toward P0. The short leg (–) goes toward GND.
     wiring:
       - "Unplug the micro:bit's USB cable while you wire."
@@ -137,13 +137,13 @@ build:
     say: |
       Before joining the sensor and the LED, test the LED on its own. Testing one part at a time makes bugs much easier to find.
 
-      `pins.digital_write_pin(DigitalPin.P0, 1)` turns P0 on, so current flows and the LED lights. The check mark tells you the code ran.
+      **P0** is pin 0, the connector your LED circuit starts from. `pins.digital_write_pin(DigitalPin.P0, 1)` sets it to **1**, which means on, so current flows and the LED lights.
 
-      Delete your code and type these two lines. Plug in the USB cable and click **Download**.
+      Replace your code with these two lines. Plug in the USB cable and click **Download**.
     code: |
       pins.digital_write_pin(DigitalPin.P0, 1)
       basic.show_icon(IconNames.YES)
-    what: "`1` turns P0 on, so current flows and the LED lights. The check mark tells you the code ran."
+    what: "Line 1 turns P0 on. Line 2 shows a check mark, so you know the program ran even if the LED stays dark. `0` instead of `1` would turn P0 off."
     stuck:
       - "**Check mark but no light?** Turn the LED around. The long leg must face P0."
       - "Each leg must be in a row with the part it connects to."
@@ -157,18 +157,18 @@ build:
     say: |
       Now join the two halves. The loop reads the light. If it's dark, it turns the LED **on**. Otherwise, it turns the LED **off**.
 
-      This is your threshold code from Step 4, with the faces swapped for LED lines.
+      It's your code from **Choose a threshold**, with two lines changed. The sleeping face becomes "LED on" (1) and the happy face becomes "LED off" (0).
 
-      Delete your code and type this, using your threshold in place of 50. Download it, then cover the screen and uncover it.
+      Replace your code with this, using your threshold in place of 90. Download it, then cover the screen and uncover it.
     code: |
       while True:
-          if input.light_level() < 50:
+          if input.light_level() < 90:
               pins.digital_write_pin(DigitalPin.P0, 1)
           else:
               pins.digital_write_pin(DigitalPin.P0, 0)
           basic.pause(100)
     new: "3,5"
-    what: "This is your Step 4 code. The faces are swapped for LED on and LED off. Every 100 ms it reads the light again and decides again."
+    what: "Lines 3 and 5 are the only changes from Choose a threshold. Every 100 ms (a tenth of a second) the loop reads the light again and decides again."
     test:
       - Covering the screen turns the LED on
       - Uncovering it turns the LED off
@@ -181,9 +181,9 @@ build:
 
       A second variable, `light`, holds each reading, so the `if` line reads almost like English.
 
-      Add lines 1 and 3, then change the `if` line to match. Run it. Then change only line 1 to test a new threshold.
+      Add line 1 with your threshold, and line 3. Change the `if` line to `if light < threshold:`. Run it, then change only line 1 to try a new threshold.
     code: |
-      threshold = 50
+      threshold = 90
       while True:
           light = input.light_level()
           if light < threshold:
@@ -217,7 +217,7 @@ build:
 
       Compare your program with this one, line by line, especially the indentation. Then download it and check that the night light works on the real micro:bit.
     code: |
-      threshold = 50
+      threshold = 90
       while True:
           light = input.light_level()
           if light < threshold:
@@ -241,10 +241,10 @@ quiz:
     choices: ["the brightest the LED can be", "the cutoff number where a decision changes", "a kind of resistor", "how long to pause"]
     answer: 1
     why: Below the threshold is dark, so the LED turns on. Above it is light, so the LED turns off.
-  - question: "The threshold is 50 and the light level is 120. What does the LED do?"
+  - question: "The threshold is 90 and the light level is 120. What does the LED do?"
     choices: ["Turns on", "Turns off", "Blinks", "Nothing changes"]
     answer: 1
-    why: 120 < 50 is False, so the else line runs and turns P0 off.
+    why: 120 < 90 is False, so the else line runs and turns P0 off.
   - question: Your covered reading is 10 and your room reading is 150. Which threshold is best?
     choices: ["5", "80", "149", "250"]
     answer: 1
@@ -282,7 +282,7 @@ ship:
     - title: Smooth dimmer
       level: Medium
       goal: The darker it gets, the brighter the LED glows.
-      where: Replace the if / else with these two lines.
+      where: Replace your whole loop with this one. The two highlighted lines take the place of the if / else.
       code: |
         while True:
             light = input.light_level()
@@ -313,11 +313,11 @@ ship:
       goal: When the light is right at the threshold, the LED can flicker on and off. Use two thresholds to stop it.
       where: Replace your if / else.
       code: |
-        if light < 40:
+        if light < 80:
             pins.digital_write_pin(DigitalPin.P0, 1)
-        elif light > 60:
+        elif light > 100:
             pins.digital_write_pin(DigitalPin.P0, 0)
-      hints: ["Between 40 and 60, neither line runs, so the LED stays the way it was.", "Thermostats use the same trick. It's called hysteresis."]
+      hints: ["Between 80 and 100, neither line runs, so the LED stays the way it was. Use numbers just below and above your own threshold.", "Thermostats use the same trick. It's called hysteresis."]
   reflect:
     - Explain how your night light decides when to turn on. Use the words sensor and threshold.
     - Where else could a light sensor and a threshold be useful in real life?

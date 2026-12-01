@@ -31,12 +31,11 @@ build:
   - part: "Part 1: Blink the screen"
     title: A loop that never stops
     say: |
-      Last lesson your code ran once and stopped. `while True:` makes a **loop**: the lines inside it repeat **forever**.
-      Lights that blink, games and alarms all use loops like this.
-    do:
-      - Open MakeCode. Make a **New Project** named **Blink**. Switch to **Python** and delete the starter code.
-      - Type this code exactly. Watch the indentation.
-      - Run it in the simulator.
+      Last lesson, your code ran once and stopped. `while True:` makes a **loop**: the lines pushed in under it repeat **forever**. Blinking lights, games and alarms all use loops like this.
+
+      `basic.pause(500)` waits 500 **milliseconds**, which is half a second.
+
+      Open MakeCode and start a **New Project** named **Blink**. Switch to **Python** and delete the starter code. Type this code, watching the indentation, and run it in the simulator.
     code: |
       while True:
           basic.show_icon(IconNames.SQUARE)
@@ -52,16 +51,14 @@ build:
   - part: "Part 2: Meet the parts"
     title: The LED has a + and a – leg
     say: |
-      An **LED** (light-emitting diode) only lets electricity flow **one way**. The **long leg** is **+**.
-      The **short leg** is **–**. Put it in backwards and it just won't light. It won't break.
+      An **LED** (light-emitting diode) is a tiny light that lets electricity flow only **one way**. Its **long leg** is **+** and its **short leg** is **–**. Put in backwards, it just won't light, but it won't break.
+
+      Find your LED and hold it up to compare the legs. Then find the flat edge on its rim, which is on the – side too.
     picture:
       type: part
       part: led
       color: red
       caption: The long leg is + (it goes toward the pin). The short leg is – (it goes toward GND).
-    do:
-      - Find your LED. Hold it up and compare the legs.
-      - Find the flat edge on the rim of the LED. It's on the – side too.
     test:
       - I found the long (+) leg and the short (–) leg
     ask: What are two ways to tell which leg of an LED is the – leg?
@@ -69,16 +66,16 @@ build:
   - part: "Part 2: Meet the parts"
     title: Why a resistor?
     say: |
-      A **resistor** slows down the electricity. Without one, too much flows through the LED and it can burn out.
-      Ours is **220 Ω** (ohms). A resistor has no + or –, so either way round works.
+      A **resistor** slows down the electricity. Without one, too much would flow through the LED and it could burn out. Ours is **220 Ω** (ohms), and its colored stripes show that.
+
+      A resistor has no + or – side, so it works either way round.
+
+      Find your 220 Ω resistor. Bend both legs down so it can sit in the breadboard, the board you'll build on next.
     picture:
       type: part
       part: resistor
       ohms: 220
       caption: The colored stripes tell you how strong the resistor is.
-    do:
-      - Find your 220 Ω resistor.
-      - Bend both legs down so it can sit in the breadboard.
     test:
       - I have a 220 Ω resistor with both legs bent down
     ask: A friend says "my resistor is in backwards." What would you tell them?
@@ -86,18 +83,16 @@ build:
   - part: "Part 2: Meet the parts"
     title: How a breadboard works
     say: |
-      A **breadboard** joins parts without solder. Inside, each short **row of 5 holes** is connected by a metal strip.
-      Two parts plugged into the **same row** are connected. The long side strips (the **rails**) are connected all the way along.
+      A **breadboard** joins parts without solder. Each short **row of 5 holes** is linked inside, so parts in the same row are connected. The long side strips, the **rails**, are linked all the way along.
+
+      Find a row, the middle gap and the blue (–) rail. Then push the **breakout board**, the micro:bit's adapter, into **column j**, rows **1 to 22**, with GND in rows 1 and 2. Push the micro:bit in, logo up.
     picture:
       type: compare
       items:
         - {icon: "↔️", title: "A row of 5", text: "all 5 holes are joined"}
         - {icon: "✂️", title: "The middle gap", text: "the two halves are NOT joined"}
         - {icon: "➖", title: "The blue rail", text: "we use it for GND (–)"}
-    do:
-      - Look at your breadboard. Find a row of 5 holes, the middle gap and the blue (–) rail.
-      - "Using the breakout board? Push its pins into **column j**, rows **1 to 22**, with the two **GND** pins in rows 1 and 2. Then push the micro:bit into it, logo facing up."
-      - "Using alligator clips? Skip that: you'll clip straight onto the micro:bit's big pins."
+    tip: "**Using alligator clips instead of a breakout board?** Skip the breakout: you'll clip straight onto the micro:bit's big pins."
     test:
       - My micro:bit is ready (in the breakout board on the breadboard, or with alligator clips nearby)
       - I can point to one row, the middle gap and the blue rail
@@ -105,7 +100,12 @@ build:
 
   - part: "Part 3: Build the circuit"
     title: Wire the LED
-    say: "Electricity goes **out** of pin P0, **through** the resistor and the LED, and **back** to GND. That loop is a **circuit**."
+    say: |
+      A **circuit** is a loop that electricity flows around. Ours goes **out** of pin **P0**, **through** the resistor and the LED, and **back** into **GND**, the micro:bit's – side.
+
+      **Pins** are the micro:bit's connections, each with a name like P0. **Jumper wires** carry electricity from a pin to a breadboard row.
+
+      Follow the wiring steps below, matching the picture. Then trace the path with your finger, and have your partner check every wire.
     wiring:
       - "Run a **black** jumper wire from **GND** on the breakout board to the **blue (–) rail**."
       - "Run a jumper wire from **P0** on the breakout board to an empty row. Call it **row A**."
@@ -136,11 +136,12 @@ build:
 
   - part: "Part 3: Build the circuit"
     title: Turn it on
-    say: "`pins.digital_write_pin(DigitalPin.P0, 1)` turns pin P0 **on**. **1** means on. **0** means off."
-    do:
-      - Delete your Step 1 code and type this one line.
-      - Plug in the micro:bit and click **Download**.
-      - Look at your LED.
+    say: |
+      `pins.digital_write_pin(DigitalPin.P0, 1)` turns pin P0 **on**, so electricity flows around your circuit. The last number works like a switch: **1** means on and **0** means off.
+
+      **Digital** means there are only two choices, on or off, like a light switch.
+
+      Delete your Step 1 code and type this one line. Plug in the micro:bit, click **Download** to copy the code onto it, and look at your LED.
     code: |
       pins.digital_write_pin(DigitalPin.P0, 1)
     what: "**Digital** means only two choices: on or off, 1 or 0. In the simulator, pin P0 at the bottom of the micro:bit turns red when it's on."
@@ -154,10 +155,12 @@ build:
 
   - part: "Part 4: Make it blink"
     title: Blink it forever
-    say: Now put the pin inside a `while True` loop. On, wait, off, wait, repeat. That's a blink.
-    do:
-      - Change your code to this.
-      - Download it and watch the LED.
+    say: |
+      A **blink** is just on, wait, off, wait, over and over. So put the pin lines inside a `while True` loop, and the LED blinks forever.
+
+      It's the same shape as your Step 1 loop. The pin lines took the place of the screen lines.
+
+      Change your code to match this one. Download it and watch the LED.
     code: |
       while True:
           pins.digital_write_pin(DigitalPin.P0, 1)
@@ -173,11 +176,10 @@ build:
 
   - part: "Part 4: Make it blink"
     title: Fast and slow
-    say: The pause numbers control the speed. Smaller numbers mean a faster blink.
-    do:
-      - Change **both** 500s to 100. Download it.
-      - Change them to 1000. Download it.
-      - Find the fastest blink where you can still see it blink. Write it below.
+    say: |
+      The two `basic.pause` numbers control the **speed** of the blink. They are milliseconds, so smaller numbers mean shorter waits and a faster blink.
+
+      Change **both** 500s to 100 and download it, then try 1000. Find the fastest blink you can still see, and write it below with your favorite speed.
     code: |
       while True:
           pins.digital_write_pin(DigitalPin.P0, 1)
@@ -192,10 +194,12 @@ build:
 
   - part: "Part 4: Make it blink"
     title: Blink the screen too
-    say: You can do more than one thing in the loop. Make the screen and the LED blink together.
-    do:
-      - Add the two highlighted lines.
-      - Download it. The screen and the LED should match.
+    say: |
+      A loop can do **more than one job** on each trip. Here, the heart on the screen turns on and off together with the LED.
+
+      Each screen line sits right after a pin line, so the two happen at almost the same moment.
+
+      Add the two highlighted lines. Download it and check that the screen and the LED match.
     code: |
       while True:
           pins.digital_write_pin(DigitalPin.P0, 1)
@@ -211,7 +215,10 @@ build:
 
   - part: "Part 4: Make it blink"
     title: "Checkpoint: the blinker"
-    say: Your circuit and your code should both match. Check them with your partner.
+    say: |
+      Your blinker needs two things to be right: the **circuit** and the **code**. A mistake in either one can keep the LED dark or stuck on.
+
+      Compare your code with this one, line by line. Then, with your partner, trace the path from P0 back to GND and check each wire.
     code: |
       while True:
           pins.digital_write_pin(DigitalPin.P0, 1)

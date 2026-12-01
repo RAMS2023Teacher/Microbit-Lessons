@@ -29,12 +29,11 @@ build:
   - part: "Part 1: Rules or examples?"
     title: Try to write a rule
     say: |
-      Computers follow **rules**. Let's try to write one.
-      Your job: write a rule that tells a computer when someone is **waving**.
-    do:
-      - Wave your hand a few times. Watch your partner wave too.
-      - Talk with your partner. What makes a wave a wave?
-      - Write your best rule in the blank below.
+      Computers usually follow **rules** that a person writes, like "if button A is pressed, show a heart." Let's try writing a rule for something harder.
+
+      Your job is a rule that tells a computer when someone is **waving**.
+
+      Wave your hand a few times, and watch your partner wave. Talk about what makes a wave a wave. Then write your best rule in the box below.
     test:
       - We wrote a rule for "waving"
     fields: ["Our rule for waving"]
@@ -43,29 +42,26 @@ build:
   - part: "Part 1: Rules or examples?"
     title: Examples are easier
     say: |
-      Rules get hard fast. Every person moves a little differently.
-      **Machine learning** works another way. You show the computer lots of **examples**.
-      The computer finds the pattern by itself.
+      Rules get hard fast, because every person moves a little differently. **Machine learning** works another way: you show the computer lots of **examples**, and it finds the pattern by itself.
+
+      It works in a loop. You collect examples, train, test, then add more examples where it goes wrong.
+
+      Read the four steps in the picture with your partner. Say each step out loud in your own words.
     picture:
       type: flow
       steps: ["Collect examples", "Train a model", "Test it", "Add more examples"]
       loop: true
       caption: Machine learning is a loop. You keep testing and improving.
-    do:
-      - Read the four steps in the picture with your partner.
-      - Say each step out loud in your own words.
     test:
       - I can name the four steps
     ask: Why are examples easier than writing rules for something like waving?
 
   - part: "Part 2: Collect data"
     title: Connect your micro:bit
-    say: "**micro:bit CreateAI** is a free website for machine learning. It reads the micro:bit's **accelerometer**: the sensor that feels movement."
-    do:
-      - Open **createai.microbit.org** in Chrome. Start a **new session**.
-      - Click **Connect**. Follow the steps on the screen.
-      - Plug the battery pack into the micro:bit, so you can move it freely.
-      - "If you can't connect: ask your teacher. Some Chromebooks need a second micro:bit plugged in by USB as a **radio bridge**."
+    say: |
+      **micro:bit CreateAI** is a free website for machine learning. It reads the micro:bit's **accelerometer**, the movement sensor from your step counter, and draws its numbers as a graph.
+
+      Open **createai.microbit.org** in Chrome and start a **new session**. Click **Connect** and follow the steps. Then plug in the battery pack, so you can move freely. Can't connect? Ask your teacher: some Chromebooks need a second micro:bit as a **radio bridge**.
     tip: "**Strap it on!** Hold the micro:bit the same way every time, or wear it on your wrist. That makes your data cleaner."
     test:
       - CreateAI says my micro:bit is connected
@@ -74,11 +70,12 @@ build:
 
   - part: "Part 2: Collect data"
     title: Name your actions
-    say: An **action** is one move you want the computer to learn. Each action is one group in your data.
-    do:
-      - "Make three actions: **wave**, **shake** and **still**."
-      - Type each name in an action box.
-      - "**still** is important. It teaches the model what NOT moving looks like."
+    say: |
+      An **action** is one move you want the computer to learn. Each action is one group in your data.
+
+      We also need a **still** action. It teaches the model what NOT moving looks like, so it won't guess "wave" when you just stand there.
+
+      Make three actions. Type **wave**, **shake** and **still** in the action boxes.
     picture:
       type: compare
       items:
@@ -92,13 +89,11 @@ build:
   - part: "Part 2: Collect data"
     title: Record your training data
     say: |
-      Now record examples. Each recording is a **sample**.
-      All your samples together are your **training data**.
-    do:
-      - Click an action to pick it. Then click **Record**.
-      - Wait for the countdown. Then do the move until the recording stops.
-      - Record **at least 3 samples** for each action.
-      - Take turns. Let your partner record some samples too.
+      Now the computer needs examples. Each recording of a move is a **sample**. All your samples together are your **training data**.
+
+      Bad examples teach bad habits, so delete a messed-up sample with its **X**.
+
+      Click an action, then click **Record**. After the countdown, do the move until the recording stops. Record at least 3 samples for each action, and take turns with your partner.
     tip: "**Messed up a sample?** Delete it with the **X**. Bad examples teach the model bad habits."
     test:
       - Every action has at least 3 samples
@@ -109,11 +104,11 @@ build:
   - part: "Part 3: Train and test"
     title: Train the model
     say: |
-      **Training** means the computer studies your examples and finds the pattern.
-      What it builds is called a **model**.
-    do:
-      - Click **Train model**.
-      - Wait a few seconds while it trains.
+      **Training** means the computer studies your examples and finds the pattern that tells your moves apart. What it builds is called a **model**.
+
+      The model makes all the guesses from now on. It can only be as good as the examples you gave it.
+
+      Click **Train model** and wait a few seconds while it trains.
     test:
       - The model finished training
     ask: In your own words, what is a model?
@@ -121,12 +116,11 @@ build:
   - part: "Part 3: Train and test"
     title: Test it live
     say: |
-      Now move the micro:bit. CreateAI shows its **estimated action**: its best guess.
-      It also shows its **confidence**. That's how sure it is, from 0% to 100%.
-    do:
-      - Do each move. Watch the guess and the confidence.
-      - Try each move 3 times.
-      - Fill in the blanks with how sure it was.
+      Time to see what the model learned. When you move the micro:bit, CreateAI shows its **estimated action**, its best guess at what you are doing.
+
+      It also shows its **confidence**: how sure it is, from 0% to 100%.
+
+      Do each move 3 times while you watch the guess and the confidence. Write how sure it was for each move in the boxes.
     test:
       - The model guessed wave when I waved
       - The model guessed still when I held still
@@ -136,12 +130,11 @@ build:
   - part: "Part 3: Train and test"
     title: Make it better with more data
     say: |
-      Is your model making mistakes? **More and better examples** usually help.
-      Try samples that are a little different: fast and slow, big and small, your partner's moves too.
-    do:
-      - Find the action with the most mistakes.
-      - Record **3 more samples** for it. Make them a little different from each other.
-      - Click **Train model** again. Test again.
+      Is your model making mistakes? **More and better examples** usually help. Make them a little different: fast and slow, big and small, and your partner's moves too.
+
+      The model only learns from new samples when you train it again.
+
+      Find the action with the most mistakes and record **3 more samples** for it. Click **Train model** again, then test again.
     test:
       - I added more samples and trained again
       - The model is better at my hardest move
@@ -149,11 +142,12 @@ build:
 
   - part: "Part 3: Train and test"
     title: "Checkpoint: does it work for everyone?"
-    say: A good model works for **lots of people**, not just the person who trained it.
-    do:
-      - Ask someone from another pair to try your model.
-      - Watch the guesses. Does it work for them?
-      - "Save your project: it saves in your browser. Ask your teacher if you should also download it."
+    say: |
+      A good model works for **lots of people**, not just the ones who trained it. Someone new shows if it learned the move, or only your way of doing it.
+
+      Your project saves in your browser, so it will be there next time.
+
+      Ask someone from another pair to try your model, and watch the guesses. Then save your project, and ask your teacher if you should also download it.
     stuck:
       - "**Always guesses one action?** Record more samples for the other actions."
       - "**Wave and shake get mixed up?** Make your waves slower and your shakes faster when you record."

@@ -34,8 +34,11 @@ build:
   - part: "Part 1: Give it eyes"
     title: Where will the sensor go?
     say: |
-      In the Distance Detector you used **P1** and **P2** for Trig and Echo. But on the robot, P1 and P2 already
-      drive the servos! So the sensor moves to two other pins on the breakout board: **P8** and **P12**.
+      Your robot gets the **ultrasonic sensor** from the Distance Detector. It sends out a click of sound and times the echo to measure distance.
+
+      Back then, Trig and Echo used **P1** and **P2**. But on the robot, P1 and P2 already drive the servos! So the sensor moves to two other pins: **P8** and **P12**.
+
+      Find P8 and P12 on your breakout board. Then write all four pins your robot uses in the boxes below.
     picture:
       type: compare
       items:
@@ -43,9 +46,6 @@ build:
         - {icon: "➡️", title: P2, text: right servo}
         - {icon: "📣", title: P8, text: sensor Trig}
         - {icon: "👂", title: P12, text: sensor Echo}
-    do:
-      - Find P8 and P12 on your breakout board.
-      - Write which pins are already used on your robot below.
     tip: "**Check with your teacher** that P8 and P12 are free on your robot. If not, pick two other free pins and use them everywhere this lesson says P8 and P12."
     test:
       - I found P8 and P12 on the breakout board
@@ -54,7 +54,12 @@ build:
 
   - part: "Part 1: Give it eyes"
     title: Mount and wire the sensor
-    say: The sensor's two round "eyes" must look **straight ahead**, over the front of the robot. If they point at the floor, the robot will think the floor is a wall!
+    say: |
+      The sensor's two round eyes send out the click and listen for its echo. They must look **straight ahead**, over the front of the robot.
+
+      If they point at the floor, the robot will think the floor is a wall!
+
+      Switch the battery pack off and unplug the USB. Then wire it as the list and picture below show, keeping the wires away from the wheels.
     wiring:
       - "**Switch off the battery pack and unplug the USB** before you move any wires."
       - Push the sensor's 4 pins into the **front breadboard**, eyes facing forward, each pin in its own row.
@@ -82,11 +87,12 @@ build:
 
   - part: "Part 1: Give it eyes"
     title: Test the eyes
-    say: Use your **distance()** function from the Distance Detector, with the new pins. Test it before the robot moves, so you know the sensor works.
-    do:
-      - Open your **Robot** project in MakeCode. Keep all your variables and move functions.
-      - Add the distance() function under your other functions. Notice the new pin numbers.
-      - Replace your `while True` loop with the one below. Download, switch the batteries on, and move your hand in front of the sensor.
+    say: |
+      Your `distance()` function from the Distance Detector pings the sensor and returns the distance in centimeters. It's the same function here, but Trig is now **P8** and Echo is **P12**.
+
+      Test the eyes before the robot moves. This loop only shows the distance, and `stop()` keeps the wheels still.
+
+      Add `distance()` to your **Robot** project, under your other functions. Replace your loop with this, download, switch the batteries on, and move your hand in front.
     code: |
       def distance():
           pins.digital_write_pin(DigitalPin.P8, 0)
@@ -115,11 +121,11 @@ build:
   - part: "Part 2: Sense, decide, act"
     title: Stop before the wall
     say: |
-      Now the robot **senses** the distance, **decides** if it's too close, and **acts**: drive or stop.
-      This is the simplest robot brain.
-    do:
-      - Change your loop to this.
-      - Download. Put the robot on the floor facing a wall or a box about 1 meter away. Press A.
+      Every robot that reacts to the world runs a loop of **sense → decide → act**. It **senses** the distance, **decides** if that's too close, and **acts** by driving or stopping.
+
+      Before that loop, a `while not` loop waits for button A, like the start of Dodge the Drop.
+
+      Change your loop to this and download it. Set the robot on the floor facing a box about 1 meter away, and press A. Then slide the box away.
     code: |
       stop()
       basic.show_icon(IconNames.HAPPY)
@@ -144,17 +150,17 @@ build:
   - part: "Part 2: Sense, decide, act"
     title: When the sensor says 0
     say: |
-      Sometimes the echo never comes back: the object is too far, or soft, or at an angle. Then the sensor
-      gives **0**. But 0 is less than 20, so the robot thinks there's a wall and stops for no reason!
+      Sometimes the echo never comes back: the object is too far, soft or at an angle. Then the sensor gives **0**, and 0 is less than 20. The robot stops for no reason!
+
+      `and` joins two checks, and **both** must be True. The robot should stop only when a reading is real (over 0) **and** close (under 20).
+
+      Change the `if` line so a 0 doesn't count as a wall. Download and test again.
     picture:
       type: graph
       points: [80, 75, 70, 0, 62, 58, 0, 50, 44]
       line: {y: 20, label: too close}
       y_label: cm
       caption: The two 0s aren't real walls. They're missing echoes.
-    do:
-      - Change the `if` line so a 0 doesn't count as a wall.
-      - Download and test again.
     code: |
       while True:
           cm = distance()
@@ -172,11 +178,12 @@ build:
 
   - part: "Part 2: Sense, decide, act"
     title: Back up and turn
-    say: Stopping is safe, but boring. A real explorer **escapes**. It backs up a little, turns, and tries a new direction.
-    do:
-      - Add an `avoid()` function under distance(). It uses your move functions from the last project.
-      - Change the loop so it calls avoid() when something is close.
-      - Download and test with a wall.
+    say: |
+      Stopping is safe, but boring. A real explorer **escapes**: it backs up a little, turns, and tries a new direction.
+
+      `avoid()` is a new function built from moves you already wrote: `stop()`, `backward()` and `turn_right()`. Your `turn_time` makes the turn a quarter turn.
+
+      Add `avoid()` under `distance()`, and change the loop so it calls `avoid()` when something is close. Download it and test it with a wall.
     code: |
       def avoid():
           stop()
@@ -204,11 +211,10 @@ build:
 
   - part: "Part 2: Sense, decide, act"
     title: Explore the maze
-    say: Build a little maze or obstacle course with boxes and books. Let your robot explore it on its own for one minute.
-    do:
-      - Build a course with at least 3 walls.
-      - Start the robot and count how many times it bumps into something.
-      - Change **one** number (the 20, the 400, or the speed) and try again. Write what you changed below.
+    say: |
+      Engineers test a design, change **one thing**, and test again. If you change three numbers and it gets better, you won't know which one helped.
+
+      Build a course of at least 3 walls from boxes and books. Let the robot explore for one minute and count its bumps. Then change **one** number (the 20, the 400 or the speed), try again, and write what happened below.
     tip: "**Change one thing at a time.** If you change three numbers and it gets better, you won't know which one helped."
     stuck:
       - "**Hits walls at an angle:** the sensor only sees straight ahead. Try a bigger distance like 30."
@@ -221,7 +227,10 @@ build:
 
   - part: "Part 2: Sense, decide, act"
     title: "Checkpoint: the whole program"
-    say: Your program should match this, with your own stop numbers and turn time. Compare it line by line.
+    say: |
+      Your robot now senses, decides and acts on its own. Check your program against this one. Your stop numbers and turn time will be your own, and your `turn_left()` can stay too.
+
+      Compare it line by line, making sure every `def` sits above the loops. Then click **Share** in MakeCode and copy the link for **Ship it**.
     code: |
       left_stop = 90
       right_stop = 90

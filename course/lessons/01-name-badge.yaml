@@ -26,11 +26,12 @@ mission:
 build:
   - part: Set up
     title: Open MakeCode in Python
-    do:
-      - Click the green **Open MakeCode** button. Click **New Project** and name it **Name Badge**.
-      - At the top, switch from **Blocks** to **Python**.
-      - Delete any code that's already there, so the editor is empty.
-      - "The micro:bit picture on the left is the **simulator**. It runs your code right on the screen."
+    say: |
+      **MakeCode** is the website where you write programs for the micro:bit. You can build code from colored **Blocks** or type it in **Python**. We type Python.
+
+      The micro:bit on the left is the **simulator**: a pretend micro:bit that runs your code right on the screen.
+
+      Click the green **Open MakeCode** button and start a **New Project** named **Name Badge**. Switch from **Blocks** to **Python** at the top, then delete any starter code.
     tip: "**Python cares about spelling and capitals.** `basic.show_string` works. `Basic.Show_String` does not. Copy the code exactly."
     test:
       - MakeCode is open in Python, with an empty editor
@@ -38,10 +39,12 @@ build:
 
   - part: "Part 1: Code runs in order"
     title: Say hello
-    say: A **program** is a list of instructions. The micro:bit does them one at a time, starting at the top.
-    do:
-      - Type this one line exactly.
-      - Watch the simulator. It runs your code by itself.
+    say: |
+      A **program** is a list of instructions. The micro:bit does them one at a time, starting at the top.
+
+      `basic.show_string` scrolls words across the **LEDs**, the 25 tiny lights on the front of the micro:bit. The words go inside quotation marks, which tell Python this is text, not code.
+
+      Type this one line exactly. Then watch the simulator: it runs your code by itself every time you change it.
     code: |
       basic.show_string("Hello!")
     what: "`basic.show_string` scrolls text across the LEDs. The text goes inside quotation marks. Those quotes tell Python this is words, not code."
@@ -51,11 +54,12 @@ build:
 
   - part: "Part 1: Code runs in order"
     title: One thing after another
-    say: When you add more lines, the micro:bit runs them **in order**. Line 1 finishes, then line 2 starts, and so on.
-    do:
-      - Add the two highlighted lines under your first line.
-      - Before you run it, answer the question below.
-      - Click the restart button under the simulator (the circle arrow) to run it again.
+    say: |
+      When a program has more lines, the micro:bit runs them **in order**. Line 1 finishes, then line 2 starts, and so on down the page.
+
+      The new lines use `basic.show_icon`, which shows a ready-made picture, and `basic.show_number`, which shows a number.
+
+      Add the two highlighted lines under your first line, and answer the question below. Then click the **restart** button under the simulator, the circle arrow, to run it again from the top.
     code: |
       basic.show_string("Hello!")
       basic.show_icon(IconNames.HEART)
@@ -68,11 +72,10 @@ build:
 
   - part: "Part 1: Code runs in order"
     title: Draw your own picture
-    say: "`basic.show_leds` lets you draw any picture. Each `#` is an LED that's **on**. Each `.` is an LED that's **off**."
-    do:
-      - Add the highlighted lines at the bottom. Keep the three quote marks.
-      - Run it. You should see a smiley face at the end.
-      - Change some `#` and `.` to draw your own picture.
+    say: |
+      `basic.show_leds` lets you draw your own picture. The drawing is five rows of five, one spot for each LED. A `#` means that LED is **on**, and a `.` means it is **off**.
+
+      Add the highlighted lines at the bottom, keeping the three quote marks that start and end the drawing. Run it and look for the smiley. Then change some `#` and `.` to draw your own picture.
     code: |
       basic.show_string("Hello!")
       basic.show_icon(IconNames.HEART)
@@ -97,12 +100,11 @@ build:
   - part: "Part 2: Buttons"
     title: Press A for your name
     say: |
-      So far the code runs once and stops. An **event** is code that waits for something to happen, like a button press.
-      Every time the event happens, that code runs again.
-    do:
-      - Delete everything in the editor.
-      - Type this code. Put **your** name in the quotes.
-      - Press **A** on the simulator. Press it again.
+      So far, your code runs once and stops. An **event** is code that waits for something to happen, like a button press. Every time it happens, that code runs again.
+
+      The `def` lines are a recipe for what to do when A is pressed. The last line connects that recipe to button A.
+
+      Delete everything and type this code, with **your** name in the quotes. Then click **A** on the simulator, and click it again.
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")
@@ -119,11 +121,10 @@ build:
 
   - part: "Part 2: Buttons"
     title: Press B for a picture
-    say: Each button gets its own event. The pattern is the same, with **B** instead of A.
-    do:
-      - Add the highlighted lines at the bottom.
-      - Pick an icon that says something about you. Type `IconNames.` and MakeCode lists them all.
-      - Press A, then press B.
+    say: |
+      Each button gets its **own event**. This one follows the same pattern as A, with **B** instead. Its recipe also needs its own name, `on_button_pressed_b`, so Python can tell the two apart.
+
+      Add the highlighted lines at the bottom. For the icon, type `IconNames.` and MakeCode lists them all, so pick one that says something about you. Then press A, then B.
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")
@@ -141,11 +142,10 @@ build:
 
   - part: "Part 2: Buttons"
     title: Press A and B together
-    say: "`Button.AB` means **both buttons at once**. That's a third event you can use."
-    do:
-      - Add the highlighted lines at the bottom.
-      - Put a fun fact in the quotes, like your grade, a favorite food or a team.
-      - In the simulator, click the **A+B** button that appears under the micro:bit.
+    say: |
+      `Button.AB` means **both buttons pressed at once**, which gives your badge a third event. It ends with `basic.clear_screen()`, which turns every LED off so the badge goes blank.
+
+      Add the highlighted lines at the bottom, with a fun fact in the quotes, like a favorite food or team. To test it, click the **A+B** button that appears under the simulator's micro:bit.
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")
@@ -168,10 +168,12 @@ build:
 
   - part: "Part 2: Buttons"
     title: Say hello when it starts
-    say: Code that is **not** inside an event runs one time, as soon as the micro:bit turns on. That's the place for a hello.
-    do:
-      - Add the highlighted line at the very **bottom**, all the way to the left (not pushed in).
-      - Restart the simulator. Then try all three buttons.
+    say: |
+      Code that is **not inside an event** runs just once, as soon as the micro:bit turns on. That makes it the right place for a hello.
+
+      A line is outside every event when it starts at the left edge, not pushed in.
+
+      Add the highlighted line at the very bottom, all the way to the left. Click the restart button under the simulator, then try all three buttons.
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")
@@ -195,12 +197,12 @@ build:
 
   - part: "Part 3: Wear it"
     title: Send it to the micro:bit
-    say: The simulator is just practice. To put your code on the real micro:bit, you **download** it.
-    do:
-      - Plug the micro:bit into the Chromebook with the USB cable.
-      - Click the **three dots** next to the Download button and choose **Connect device**. Follow the steps and pick your micro:bit.
-      - Click **Download**. The yellow light on the back blinks while your code copies over.
-      - When it stops, your code runs on the real micro:bit. Press the buttons!
+    say: |
+      The simulator is only practice. To put your badge on the real micro:bit, you **download** it, which copies your program through the USB cable.
+
+      The **Download** button is under the simulator. The first time, click the **three dots** next to it, choose **Connect device**, and pick your micro:bit.
+
+      Plug in the micro:bit, connect it, and click **Download**. When the yellow light on the back stops blinking, press its buttons!
     tip: "**No micro:bit today?** Your simulator counts. Tick the box once it works in the simulator, and download it next time."
     stuck:
       - "**Nothing shows?** Press the reset button on the back of the micro:bit."
@@ -212,7 +214,10 @@ build:
 
   - part: "Part 3: Wear it"
     title: "Checkpoint: the whole badge"
-    say: Your program should match this, with your own name, icon and fact. Compare it line by line.
+    say: |
+      Your badge is finished, so check it carefully. A tiny difference, like a missing colon or a line that isn't pushed in, can stop a button from working.
+
+      Compare your program with this one, line by line. Yours will have your own name, icon and fact. Then hand the badge to your partner and let them try every button.
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")

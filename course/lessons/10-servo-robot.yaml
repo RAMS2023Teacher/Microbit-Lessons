@@ -33,24 +33,29 @@ build:
   - part: "Part 1: Meet the robot"
     title: How a continuous servo works
     say: |
-      A normal servo turns to an **angle** and stops. Yours are **continuous** servos: they spin all the way
-      around, like wheels. The number you send sets **speed and direction**, not an angle.
+      A **servo** is a small motor that the micro:bit controls with a number. Your robot has two, one for each wheel.
+
+      A normal servo turns to an **angle** and stops. Yours are **continuous** servos, which spin all the way around like wheels. The number sets **speed and direction**.
+
+      Find the two servos, the wheels and the breadboard on the front of your robot. Then find the three wires coming out of each servo.
     picture:
       type: dial
       marks:
         - {angle: 0, label: "0 = full speed ↻"}
         - {angle: 90, label: "90 = stop", pointer: true}
         - {angle: 180, label: "180 = full speed ↺"}
-    do:
-      - Look at your robot. Find the two servos, the wheels, and the breadboard on the front.
-      - Find the three wires coming out of each servo.
     test:
       - I found both servos and their three wires
     ask: If 90 means stop, what do you think 120 means? What about 60?
 
   - part: "Part 1: Meet the robot"
     title: Wire the servos
-    say: Each servo has three wires. Two bring **power** from the battery pack. One carries the **signal** from the micro:bit. Servos need more power than the micro:bit can give, so they use the batteries.
+    say: |
+      Each servo has three wires. Two bring **power**, and one carries the **signal** from the micro:bit that says how to spin.
+
+      Servos need more power than the micro:bit can give, so they use the **battery pack**. It holds the batteries and has its own on/off switch.
+
+      Switch the battery pack off and unplug the USB. Wire it as the list and picture below show, then write your servo pins in the boxes.
     picture:
       type: part
       part: servo
@@ -90,11 +95,12 @@ build:
 
   - part: "Part 1: Meet the robot"
     title: Spin one wheel
-    say: "`pins.servo_write_pin` sends a number to a servo. Let's see what each number does. **Hold the robot up** so the wheels spin in the air."
-    do:
-      - Open MakeCode, make a **New Project** named **Robot**, switch to **Python**, and delete the starter code.
-      - Type this code. Download it to the micro:bit, then switch the battery pack on.
-      - Press **A** and **B**. Watch the left wheel.
+    say: |
+      `pins.servo_write_pin` sends a number to a servo. It needs the servo's pin and the number. This test tries 180, 0 and 90.
+
+      The simulator can't drive a robot, so test on the real one. **Hold the robot up** so the wheels spin in the air.
+
+      Make a **New Project** named **Robot** in Python and type this. Download it, switch the batteries on, and press A and B while watching the left wheel.
     code: |
       while True:
           if input.button_is_pressed(Button.A):
@@ -115,12 +121,11 @@ build:
   - part: "Part 1: Meet the robot"
     title: Find your stop numbers
     say: |
-      Real servos aren't perfect. Yours might creep a little at 90 and stop at 88 or 93 instead. Let's find
-      each servo's **exact stop number** and keep it in a **variable**.
-    do:
-      - Replace your code with this. Download it, hold the robot up, and watch both wheels.
-      - If a wheel still creeps, change its stop number by 1 and download again. Repeat until both are still.
-      - Write your two stop numbers below.
+      Real servos aren't perfect. Yours might creep at 90 and really stop at 88 or 93. Each servo has its own **stop number**.
+
+      We keep each one in a **variable**, a name that holds a number, so you only change it in one place.
+
+      Replace your code with this and download it. If a wheel creeps, change its number by 1 and try again until both are still. Write both numbers below.
     code: |
       left_stop = 90
       right_stop = 90
@@ -139,11 +144,11 @@ build:
   - part: "Part 2: Make your own moves"
     title: Your first function, forward()
     say: |
-      The servos face **opposite ways**, one on each side. So to roll forward, the left wheel spins one way and the
-      right wheel spins the other way. A **function** wraps those two lines up and gives them a name.
-    do:
-      - Add the highlighted lines. Put your own stop numbers in lines 1 and 2.
-      - Download it, hold the robot up, and press A.
+      The two servos face **opposite ways**, one on each side. So to roll forward, the two wheels must spin opposite ways too.
+
+      A **function** wraps those two servo lines up under one name. `def forward():` teaches the micro:bit this command, and `forward()` runs it.
+
+      Add the highlighted lines, with your own stop numbers in lines 1 and 2. Download it and press A, first holding the robot up, then on the floor.
     code: |
       left_stop = 90
       right_stop = 90
@@ -174,7 +179,12 @@ build:
 
   - part: "Part 2: Make your own moves"
     title: Backward and turns
-    say: To go **backward**, flip both wheels. To **turn in place**, spin both wheels the same way, so one side goes forward and the other goes back.
+    say: |
+      To go **backward**, spin both wheels the other way. To **turn in place**, spin both servos the same way, so one side rolls forward and the other rolls back.
+
+      Each new function is just two servo lines with different plus and minus signs, as the picture shows.
+
+      Add the three new functions under `stop()`. Change the loop so A goes backward and B turns right, then download and test on the floor.
     picture:
       type: compare
       items:
@@ -182,9 +192,6 @@ build:
         - {icon: "⬇️", title: backward, text: "left –, right +"}
         - {icon: "↪️", title: turn_right, text: "left +, right +"}
         - {icon: "↩️", title: turn_left, text: "left –, right –"}
-    do:
-      - Add the three new functions under `stop()`.
-      - Change the loop so A goes backward and B turns right. Download and test on the floor.
     code: |
       def backward():
           pins.servo_write_pin(AnalogPin.P1, left_stop - speed)
@@ -218,11 +225,12 @@ build:
 
   - part: "Part 2: Make your own moves"
     title: Time a 90° turn
-    say: Your robot can't measure angles. It turns for some **time**. You need to find how many milliseconds make a quarter turn on your floor.
-    do:
-      - Add a `turn_time` variable next to your other variables at the top.
-      - Change the B part of the loop to use it, as shown.
-      - Download and press B. Too far? Make the number smaller. Not far enough? Make it bigger. Try until it's a clean right angle.
+    say: |
+      Your robot can't measure angles. It can only turn for an amount of **time**, so a quarter turn means finding the right number of milliseconds.
+
+      A `turn_time` variable at the top keeps that number in one place, where it's easy to tune.
+
+      Add `turn_time` and change the B part of the loop as shown. Download and press B. If it turns too far, make the number smaller; too little, make it bigger.
     code: |
       left_stop = 90
       right_stop = 90
@@ -254,8 +262,11 @@ build:
   - part: "Part 3: Drive a square"
     title: Plan the square
     say: |
-      Big problems are easier when you **break them into steps**. A square is just four sides.
-      Each side is: drive forward, stop, turn right, stop.
+      Big problems are easier when you **break them into steps**. Programmers call this **decomposition**. A square is just four sides that are all the same.
+
+      Each side is four moves: drive forward, stop, turn right, stop. Do those moves four times, and you're back where you started.
+
+      With your partner, walk a square on the floor and say each move out loud. Then write the moves for **one side** below, in order.
     picture:
       type: flow
       steps:
@@ -266,9 +277,6 @@ build:
       loop: true
       loop_label: 4 times
       caption: One side of the square, repeated 4 times.
-    do:
-      - With your partner, walk the square on the floor. Say each move out loud.
-      - Write the moves for **one side** below, in order.
     test:
       - We wrote the moves for one side of the square
     fields: ["Move 1", "Move 2", "Move 3", "Move 4"]
@@ -276,11 +284,12 @@ build:
 
   - part: "Part 3: Drive a square"
     title: Code the square
-    say: Now write a function called `square()` that uses your move functions. A **for loop** repeats one side 4 times.
-    do:
-      - Add the `square()` function under your other functions.
-      - Change the loop so button A drives the square.
-      - Set the robot on its tape mark, press A, and watch.
+    say: |
+      Now `square()` turns your plan into code. A function can call other functions, so `square()` is built from `forward()`, `stop()` and `turn_right()`.
+
+      A **for loop** repeats one side 4 times, like the loops in your music lesson. The short pauses let the robot settle, so each turn stays even.
+
+      Add `square()` under your other functions and change the loop so A drives the square. Set the robot on its tape mark and press A.
     code: |
       def square():
           for i in range(4):
@@ -307,7 +316,12 @@ build:
 
   - part: "Part 3: Drive a square"
     title: "Checkpoint: the whole program"
-    say: Your program should match this, with your own stop numbers and turn time. Compare it line by line.
+    say: |
+      Your robot program is finished. Check it against this one, which shows every function in one place. Your stop numbers and turn time will be your own.
+
+      **Share**, at the top of MakeCode, makes a link to your project. Your teacher opens that link to see your code.
+
+      Compare your program line by line, then drive the square once more. Click **Share**, then **Share Project**, and copy the link for **Ship it**.
     code: |
       left_stop = 90
       right_stop = 90

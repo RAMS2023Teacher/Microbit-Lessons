@@ -31,13 +31,11 @@ build:
   - part: Set up
     title: Pick your group number
     say: |
-      Every pair in the room picks a **different group number** from 1 to 255. Your micro:bits only
-      listen to messages on their own group, so a different number keeps your messages out of the
-      rest of the class's way.
-    do:
-      - Click the green **Open MakeCode** button. Make a **New Project** named **Radio Messenger**.
-      - Switch from **Blocks** to **Python** and delete the starter code.
-      - With your partner, pick a group number. Ask the pairs next to you so you don't pick the same one.
+      The micro:bit has a built-in **radio** for sending messages to other micro:bits without wires. Each message goes out on a **group**, a number from 1 to 255, like a walkie-talkie channel.
+
+      Your micro:bits only hear their own group, so every pair picks a different number.
+
+      Open MakeCode and start an empty **New Project** named **Radio Messenger** in Python. With your partner, pick a group number no pair near you is using.
     test:
       - MakeCode is open in Python, with an empty editor
       - We picked a group number nobody near us is using
@@ -46,11 +44,11 @@ build:
   - part: "Part 1: Events"
     title: Code that waits for something to happen
     say: |
-      So far your code ran top to bottom. An **event** is different. You write a function, then tell the
-      micro:bit: **run this function when button A is pressed.** The function waits until the event happens.
-    do:
-      - Type this code exactly.
-      - Run it and press **A** in the simulator a few times.
+      Lately your code ran top to bottom, inside loops. An **event** works differently, as in your Name Badge. You write a function, then tell the micro:bit: run it **when** button A is pressed.
+
+      The last line makes that connection. There are no `()` after the function's name, because you hand the function over instead of running it now.
+
+      Type this code exactly. Run it and press **A** in the simulator a few times.
     code: |
       def on_button_pressed_a():
           basic.show_icon(IconNames.HAPPY)
@@ -66,11 +64,12 @@ build:
 
   - part: "Part 2: Send and receive"
     title: Send a message
-    say: "`radio.set_group` tunes your micro:bit to your group. `radio.send_string` sends **text** (a string) to every micro:bit on that group."
-    do:
-      - Add the highlighted lines. Put **your** group number where it says 7.
-      - Change the event so it **sends** "Hi" instead of showing a face.
-      - Run it. A **second micro:bit** appears in the simulator. That's your partner's micro:bit!
+    say: |
+      `radio.set_group` tunes your micro:bit to your group. `radio.send_string` sends **text**, called a **string**, to every micro:bit on that group.
+
+      Once your code uses the radio, the simulator shows a **second micro:bit**. That's your partner's micro:bit!
+
+      Add the highlighted lines, with **your** group number in place of 7. Change the event so it sends "Hi" instead of showing a face, then run it.
     code: |
       radio.set_group(7)
 
@@ -87,10 +86,12 @@ build:
 
   - part: "Part 2: Send and receive"
     title: Receive a message
-    say: Receiving is another **event**. When a string arrives over the radio, the micro:bit runs your function and hands it the message.
-    do:
-      - Add the highlighted lines at the bottom.
-      - Run it. Press **A** on the first simulator micro:bit and watch the **second** one.
+    say: |
+      Receiving is another **event**. When a string arrives over the radio, the micro:bit runs your function and hands it the message in `receivedString`.
+
+      The same program runs on **both** micro:bits, so each one can send and each one can receive.
+
+      Add the highlighted lines at the bottom and run it. Press **A** on the first micro:bit and watch the **second** one. Then try it the other way.
     code: |
       radio.set_group(7)
 
@@ -110,11 +111,10 @@ build:
 
   - part: "Part 2: Send and receive"
     title: Try it on real micro:bits
-    say: The simulator is a model. Real radios have distance, walls and other people's signals.
-    do:
-      - Click **Download** and put the program on **your** micro:bit.
-      - Your partner downloads the **same** program to their micro:bit.
-      - Press A on one. Then walk apart and keep testing.
+    say: |
+      The simulator is a model, and models leave things out. Real radios have to deal with distance, walls and other people's signals.
+
+      Click **Download** to put the program on **your** micro:bit, and have your partner put the **same** program on theirs. Press A on one, then walk apart and keep testing.
     stuck:
       - "**Nothing shows?** Check that both micro:bits have the newest download and the same group number."
       - "**Plugged in?** Both micro:bits need power: USB or a battery pack."
@@ -126,10 +126,10 @@ build:
 
   - part: "Part 3: Messenger"
     title: Two buttons, two messages
-    do:
-      - Add the highlighted lines so button B sends a different message.
-      - Pick your own words for both messages. Keep them short. Long strings take a while to scroll.
-      - Run it and test both buttons.
+    say: |
+      Each button gets its own **event**, so button B needs a function of its own. Each event function needs a different name, like `on_button_pressed_b`. Two functions with the same name would clash.
+
+      Add the highlighted lines so B sends a different message. Pick your own short words for both buttons, since long strings take a while to scroll. Then run it and test both.
     code: |
       radio.set_group(7)
 
@@ -154,12 +154,11 @@ build:
   - part: "Part 3: Messenger"
     title: Send a number, show an icon
     say: |
-      Text is slow to scroll. A faster idea: send a **number** as a code. Both micro:bits agree that
-      **1 means heart** and **2 means smile**. This is called a **protocol**: rules both sides agree on.
-    do:
-      - Change the button events to send **numbers** with `radio.send_number`.
-      - Add a new receive event for numbers at the bottom.
-      - Run it and test both buttons.
+      Text is slow to scroll. A faster idea is to send a **number** as a code. Both micro:bits agree that **1 means heart** and **2 means smile**.
+
+      Rules that both sides agree on are called a **protocol**. The receiver uses `if` and `elif` to decode each number into an icon.
+
+      Change the button events to send numbers with `radio.send_number`, and add the new receive event at the bottom. Run it and test both buttons.
     code: |
       radio.set_group(7)
 
@@ -187,13 +186,11 @@ build:
   - part: "Part 3: Messenger"
     title: Who else can read it?
     say: |
-      Radio is a **broadcast**. Your message goes to **every** micro:bit on your group, not just your
-      partner's. Anyone who sets the same group number can read it, or send fake messages to you.
-      Real apps scramble (encrypt) messages so only the right person can read them.
-    do:
-      - Ask a nearby pair for their group number. Change yours to match for a moment.
-      - Send a message. Did they see it? Did you see theirs?
-      - Change your group number back.
+      Radio is a **broadcast**: your message goes to **every** micro:bit on your group, not just your partner's. Anyone on the same group can read it, or send you fake messages.
+
+      Real apps **encrypt** messages, scrambling them so only the right person can read them. Ours don't.
+
+      Ask a nearby pair for their group number and switch yours to match for a moment. Send a message, see who reads it, then switch back.
     test:
       - We saw that another pair could read our messages
       - Our group number is back to our own
@@ -202,11 +199,11 @@ build:
   - part: "Part 4: Remote control"
     title: A remote control
     say: |
-      A robot's remote sends short **commands**. Use one letter for each: **F** forward, **L** left,
-      **R** right, **S** stop. For now, the receiver shows an arrow. In an extension, it drives your robot.
-    do:
-      - Replace your button events and number event with this code. Keep `radio.set_group` at the top.
-      - Run it. Press A, B, A+B, and shake the first micro:bit.
+      A robot's remote sends short **commands**, one letter each: **F** forward, **L** left, **R** right and **S** stop. For now the receiver shows an arrow. In an extension, it drives your robot.
+
+      Four events send the letters, and one receive event decodes them. Capitals matter: "f" is not "F".
+
+      Replace your events with this, keeping `radio.set_group` at the top. Run it, press A, B and A+B, then shake the first micro:bit.
     code: |
       radio.set_group(7)
 
@@ -247,7 +244,10 @@ build:
 
   - part: "Part 4: Remote control"
     title: "Checkpoint: the whole remote"
-    say: Compare your program with Step 9 line by line. Then put it on both real micro:bits and test it.
+    say: |
+      Your remote is done when it works on real micro:bits, not just in the simulator. Small slips, like different group numbers or one equals sign instead of two, can stop every command.
+
+      Compare your program with Step 9 line by line. Then download it to both real micro:bits and test all four commands.
     stuck:
       - "**Group number** must be the same on both micro:bits."
       - "**Two equals signs** in `== \"F\"`, and the letter in quotes."
