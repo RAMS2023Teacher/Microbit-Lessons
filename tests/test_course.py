@@ -75,3 +75,17 @@ def test_led_calls_use_the_led_drawer():
     assert L.check_calls("s", "basic.plot_bar_graph(input.light_level(), 255)")
     assert L.check_calls("s", "basic.unplot(2, 2)")
     assert not L.check_calls("s", "led.plot_bar_graph(input.light_level(), 255)\nled.plot(2, 2)\nbasic.show_number(3)")
+
+
+def test_step_instructions_explain_themselves():
+    """docs/LESSONS.md "Writing step instructions": whole sentences, 2-3 paragraphs, the action last, ≤75 words, ≤26 per sentence."""
+    good = ("A **sprite** is a game character: one LED that the game can move and check. Our game needs two of them.\n\n"
+            "Type these two lines, then run it and watch where the drop starts.")
+    assert L.check_say("s", good) == []
+    assert L.check_say("s", "x is horizontal. y counts down.")                       # one fragment paragraph, no action
+    assert L.check_say("s", "")                                                       # nothing to read
+    assert any("list" in e for e in L.check_say("s", "The idea.\n\n- Type it\n- Run it"))
+    long = " ".join(["word"] * 30) + ".\n\nRun it."
+    assert any("sentence is 30 words" in e for e in L.check_say("s", long))
+    assert any("76 words" in e for e in L.check_say("s", ("Word " * 37 + "end.\n\n") + ("Word " * 37 + "end.")))
+    assert L.check_say("s", "Press `basic.pause` once. It waits.\n\nRun it.") == []   # a dot inside code isn't a sentence end

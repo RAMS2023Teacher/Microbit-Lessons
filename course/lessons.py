@@ -19,7 +19,7 @@ from . import rules
 
 HERE = Path(__file__).resolve().parent
 LEVELS = ("Easier", "Medium", "Challenge")
-STEP_KEYS = {"part", "title", "say", "do", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt"}
+STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt"}
 # MakeCode Blocks, written as text (6th grade). One block per line, 2 spaces of indent per level; a line ending in ":"
 # holds the indented lines under it (on start:, forever:, repeat 4 times:, if ... then:, else:).
 # [x] is a value you type or pick, (x) is a block snapped into a slot. {cat} at the start sets the color when
@@ -40,6 +40,42 @@ def check_calls(where: str, code: str) -> list[str]:
         for m in re.finditer(pat, code or "", flags=re.M):
             name = m.group(0).strip()
             errs.append(f"{where}: `{name}` isn't MakeCode Python; use " + (f"`led.{m.group(1)}`" if fix == "led." else fix))
+    return errs
+
+
+# How a step's instruction (`say`) is written: docs/LESSONS.md, "Writing step instructions". Students typed code they
+# couldn't explain when steps were one-line fragments, so every step explains itself in whole sentences:
+# the idea first (what it is and why we need it), and the one thing to do now in the last paragraph.
+SAY_MAX_WORDS, SENTENCE_MAX_WORDS = 75, 26
+
+
+def paragraphs(text) -> list[str]:
+    return [p.strip() for p in re.split(r"\n\s*\n", str(text or "").strip()) if p.strip()]
+
+
+def sentences(par: str) -> list[str]:
+    hidden = re.sub(r"`[^`]*`", lambda m: m.group(0).replace(".", "\x00").replace("!", "\x01").replace("?", "\x02"), par)
+    out = [s.strip() for s in re.split(r"(?<=[.!?])[\"”)*]*\s+", hidden) if s.strip()]
+    return [s.replace("\x00", ".").replace("\x01", "!").replace("\x02", "?") for s in out]
+
+
+def check_say(where: str, say) -> list[str]:
+    if not str(say or "").strip():
+        return [f"{where}: write the step's instruction in 'say': what the idea is and why we need it, then the one thing to do now"]
+    errs, pars = [], paragraphs(say)
+    if not 2 <= len(pars) <= 3:
+        errs.append(f"{where}: 'say' has {len(pars)} paragraph(s); use 2-3 short paragraphs (the idea first, then the one thing to do now), with a blank line between them")
+    n = words(say)
+    if n > SAY_MAX_WORDS:
+        errs.append(f"{where}: 'say' is {n} words; keep it to {SAY_MAX_WORDS} (one idea per step: split it)")
+    for p in pars:
+        if re.match(r"^\s*([-*+]|\d+[.)])\s", p, flags=re.M):
+            errs.append(f"{where}: 'say' has a list; write whole sentences in short paragraphs instead")
+        if not re.search(r"[.!?:][\"”)*_]*$", p):
+            errs.append(f"{where}: this paragraph doesn't end like a sentence: {p[-50:]!r}")
+        for s in sentences(p):
+            if words(s) > SENTENCE_MAX_WORDS:
+                errs.append(f"{where}: a sentence is {words(s)} words (max {SENTENCE_MAX_WORDS}): {s[:60]!r}…")
     return errs
 
 
@@ -152,13 +188,10 @@ def validate(lesson: dict) -> list[str]:
             errs.append(f"{where}: unknown keys {sorted(extra)}")
         if not s.get("title"):
             errs.append(f"{where}: add a 'title'")
-        if not (s.get("do") or s.get("code") or s.get("say") or s.get("wiring")):
-            errs.append(f"{where}: needs something to do (say, do, code or wiring)")
+        errs += check_say(where, s.get("say"))
         tests = s.get("test") or []
         if not 1 <= len(tests) <= 4:
             errs.append(f"{where}: give 1-4 'test' checkboxes, so students know it worked")
-        if words(s.get("say")) > 80:
-            errs.append(f"{where}: 'say' is over 80 words; split the step")
         if s.get("ask") and words(s["ask"]) > 40:
             errs.append(f"{where}: 'ask' is over 40 words")
         if s.get("fields") and (not isinstance(s["fields"], list) or len(s["fields"]) > 4):

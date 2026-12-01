@@ -35,6 +35,13 @@ def md(text) -> str:
     return md_lib.markdown(str(text or "").strip(), extensions=["sane_lists", "tables"])
 
 
+def say_html(text) -> str:
+    """A step's instruction: the idea first, and the last paragraph is the one thing to do now (styled as the action)."""
+    html = md(text)
+    i = html.rfind("<p>")
+    return html[:i] + '<p class="do-now">' + html[i + 3:] if i > 0 else html
+
+
 def md_inline(text) -> str:
     html = md(text)
     return re.sub(r"^<p>(.*)</p>$", r"\1", html, flags=re.S)
@@ -67,7 +74,7 @@ def lesson_data(lesson: dict) -> dict:
         code = (s.get("code") or "").rstrip("\n")
         blocks = (s.get("blocks") or "").rstrip("\n")
         out["build"].append({
-            "part": s.get("part", ""), "title": plain(s["title"]), "say": md(s.get("say")), "do": [md_inline(x) for x in s.get("do") or []],
+            "part": s.get("part", ""), "title": plain(s["title"]), "say": say_html(s.get("say")),
             "code": code, "blocks": blocks, "new": L.line_set(s["new"], len((code or blocks).split("\n"))) if s.get("new") else [],
             "what": md(s.get("what")), "tip": md(s.get("tip")), "stuck": [md_inline(x) for x in s.get("stuck") or []],
             "test": [md_inline(x) for x in s.get("test") or []], "ask": plain(s.get("ask")), "fields": s.get("fields") or [], "fields_prompt": md_inline(s.get("fields_prompt", "")) if s.get("fields_prompt") and s.get("picture") else "",

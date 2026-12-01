@@ -284,7 +284,6 @@
         (St.wiring.length ? `<div class="panel-soft box-what"><h3>🔌 Wire it</h3><ol class="do-list">${St.wiring.map((w) => `<li>${w.text || w}</li>`).join('')}</ol>` +
           (St.breadboard ? `<figure class="wire-pic"><div class="kit-pick" id="kit-pick" hidden><span>My kit:</span><button type="button" data-kit="breakout">🟥 Breakout board</button><button type="button" data-kit="clips">🐊 Alligator clips</button><button type="button" data-kit="diagram">📐 Circuit diagram</button></div>` +
             `<div class="bb" id="wire-bb" translate="no"></div><p class="kit-note" id="kit-note"></p><figcaption>${St.breadboard.caption || ''}</figcaption></figure>` : '') + `</div>` : '') +
-        (St.do.length ? `<h3>Do this</h3><ol class="do-list">${St.do.map((x) => `<li>${x}</li>`).join('')}</ol>` : '') +
         codeBox(St.code, St.new, St.blocks) +
         (St.tip ? `<div class="panel-soft box-tip">${St.tip}</div>` : '') +
         (St.what ? `<div class="panel-soft box-what"><h3>💡 What it does</h3>${St.what}</div>` : '') +

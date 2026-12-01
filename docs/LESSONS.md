@@ -23,18 +23,21 @@ mission:
 build:                          # 3-16 steps, one per screen
   - part: "Part 1: Warm-ups"    # optional group label (shown above the title, and as a divider in the step dots)
     title: A loop that counts
-    say: The one idea for this step (≤ 80 words)
+    say: |                      # the instruction: 2-3 short paragraphs, the idea first, the thing to do last (see below)
+      A **while loop** repeats some lines **as long as** its condition is True. Before every trip
+      through the loop, it checks the condition again. When the condition turns False, the loop stops.
+
+      Type this code, watching the indentation. Answer the question below before you run it, then run it.
     wiring: [{text: "Clip **3V** to the VCC row"}]   # optional: wiring steps (marks the lesson as a circuit lesson)
     breadboard:                                      # optional: a wiring picture under the wiring steps (see "Wiring pictures")
       add: [...]
-    do: [Type this code exactly., Run it and check the boxes.]
     code: |
       count = 0
       while count < 5:
           basic.show_number(count)
           count += 1
     new: "2-4"                  # optional: lines to highlight as new (like the yellow lines in the slides)
-    what: What the code does
+    what: Extra detail about the code, line by line (never the step's main idea: put that in say)
     tip: A "watch out" note
     stuck: [Things to check when it doesn't work]
     test: [It shows 0, 1, 2, 3, 4]               # 1-4 checkboxes: the step counts when all are ticked
@@ -69,6 +72,26 @@ rubric:                         # optional: the teacher's review rubric (default
     label: It works
     levels: ["Doesn't run", "Runs, parts missing", "Does what the mission asks", "Works smoothly"]   # exactly 4, from 1 to 4
 ```
+
+## Writing step instructions (so they explain themselves)
+
+One-line fragments like "x is horizontal. y counts down." didn't say what a thing is or why the step is being done,
+and students typed code they couldn't explain. So every step's `say` is written this way:
+
+- **Whole sentences**, in **two or three short paragraphs** (a blank line between them).
+- **Idea first**, in plain words: what this thing is and why we need it.
+- **Action last**: the final paragraph is the one thing to do now. The page shows it in its own 👉 box.
+- **At most 75 words** per step, and **no sentence over 26 words**.
+- **One idea per step.** Don't pack a definition, the syntax and an exception into the same step.
+- **Name a new idea in the instruction itself.** Anything left only in *What it does* (or a tip) goes unread.
+- **The first time a tool or button appears** (the simulator, Download, Share, a drawer of blocks), say what it is and
+  what it is for before asking the student to use it.
+- **Don't go back to fragments** to save words. Split the step instead.
+
+Steps have no `do:` list any more: the action is the last paragraph of `say`. `python tools/build.py` refuses a step
+that breaks the paragraph, word and sentence limits. To rewrite many steps at once without disturbing the rest of a
+file, use `python tools/set_steps.py <lesson.yaml> <changes.yaml>` (its docstring shows the format).
+`course/lessons/06-dodge-the-drop.yaml` is the model.
 
 MakeCode Python, not MicroPython: `basic.show_string`, `basic.pause`, `input.button_is_pressed(Button.A)`,
 `pins.digital_write_pin(DigitalPin.P0, 1)`, `game.create_sprite`, `music.play_tone`.

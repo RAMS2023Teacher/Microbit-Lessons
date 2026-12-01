@@ -754,3 +754,7 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .rp-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .review-pop { animation: none; } }
 .rb-rows { margin: 6px 0; }
+/* a step's instruction: the idea, then the one thing to do now (the last paragraph, course/lessons.py check_say) */
+.box-new p { margin: 0 0 10px; }
+.box-new p.do-now { margin: 12px 0 0; padding: 10px 12px 10px 40px; position: relative; background: #fff; border: 2px solid #c4b5fd; border-radius: 12px; font-weight: 800; }
+.box-new p.do-now::before { content: '👉'; position: absolute; left: 11px; top: 9px; }
