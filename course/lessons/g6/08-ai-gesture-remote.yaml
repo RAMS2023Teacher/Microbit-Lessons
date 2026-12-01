@@ -42,7 +42,7 @@ build:
 
       The **ML drawer** is made from your own model. Its dropdowns hold your action names, so your code can react to each move.
 
-      In CreateAI, find the button that opens your model in MakeCode and click it. It opens in **Blocks**. Open the ML drawer and find a block with one of your action names.
+      In CreateAI, click **Edit in MakeCode**. It opens in **Blocks**. Open the ML drawer and find a block with one of your action names.
     tip: "**The ML drawer is made from YOUR model.** Your action names show up in the dropdowns."
     test:
       - MakeCode is open with my model

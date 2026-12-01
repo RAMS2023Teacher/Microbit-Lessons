@@ -99,7 +99,7 @@ build:
       type: compare
       items:
         - {icon: "📝", title: "Pseudo-code", text: "forever: read distance. if it's under 10 cm, beep and show X. otherwise show a check."}
-        - {icon: "🐍", title: "Python", text: "while True: d = sonar.ping(...) if d < 10: ..."}
+        - {icon: "🐍", title: "Python", text: "while True: cm = distance() if cm < 10: ..."}
     test:
       - My pseudo-code has a loop and at least one if
       - My partner understood my plan
