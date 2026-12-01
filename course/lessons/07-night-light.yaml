@@ -39,21 +39,21 @@ build:
       - MakeCode is open in Python, with an empty editor
 
   - part: "Part 1: Measure light"
-    title: The screen is a light sensor
+    title: The micro:bit's LEDs sense light
     say: |
-      A **sensor** turns something in the real world into a number. Surprise: the micro:bit's 25 LEDs can **sense light** too, so the screen is also a light sensor.
+      A **sensor** turns something in the real world into a number. The 25 red LEDs on the front of the micro:bit, its **LED display**, can also sense light.
 
-      `input.light_level()` gives a number from **0** (dark) to **255** (very bright).
+      `input.light_level()` gives a number from 0 (dark) to 255 (very bright). Room light often reads near 0, so a flashlight will be our daylight.
 
-      Type this code, then click **Download** to copy it onto your micro:bit. Read the number in normal room light, with your hand over the screen, and with a flashlight. Write all three below.
+      Download this code. Read the number in room light, then with a flashlight on the LED display, far away and close up.
     code: |
       while True:
           basic.show_number(input.light_level())
-    tip: "In the simulator, a **sun slider** appears next to the micro:bit. Drag it to change the light. The very first reading can be 0 while the sensor wakes up. The numbers on the screen are lit LEDs too, so readings can wobble a little: that's normal."
+    tip: "In the simulator, a **sun slider** appears next to the micro:bit. Drag it to change the light. The very first reading can be 0 while the sensor wakes up. The numbers it shows are lit LEDs too, so readings can wobble a little: that's normal."
     test:
-      - The number goes down when I cover the screen
-      - The number goes up with a flashlight
-    fields: ["Covered", "Room light", "Flashlight"]
+      - The number is low (maybe 0) in room light
+      - The number goes up when I shine a flashlight on the LED display
+    fields: ["Room light", "Flashlight far away", "Flashlight close up"]
     ask: Which reading was the most different from the others? Why do you think so?
 
   - part: "Part 1: Measure light"
@@ -63,12 +63,12 @@ build:
 
       `led.plot_bar_graph` draws it. You'll find it in the **Led** drawer, next to `led.plot`.
 
-      Change line 2 to match. Run it and move your hand closer to the screen, then farther away.
+      Change line 2 to match. Run it and move the flashlight closer to the LED display, then farther away.
     code: |
       while True:
           led.plot_bar_graph(input.light_level(), 255)
     new: "2"
-    what: "`led.plot_bar_graph` lights up more LEDs for bigger numbers. It lives in the **Led** drawer, with `led.plot`. `255` is the biggest number, which fills the whole screen."
+    what: "`led.plot_bar_graph` lights up more LEDs for bigger numbers. It lives in the **Led** drawer, with `led.plot`. `255` is the biggest number, which fills the whole LED display."
     test:
       - The bars go up and down as the light changes
     ask: Why is the second number 255 and not 100?
@@ -78,14 +78,14 @@ build:
     say: |
       A **threshold** is the cutoff number for a decision, like your tilt thresholds in Dodge the Drop. Below it is **dark**. Above it is **light**.
 
-      A good threshold sits between your **Covered** and **Room light** numbers. In the picture, covered is about 40 and room light is about 150, so **90** works.
+      A good threshold sits between your **Room light** and **Flashlight close up** numbers. In the picture, they're about 10 and 200, so **90** works.
 
-      Write your own threshold below. Replace your code with this, using your number instead of 90. Run it and cover the screen.
+      Write your own threshold below. Replace your code with this, using your number instead of 90. Run it, then shine the flashlight and take it away.
     picture:
       type: graph
-      points: [150, 148, 152, 40, 35, 38, 150]
+      points: [10, 12, 9, 200, 205, 198, 11]
       line: {y: 90, label: "threshold"}
-      x_label: "hand away → covered → away"
+      x_label: "room light → flashlight → room light"
       y_label: "light level"
       caption: Pick a number between the low readings and the high readings.
     code: |
@@ -96,8 +96,8 @@ build:
               basic.show_icon(IconNames.HAPPY)
           basic.pause(100)
     test:
-      - Covering the screen shows a sleeping face
-      - Room light shows a happy face
+      - With no flashlight, it shows a sleeping face
+      - With the flashlight on the LED display, it shows a happy face
     fields: ["My threshold"]
     ask: How did you pick your threshold? What happens if it's too close to the room light number?
 
@@ -159,7 +159,7 @@ build:
 
       It's your code from **Choose a threshold**, with two lines changed. The sleeping face becomes "LED on" (1) and the happy face becomes "LED off" (0).
 
-      Replace your code with this, using your threshold in place of 90. Download it, then cover the screen and uncover it.
+      Replace your code with this, using your threshold instead of 90. Download it, then shine the flashlight on the LED display and take it away.
     code: |
       while True:
           if input.light_level() < 90:
@@ -170,8 +170,8 @@ build:
     new: "3,5"
     what: "Lines 3 and 5 are the only changes from Choose a threshold. Every 100 ms (a tenth of a second) the loop reads the light again and decides again."
     test:
-      - Covering the screen turns the LED on
-      - Uncovering it turns the LED off
+      - With no flashlight, my LED is on
+      - With the flashlight on the LED display, my LED turns off
     ask: Why does the code check the light over and over in a loop, instead of just once?
 
   - part: "Part 3: Build the night light"
@@ -201,9 +201,9 @@ build:
   - part: "Part 3: Build the night light"
     title: Test it in the real world
     say: |
-      Real engineers test their device where it will be used. A threshold that works on your desk might fail in a darker or brighter place.
+      Real engineers test their device where it will be used. Our LED display only notices bright light, so normal room light may count as dark.
 
-      Test your night light under a desk, in normal room light, and next to a window or flashlight. Write what the LED did in each place. If it's wrong anywhere, change your threshold and test again.
+      Test your night light under a desk, in normal room light, and next to a window or flashlight. Write what the LED did in each place. If it surprises you, change your threshold and test again.
     test:
       - I tested in three places
       - My night light does the right thing in all three
@@ -245,10 +245,10 @@ quiz:
     choices: ["Turns on", "Turns off", "Blinks", "Nothing changes"]
     answer: 1
     why: 120 < 90 is False, so the else line runs and turns P0 off.
-  - question: Your covered reading is 10 and your room reading is 150. Which threshold is best?
+  - question: Your room light reading is 10 and your flashlight reading is 150. Which threshold is best?
     choices: ["5", "80", "149", "250"]
     answer: 1
-    why: 80 sits between the two readings, so small changes won't fool it. 149 is too close to room light.
+    why: 80 sits between the two readings, so small changes won't fool it. 149 is so close to the flashlight reading that a slightly weaker light would count as dark.
   - question: Why put the threshold in a variable at the top?
     choices: ["It makes the LED brighter", "So there's one clear place to change it", "Python needs it", "It makes the code run faster"]
     answer: 1
@@ -258,7 +258,7 @@ ship:
   extensions:
     - title: Show the moon
       level: Easier
-      goal: Show a picture on the screen when the night light is on.
+      goal: Show a picture on the LED display when the night light is on.
       where: Inside the if and the else.
       code: |
         if light < threshold:
@@ -268,7 +268,7 @@ ship:
             pins.digital_write_pin(DigitalPin.P0, 0)
             basic.clear_screen()
       new: "3,6"
-      hints: ["Lit-up screen LEDs can change the light reading a little. Test that your threshold still works.", "Try other icons, or draw a moon with basic.show_leds."]
+      hints: ["Lit LEDs on the display can change the light reading a little. Test that your threshold still works.", "Try other icons, or draw a moon with basic.show_leds."]
     - title: Good morning alarm
       level: Easier
       goal: Play a tune when it gets light again.
@@ -324,12 +324,15 @@ ship:
 
 teacher_notes: |
   * **Timing:** two class periods. Parts 1-2 on day 1, Part 3 and an extension on day 2.
-  * **The light sensor is the LED screen.** Readings vary between boards and rooms, which is why students measure their
-    own values and choose their own threshold. Accept any threshold that sits between their dark and room readings.
+  * **The light sensor is the micro:bit's LED display** (the 25 red LEDs), not the Chromebook screen: say "LED display", never
+    "the screen". It is a weak sensor, so normal classroom light often reads 0 or close to it, and covering it changes
+    nothing. That's why the lesson uses a **flashlight as daylight**: flashlight on means light (LED off), flashlight away
+    means dark (LED on). A phone flashlight held close reads around 150-255. Accept any threshold between a pair's room
+    light and flashlight readings; in most rooms the night light is on in normal room light, which is correct.
   * The first `input.light_level()` reading after power-on can be 0.
   * **Simulator:** a sun slider appears when the code uses `light_level`.
   * **Wiring:** the same LED circuit as Blink an LED (P0 → 220 Ω → LED long leg; short leg → GND).
-  * Showing icons on the screen while reading light can shift the readings a little (the extension mentions this).
+  * Showing icons on the LED display while reading light can shift the readings a little (the extension mentions this).
   * The **Smooth dimmer** extension uses `analog_write_pin` (PWM, 0-1023).
 
 standards:
