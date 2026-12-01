@@ -25,19 +25,21 @@ mission:
 build:
   - part: Set up
     title: A new project
-    do:
-      - Open MakeCode. Click **New Project**. Name it **Animate It**.
-      - Stay in **Blocks**.
+    say: |
+      Today you'll make pictures move, like a flip book. Each program gets its own **project** in **MakeCode**, so your name badge stays safe in its own project.
+
+      Open MakeCode and click **New Project**. Name it **Animate It**, and stay in **Blocks**.
     test:
       - I have a new project called Animate It
 
   - part: "Part 1: The forever loop"
     title: Meet forever
-    say: "**forever** runs the blocks inside it, then goes back to the top and runs them again. It never stops."
-    do:
-      - Drag **show icon** into **forever**. Pick the big heart.
-      - Drag another **show icon** under it. Pick the small heart.
-      - Watch the simulator.
+    say: |
+      A **loop** is a block that repeats other blocks. **forever** is a loop that runs its blocks, then goes back to the top and runs them again. It never stops.
+
+      That makes it perfect for animation, because the pictures keep changing on their own.
+
+      From the **Basic** drawer, drag a **show icon** into **forever** and pick the big heart. Add a second **show icon** under it with the small heart. Watch the simulator.
     blocks: |
       forever:
         show icon [heart]
@@ -57,11 +59,12 @@ build:
 
   - part: "Part 1: The forever loop"
     title: Control the speed with pause
-    say: "**pause** waits before the next block. The number is in **ms** (milliseconds). 1000 ms is 1 second."
-    do:
-      - From **Basic**, drag **pause** under each **show icon**.
-      - Set both to **500**.
-      - Watch the heart beat.
+    say: |
+      **pause** is a Basic block that waits before the next block runs. By changing how long it waits, you control how fast your animation goes.
+
+      Its number is in **ms**, short for milliseconds. 1000 ms is 1 second, so 500 ms is half a second.
+
+      From **Basic**, drag a **pause** under each **show icon**. Set both to **500**, then watch the heart beat.
     blocks: |
       forever:
         show icon [heart]
@@ -76,11 +79,10 @@ build:
 
   - part: "Part 2: Draw your own frames"
     title: Draw with show leds
-    say: "**show leds** lets you draw any picture. Click a square to turn that LED on or off."
-    do:
-      - Delete your forever blocks. Drag in a new **forever**.
-      - Drag **show leds** into it. Draw a dot in the top-left corner.
-      - Add **pause (ms) [200]** under it.
+    say: |
+      **show icon** only has ready-made pictures. **show leds** is a Basic block with a grid of 25 squares, one for each light, so you can draw any picture. Click a square to turn that light on or off.
+
+      Delete your forever blocks and drag in a new **forever**. Put a **show leds** inside, draw one dot on the left edge like the picture, and add **pause (ms) [200]** under it.
     blocks: |
       forever:
         show leds [dot on the left]
@@ -95,11 +97,10 @@ build:
 
   - part: "Part 2: Draw your own frames"
     title: Make the dot move
-    say: Each **show leds** is one **frame**. Move the dot a little in each frame.
-    do:
-      - Add 4 more **show leds** and **pause** blocks.
-      - In each frame, move the dot one step to the right.
-      - Watch it slide across the screen.
+    say: |
+      Each **show leds** is one **frame**: one picture in your animation. A flip book works the same way. When each frame changes a little, your eyes see movement.
+
+      Add 4 more **show leds** blocks, each with a **pause** under it. In each new frame, move the dot one column to the right. Then watch it slide across.
     blocks: |
       forever:
         show leds [dot in column 1]
@@ -124,10 +125,10 @@ build:
 
   - part: "Part 2: Draw your own frames"
     title: Make it bounce
-    say: To bounce, the dot has to come **back**. Add frames that go right to left.
-    do:
-      - Add 3 more frames after the last one. Put the dot in column 4, then 3, then 2.
-      - Run it. Now the dot goes back and forth!
+    say: |
+      Right now the dot slides right, then jumps back to the start. To **bounce**, the dot has to travel back by itself, so it needs frames that go from right to left.
+
+      After your last frame, add 3 more frames with the dot in column 4, then 3, then 2. Run it and watch the dot go back and forth.
     test:
       - My dot bounces back and forth without jumping
     fields: ["How many frames?"]
@@ -135,7 +136,12 @@ build:
 
   - part: "Part 3: Your animation"
     title: Plan your own animation
-    say: Now it's your turn. Pick an idea and plan your frames first.
+    say: |
+      Animators **plan** their frames before they build them. A sketch shows how the picture changes from one frame to the next, so building goes faster.
+
+      Pick one of these ideas, or your own. Small changes between frames look the smoothest.
+
+      With your partner, choose an idea and sketch at least 4 frames on paper or a whiteboard.
     picture:
       type: compare
       items:
@@ -143,19 +149,18 @@ build:
         - {icon: "👀", title: "Blinking eyes", text: "Eyes open, closed, open"}
         - {icon: "🚀", title: "Rocket", text: "A rocket flies up and away"}
         - {icon: "✨", title: "Your idea", text: "Anything you can draw"}
-    do:
-      - With your partner, pick an idea.
-      - Sketch at least 4 frames on paper or a whiteboard.
     test:
       - We picked an idea and sketched at least 4 frames
     fields: ["Our animation", "Number of frames"]
 
   - part: "Part 3: Your animation"
     title: Build your animation
-    do:
-      - Make a new **forever** loop with your frames.
-      - Put a **pause** after each frame. Try different speeds.
-      - Download it to the real micro:bit.
+    say: |
+      Now turn your sketch into blocks. Each frame becomes a **show leds** inside a **forever**, with a **pause** after it. The pause numbers set the speed, so try a few.
+
+      **Download** sends your program through the USB cable onto your micro:bit, just like your name badge.
+
+      Build your frames in a new **forever** loop and test a few speeds. Then download it to the real micro:bit.
     blocks: |
       forever:
         show leds [frame 1]

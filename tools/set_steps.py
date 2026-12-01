@@ -33,7 +33,7 @@ def block_say(text: str) -> list[str]:
 
 
 def dump_key(key: str, value) -> list[str]:
-    raw = yaml.safe_dump({key: value}, allow_unicode=True, sort_keys=False, width=1000, default_flow_style=None).rstrip("\n")
+    raw = yaml.safe_dump({key: value}, allow_unicode=True, sort_keys=False, width=1000, default_flow_style=False).rstrip("\n")
     return ["    " + line if line else "" for line in raw.split("\n")]
 
 
@@ -92,7 +92,9 @@ def apply(path: Path, changes: list[dict]) -> None:
             keep.extend(dump_key(k, v))
         keep[0] = "  - " + keep[0][4:]
         lines[a:b] = keep
-    path.write_text("\n".join(lines), encoding="utf-8")
+    text = "\n".join(lines)
+    yaml.safe_load(text)                                                 # check it before writing: never save a broken file
+    path.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

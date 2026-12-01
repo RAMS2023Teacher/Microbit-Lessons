@@ -31,19 +31,21 @@ mission:
 build:
   - part: Set up
     title: Open MakeCode in Python
-    do:
-      - Click the green **Open MakeCode** button. Click **New Project** and name it **Night Light**.
-      - Switch from **Blocks** to **Python** at the top.
-      - Delete any code that's already there.
+    say: |
+      In this lesson you'll build a light that turns itself on when it gets dark. You'll code it in **MakeCode**, the website where you write programs for the micro:bit.
+
+      Click the green **Open MakeCode** button and start a **New Project** named **Night Light**. Switch from **Blocks** to **Python** at the top, then delete any starter code.
     test:
       - MakeCode is open in Python, with an empty editor
 
   - part: "Part 1: Measure light"
     title: The screen is a light sensor
-    say: "Surprise: the micro:bit's 25 LEDs can **sense light** too. `input.light_level()` gives a number from **0** (dark) to **255** (very bright)."
-    do:
-      - Type this code and download it to the real micro:bit.
-      - Cover the screen with your hand. Then shine a flashlight on it. Write the numbers below.
+    say: |
+      A **sensor** turns something in the real world into a number. Surprise: the micro:bit's 25 LEDs can **sense light** too, so the screen is also a light sensor.
+
+      `input.light_level()` gives a number from **0** (dark) to **255** (very bright).
+
+      Type this code and **Download** it to the real micro:bit. Cover the screen with your hand, then shine a flashlight on it. Write your three numbers below.
     code: |
       while True:
           basic.show_number(input.light_level())
@@ -56,9 +58,12 @@ build:
 
   - part: "Part 1: Measure light"
     title: A light meter
-    say: Scrolling numbers are slow. A **bar graph** shows the light level right away.
-    do:
-      - Change line 2 to match. Run it and move your hand closer and farther.
+    say: |
+      Scrolling numbers are slow to read. A **bar graph** shows the light level right away: the bigger the number, the more LEDs light up.
+
+      `led.plot_bar_graph` draws it. You'll find it in the **Led** drawer, next to `led.plot`.
+
+      Change line 2 to match. Run it and move your hand closer to the screen, then farther away.
     code: |
       while True:
           led.plot_bar_graph(input.light_level(), 255)
@@ -70,7 +75,12 @@ build:
 
   - part: "Part 1: Measure light"
     title: Choose a threshold
-    say: "A **threshold** is the cutoff number for a decision. Below it is **dark**. Above it is **light**. A good threshold sits between your **Covered** and **Room light** numbers."
+    say: |
+      A **threshold** is the cutoff number for a decision, like the tilt thresholds in Dodge the Drop. Below it is **dark**. Above it is **light**.
+
+      A good threshold sits between your **Covered** and **Room light** numbers.
+
+      Delete your code and type this, using **your own** threshold in place of 50. Run it, then cover the screen. Write your threshold below.
     picture:
       type: graph
       points: [150, 148, 152, 40, 35, 38, 150]
@@ -78,9 +88,6 @@ build:
       x_label: "hand away → covered → away"
       y_label: "light level"
       caption: Pick a number between the low readings and the high readings.
-    do:
-      - Delete your code and type this. Use **your own** threshold in place of 50.
-      - Run it, then cover the screen.
     code: |
       while True:
           if input.light_level() < 50:
@@ -96,7 +103,12 @@ build:
 
   - part: "Part 2: Wire the LED"
     title: Wire the LED
-    say: This is the same circuit as Blink an LED. Current flows from **P0**, through the resistor, through the LED, and back to **GND**.
+    say: |
+      Now the micro:bit needs a real light to switch on. This is the same circuit as Blink an LED. Current flows from **P0**, through the resistor, through the LED, and back to **GND**.
+
+      The LED only works one way round. Its long leg (+) faces P0, and its short leg (–) faces GND.
+
+      Unplug the USB cable. Then wire it as the list and picture below show.
     picture:
       type: part
       part: led
@@ -122,8 +134,12 @@ build:
 
   - part: "Part 2: Wire the LED"
     title: Test the LED
-    do:
-      - Delete your code and type these two lines. Download to the micro:bit.
+    say: |
+      Before joining the sensor and the LED, test the LED on its own. Testing one part at a time makes bugs much easier to find.
+
+      `pins.digital_write_pin(DigitalPin.P0, 1)` turns P0 on, so current flows and the LED lights. The check mark tells you the code ran.
+
+      Delete your code and type these two lines. Plug in the USB cable and click **Download**.
     code: |
       pins.digital_write_pin(DigitalPin.P0, 1)
       basic.show_icon(IconNames.YES)
@@ -138,10 +154,12 @@ build:
 
   - part: "Part 3: Build the night light"
     title: Dark means LED on
-    say: Now join the two halves. Read the light. If it's dark, turn the LED **on**. Otherwise, turn it **off**.
-    do:
-      - Delete your code and type this. Use your threshold in place of 50.
-      - Download it. Cover the screen, then uncover it.
+    say: |
+      Now join the two halves. The loop reads the light. If it's dark, it turns the LED **on**. Otherwise, it turns the LED **off**.
+
+      This is your threshold code from Step 4, with the faces swapped for LED lines.
+
+      Delete your code and type this, using your threshold in place of 50. Download it, then cover the screen and uncover it.
     code: |
       while True:
           if input.light_level() < 50:
@@ -158,10 +176,12 @@ build:
 
   - part: "Part 3: Build the night light"
     title: A variable for the threshold
-    say: "Engineers put important numbers in a **variable** at the top, with a clear name. Then there's one place to change it, and anyone reading the code knows what the number means."
-    do:
-      - Add line 1. Change `50` in the `if` line to `threshold`.
-      - Run it. Then change only line 1 to test a new threshold.
+    say: |
+      Engineers put important numbers in a **variable** at the top, with a clear name. Then there's one place to change it, and anyone reading the code knows what it means.
+
+      A second variable, `light`, holds each reading, so the `if` line reads almost like English.
+
+      Add lines 1 and 3, then change the `if` line to match. Run it. Then change only line 1 to test a new threshold.
     code: |
       threshold = 50
       while True:
@@ -180,11 +200,10 @@ build:
 
   - part: "Part 3: Build the night light"
     title: Test it in the real world
-    say: Real engineers test their device where it will be used. Try your night light in three places.
-    do:
-      - Test under a desk, in normal room light, and next to a window or flashlight.
-      - Write what the LED did in each place.
-      - If it's wrong anywhere, change your threshold and test again.
+    say: |
+      Real engineers test their device where it will be used. A threshold that works on your desk might fail in a darker or brighter place.
+
+      Test your night light under a desk, in normal room light, and next to a window or flashlight. Write what the LED did in each place. If it's wrong anywhere, change your threshold and test again.
     test:
       - I tested in three places
       - My night light does the right thing in all three
@@ -193,7 +212,10 @@ build:
 
   - part: "Part 3: Build the night light"
     title: "Checkpoint: the whole night light"
-    say: Your program should match this. Your threshold number may be different.
+    say: |
+      Your night light is finished, so this is a good moment to check it. Your threshold number may be different, and that's fine.
+
+      Compare your program with this one, line by line, especially the indentation. Then download it and check that the night light works on the real micro:bit.
     code: |
       threshold = 50
       while True:

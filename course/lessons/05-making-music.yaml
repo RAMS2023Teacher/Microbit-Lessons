@@ -30,22 +30,21 @@ mission:
 build:
   - part: Set up
     title: Open MakeCode in Python
-    do:
-      - Click the green **Open MakeCode** button. Click **New Project** and name it **Making Music**.
-      - Switch from **Blocks** to **Python** at the top.
-      - Delete any code that's already there.
+    say: |
+      This lesson is all about sound. You'll code notes, a whole song and a siren in **MakeCode**, the website where you write programs for the micro:bit.
+
+      Click the green **Open MakeCode** button and start a **New Project** named **Making Music**. Switch from **Blocks** to **Python** at the top, then delete any starter code.
     test:
       - MakeCode is open in Python, with an empty editor
 
   - part: "Part 1: How sound works"
     title: Frequency sets the pitch
     say: |
-      **Frequency** is how many vibrations happen each second. It's measured in **hertz (Hz)**.
-      More vibrations = higher pitch. Middle C is **262 Hz**. People can hear about **20 to 20,000 Hz**.
+      Sound is a vibration. **Frequency** is how many vibrations happen each second, measured in **hertz (Hz)**. More vibrations make a higher pitch. Middle C is **262 Hz**, and people can hear about **20 to 20,000 Hz**.
 
-      **Octave trick:** double the frequency and you get the same note, one octave higher.
-    do:
-      - Type this code and run it in the simulator.
+      Double the frequency and you get the same note, one **octave** higher.
+
+      Type this code and run it in the simulator, the pretend micro:bit on the left. Listen closely to the first two notes.
     code: |
       music.play_tone(262, 500)
       music.play_tone(523, 500)
@@ -58,7 +57,12 @@ build:
 
   - part: "Part 1: How sound works"
     title: Four wave shapes
-    say: Sounds come in different wave shapes. The micro:bit can't wiggle smoothly. It can only switch pin 0 fully **ON** and fully **OFF**, very fast. That makes a **square wave**. Switch it 262 times a second and you hear middle C.
+    say: |
+      Sounds come in different **wave shapes**, and each shape sounds different. The four basic shapes are below.
+
+      The micro:bit can't wiggle smoothly. It can only switch pin 0 fully **ON** and fully **OFF**, very fast. That makes a **square wave**. Switching 262 times a second plays middle C.
+
+      Read about the four shapes. Then write how many times a second pin 0 flips for middle C and for A.
     picture:
       type: compare
       items:
@@ -74,7 +78,12 @@ build:
 
   - part: "Part 1: How sound works"
     title: Hook up headphones
-    say: "Headphone plugs have three parts: the **tip**, the **ring** and the **sleeve**. We use the tip and the sleeve. No headphones? A micro:bit **V2** has a speaker on the back, so you can skip the wiring."
+    say: |
+      A headphone plug has three metal parts: the **tip**, the **ring** and the **sleeve**. Pin 0 sends the sound to the tip. GND on the sleeve completes the circuit.
+
+      A micro:bit **V2** has a built-in speaker, so it can skip the wiring.
+
+      Clip it as the list and picture below show. Then click **Download** to copy your Step 2 code onto the micro:bit. Listen with the headphones away from your ears.
     wiring:
       - "Clip **pin 0** to the **tip** (the very end of the plug)."
       - "Clip **GND** to the **sleeve** (the long base)."
@@ -89,8 +98,6 @@ build:
       check: [[mb.P0, plug.tip], [mb.GND, plug.sleeve]]
       caption: "Two clips only: pin 0 to the tip, GND to the sleeve. Nothing on the ring or on 3V."
     tip: "**Ears first!** Hold the headphones away from your ears for the first test. It can be loud."
-    do:
-      - Download your Step 2 code to the real micro:bit and listen.
     stuck:
       - "No sound? Check the clip on pin 0 is touching only the tip, not the ring."
       - "Make sure the code downloaded: the yellow light on the back flashes while it copies."
@@ -100,9 +107,12 @@ build:
 
   - part: "Part 2: Code a song"
     title: Music commands
-    say: "There are two ways to pick a note: a note name like `Note.E`, or a frequency number like `330`. Both work! A **beat** is one count of the music. **Tempo** is how many beats per minute."
-    do:
-      - Delete your code and type this. Run it.
+    say: |
+      There are two ways to pick a note: a note name like `Note.E`, or a frequency number like `330`. Both work!
+
+      Songs also need timing. A **beat** is one count of the music, and **tempo** is how many beats play each minute. `music.rest` is a silence.
+
+      Delete your code and type this. Run it and listen for the short silence after the first note.
     code: |
       music.set_tempo(120)
       music.play_tone(Note.C, music.beat(BeatFraction.WHOLE))
@@ -116,9 +126,12 @@ build:
 
   - part: "Part 2: Code a song"
     title: A for loop
-    say: "A **for loop** repeats every line indented under it. `range(4)` means **do this 4 times**. Use it when you know how many times to repeat."
-    do:
-      - Delete your code and type this. Run it.
+    say: |
+      Songs repeat a lot. A **for loop** repeats every line indented under it, so you don't have to type those lines again. `range(4)` means **do this 4 times**.
+
+      Use a for loop when you know how many times to repeat. A line after the loop that is not indented plays only once.
+
+      Delete your code and type this, watching the indentation. Run it and count the Cs.
     code: |
       music.set_tempo(120)
       for i in range(4):
@@ -131,9 +144,12 @@ build:
 
   - part: "Part 2: Code a song"
     title: "Hot Cross Buns, part 1"
-    say: The song starts with the same three notes twice. That's a job for a for loop.
-    do:
-      - Delete your code and type this. Run it.
+    say: |
+      The song starts with "Hot cross buns" twice: the same three notes, played two times. Repeating something a set number of times is a job for a for loop.
+
+      The words after the `#` are a **comment**: a note for people reading the code. The micro:bit skips it.
+
+      Delete your code and type this. Run it and sing along.
     code: |
       music.set_tempo(120)
       for i in range(2):  # "Hot cross buns" twice
@@ -147,9 +163,10 @@ build:
 
   - part: "Part 2: Code a song"
     title: "Hot Cross Buns, the whole song"
-    do:
-      - Add the highlighted lines at the bottom. Line 6 and line 8 are **not** indented.
-      - Run it and sing along.
+    say: |
+      Next comes "one a penny, two a penny". That's four quick Cs, then four quick Ds, so each gets its own short for loop. The last three notes play once, so they need no loop.
+
+      Add the highlighted lines at the bottom. Lines 6 and 8 start new loops, so they are **not** indented. Run it and sing along, then fill in the two counts below.
     code: |
       music.set_tempo(120)
       for i in range(2):  # "Hot cross buns" twice
@@ -173,9 +190,12 @@ build:
 
   - part: "Part 3: Sound effects"
     title: Sweep the frequency
-    say: "In a for loop, `i` is a **counter**. It counts 0, 1, 2, 3... Use it in math to change the sound each time through."
-    do:
-      - Delete your code and type this. Run it.
+    say: |
+      In a for loop, `i` is a **counter**. It counts 0, 1, 2, 3 and so on, one number each trip through the loop.
+
+      You can use `i` in math to change the sound each time. Here the pitch climbs 30 Hz every trip. A smooth slide in pitch is called a **sweep**.
+
+      Delete your code and type this. Run it, then write the first and last frequency below.
     code: |
       for i in range(20):
           music.play_tone(400 + i * 30, 40)
@@ -187,10 +207,12 @@ build:
 
   - part: "Part 3: Sound effects"
     title: Make a siren
-    say: A siren sweeps **up**, then **down**, and repeats. That's a loop inside a loop.
-    do:
-      - Change your code to match. Watch the indentation.
-      - Run it.
+    say: |
+      A siren sweeps **up**, then **down**, and repeats. To repeat both sweeps, we put them inside another loop. A loop inside a loop is called a **nested loop**.
+
+      The outside loop runs 3 times. Each time, it plays one whole sweep up and one whole sweep down.
+
+      Change your code to match. The two sweeps are pushed in one more step, so watch the indentation. Then run it.
     code: |
       # Siren: sweep up, then down, 3 times
       for siren in range(3):
@@ -207,11 +229,11 @@ build:
   - part: "Part 3: Sound effects"
     title: Channels
     say: |
-      A **channel** is one voice that plays one sound at a time. Old game consoles mixed a few channels
-      to make a whole song: two square waves for melody and harmony, a triangle for bass, and noise for drums.
+      A **channel** is one voice that plays one sound at a time. Old game consoles mixed a few channels to make a whole song, like melody, harmony, bass and drums.
 
-      `play_tone` plays one note at a time, so **one micro:bit is one channel**. No chords!
-      Two micro:bits = two channels. That's a duet!
+      `play_tone` plays one note at a time, so **one micro:bit is one channel**. It can't play chords. Two micro:bits make two channels: a duet!
+
+      Look at the game console's channels below. Then explain to your partner what a channel is.
     picture:
       type: compare
       items:
@@ -226,12 +248,10 @@ build:
 
   - part: "Part 3: Sound effects"
     title: "Your turn: compose!"
-    say: Make your own song. It can be a song you know or one you make up.
-    do:
-      - Make a **New Project** called **My Song**.
-      - Use `set_tempo` to choose the speed.
-      - Use **at least two for loops** in your song.
-      - "Bonus: add a sound effect with a frequency loop."
+    say: |
+      Now you're the composer! Your song can be one you know or one you make up. `set_tempo` sets its speed, and loops save you from typing repeated notes.
+
+      Make a **New Project** called **My Song**. Use `set_tempo` and **at least two for loops**, then play it for your partner. For a bonus, add a sound effect with a frequency loop.
     stuck:
       - "**Indentation:** lines that repeat are pushed in under the `for`. Lines after the loop are not."
       - "**Too fast or too slow?** Change the number in `set_tempo`."

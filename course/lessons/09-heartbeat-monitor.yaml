@@ -31,11 +31,11 @@ build:
   - part: "Part 1: Build the sensor"
     title: How the pulse sensor sees blood
     say: |
-      The sensor shines a **green light** into your skin. Blood soaks up green light.
-      Each heartbeat pushes extra blood into your fingertip, so **less light bounces back** to the
-      light detector next to the LED.
+      A **pulse sensor** shines a **green light** into your skin. Blood soaks up green light. Each heartbeat pushes extra blood into your fingertip, so **less light bounces back** to the sensor's light detector.
 
       The sensor turns that changing light into a changing voltage. The micro:bit reads it as a number from **0 to 1023**.
+
+      Find the three wires on your sensor and the heart on the front. The heart side touches your skin.
     picture:
       type: compare
       items:
@@ -43,16 +43,16 @@ build:
         - {icon: "🔴", title: "Red", text: "Power (3V)"}
         - {icon: "⚫", title: "Black", text: "Ground (GND)"}
       caption: The Pulse Sensor's three wires
-    do:
-      - Find the three wires on your Pulse Sensor and the heart on the front.
-      - The side with the heart touches your skin.
     test:
       - I found the purple, red and black wires
     ask: Is the pulse sensor an input or an output for the micro:bit? How do you know?
 
   - part: "Part 1: Build the sensor"
     title: Wire it to the micro:bit
-    say: Use alligator clips to connect each sensor wire to a pad on the edge of the micro:bit.
+    say: |
+      The sensor has three wires. **Signal** carries the number, **power** gives the sensor electricity, and **ground** completes the circuit. Each one clips onto a pad on the edge of the micro:bit.
+
+      With the USB cable unplugged, clip each wire as the list and picture below show. Have your partner check every clip before you plug in the USB.
     wiring:
       - Make sure the USB cable is **unplugged**.
       - "**Purple** (signal) → pin **0**"
@@ -75,10 +75,12 @@ build:
 
   - part: "Part 2: See the signal"
     title: Read the number
-    do:
-      - Click **Open MakeCode**, make a **New Project** named **Heartbeat**, and switch to **Python**. Delete the starter code.
-      - Type this code and click **Download**.
-      - Rest your fingertip gently on the sensor. Hold still and watch the numbers.
+    say: |
+      The pulse sensor gives an **analog** signal. Analog means the reading can be any number from 0 to 1023, not just on or off like a button.
+
+      The simulator has no pulse sensor, so this lesson runs on the real micro:bit.
+
+      Click **Open MakeCode** and start a **New Project** named **Heartbeat** in **Python**, and type this code. Click **Download**, then rest your fingertip gently on the sensor and watch the numbers.
     code: |
       while True:
           signal = pins.analog_read_pin(AnalogPin.P0)
@@ -93,12 +95,12 @@ build:
 
   - part: "Part 2: See the signal"
     title: Graph it
-    say: Scrolling numbers are too slow to read. A **graph** shows hundreds of readings at once. `serial.write_value` sends each reading to MakeCode so it can draw one.
-    do:
-      - Replace your loop with this code. The pause is short, so it reads 50 times a second.
-      - Click **Download**. Your micro:bit must be **connected** to MakeCode (paired) for this step.
-      - Under the simulator, click **Show data Device**.
-      - Rest your fingertip on the sensor and hold very still for 10 seconds.
+    say: |
+      Scrolling numbers are too slow to read. A **graph** shows hundreds of readings at once. `serial.write_value` sends each reading to MakeCode so it can draw one.
+
+      The **Show data Device** button under the simulator opens that graph. It only shows up while your micro:bit is connected (paired) to MakeCode.
+
+      Replace your loop with this code and click **Download**. Click **Show data Device**, then hold your fingertip very still on the sensor for 10 seconds.
     code: |
       while True:
           signal = pins.analog_read_pin(AnalogPin.P0)
@@ -119,13 +121,10 @@ build:
 
   - part: "Part 2: See the signal"
     title: Make the signal better
-    say: Real sensors pick up **noise**, things that mess up the signal. Test what makes your wave clear or messy. Try each change for about 30 seconds and watch the graph.
-    do:
-      - "**Pressure:** press very lightly, then hard."
-      - "**Movement:** hold still, then wiggle your finger."
-      - "**Light:** cover the sensor with your other hand, then hold it under a bright light."
-      - "**Place:** try your fingertip, then your earlobe."
-      - "Rate each one below: **clear**, **noisy** or **lost**."
+    say: |
+      Real sensors pick up **noise**: anything that messes up the signal. How you press, how you move and the light around you can all add noise to your wave.
+
+      Try four tests for about 30 seconds each, watching the graph: press hard, wiggle your finger, hold it under a bright light, and try your earlobe. Rate each one below: **clear**, **noisy** or **lost**.
     test:
       - I tried all four tests
     fields: ["Hard press", "Wiggling", "Bright light", "Earlobe"]
@@ -134,19 +133,17 @@ build:
   - part: "Part 3: Count the beats"
     title: Find your threshold
     say: |
-      The micro:bit sees a stream of numbers, not heartbeats. We need a rule it can follow.
+      The micro:bit sees a stream of numbers, not heartbeats, so it needs a rule. **The rule:** a beat is when the signal goes above a line, called the **threshold**.
 
-      **The rule:** a beat is when the signal goes **above a line**. That line is called a **threshold**.
-      Pick a number between the bottom and the top of your peaks.
+      A good threshold sits about halfway between the bottom and the top of your peaks.
+
+      Look at your graph from Step 4. Hover over the lowest point and the top of a peak, write both numbers below, then pick your threshold.
     picture:
       type: graph
       points: [480, 470, 520, 610, 560, 490, 475, 470, 515, 605, 570, 495, 478, 472, 525, 615, 555, 488]
       line: {y: 550, label: threshold}
       x_label: "time →"
       caption: Every peak crosses the dashed line once. The low parts stay under it.
-    do:
-      - Look at your graph from Step 4. Hover over the lowest point and the top of a peak.
-      - Write those numbers below. Pick a threshold about halfway between them.
     test:
       - Every peak on my graph goes above my threshold
       - The low parts of the wave stay below it
@@ -154,10 +151,12 @@ build:
 
   - part: "Part 3: Count the beats"
     title: Flash with every beat
-    say: Now use your threshold to make a **decision**. If the signal is above the line, light the middle LED. If not, turn it off.
-    do:
-      - Replace your code with this. Change **550** to **your** threshold.
-      - Download it and rest your finger on the sensor.
+    say: |
+      Now use your threshold to make a **decision**. If the signal is above the line, light the middle LED. If not, turn it off.
+
+      `led.plot(2, 2)` lights the LED at column 2, row 2, the middle of the screen. `led.unplot` turns it off.
+
+      Replace your code with this, changing **550** to **your** threshold. Download it and rest your finger on the sensor.
     code: |
       threshold = 550
       while True:
@@ -175,10 +174,12 @@ build:
 
   - part: "Part 3: Count the beats"
     title: Count the beats (first try)
-    say: "Let's **count** every time the signal is above the line. **Predict before you run it:** if your heart beats 10 times, what number will it show?"
-    do:
-      - Add the highlighted lines.
-      - Download it. Hold still for about 10 seconds, then press **B**.
+    say: |
+      Let's **count** the beats. `beats` starts at 0, and `beats += 1` adds one each time the signal is above the line. Pressing **B** shows the count.
+
+      **Predict before you run it:** if your heart beats 10 times, what number will it show?
+
+      Add the highlighted lines. Download it, hold still for about 10 seconds, then press **B**.
     code: |
       threshold = 550
       beats = 0
@@ -202,11 +203,9 @@ build:
     say: |
       One peak stays above the line for many trips through the loop, so it got counted many times.
 
-      **The fix:** remember whether the signal **was already above** the line. Count a beat only when it
-      **crosses up**. When it drops back below, get ready for the next one.
-    do:
-      - Add the highlighted lines and change the `if` line.
-      - Download it. Hold still for 15 seconds while your partner counts your pulse on your wrist. Then press **B**.
+      **The fix:** `was_above` remembers whether the signal was already above the line. A beat counts only when the signal **crosses up**. Dropping back below gets it ready for the next beat.
+
+      Add the highlighted lines, change the `if` line and download it. Hold still for 15 seconds while your partner counts your wrist pulse, then press **B**.
     code: |
       threshold = 550
       beats = 0
@@ -234,13 +233,11 @@ build:
   - part: "Part 3: Count the beats"
     title: Beats per minute
     say: |
-      Heart rate is measured in **beats per minute (BPM)**. We don't have to wait a whole minute.
-      Count for **15 seconds** and multiply by 4.
+      Heart rate is measured in **beats per minute (BPM)**. We don't have to wait a whole minute: count for **15 seconds**, then multiply by 4.
 
-      You'll put the counting in a **function** that **returns** the BPM, like `distance()` in the last lesson.
-    do:
-      - Replace your code with this one. Keep **your** threshold.
-      - Download it. Press **A**, hold still for 15 seconds, and read your BPM.
+      The counting goes in a **function**, `measure()`, that returns the BPM, like `distance()` in the last lesson. `input.running_time()` is a clock that tells it when 15 seconds are up.
+
+      Replace your code with this, keeping **your** threshold. Download it, press **A**, hold still for 15 seconds and read your BPM.
     code: |
       threshold = 550
 
@@ -278,13 +275,11 @@ build:
   - part: "Part 4: Test it"
     title: How accurate is it?
     say: |
-      Engineers always test their devices. Measure your BPM on the micro:bit while your partner counts your pulse at your wrist **for the same 15 seconds**, then multiplies by 4.
+      Engineers always check how **accurate** their devices are. Measure your BPM on the micro:bit while your partner counts your wrist pulse for the same 15 seconds, then multiplies by 4.
 
-      **Percent error** = the difference ÷ the hand count × 100.
-      Example: hand 72, micro:bit 76. The difference is 4. 4 ÷ 72 × 100 ≈ **6% error**.
-    do:
-      - Do it three times. Then swap jobs with your partner.
-      - Write your best trial below.
+      **Percent error** = the difference ÷ the hand count × 100. Hand 72 and micro:bit 76 differ by 4, and 4 ÷ 72 × 100 ≈ **6% error**.
+
+      Do it three times, then swap jobs. Write your best trial below.
     tip: Nobody has to share their heart rate. You can test the device on your partner, or just report the percent error. This is a class project, **not a medical device**.
     test:
       - I measured three times and found my percent error
@@ -293,7 +288,10 @@ build:
 
   - part: "Part 4: Test it"
     title: "Checkpoint: the whole program"
-    say: Your program should match this, with your own threshold. Compare it line by line, especially the indentation.
+    say: |
+      Your heart-rate monitor is finished, so this is a good moment to check it. Your threshold may be different, and that's fine.
+
+      Compare your program with this one, line by line, especially the indentation. Then measure your BPM on the real micro:bit and work out your percent error.
     code: |
       threshold = 550
 

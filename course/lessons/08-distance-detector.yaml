@@ -34,10 +34,11 @@ build:
   - part: "Part 1: Build the circuit"
     title: Meet the ultrasonic sensor
     say: |
-      The sensor works like a **bat**. One eye sends out a click of sound too high for you to hear
-      (**ultrasound**). The sound bounces off an object and comes back as an **echo**. The other eye listens for it.
+      An **ultrasonic sensor** measures distance like a **bat**. One eye sends a click of sound too high for you to hear (**ultrasound**). It bounces off an object and comes back as an **echo**. The other eye listens.
 
       The farther away the object is, the longer the echo takes. The micro:bit **times** the echo.
+
+      Find the four labels printed on your sensor. The picture below shows what each pin does.
     picture:
       type: compare
       items:
@@ -46,15 +47,18 @@ build:
         - {icon: "👂", title: "Echo", text: "I hear the echo"}
         - {icon: "⏚", title: "GND", text: "Ground"}
       caption: The sensor's four pins
-    do:
-      - Find the four labels printed on your sensor.
     test:
       - I found the 4 labels printed on my sensor
     ask: Is the sensor an input or an output for the micro:bit? How do you know?
 
   - part: "Part 1: Build the circuit"
     title: Plug the sensor into the breadboard
-    say: On a breadboard, the five holes in a row on one side of the middle gap are **connected inside**. Holes f, g, h, i and j of row 1 are all joined together. So each row is one connection.
+    say: |
+      On a **breadboard**, the five holes in a row on one side of the middle gap are **connected inside**. Holes f, g, h, i and j of row 1 are all one connection.
+
+      So each sensor pin needs its own row. Two pins in one row would be joined together.
+
+      With the USB cable unplugged, plug in the sensor as the list and picture below show. Then write which pin is in each row.
     wiring:
       - Make sure the USB cable is **unplugged**.
       - Hold the sensor so the two eyes point **away** from the breadboard.
@@ -74,7 +78,10 @@ build:
 
   - part: "Part 1: Build the circuit"
     title: Wire it to the micro:bit
-    say: Clip the alligator end onto the micro:bit pad. Push the pin end into any free hole (f, g, h or i) in the **same row** as the sensor pin it connects to.
+    say: |
+      Each wire has an **alligator clip** on one end and a pin on the other. The clip grabs a pad on the micro:bit. The pin goes in any free hole (f, g, h or i) in the **same row** as its sensor pin.
+
+      Wire it as the list and picture below show. Write each wire's color below, and have your partner check every wire before you plug in the USB.
     wiring:
       - "**3V** → the **VCC** row"
       - "**Pin 1** → the **Trig** row"
@@ -100,11 +107,12 @@ build:
 
   - part: "Part 2: Code it"
     title: Send a ping and time the echo
-    do:
-      - Click **Open MakeCode**, make a **New Project** named **Distance Detector**, and switch to **Python**. Delete the starter code.
-      - Type this code. Watch the indentation.
-      - Plug in the USB cable and click **Download**.
-      - Hold your hand in front of the sensor. Move it closer and farther.
+    say: |
+      To measure, the micro:bit turns the **Trig** pin on for a tiny moment, which sends one **ping**. Then `pins.pulse_in` times the echo in **microseconds** (millionths of a second).
+
+      The simulator can't hear echoes, so this lesson runs on the real micro:bit.
+
+      Click **Open MakeCode** and start a **New Project** named **Distance Detector** in **Python**, and type this code. Plug in the USB, click **Download**, then move your hand closer and farther.
     code: |
       while True:
           pins.digital_write_pin(DigitalPin.P1, 0)
@@ -123,12 +131,12 @@ build:
 
   - part: "Part 2: Code it"
     title: Turn the echo into centimeters
-    say: Sound takes about **58 microseconds** to travel 1 centimeter and back. So dividing the echo time by 58 gives the distance in centimeters.
-    do:
-      - Add the highlighted line that makes `cm`.
-      - Change the `show_number` line so it shows `cm` instead of `echo`.
-      - Add a short pause so the sensor can rest between pings.
-      - Download and test.
+    say: |
+      Sound takes about **58 microseconds** to travel 1 centimeter and back. So dividing the echo time by 58 gives the distance in **centimeters**.
+
+      `Math.round` rounds the answer to a whole number, so you see 12 instead of 12.413.
+
+      Add the highlighted lines. One makes `cm`, one shows `cm` instead of `echo`, and a short pause lets the sensor rest. Download and test.
     code: |
       while True:
           pins.digital_write_pin(DigitalPin.P1, 0)
@@ -149,11 +157,10 @@ build:
 
   - part: "Part 2: Code it"
     title: Is it telling the truth? Test it with a ruler
-    say: Scientists check their sensors against something they trust. This is called **calibration**. Your trusted tool is a ruler.
-    do:
-      - Lay the ruler on the table with **0** at the front of the sensor.
-      - Stand a book or folder up at each distance below. Write what the micro:bit shows.
-      - "Bonus: at 20 cm, try a soft sweatshirt, then a book tilted sideways. What happens?"
+    say: |
+      Is your sensor telling the truth? Scientists check a sensor against a tool they trust. This is called **calibration**. Your trusted tool is a ruler.
+
+      Lay the ruler down with **0** at the front of the sensor. Stand a book up at each distance below and write what the micro:bit shows. Bonus: at 20 cm, try a soft sweatshirt, then a tilted book.
     tip: Flat, hard objects held straight give the best echoes. Hold the object still for a few seconds before you read the number.
     test:
       - I measured all four distances
@@ -163,14 +170,11 @@ build:
   - part: "Part 2: Code it"
     title: Make your own command
     say: |
-      Those six ping lines are a lot to look at. A **function** wraps them up and gives them a name.
-      Then you can use that name like any other command.
+      Those six ping lines are a lot to look at. A **function** wraps them up under one name, `distance`.
 
-      **New idea: return.** A function can **send an answer back** to the line that used it.
-    do:
-      - Add the `def` line at the very top.
-      - Push the ping lines in so they belong to the function. Add the `return` line under them.
-      - Rewrite the loop at the bottom so it matches. Download and test.
+      This function also **returns** an answer: it sends the distance back to the line that used it. So `cm = distance()` means **measure, and save the answer in cm**.
+
+      Add the `def` line at the top and push the ping lines in under it. Add the `return` line, then make the loop match. Download and test.
     code: |
       def distance():
           pins.digital_write_pin(DigitalPin.P1, 0)
@@ -195,10 +199,12 @@ build:
 
   - part: "Part 2: Code it"
     title: Make the micro:bit react
-    say: A number is useful, but a detector should **react**. Use `if` / `elif` / `else` to split the distance into three zones.
-    do:
-      - Replace `basic.show_number(cm)` with the highlighted lines.
-      - Download it, then move your hand slowly toward the sensor.
+    say: |
+      A number is useful, but a detector should **react**. Here `if`, `elif` and `else` split the distance into three **zones**, with 10 and 30 as the thresholds.
+
+      Closer than 10 cm shows an X. From 10 to 30 cm shows a small square. Farther away shows a check mark.
+
+      Replace `basic.show_number(cm)` with the highlighted lines. Download it, then move your hand slowly toward the sensor.
     code: |
       def distance():
           pins.digital_write_pin(DigitalPin.P1, 0)
@@ -228,7 +234,10 @@ build:
 
   - part: "Part 2: Code it"
     title: "Checkpoint: the whole program"
-    say: Your program should match this. Compare it line by line, especially the indentation.
+    say: |
+      Your detector is finished, so this is a good moment to check it. A missing colon or a wrong space can stop the whole program.
+
+      Compare your program with this one, line by line, especially the indentation. Download it, test all three zones, and show your partner or teacher.
     code: |
       def distance():
           pins.digital_write_pin(DigitalPin.P1, 0)

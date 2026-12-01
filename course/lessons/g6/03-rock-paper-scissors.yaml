@@ -25,30 +25,33 @@ mission:
 build:
   - part: Set up
     title: A new project
-    do:
-      - Open MakeCode. Click **New Project**. Name it **Rock Paper Scissors**.
-      - Delete the **on start** and **forever** blocks. We won't need them.
+    say: |
+      Today the micro:bit plays **Rock, Paper, Scissors**. Our game only does something when you shake it, so it won't need the **on start** and **forever** blocks.
+
+      Open **MakeCode** and click **New Project**. Name it **Rock Paper Scissors**. Then delete **on start** and **forever** by dragging them back onto the drawers.
     test:
       - I have a new, empty project
 
   - part: "Part 1: Shake and pick"
     title: Make a variable
-    say: A **variable** is a box with a name. It remembers a value. We'll make one called **hand**.
-    do:
-      - Open the red **Variables** drawer. Click **Make a Variable...**
-      - Type **hand** and click OK.
-      - New blocks appear, like **set hand to 0**.
+    say: |
+      A **variable** is a box with a name that remembers a value. Our game must remember which hand it picked, so we'll make a variable called **hand**.
+
+      Once you make it, the **Variables** drawer gets new blocks for it, like **set hand to 0**.
+
+      Open the red **Variables** drawer and click **Make a Variable...** Type **hand** and click **OK**.
     test:
       - I have a variable called hand
     ask: In your own words, what is a variable?
 
   - part: "Part 1: Shake and pick"
     title: Pick a random number
-    say: "**pick random 0 to 2** gives 0, 1 or 2 by chance. We'll say 0 = rock, 1 = paper, 2 = scissors."
-    do:
-      - From **Input**, drag in **on shake**.
-      - Put **set hand to 0** inside it.
-      - From the purple **Math** drawer, drag **pick random 0 to 10** into the 0 spot. Change 10 to **2**.
+    say: |
+      **pick random** is a Math block that chooses a number by chance. **pick random 0 to 2** gives 0, 1 or 2. We'll say 0 is rock, 1 is paper and 2 is scissors.
+
+      **on shake** is an Input event that runs each time you shake.
+
+      Drag in **on shake** and put **set hand to 0** inside. From the purple **Math** drawer, drop **pick random 0 to 10** onto the 0. Change 10 to **2**.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
@@ -65,11 +68,12 @@ build:
 
   - part: "Part 1: Shake and pick"
     title: Peek at the number
-    say: Let's check it works. Show the number in **hand**.
-    do:
-      - From **Basic**, drag **show number** under the set block.
-      - From **Variables**, drag the round **hand** block into its slot.
-      - In the simulator, click **SHAKE** a few times.
+    say: |
+      You can't see inside a variable, so let's peek. Showing the number is a quick test that the random pick really changes.
+
+      The round **hand** block from Variables stands for whatever number is in the box right now.
+
+      From **Basic**, drag **show number** under the set block and put the round **hand** block in its slot. Click **SHAKE** on the simulator a few times.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
@@ -83,12 +87,10 @@ build:
 
   - part: "Part 2: Make a choice"
     title: If it's 0, show rock
-    say: "**if** checks a question. If the answer is **true**, it runs the blocks inside."
-    do:
-      - Delete the **show number** block.
-      - From the teal **Logic** drawer, drag in **if true then** under the set block.
-      - From **Logic**, drag the **0 = 0** block into the **true** spot. Put **hand** in the first 0.
-      - Inside the if, add **show icon** and pick the small square (rock).
+    say: |
+      To show a picture, the micro:bit must make a **choice**. An **if** block checks a question. If the answer is **true**, it runs the blocks inside. Our question is **hand = 0**: is hand equal to 0?
+
+      Delete **show number**. Add **if true then** from the teal **Logic** drawer, and drop Logic's **0 = 0** into **true**. Put **hand** in the first 0, and the small square (rock) inside.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
@@ -103,11 +105,10 @@ build:
 
   - part: "Part 2: Make a choice"
     title: Add paper and scissors
-    say: "**else if** asks a second question. **else** catches everything left over."
-    do:
-      - Click the **+** at the bottom of the if block. Click it again.
-      - In the **else if**, check **hand = 1** and show the big square (paper).
-      - In the **else**, show the scissors icon.
+    say: |
+      One question only finds rock. **else if** asks a second question, but only when the first answer was false. **else** catches everything left over.
+
+      Click the **+** at the bottom of the if block twice. In **else if**, check **hand = 1** and show the big square for paper. In **else**, show the scissors icon.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
@@ -132,10 +133,10 @@ build:
 
   - part: "Part 3: Play!"
     title: Download and play
-    do:
-      - Download your program to the real micro:bit.
-      - With your partner, say "Rock, paper, scissors, shoot!" and shake at the same time.
-      - Play 10 rounds. Tally who wins.
+    say: |
+      Now play for real. **Download** sends your program through the USB cable onto your micro:bit, just like before. A **fair** game gives every hand the same chance, and a tally helps you check.
+
+      Download your program. With your partner, say "Rock, paper, scissors, shoot!" and shake at the same time. Play 10 rounds and tally who wins.
     test:
       - It works on the real micro:bit
       - We played 10 rounds
@@ -144,7 +145,10 @@ build:
 
   - part: "Part 3: Play!"
     title: "Checkpoint: the whole game"
-    say: Your program should match this.
+    say: |
+      Here is the whole game. It is short, but it uses three big ideas: a **variable**, **pick random** and **if / else**.
+
+      Compare your program with this one, block by block. Check that **hand** is in both **=** blocks, then shake until you have seen every hand.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
