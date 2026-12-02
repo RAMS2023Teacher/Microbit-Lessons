@@ -1,0 +1,101 @@
+# Robot course hardware: facts for lesson writers
+
+The 7th grade course builds a robot one ability at a time (`ROBOT` in `course/rules.py`). These are the hardware
+facts the new lessons rely on. Everything here comes from Keyestudio's own pages (read 2 Dec 2026) unless it is
+marked **(course decision)** or **(not confirmed)**. Don't state anything about a part that isn't here: have students
+measure it instead.
+
+Sources: [KS4009/KS4010 45-in-1 kit tutorial](https://docs.keyestudio.com/projects/KS4009-KS4010/en/latest/KS4009-KS4010.html),
+[KS4033 motor driver](https://docs.keyestudio.com/projects/KS4033/en/latest/docs/KS4033.html),
+[KS0049 soil humidity sensor](https://wiki.keyestudio.com/Ks0049_keyestudio_Soil_Humidity_Sensor),
+[KS0414 turbidity sensor](https://wiki.keyestudio.com/KS0414_Keyestudio_Turbidity_Sensor_V1.0).
+
+## How the class wires things (course decision)
+
+The rest of the course uses the micro:bit in a **SparkFun breakout board on a breadboard** (or alligator clips), and
+every wiring step has a picture (`breadboard:`). Keyestudio sensor modules have **three pins: G, V and S**
+(ground, power, signal). With the breakout: **G → GND, V → 3V, S → the pin the code reads**. The micro:bit's pins are
+3 V only, so modules are powered from **3V**, never 5 V.
+
+## KS4033 motor driver board (DC Motor Robot)
+
+* A DRV8833 board the micro:bit **plugs straight into**. Motor supply VM: DC 5-10.8 V. Up to 700 mA per motor.
+  It has its own 3.3 V and 5 V regulators.
+* Keyestudio: "The motor pin A1, A2, B2 and B1 of the expansion board are controlled by **P13, P12, P15 and P16**."
+  So motor A is P13 + P12 and motor B is P15 + P16.
+* Four modes: clockwise, anticlockwise, brake, stop. Keyestudio's test spins both motors one way for 2 s, then the other.
+* **(not confirmed)** Which way each motor turns for which pin, and the exact code: Keyestudio shows its code only as
+  a picture. The standard DRV8833 rule **(course decision)**: write a speed (0-1023) to one pin of the pair with
+  `pins.analog_write_pin` and 0 to the other to spin one way; swap them to reverse; 0 on both to stop. Lessons must
+  have students **test which way their wheel turns** and fix it in code (or by swapping the motor's two wires),
+  never assume it.
+* It is a separate board from the breakout: a DC robot's micro:bit sits in the KS4033, not on the breadboard.
+
+## Soil humidity sensor (kit item 27, also sold as KS0049)
+
+* **Analog output.** Supply 3.3 V or 5 V. Output 0-2.3 V (2.3 V when fully under water), so it is safe for a
+  micro:bit pin. **Wetter = higher reading.**
+* Keyestudio's kit example shows one icon when the reading is **above 500** and another below. Its Arduino page
+  says roughly 0-300 dry soil, 300-700 humid soil, 700-950 in water (on a 5 V Arduino; a micro:bit's numbers will
+  differ, so students measure their own dry and wet readings).
+* Read with `pins.analog_read_pin(AnalogPin.P1)` (0-1023).
+
+## Turbidity sensor (KS0414): not used in a lesson yet
+
+* **5 V only** ("The voltage can only be DC5V"). Analog or digital output (a slide switch picks). Clearer water =
+  higher voltage; Keyestudio maps 0-1023 to 0-5 V.
+* Its output can go above 3.3 V, which is more than a micro:bit pin is rated for. It needs a 5 V supply and a
+  voltage divider on the signal before it can be used safely. Until the teacher decides how to wire it, lessons
+  don't use it.
+
+## The 45-in-1 kit (KS4009): what's in it and how each part is read
+
+The kit's own tutorial has 57 projects. Projects 1-13 use only the micro:bit. The modules:
+
+| Module | Read / driven as | What Keyestudio says about the value |
+|---|---|---|
+| Digital push button | digital read | (value when pressed not stated) |
+| Digital tilt sensor | digital read | tilts one way or the other |
+| Photo interrupter | digital read | blocked = 1, open = 0 |
+| Capacitive touch | digital read | needs about 0.5 s to settle |
+| Hall magnetic sensor | digital read | detects a magnet up to about 3 cm (0 or 1 not stated) |
+| Line tracking sensor | digital read | 1 over a black line or with nothing below; 0 over white; works 0-3 cm away |
+| IR obstacle sensor | digital read | **0 = something in front**, 1 = clear; 2-40 cm; 3.3-5 V |
+| PIR motion sensor | digital read | **1 = someone moved**; up to 3 m |
+| Flame sensor | digital read | 0 = flame, 1 = none |
+| Crash (bump) sensor | digital read | **0 = pressed** |
+| Reed switch | digital read | 0 = magnet near, 1 = none |
+| Vibration sensor | digital read | changes when shaken (0 or 1 not stated) |
+| Knock sensor | digital read | detects a knock |
+| Photocell (light) | analog read | brighter = higher |
+| TEMT6000 ambient light | analog read | brighter = higher |
+| Analog sound sensor | analog read | louder = higher (example turns an LED on above 100) |
+| Analog rotation sensor (knob) | analog read | turn it and the number changes |
+| Soil humidity | analog read | wetter = higher (example: above 500) |
+| Water sensor | analog read | deeper = higher (example alarm above 400) |
+| Steam sensor | analog read | more vapor = higher |
+| Thin-film pressure | analog read | more pressure = higher |
+| GUVA-S12SD UV sensor | analog read | more UV = higher |
+| LM35 temperature | analog read | 10 mV per °C |
+| Analog temperature (thermistor) | analog read | (formula not stated) |
+| Analog gas sensor (MQ-2) | analog read | example alarm above 600; has a heater, "external power" |
+| Analog alcohol sensor (MQ-3) | analog read | has a heater, "external power" |
+| Joystick | 2 analog reads + a button | |
+| HC-SR04 ultrasonic | trigger + echo timing | 2-450 cm (the course's Distance Detector lesson) |
+| White LED, red LED, 3 W LED, traffic light module | digital write | |
+| RGB LED | 3 pins | common pin at 5 V in Keyestudio's example |
+| Active buzzer | digital write | on / off |
+| Passive buzzer | tones | |
+| Micro servo | servo pulse | |
+| Single relay | digital write | a 5 V relay |
+| L9110 fan | two pins | direction and speed |
+| 1602 LCD, 0.96" OLED | I2C | need a MakeCode extension |
+| DHT11 temperature + humidity | special protocol | needs a MakeCode extension |
+| IR receiver + remote | special protocol | needs a MakeCode extension |
+| Magic light cups (×2), DS18B20 | special | |
+
+**For Pick a Sensor (course decision):** offer only modules that are a plain digital read or a plain analog read,
+run at 3.3 V and need no extension: button, tilt, photo interrupter, touch, hall, line tracking, IR obstacle, PIR
+motion, crash, reed switch, vibration, knock; photocell, TEMT6000, sound, rotation knob, water, steam, pressure,
+UV, LM35. Leave out the flame sensor (needs a flame), the gas and alcohol sensors (heaters, 5 V), the relay, and
+everything that needs an extension.

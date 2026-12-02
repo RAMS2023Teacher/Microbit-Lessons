@@ -14,31 +14,67 @@ COURSES = {
 }
 DEFAULT_COURSE = "g7"
 
-# ---------------------------------------------------------------- 7th grade: 13 projects, in order
+# ---------------------------------------------------------------- 7th grade: build a robot, one ability at a time
+# Lessons 1-4 are the basics, in order. After that the student chooses: every other lesson gives their robot an
+# ability (ROBOT below), in any order. The final assembly opens once the robot can move and has two more abilities.
 # id, number, title, icon, banner color, Python idea, hardware, skill-tree position (column, row)
 COURSE = [
-    ("name-badge",        1, "Name Badge",         "📛", "blue",   "Code runs in order · button events",   "Just the micro:bit",               (1, 0)),
-    ("blink-an-led",      2, "Blink an LED",       "💡", "gold",   "while True loops",                     "LED + resistor on a breadboard",   (1, 1)),
-    ("traffic-light",     3, "Traffic Light",      "🚦", "green",  "Functions with def",                   "3 LEDs",                           (1, 2)),
-    ("reaction-game",     4, "Reaction Game",      "⏱️", "red",    "Variables, if / else, random",         "A push button",                    (1, 3)),
-    ("making-music",      5, "Making Music",       "🎵", "purple", "for loops · frequency",                "Headphones or a buzzer",           (0, 4)),
-    ("dodge-the-drop",    6, "Dodge the Drop",     "🌧️", "blue",   "while loops · tilt · sprites",         "Just the micro:bit",               (2, 4)),
-    ("night-light",       7, "Night Light",        "🌙", "teal",   "Sensor readings and thresholds",       "Light sensor + LED",               (1, 5)),
-    ("distance-detector", 8, "Distance Detector",  "🦇", "orange", "Functions that return a value",        "Ultrasonic sensor",                (0, 6)),
-    ("heartbeat-monitor", 9, "Heartbeat Monitor",  "❤️", "red",    "Signals, thresholds and counting",     "Pulse sensor",                     (2, 6)),
-    ("servo-robot",      10, "Build a Robot",      "🤖", "green",  "Functions for moves",                  "2 servos + the robot chassis",     (0, 7)),
-    ("robot-eyes",       11, "Robot with Eyes",    "👀", "teal",   "Sense → decide → act",                 "Robot + ultrasonic sensor",        (0, 8)),
-    ("radio-messenger",  12, "Radio Messenger",    "📡", "pink",   "Events: on radio received",            "Two micro:bits",                   (1, 9)),
-    ("invent-it",        13, "Invent It",          "🚀", "purple", "Put it all together",                  "Your choice",                      (1, 10)),
+    ("name-badge",          1, "Name Badge",          "📛", "blue",   "Code runs in order · button events",   "Just the micro:bit",               (2, 0)),
+    ("blink-an-led",        2, "Blink an LED",        "💡", "gold",   "while True loops",                     "LED + resistor on a breadboard",   (2, 1)),
+    ("traffic-light",       3, "Traffic Light",       "🚦", "green",  "Functions with def",                   "3 LEDs",                           (2, 2)),
+    ("reaction-game",       4, "Reaction Game",       "⏱️", "red",    "Variables, if / else, random",         "A push button",                    (2, 3)),
+    ("making-music",        5, "Making Music",        "🎵", "purple", "for loops · frequency",                "Headphones or a buzzer",           (0, 6)),
+    ("dodge-the-drop",      6, "Dodge the Drop",      "🌧️", "blue",   "while loops · tilt · sprites",         "Just the micro:bit",               (1, 6)),
+    ("night-light",         7, "Night Light",         "🌙", "teal",   "Sensor readings and thresholds",       "Light sensor + LED",               (4, 4)),
+    ("distance-detector",   8, "Distance Detector",   "🦇", "orange", "Functions that return a value",        "Ultrasonic sensor",                (0, 4)),
+    ("heartbeat-monitor",   9, "Heartbeat Monitor",   "❤️", "red",    "Signals, thresholds and counting",     "Pulse sensor",                     (1, 5)),
+    ("servo-robot",        10, "Build a Robot",       "🤖", "green",  "Functions for moves",                  "2 servos + the robot chassis",     (1, 4)),
+    ("robot-eyes",         11, "Robot with Eyes",     "👀", "teal",   "Sense → decide → act",                 "Robot + ultrasonic sensor",        (0, 5)),
+    ("radio-messenger",    12, "Radio Messenger",     "📡", "pink",   "Events: on radio received",            "Two micro:bits",                   (3, 6)),
+    ("dc-robot",           13, "DC Motor Robot",      "🏎️", "orange", "Functions with a speed input",         "2 DC motors + the motor driver board", (3, 4)),
+    ("environment-sensor", 14, "Plant Doctor",        "🌱", "green",  "Analog readings and calibration",      "Soil moisture sensor",             (3, 5)),
+    ("pick-a-sensor",      15, "Pick a Sensor",       "🧰", "gold",   "Digital or analog? Reading a new part", "Your choice from the sensor kit",  (4, 5)),
+    ("invent-it",          16, "Final Assembly",      "🚀", "purple", "Put it all together",                  "Your robot + every part you chose", (2, 7)),
 ]
-# what has to be finished before a lesson unlocks on the skill tree (any one of them)
+# The lines drawn on the skill tree (and, for the basics, what must be finished first). After the basics, what opens
+# a lesson is ROBOT below; these only say where its path starts.
 REQUIRES = {
     "blink-an-led": ["name-badge"], "traffic-light": ["blink-an-led"], "reaction-game": ["traffic-light"],
-    "making-music": ["reaction-game"], "dodge-the-drop": ["reaction-game"],
-    "night-light": ["making-music", "dodge-the-drop"],
-    "distance-detector": ["night-light"], "heartbeat-monitor": ["night-light"],
-    "servo-robot": ["distance-detector"], "robot-eyes": ["servo-robot"],
-    "radio-messenger": ["robot-eyes", "heartbeat-monitor"], "invent-it": ["radio-messenger"],
+    "making-music": ["reaction-game"], "dodge-the-drop": ["reaction-game"], "night-light": ["reaction-game"],
+    "distance-detector": ["reaction-game"], "heartbeat-monitor": ["reaction-game"], "servo-robot": ["reaction-game"],
+    "dc-robot": ["reaction-game"], "environment-sensor": ["reaction-game"], "pick-a-sensor": ["reaction-game"],
+    "radio-messenger": ["reaction-game"], "robot-eyes": ["distance-detector"], "invent-it": ["reaction-game"],
+}
+
+# The robot the 7th grade course builds. An ability is earned by finishing any ONE of its lessons.
+#   needs: abilities the robot must already have before this one opens (all of them)
+#   final: the last lesson opens with every ability in "needs", plus "more" other abilities of the student's choice
+ROBOT = {
+    "course": "g7",
+    "basics": ["name-badge", "blink-an-led", "traffic-light", "reaction-game"],
+    "abilities": [
+        {"id": "move", "icon": "🦿", "name": "Make it move", "blurb": "Wheels! Drive with servo motors or with DC motors. Every robot needs this one.",
+         "lessons": ["servo-robot", "dc-robot"], "needs": []},
+        {"id": "see", "icon": "👀", "name": "Make it see", "blurb": "Measure how far away things are with ultrasound, like a bat.",
+         "lessons": ["distance-detector"], "needs": []},
+        {"id": "night", "icon": "🌙", "name": "See in the dark", "blurb": "Sense light, so your robot turns its lights on at night by itself.",
+         "lessons": ["night-light"], "needs": []},
+        {"id": "medic", "icon": "❤️", "name": "Sense people (medical robot)", "blurb": "Read a heartbeat, like the sensors in a hospital.",
+         "lessons": ["heartbeat-monitor"], "needs": []},
+        {"id": "environment", "icon": "🌱", "name": "Sense the environment", "blurb": "Test soil to find out if a plant needs water.",
+         "lessons": ["environment-sensor"], "needs": []},
+        {"id": "custom", "icon": "🧰", "name": "Your own sensor", "blurb": "Pick any sensor from the big kit and teach your robot to use it.",
+         "lessons": ["pick-a-sensor"], "needs": []},
+        {"id": "voice", "icon": "🎵", "name": "Give it a voice", "blurb": "Beeps, alarms and songs, so your robot can talk to you.",
+         "lessons": ["making-music"], "needs": []},
+        {"id": "balance", "icon": "⚖️", "name": "Sense tilt", "blurb": "Feel which way it's leaning, and build a tilt game on the way.",
+         "lessons": ["dodge-the-drop"], "needs": []},
+        {"id": "remote", "icon": "📡", "name": "Remote control", "blurb": "Send messages by radio from one micro:bit to another.",
+         "lessons": ["radio-messenger"], "needs": []},
+        {"id": "avoid", "icon": "🚧", "name": "Dodge obstacles", "blurb": "Put the eyes on the wheels: drive, spot a wall, turn away.",
+         "lessons": ["robot-eyes"], "needs": ["move", "see"]},
+    ],
+    "final": {"lesson": "invent-it", "needs": ["move"], "more": 2},
 }
 
 # ---------------------------------------------------------------- 6th grade: 10 projects in MakeCode Blocks
@@ -113,7 +149,7 @@ BADGES = [
     ("remixer", "🎨", "Remixer", "Add 5 extensions to your projects.", ["extensions", 5]),
     ("teamwork", "🤝", "Teamwork", "Complete a lesson with a partner.", ["partner", 1]),
     ("halfway", "⭐", "Halfway There", "Complete 5 lessons.", ["lessons", 5]),
-    ("graduate", "🎓", "Graduate", "Complete every lesson in your course.", ["course_done"]),
+    ("graduate", "🎓", "Graduate", "Finish your course: every lesson, or your robot's Final Assembly.", ["course_done"]),
     ("ai-trainer", "🧠", "AI Trainer", "Complete How Machines Learn.", ["lesson", "how-machines-learn"]),
     ("ai-tester", "🔬", "AI Tester", "Complete AI Fitness Coach.", ["lesson", "ai-fitness-coach"]),
     ("game-designer", "🕹️", "Game Designer", "Complete Game Jam.", ["lesson", "game-jam"]),
