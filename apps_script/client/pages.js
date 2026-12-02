@@ -545,7 +545,10 @@
       '<a class="btn ghost" href="/teacher/classes/' + E(c.id) + '/google-classroom">🎓 Google Classroom</a></div>' +
       '<div class="join-code">Join code <b>' + E(c.code) + '</b><small>' + E(d.url) + '</small></div></div>' +
       '<p class="grade-pick">Course: <select id="grade-pick">' + (d.grades || []).map(function (g) { return '<option value="' + E(g.id) + '"' + (g.id === d.grade ? ' selected' : '') + '>' + E(g.name) + '</option>'; }).join('') +
-      '</select> <small class="muted">Students in this class see only this course\'s lessons.</small></p>');
+      '</select> <small class="muted">Students in this class see only this course\'s lessons.</small></p>' +
+      (d.robot_course ? '<p class="robot-open"><label class="check"><input type="checkbox" id="robot-open"' + (c.robot_open ? ' checked' : '') + '> <b>🤖 Start the robot build now.</b> ' +
+        'Students choose robot abilities straight away, without finishing lessons 1-4 first.</label> <small class="muted" id="robot-open-msg" role="status">' +
+        (c.robot_open ? 'On: every ability is open for this class.' : 'Off: lessons 1-4 come first.') + '</small></p>' : ''));
     if (c.classroom) {
       h.push('<section class="card tip gc-link"><b>🔗 Linked to Google Classroom:</b> ' + E(c.classroom.name) + (c.classroom.section ? ' (' + E(c.classroom.section) + ')' : '') +
         ' <small class="muted">roster updated ' + E(shortDate(c.classroom.synced_at)) + '</small> ' +
@@ -633,6 +636,13 @@
       if (confirm('Unlink from Google Classroom? Students who never joined with the code leave this class (their work is kept).')) act(this, 'unlinkClassroom', [c.id]);
     });
     $('del-go').addEventListener('click', function () { act(this, 'deleteClass', [c.id, $('del-name').value], function () { ML.go('/'); }); });
+    if ($('robot-open')) $('robot-open').addEventListener('change', function () {
+      var box = this;
+      act(box, 'setRobotOpen', [c.id, box.checked], function (r) {
+        box.disabled = false; box.checked = r.robot_open;
+        $('robot-open-msg').textContent = r.robot_open ? 'On: every ability is open for this class. Students see it the next time they open Maker Lab.' : 'Off: lessons 1-4 come first.';
+      });
+    });
     $('grade-pick').addEventListener('change', function () {
       var sel = this;
       if (!confirm('Switch this class to "' + sel.options[sel.selectedIndex].text + '"? Students keep all their work and XP.')) { sel.value = d.grade; return; }

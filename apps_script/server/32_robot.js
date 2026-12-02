@@ -5,17 +5,24 @@
 //
 // A project that is shipped and waiting for the teacher counts for opening the next thing, so nobody is stuck
 // waiting for a review. Locks are a guide, not a wall: a lesson the teacher assigned, or one already started, is open.
+// A teacher can also open the robot build for a whole class (class.robot_open): then the basics aren't needed at all,
+// for a class that already covered them another way.
 
 function robotPlan_(cid) { return (DATA.courses[cid || DATA.default_course] || {}).robot || null; }
 
-/** Where a student's robot stands. prog: their progress by lesson id (or {} for a preview). */
-function robotState_(cid, prog) {
+/** Is the robot build open, basics or not, for any class this student is in? */
+function robotOpenFor_(rec, cfg) {
+  return !!rec && studentClassIds_(rec, cfg).some(function (c) { return !!cfg.classes[c].robot_open; });
+}
+
+/** Where a student's robot stands. prog: their progress by lesson id (or {} for a preview). skipBasics: the class's switch. */
+function robotState_(cid, prog, skipBasics) {
   var R = robotPlan_(cid);
   if (!R) return null;
   prog = prog || {};
   var done = function (id) { var L = DATA.lessons[id]; return !!(L && complete_(L, prog[id])); };
   var sent = function (id) { return done(id) || reviewStatus_(prog[id]) === 'submitted'; };       // finished, or with the teacher
-  var basicsLeft = R.basics.filter(function (id) { return DATA.lessons[id] && !sent(id); });
+  var basicsLeft = skipBasics ? [] : R.basics.filter(function (id) { return DATA.lessons[id] && !sent(id); });
   var has = {}, earned = {}, nameOf = {};
   R.abilities.forEach(function (a) {
     nameOf[a.id] = a.name;
@@ -50,7 +57,7 @@ function robotState_(cid, prog) {
   open[R.final.lesson] = finalOpen;
   why[R.final.lesson] = finalNote;
   var FL = DATA.lessons[R.final.lesson];
-  return { basics_done: !basicsLeft.length, basics_left: basicsLeft.length, abilities: abilities, open: open, why: why, ability_of: abilityOf,
+  return { basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
            count: R.abilities.filter(function (a) { return earned[a.id]; }).length,
            final: { lesson: R.final.lesson, title: FL ? FL.title : '', icon: FL ? FL.icon : '🚀', open: finalOpen, note: finalNote, done: done(R.final.lesson),
                     pct: FL && prog[R.final.lesson] ? percent_(prog[R.final.lesson], FL) : 0, more: R.final.more,

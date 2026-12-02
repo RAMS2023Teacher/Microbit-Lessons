@@ -38,13 +38,13 @@
       '<option value="total">Class total only</option><option value="hide">Hide XP</option></select></label>' +
       '<label class="field"><span>Class XP goal for today</span><input type="number" id="set-goal" min="0" step="50" ' +
       'placeholder="Auto: 60 per student"><small class="muted">0 turns the goal off</small></label>' +
-      '<label class="field"><span>Show progress as</span><select id="set-view"><option value="track">Race track</option>' +
+      '<label class="field"><span>Show progress as</span><select id="set-view"><option value="track">Race track</option><option value="lab">🤖 Robot lab (the robot build)</option>' +
       '<option value="cards">Cards</option></select></label></div>' +
       '<div class="row"><button type="button" class="btn" id="set-save">Save</button><button type="button" class="btn ghost" id="set-done">Done</button>' +
       '<span class="muted small" id="set-status"></span></div></section>' +
       '<div class="screen-grid"><div class="screen-left"><section class="card screen-roster" aria-label="Where everyone is">' +
       '<div class="screen-roster-head"><h2 id="roster-title">Where everyone is</h2><span class="muted" id="screen-counts"></span></div>' +
-      '<div class="screen-students" id="screen-students"></div><div class="track-wrap" id="screen-track"></div>' +
+      '<div class="screen-students" id="screen-students"></div><div class="track-wrap" id="screen-track"></div><div class="lab-wrap" id="screen-lab" hidden></div>' +
       '<div class="track-elsewhere" id="screen-elsewhere"></div></section>' +
       '<section class="card"><h2>🎯 Standards we\'re working on</h2><ul class="screen-stds" id="screen-standards"></ul></section></div>' +
       '<aside class="screen-side">' +
@@ -208,15 +208,20 @@
 
     function render() {
       const cards = data.settings.view === 'cards';
+      const lab = data.settings.view === 'lab' && !!data.lab && !!window.RobotLab;        // 🤖 the robot build (lib/lab.js)
       const box = $('screen-students');
       box.textContent = '';
       box.hidden = !cards;
-      $('screen-track').hidden = cards;
-      $('screen-elsewhere').hidden = cards;
-      if (!data.students.length) (cards ? box : $('screen-track')).textContent = 'No students in this class yet.';
+      $('screen-track').hidden = cards || lab;
+      $('screen-elsewhere').hidden = cards || lab;
+      $('screen-lab').hidden = !lab;
+      if (!data.students.length) (cards ? box : lab ? $('screen-lab') : $('screen-track')).textContent = 'No students in this class yet.';
       if (cards) data.students.forEach((s) => box.appendChild(tile(s, data.settings.xp === 'each')));
-      else if (data.students.length) renderTrack();
-      $('roster-title').textContent = cards ? 'Where everyone is' : `🏎️ Race to the finish: ${data.lesson.number}. ${data.lesson.title}`;
+      else if (lab && data.students.length) {
+        const r = window.RobotLab.render($('screen-lab'), data, { helpWho });
+        $('roster-title').textContent = `🤖 Robot lab: ${r.parts} of ${r.of} parts built`;
+      } else if (data.students.length) renderTrack();
+      if (!lab) $('roster-title').textContent = cards ? 'Where everyone is' : `🏎️ Race to the finish: ${data.lesson.number}. ${data.lesson.title}`;
       const n = (st) => data.students.filter((s) => s.status === st).length;
       $('screen-counts').textContent = data.students.length ? `${n('working')} working · ${n('done')} done · ${n('waiting')} not started` + (data.students.some((x) => x.idle) ? ` · 💤 ${data.students.filter((x) => x.idle).length} idle` : '') : '';
       $('screen-total').hidden = data.settings.xp === 'hide';

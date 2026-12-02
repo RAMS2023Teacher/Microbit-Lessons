@@ -161,10 +161,10 @@ function assignedIds_(rec, cfg) {
 
 var COLOR_UNIT_ = { blue: 1, gold: 2, green: 3, red: 4, purple: 5, teal: 6, orange: 7, pink: 4 };
 
-function mapData_(rec, assigned, cid) {
+function mapData_(rec, assigned, cid, robotOpen) {
   var course = DATA.courses[cid || DATA.default_course], plan = course.plan, requires = course.requires;
   var prog = (rec && rec.progress) || {}, complete = {}, nodes = [], current = null;
-  var robot = robotState_(course.id, prog);
+  var robot = robotState_(course.id, prog, robotOpen);
   plan.forEach(function (c) { var L = DATA.lessons[c.id]; if (L && complete_(L, prog[c.id])) complete[c.id] = 1; });
   var recent = Object.keys(prog).filter(function (l) { return DATA.lessons[l] && DATA.lessons[l].course === course.id && !complete[l]; })
     .sort(function (a, b) { return String(prog[b].updated_at || '').localeCompare(String(prog[a].updated_at || '')); });

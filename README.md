@@ -96,6 +96,11 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
 * A project that is shipped and waiting for your review counts for opening the next thing, so nobody waits on you.
 * Locks are a guide: a lesson you **assign** is always open, and so is one a student already started.
 * The gradebook has a **🤖 Robot** column with each student's abilities.
+* **Start the robot build now:** a class page has a **🤖 Start the robot build now** switch. With it on, that class
+  chooses abilities straight away, without lessons 1-4 (for a class that already covered the basics).
+* **Robot lab on the class display:** ⚙ Set up → *Show progress as* → **🤖 Robot lab** (the default once the robot
+  build is open). One big robot is built part by part: a part turns from a grey outline to colour when a student
+  earns that ability, and each student's character stands at the part they are working on.
 * The plan is `ROBOT` in `course/rules.py` (basics, abilities, what the final needs). The hardware facts the new
   lessons rely on, and which ones still need checking on a real board, are in `docs/ROBOT_HARDWARE.md`.
 

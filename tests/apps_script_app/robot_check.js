@@ -98,6 +98,39 @@ if (D.lessons['dc-robot']) {
   assert.ok(ab('move').earned && ab('move').lessons.length === 2 && w.g.loadStudent_(AVA).badges['robot-builder']);
 }
 
+// the teacher opens the robot build for a class that already covered the basics another way: no basics needed
+const OPEN = 'kai@students.school.org', cls2 = w.call(T, 'createClass', ['Period 5', 'g7']);
+w.call(OPEN, 'joinClass', [cls2.code, 'Kai M.']);
+assert.ok(!pageData(OPEN, '/').robot.basics_done && pageData(OPEN, '/').next_up.lesson.id === 'name-badge');
+assert.throws(() => w.call(OPEN, 'setRobotOpen', [cls2.id, true]));                               // students can't
+assert.throws(() => w.call(T, 'setRobotOpen', [cls6.id, true]), /no robot build/);
+assert.ok(w.call(T, 'setRobotOpen', [cls2.id, true]).robot_open && w.call(T, 'gradebook', [cls2.id]).cls.robot_open && w.call(T, 'gradebook', [cls2.id]).robot_course);
+home = pageData(OPEN, '/');
+assert.ok(home.robot.basics_done && home.robot.basics_skipped && home.next_up === null && ab('move').open && ab('night').open);
+map = pageData(OPEN, '/map').map;
+assert.ok(node('servo-robot').state === 'open' && node('making-music').state === 'open' && node('invent-it').state === 'locked');
+finish(OPEN, 'dodge-the-drop'); finish(OPEN, 'night-light'); finish(OPEN, 'servo-robot');
+assert.ok(pageData(OPEN, '/').robot.final.open, 'Move + 2 abilities opens the final assembly, with no basics done');
+assert.ok(!pageData(AVA, '/').robot.basics_skipped, 'other classes keep their basics');
+assert.ok(!w.call(T, 'setRobotOpen', [cls2.id, false]).robot_open);
+assert.ok(!pageData(OPEN, '/').robot.basics_done);
+
+// 📺 the class display's robot lab: which parts the class has built, and which part each student is at
+w.advance(120000);
+let scr = w.call(T, 'screenData', [cls.id]);
+assert.ok(scr.lab && scr.lab.abilities.length === R.abilities.length && scr.lab.total === 2, JSON.stringify(scr.lab));
+const part = (id) => scr.lab.abilities.find((a) => a.id === id);
+assert.ok(part('move').built >= 1 && part('night').built === 1 && part('remote').built === 0 && scr.lab.final.done === 1);
+assert.strictEqual(scr.students.find((x) => x.name.startsWith('Sam')).zone, 'done');
+assert.strictEqual(scr.settings.view, 'track', 'the race stays the default until the robot build is opened or the lab is picked');
+assert.strictEqual(w.call(T, 'screenSave', [cls.id, { view: 'lab' }]).settings.view, 'lab');
+w.call(T, 'setRobotOpen', [cls2.id, true]);
+w.call(OPEN, 'api', ['/api/lessons/heartbeat-monitor/mission', JSON.stringify({ talk: 'We talked about heartbeats.' })]);
+w.advance(120000);
+scr = w.call(T, 'screenData', [cls2.id]);
+assert.ok(scr.settings.view === 'lab' && scr.students[0].zone === 'medic', JSON.stringify([scr.settings.view, scr.students[0].zone]));
+assert.strictEqual(w.call(T, 'screenData', [cls6.id]).lab, null);
+
 // the teacher sees each student's abilities; the 6th grade course works as before
 w.advance(120000);
 const gb = w.call(T, 'gradebook', [cls.id]);

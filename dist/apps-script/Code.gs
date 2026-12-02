@@ -485,10 +485,10 @@ function assignedIds_(rec, cfg) {
 
 var COLOR_UNIT_ = { blue: 1, gold: 2, green: 3, red: 4, purple: 5, teal: 6, orange: 7, pink: 4 };
 
-function mapData_(rec, assigned, cid) {
+function mapData_(rec, assigned, cid, robotOpen) {
   var course = DATA.courses[cid || DATA.default_course], plan = course.plan, requires = course.requires;
   var prog = (rec && rec.progress) || {}, complete = {}, nodes = [], current = null;
-  var robot = robotState_(course.id, prog);
+  var robot = robotState_(course.id, prog, robotOpen);
   plan.forEach(function (c) { var L = DATA.lessons[c.id]; if (L && complete_(L, prog[c.id])) complete[c.id] = 1; });
   var recent = Object.keys(prog).filter(function (l) { return DATA.lessons[l] && DATA.lessons[l].course === course.id && !complete[l]; })
     .sort(function (a, b) { return String(prog[b].updated_at || '').localeCompare(String(prog[a].updated_at || '')); });
@@ -572,17 +572,24 @@ function cleanAvatar_(rec, data, teacher) {
 //
 // A project that is shipped and waiting for the teacher counts for opening the next thing, so nobody is stuck
 // waiting for a review. Locks are a guide, not a wall: a lesson the teacher assigned, or one already started, is open.
+// A teacher can also open the robot build for a whole class (class.robot_open): then the basics aren't needed at all,
+// for a class that already covered them another way.
 
 function robotPlan_(cid) { return (DATA.courses[cid || DATA.default_course] || {}).robot || null; }
 
-/** Where a student's robot stands. prog: their progress by lesson id (or {} for a preview). */
-function robotState_(cid, prog) {
+/** Is the robot build open, basics or not, for any class this student is in? */
+function robotOpenFor_(rec, cfg) {
+  return !!rec && studentClassIds_(rec, cfg).some(function (c) { return !!cfg.classes[c].robot_open; });
+}
+
+/** Where a student's robot stands. prog: their progress by lesson id (or {} for a preview). skipBasics: the class's switch. */
+function robotState_(cid, prog, skipBasics) {
   var R = robotPlan_(cid);
   if (!R) return null;
   prog = prog || {};
   var done = function (id) { var L = DATA.lessons[id]; return !!(L && complete_(L, prog[id])); };
   var sent = function (id) { return done(id) || reviewStatus_(prog[id]) === 'submitted'; };       // finished, or with the teacher
-  var basicsLeft = R.basics.filter(function (id) { return DATA.lessons[id] && !sent(id); });
+  var basicsLeft = skipBasics ? [] : R.basics.filter(function (id) { return DATA.lessons[id] && !sent(id); });
   var has = {}, earned = {}, nameOf = {};
   R.abilities.forEach(function (a) {
     nameOf[a.id] = a.name;
@@ -617,7 +624,7 @@ function robotState_(cid, prog) {
   open[R.final.lesson] = finalOpen;
   why[R.final.lesson] = finalNote;
   var FL = DATA.lessons[R.final.lesson];
-  return { basics_done: !basicsLeft.length, basics_left: basicsLeft.length, abilities: abilities, open: open, why: why, ability_of: abilityOf,
+  return { basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
            count: R.abilities.filter(function (a) { return earned[a.id]; }).length,
            final: { lesson: R.final.lesson, title: FL ? FL.title : '', icon: FL ? FL.icon : '🚀', open: finalOpen, note: finalNote, done: done(R.final.lesson),
                     pct: FL && prog[R.final.lesson] ? percent_(prog[R.final.lesson], FL) : 0, more: R.final.more,
@@ -1061,6 +1068,7 @@ var RUN_ = {
   studentDetail: function (a) { return studentDetail(a[0], a[1]); },
   classroomPackage: function (a) { return classroomPackage(a[0], a[1], a[2]); },
   classroomPush: function (a) { return classroomPush(a[0]); },
+  setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
   postToClassroom: function (a) { return postToClassroom(a[0], a[1], a[2]); },
   gradeToClassroom: function (a) { return gradeToClassroom(a[0], a[1], a[2]); },
   screenData: function (a) { return screenData(a[0]); },
@@ -1085,7 +1093,7 @@ var RUN_ = {
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
 var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, updateAssignment: 1, removeStudent: 1,
-                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1 };
+                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
   if (!fn) return { status: 404, body: { ok: false, error: 'Maker Lab doesn\'t know "' + name + '". Reload the page; if it keeps happening, the files may be from different versions.' } };
@@ -1348,6 +1356,16 @@ function setClassGrade(cid, grade) {
   return { ok: true, grade: grade };
 }
 
+/** 🤖 Opens (or closes) the robot build for a class: with it open, students choose abilities without the basics. */
+function setRobotOpen(cid, on) {
+  var cfg = teacher_(), c = cfg.classes[cid];
+  if (!c) throw new Error('No such class.');
+  if (!robotPlan_(courseOfClass_(cfg, cid))) throw new Error('This class\'s course has no robot build.');
+  if (on) c.robot_open = true; else delete c.robot_open;
+  saveConfig_(cfg);
+  return { ok: true, robot_open: !!c.robot_open };
+}
+
 function deleteClass(cid, typedName) {
   var cfg = teacher_(), c = cfg.classes[cid];
   if (!c) throw new Error('No such class.');
@@ -1479,7 +1497,8 @@ function gradebook(cid) {
              return { email: s.email, name: s.name, xp: s.xp, level: s.level, avatar: s.avatar, not_yet: !!s.not_yet,
                       robot: robotIcons_(courseOfClass_(cfg, cid), s.lessons || {}) };
            }), grid: grid,
-           assigned: cols.map(function (a) { return a.lesson_id; }), url: ScriptApp.getService().getUrl() };
+           assigned: cols.map(function (a) { return a.lesson_id; }), url: ScriptApp.getService().getUrl(),
+           robot_course: !!robotPlan_(courseOfClass_(cfg, cid)) };
 }
 
 function studentDetail(cid, email) {
@@ -1571,6 +1590,29 @@ function whereIs_(s) {
   return { where: 'Not started', pct: 0, status: 'waiting', lesson_id: null };
 }
 
+// 🤖 Robot lab (class display): the class builds one robot. A part is built once a student has earned its ability;
+// each student stands at the part whose lesson they are working on now.
+function labDone_(s, id) { return ((s.lessons || {})[id] || {}).pct === 100; }
+/** 'done' (their robot is assembled) | 'final' | an ability id | 'basics' | 'bench' (not working on anything right now) */
+function labZone_(R, s, w) {
+  if (labDone_(s, R.final.lesson)) return 'done';
+  if (w.status !== 'working' || !w.lesson_id) return 'bench';
+  if (w.lesson_id === R.final.lesson) return 'final';
+  if (R.basics.indexOf(w.lesson_id) >= 0) return 'basics';
+  var a = R.abilities.filter(function (x) { return x.lessons.indexOf(w.lesson_id) >= 0; })[0];
+  return a ? a.id : 'bench';
+}
+function labPayload_(R, students) {
+  var FL = DATA.lessons[R.final.lesson];
+  return { total: students.length,
+           abilities: R.abilities.map(function (a) {
+             return { id: a.id, icon: a.icon, name: a.name,
+                      built: students.filter(function (s) { return a.lessons.some(function (l) { return labDone_(s, l); }); }).length };
+           }),
+           final: { title: FL ? FL.title : 'Final Assembly', icon: FL ? FL.icon : '🚀',
+                    done: students.filter(function (s) { return labDone_(s, R.final.lesson); }).length } };
+}
+
 /** Race-track stops: the four stages of a lesson. */
 function trackStops_() { return STAGES_.map(function (st) { return { key: st[0], name: st[1], icon: st[2] }; }); }
 
@@ -1602,7 +1644,9 @@ function raceStage_(here) {
 function screenPayload_(cfg, cid) {
   var c = cfg.classes[cid], saved = c.screen || {};
   var settings = { lesson_id: saved.lesson_id || '', question: saved.question || '', names: saved.names || 'first',
-                   xp: saved.xp || 'each', bell: saved.bell || '', view: saved.view === 'cards' ? 'cards' : 'track',
+                   xp: saved.xp || 'each', bell: saved.bell || '',
+                   // the robot lab is the default once the robot build is open for the class and nothing else was picked
+                   view: ['cards', 'lab', 'track'].indexOf(saved.view) >= 0 ? saved.view : (c.robot_open && robotPlan_(courseOfClass_(cfg, cid)) ? 'lab' : 'track'),
                    goal: saved.goal == null ? '' : saved.goal };
   var sum = summary_(), students = classStudents_(cfg, sum, cid), names = shownNames_(students, settings.names), wins = [];
   var wheres = {}, working = {};
@@ -1622,6 +1666,7 @@ function screenPayload_(cfg, cid) {
     L = next ? DATA.lessons[next.lesson_id] : lessonList_(courseOfClass_(cfg, cid))[0];
   }
   var idle = idleMinutes_(students.map(function (s) { return s.email; }));
+  var plan = robotPlan_(courseOfClass_(cfg, cid));
   var rows = students.map(function (s) {
     var w = wheres[s.email], here = (s.lessons || {})[L.id], sd = here && here.stages;
     var row = { who: helpWho_(s.email), name: names[s.email], avatar: s.avatar || null, level: s.level, where: w.where, pct: w.pct, status: w.status,
@@ -1630,6 +1675,7 @@ function screenPayload_(cfg, cid) {
     if (row.done === 1) row.step = Math.min(L.build.length - 1, here.steps_done || 0);   // which Build step they're on (0 = step 1)
     if (!here && w.status === 'working') row.elsewhere = w.where;
     if (idle[s.email]) row.idle = idle[s.email];           // 💤 minutes without touching the Chromebook
+    if (plan) row.zone = labZone_(plan, s, w);             // 🤖 robot lab: which part of the robot they're at
     if (settings.xp === 'each') row.xp = s.xp || 0;      // hidden XP never reaches the browser
     ((sum.students[s.email] || {}).wins || []).forEach(function (x) {
       wins.push({ icon: WIN_ICONS_[x.kind] || '⭐', text: winText_(names[s.email], x), at: x.at });
@@ -1651,7 +1697,8 @@ function screenPayload_(cfg, cid) {
            goal: settings.xp === 'hide' || !goal ? null : { target: goal, today: todayXp, auto: settings.goal === '' },
            lesson: { id: L.id, number: L.number, title: L.title, steps: L.build.length }, auto_lesson: !DATA.lessons[settings.lesson_id],
            track: trackStops_(), question: settings.question || L.mission.big_question || '', big_idea: L.idea_label + ': ' + L.python,
-           standards: standardsInPlay_(working, L.id), arcade: arcadeTeacher_(cfg, cid), help: helpList_(cfg, cid) };
+           standards: standardsInPlay_(working, L.id), arcade: arcadeTeacher_(cfg, cid), help: helpList_(cfg, cid),
+           lab: plan ? labPayload_(plan, students) : null };
 }
 
 function screenData(cid) {
@@ -1667,7 +1714,7 @@ function screenSave(cid, d) {
   if (!c) throw new Error('No such class.');
   d = d || {};
   c.screen = { lesson_id: DATA.lessons[d.lesson_id] ? d.lesson_id : '', question: String(d.question || '').trim().slice(0, 300),
-               names: d.names === 'robot' ? 'robot' : 'first', view: d.view === 'cards' ? 'cards' : 'track',
+               names: d.names === 'robot' ? 'robot' : 'first', view: ['cards', 'lab'].indexOf(d.view) >= 0 ? d.view : 'track',
                xp: ['each', 'total', 'hide'].indexOf(d.xp) >= 0 ? d.xp : 'each',
                bell: /^\d{1,2}:\d{2}$/.test(String(d.bell || '')) ? d.bell : '',
                goal: String(d.goal == null ? '' : d.goal).trim() === '' ? '' : Math.max(0, Math.min(100000, Math.round(Number(d.goal)) || 0)) };
@@ -2094,7 +2141,7 @@ function studentPage_(me, path, preview) {
   var m;
   if (path === '/' || path === '/dashboard') return { name: 'dashboard', title: 'Home', data: merge_(base, dashboardData_(rec, cfg)) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, catalogData_(rec, courseOf_(rec, cfg))) };
-  if (path === '/map') return { name: 'map', title: 'Skill tree', data: merge_(base, { map: mapData_(rec, assignedIds_(rec, cfg), courseOf_(rec, cfg)) }) };
+  if (path === '/map') return { name: 'map', title: 'Skill tree', data: merge_(base, { map: mapData_(rec, assignedIds_(rec, cfg), courseOf_(rec, cfg), robotOpenFor_(rec, cfg)) }) };
   if (path === '/me') return { name: 'profile', title: 'My robot', data: merge_(base, profileData_(rec, courseOf_(rec, cfg))) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url }) };
@@ -2186,7 +2233,7 @@ function dashboardData_(rec, cfg) {
   var done = cards.filter(function (c) { return !c.soon && c.pct === 100; }).length;
   var reviews = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l] && ['submitted', 'returned'].indexOf(reviewStatus_(rec.progress[l])) >= 0; })
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
-  var robot = robotState_(cid, rec.progress);
+  var robot = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg));
   return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
@@ -2904,6 +2951,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "ded983bafc";
-var BUILD_EXPECT = {"Assets": "84df44ab2b", "Data": "5bea5444e5"};
+var BUILD_ID = "0c51631cca";
+var BUILD_EXPECT = {"Assets": "8f212caed0", "Data": "5bea5444e5"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
