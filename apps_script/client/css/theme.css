@@ -758,3 +758,10 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .box-new p { margin: 0 0 10px; }
 .box-new p.do-now { margin: 12px 0 0; padding: 10px 12px 10px 40px; position: relative; background: #fff; border: 2px solid #c4b5fd; border-radius: 12px; font-weight: 800; }
 .box-new p.do-now::before { content: '👉'; position: absolute; left: 11px; top: 9px; }
+/* Ship it: partners on one Chromebook share one link (lesson.js drawShipPartner) */
+.ship-partner { margin: 0 0 16px; padding: 12px 16px; border: 2px dashed var(--line); border-radius: 14px; background: #fff; }
+.ship-partner:empty { display: none; }
+.ship-partner.paired { border-style: solid; border-color: var(--good); background: var(--good-soft); }
+.ship-partner p { margin: 4px 0; }
+.ship-partner .sp-check { font-weight: 800; cursor: pointer; }
+.ship-partner .inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }

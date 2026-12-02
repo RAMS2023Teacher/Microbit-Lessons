@@ -153,6 +153,31 @@ assert.strictEqual(w.g.reviewStatus_(old.progress[LID]), 'approved');
 assert.strictEqual(w.g.percent_(old.progress[LID], L), 100);
 assert.strictEqual(pageData(S3, '/lessons/' + LID).data.review.status, 'approved');
 
+// two partners, one Chromebook: Max ships from his account; Zoe, on her own Chromebook later, links up with him at
+// Ship it and gets the same project, share link and review, even though she had started a draft of her own
+const MAX = 'max@students.school.org', ZOE = 'zoe@students.school.org';
+w.call(MAX, 'joinClass', [cls.code, 'Max T.']);
+w.call(ZOE, 'joinClass', [cls.code, 'Zoe W.']);
+upToShip(MAX);
+assert.ok(api(MAX, 'ship', shipBody('https://makecode.microbit.org/_MaxZoe1234')).shipped);
+assert.strictEqual(w.g.loadStudent_(MAX).progress[LID].shipped_by, MAX);
+api(ZOE, 'mission', { talk: 'Streetlights know when it gets dark.' });
+api(ZOE, 'ship', { share: 'https://makecode.microbit.org/#editor', reflect: ['half an answer'] });      // her own unfinished draft
+w.advance(61000);
+const mates = api(ZOE, 'partner').classmates;
+assert.ok(mates.find((m) => m.id === MAX).shipped, 'the picker shows who already shipped');
+assert.strictEqual(api(ZOE, 'partner', { action: 'pair', partner_id: MAX }).status, 'paired');
+const zoe = w.g.loadStudent_(ZOE).progress[LID];
+assert.ok(zoe.share === 'https://makecode.microbit.org/_MaxZoe1234' && zoe.review.status === 'submitted' && zoe.shipped_by === MAX, JSON.stringify(zoe));
+assert.strictEqual(pageData(ZOE, '/lessons/' + LID).data.shipped_by, 'Max T.');
+assert.strictEqual(pageData(MAX, '/lessons/' + LID).data.shipped_by, null);                         // he shipped it himself
+w.advance(61000);
+q = w.call(T, 'reviewQueue', ['']).queue.filter((x) => [MAX, ZOE].includes(x.email));
+assert.strictEqual(q.length, 1, 'one project for the pair');
+r = w.call(T, 'gradeWork', [q[0].email, LID, { status: 'approved', scores: ALL4, feedback: 'Great teamwork' }]);
+assert.strictEqual(r.students.length, 2);
+assert.ok([MAX, ZOE].every((e) => w.g.loadStudent_(e).progress[LID].completed_at), 'both finish the lesson');
+
 // a teacher previewing a lesson can't ship or review anything by accident
 assert.ok(w.call(T, 'api', ['/api/review', JSON.stringify({ action: 'seen', lesson: LID })]).body.teacher);
 

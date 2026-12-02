@@ -10,6 +10,8 @@
     const main = document.getElementById('main'), base = '/api/lessons/' + L.id;
     const STAGES = [['mission', 'Mission', '🎯'], ['build', 'Build', '🛠️'], ['quiz', 'Quiz', '🧠'], ['ship', 'Ship it', '🚀']];
     let review = d.review || null;          // the teacher's review of what they shipped (server: 62_review.js)
+    let shippedBy = d.shipped_by || null;   // the partner who shipped it for both of them
+    let partnerNow = null;                  // the partner panel's last state: {status: 'paired', name} or {status: 'none', classmates}
     let stagesDone = d.stages, view = d.stage === 'done' ? 'ship' : d.stage, stepAt = Math.min(S.step_at || 0, L.build.length - 1);
     S.steps = S.steps || {};
     const $ = (id) => document.getElementById(id);
@@ -436,6 +438,7 @@
       const ship = L.ship, box = $('stage-view'), ext = S.ext || {}, reflect = (S.reflect || []).slice();
       const st = review ? review.status : (S.shipped_at ? 'submitted' : ''), locked = st === 'approved';
       box.innerHTML = `<section class="panel${locked ? ' ship-locked' : ''}"><div class="step-head"><h2>🚀 Ship it</h2></div>` + reviewBanner(st) +
+        `<div id="ship-partner" class="ship-partner"${ML.teacher ? ' hidden' : ''}></div>` +
         (ship.extensions.length ? `<h3>🧩 Make it yours: add at least one extension</h3><div class="ext-grid">${ship.extensions.map((e, k) =>
           `<details class="ext"${ext[k] ? ' open' : ''}><summary><input type="checkbox" data-ext="${k}" ${ext[k] ? 'checked' : ''} aria-label="I added ${E(e.title)}">` +
           `<span>${'ABCDEFG'[k]}. ${E(e.title)}</span><span class="ext-level ${E(e.level)}">${E(e.level)}</span></summary><div class="ext-body">` +
@@ -449,6 +452,7 @@
         `<div class="step-nav"><span class="saved" id="ship-saved"></span><span class="missing" id="ship-missing"></span>` +
         (locked ? '' : `<button type="button" class="btn go big" id="ship-go">${st === 'returned' ? 'Ship it again 🚀' : st === 'submitted' ? 'Update what I sent 🚀' : 'Ship it to my teacher 🚀'}</button>`) + `</div></section>`;
       box.querySelector('.panel').appendChild(ratingCard());
+      drawShipPartner();
       $('share').value = S.share || '';
       box.querySelectorAll('[data-reflect]').forEach((t) => { t.value = reflect[+t.dataset.reflect] || ''; });
       afterDraw(box);
@@ -481,7 +485,11 @@
         const r = await api('ship', b);
         $('ship-go').disabled = false;
         if (r.teacher) { $('ship-missing').textContent = '(Teacher preview: nothing is saved.)'; return; }
-        if (r.missing && r.missing.length && !r.shipped) { $('ship-missing').textContent = 'Not yet: ' + r.missing.join(' '); C.nope($('ship-go'), $('ship-missing')); return; }
+        if (r.missing && r.missing.length && !r.shipped) {
+          $('ship-missing').textContent = 'Not yet: ' + r.missing.join(' ') + (partnerNow && partnerNow.status !== 'paired' && !b.share ? ' (Did your partner ship it from their Chromebook? Tick "I worked with a partner" above.)' : '');
+          C.nope($('ship-go'), $('ship-missing')); return;
+        }
+        shippedBy = null;
         if (r.locked) { ML.reload(); return; }          // the teacher approved it in the meantime: show that
         Object.assign(S, b, { shipped_at: new Date().toISOString() });
         S.ext = {}; b.ext.forEach((k) => { S.ext[k] = true; });
@@ -533,12 +541,54 @@
     }
 
     // ------------------------------------------------------------ partners (two classmates, one Chromebook)
+    // On Ship it: one share link counts for both partners. The one who didn't ship links up with the one who did, and
+    // gets the same project, link and review (server: mergeProgress_ prefers a project that was turned in).
+    function drawShipPartner() {
+      const box = $('ship-partner');
+      if (!box || ML.teacher || !partnerNow) return;
+      box.textContent = '';
+      if (partnerNow.status === 'paired') {
+        const p = box.appendChild(el('p', ''));
+        const nb = el('b', ''); nb.textContent = partnerNow.name; nb.setAttribute('translate', 'no');
+        if (shippedBy) { p.append('👥 '); p.appendChild(nb); p.append(' shipped it for both of you. You don\'t need your own link: it counts for you too.'); }
+        else { p.append('👥 You worked with '); p.appendChild(nb); p.append('. One share link counts for both of you, so only one of you needs to ship it.'); }
+        box.className = 'ship-partner paired';
+        return;
+      }
+      const mates = partnerNow.classmates || [];
+      if (!mates.length) { box.hidden = true; return; }
+      box.className = 'ship-partner';
+      const lab = box.appendChild(el('label', 'check sp-check'));
+      const cb = lab.appendChild(el('input')); cb.type = 'checkbox'; cb.id = 'sp-check';
+      lab.append(' I worked with a partner on one Chromebook');
+      const more = box.appendChild(el('div', 'sp-more')); more.hidden = true;
+      more.appendChild(el('p', 'small', 'Pick your partner. Your project, its share link and your teacher\'s review will count for both of you. ' +
+        'If your partner already shipped it from their Chromebook, that\'s all you need to do.'));
+      const row = more.appendChild(el('div', 'inline-form'));
+      const pick = row.appendChild(el('select')); pick.id = 'sp-pick';
+      pick.appendChild(el('option', '', 'Pick your partner…')).value = '';
+      mates.forEach((m) => { const o = pick.appendChild(el('option')); o.value = m.id; o.textContent = m.name + (m.shipped ? ' (shipped ✓)' : ''); });
+      const go = row.appendChild(el('button', 'btn small', 'Link us as partners')); go.type = 'button'; go.id = 'sp-go';
+      const msg = more.appendChild(el('p', 'missing small')); msg.setAttribute('role', 'status');
+      cb.addEventListener('change', () => { more.hidden = !cb.checked; if (cb.checked) pick.focus(); });
+      go.addEventListener('click', async () => {
+        if (!pick.value) { msg.textContent = 'Pick your partner first.'; C.nope(go, msg); return; }
+        const name = mates.find((m) => m.id === pick.value).name;
+        go.disabled = true; go.textContent = 'Linking…';
+        const r = await window.fetch(base + '/partner', { method: 'POST', body: JSON.stringify({ action: 'pair', partner_id: pick.value }) }).then((x) => x.json()).catch(() => ({ error: 'Could not reach Maker Lab. Try again.' }));
+        if (r.status === 'paired') { drawPartner(r); ML.reload(`You and ${name} are linked. Your project and share link count for both of you. Tap Continue.`); return; }
+        go.disabled = false; go.textContent = 'Link us as partners';
+        msg.textContent = r.error || 'Could not link you. Try again.';
+      });
+    }
     async function partner(body) {
       const r = await window.fetch(base + '/partner', { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined }).then((x) => x.json());
       drawPartner(r);
     }
     let partnerToasted = false;
     function drawPartner(p) {
+      partnerNow = p;
+      drawShipPartner();
       const box = $('partner-box');
       box.textContent = '';
       if (p.status === 'paired') {

@@ -178,6 +178,7 @@ var API_ = {
       if (missing.length) return finish_(ctx, L, p, { ok: false, missing: missing });
       var old = p.review || {}, again = status === 'returned' || status === 'draft';
       p.shipped_at = now_();
+      p.shipped_by = ctx.rec.email;  // with a partner, one link counts for both: the other one sees who shipped it
       // shipping sends it to the teacher; shipping again after "sent back" is a new round
       p.review = { status: 'submitted', round: (old.round || 0) + (again || !old.round ? 1 : 0), submitted_at: p.shipped_at, history: old.history || [] };
     } else if (missing.length && p.shipped_at && status === 'submitted') {
@@ -216,13 +217,13 @@ var API_ = {
 // ---------------------------------------------------------------- partners (two classmates, one Chromebook)
 // The signed-in student picks a classmate. There's no accept step: the partner is sitting right there.
 // Both students' progress for the lesson is combined, then every save is copied to the partner's file.
-function classmates_(ctx) {
+function classmates_(ctx, lid) {
   var sum = summary_(), seen = {}, out = [];
   studentClassIds_(ctx.rec, ctx.cfg).forEach(function (cid) {
     classStudents_(ctx.cfg, sum, cid).forEach(function (s) {
       if (s.email === ctx.rec.email || seen[s.email]) return;
       seen[s.email] = 1;
-      out.push({ id: s.email, name: s.name });
+      out.push({ id: s.email, name: s.name, shipped: !!(lid && ((s.lessons || {})[lid] || {}).shipped) });   // they turned this lesson in
     });
   });
   return out.sort(function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase()); });
@@ -242,6 +243,12 @@ function partnerRecord_(cfg, email) {
 /** Combine two students' work on one lesson into a: whatever either of them finished counts. */
 function mergeProgress_(a, b) {
   if (!b) return a;
+  // They turned the project in and I didn't (two partners, one Chromebook): their submission is ours, link and review too
+  if (b.shipped_at && b.share && !(a.shipped_at && a.share)) {
+    ['share', 'reflect', 'shipped_at', 'shipped_by', 'completed_at'].forEach(function (k) { if (b[k] !== undefined) a[k] = JSON.parse(JSON.stringify(b[k])); });
+    a.ext = JSON.parse(JSON.stringify(b.ext || {}));
+    if (b.review) a.review = JSON.parse(JSON.stringify(b.review)); else delete a.review;
+  }
   a.mission_done = !!(a.mission_done || b.mission_done);
   if (!a.talk && b.talk) a.talk = b.talk;
   a.steps = a.steps || {};
@@ -282,7 +289,7 @@ function mirrorToPartner_(ctx, L, p) {
 
 function partnerState_(ctx, L, p) {
   if (p.partner) return { status: 'paired', name: partnerName_(ctx.cfg, p.partner), by_me: !p.partner_by || p.partner_by === ctx.rec.email };
-  return { status: 'none', classmates: classmates_(ctx) };
+  return { status: 'none', classmates: classmates_(ctx, L.id) };
 }
 
 function apiAvatar_(d) {
