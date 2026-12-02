@@ -65,22 +65,47 @@ function deleteClass(cid, typedName) {
   return { ok: true };
 }
 
-function assignLessons(cid, lessonIds, due, note) {
+/** dues (optional): { lessonId: 'YYYY-MM-DD' }, a date of its own for a lesson (from the due date calendar). Else `due` for all. */
+function assignLessons(cid, lessonIds, due, note, dues) {
   var cfg = teacher_();
   if (!cfg.classes[cid]) throw new Error('No such class.');
   var have = {};
   cfg.assignments.forEach(function (a) { if (a.class_id === cid) have[a.lesson_id] = 1; });
   var added = 0, ids = [];
+  dues = dues && typeof dues === 'object' ? dues : {};
   (lessonIds || []).forEach(function (lid) {
     if (!DATA.lessons[lid] || have[lid]) return;
+    have[lid] = 1;
     var id = String(nextId_(cfg));
-    cfg.assignments.push({ id: id, class_id: cid, lesson_id: lid, due: dateOrEmpty_(due),
+    cfg.assignments.push({ id: id, class_id: cid, lesson_id: lid, due: dateOrEmpty_(dues[lid]) || dateOrEmpty_(due),
                            note: String(note || '').slice(0, 500), created_at: now_() });
     ids.push(id);
     added++;
   });
   saveConfig_(cfg);
   return { added: added, ids: ids };            // ids: so the page can post the new ones to Google Classroom
+}
+
+/** The due date calendar: new due dates for assignments of one class. dues: { assignmentId: 'YYYY-MM-DD' or '' for no date }.
+ *  An assignment that is in Google Classroom has its due date changed there too (48_classroom_push.js). */
+function setDueDates(cid, dues) {
+  var cfg = teacher_();
+  if (!cfg.classes[cid]) throw new Error('No such class.');
+  dues = dues && typeof dues === 'object' ? dues : {};
+  var out = { changed: 0, classroom: 0, errors: [], due: {} };
+  cfg.assignments.forEach(function (a) {
+    if (a.class_id !== cid || !Object.prototype.hasOwnProperty.call(dues, a.id)) return;
+    var L = DATA.lessons[a.lesson_id], date = String(dues[a.id] || '');
+    if (date && !dateOrEmpty_(date)) { out.errors.push((L ? L.title : 'A lesson') + ': that date doesn\'t look right.'); return; }
+    if (date !== (a.due || '')) { a.due = date; out.changed++; }
+    out.due[a.id] = a.due;
+    if (a.classroom) {
+      var err = classroomSetDue_(a);
+      if (err) out.errors.push((L ? L.title : 'A lesson') + ': ' + err); else out.classroom++;
+    }
+  });
+  saveConfig_(cfg);
+  return out;
 }
 
 function updateAssignment(aid, due, note, remove) {

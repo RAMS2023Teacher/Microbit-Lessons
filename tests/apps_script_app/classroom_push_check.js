@@ -80,6 +80,33 @@ assert.throws(() => w.call(T, 'gradeToClassroom', [cid, extra.ids[0], 'both']), 
 // the page, and a script that hasn't been allowed the new permission yet
 const html = w.page(T, `/teacher/classes/${cid}/google-classroom`).getContent();
 assert.ok(/"page":"google"/.test(Buffer.from(/<div id="ml-code" hidden>([^<.]*)/.exec(html)[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')));
+// ---- the due date calendar: setDueDates changes Maker Lab's date, and Classroom's when the assignment is there
+const work = () => w.state.classroom.work.gc7, dueIn = (i) => (work()[i].dueDate ? work()[i].dueDate.year + '-' + work()[i].dueDate.month : '');
+assert.throws(() => w.call(ANA, 'setDueDates', [cid, { [made.ids[0]]: '2099-06-10' }]));                    // students can't
+r = w.call(T, 'setDueDates', [cid, { [made.ids[0]]: '2099-06-10', [late.ids[0]]: '2099-07-01' }]);
+assert.ok(r.changed === 2 && r.classroom === 2 && !r.errors.length && r.due[made.ids[0]] === '2099-06-10', JSON.stringify(r));
+assert.ok(/^2099-6$/.test(dueIn(0)) && /^2099-7$/.test(dueIn(2)) && work()[0].dueTime, JSON.stringify(work()[0].dueDate));
+assert.strictEqual(w.call(T, 'gradebook', [cid]).cols[0].due, '2099-06-10');
+// no date: cleared in both places
+r = w.call(T, 'setDueDates', [cid, { [made.ids[0]]: '' }]);
+assert.ok(r.changed === 1 && r.classroom === 1 && !work()[0].dueDate && w.call(T, 'gradebook', [cid]).cols[0].due === '', JSON.stringify(r));
+// a date in the past is kept in Maker Lab, and the teacher is told Classroom didn't take it
+r = w.call(T, 'setDueDates', [cid, { [made.ids[1]]: '2020-02-02' }]);
+assert.ok(r.changed === 1 && r.classroom === 0 && /date in the past/.test(r.errors[0]) && /^2099-5$/.test(dueIn(1)), JSON.stringify(r));
+// a bad date changes nothing; another class's assignment is left alone; one deleted in Classroom says so
+r = w.call(T, 'setDueDates', [cid, { [made.ids[0]]: 'tomorrow' }]);
+assert.ok(r.changed === 0 && /doesn't look right/.test(r.errors[0]));
+const other = w.call(T, 'assignLessons', [plain.id, [LID, 'night-light', 'making-music'], '2099-01-01', '', { 'night-light': '2099-03-03', 'making-music': 'soon' }]);
+assert.deepStrictEqual(w.call(T, 'gradebook', [plain.id]).cols.map((x) => x.due), ['2099-01-01', '2099-03-03', '2099-01-01']);   // a lesson's own date wins
+r = w.call(T, 'setDueDates', [cid, { [other.ids[0]]: '2099-09-09' }]);
+assert.ok(r.changed === 0 && w.call(T, 'gradebook', [plain.id]).cols[0].due === '2099-01-01');
+r = w.call(T, 'setDueDates', [plain.id, { [other.ids[0]]: '2099-09-09' }]);                             // not in Classroom: just saved
+assert.ok(r.changed === 1 && r.classroom === 0 && !r.errors.length);
+work()[0].deleted = true;
+r = w.call(T, 'setDueDates', [cid, { [made.ids[0]]: '2099-08-08' }]);
+assert.ok(r.changed === 1 && /isn't in Google Classroom any more/.test(r.errors[0]), JSON.stringify(r));
+delete work()[0].deleted;
+
 assert.match(w.call(T, 'checkInstall'), /✅ Google Classroom assignments and grades: allowed/);
 const w2 = makeWorld(dist, { noCourseworkScope: true });
 w2.call(w2.owner, 'setup');

@@ -42,6 +42,22 @@ function classroomDue_(due) {
            dueTime: { hours: end.getUTCHours(), minutes: end.getUTCMinutes() } };
 }
 
+/** Changes the due date of an assignment that is already in Classroom to a.due. Returns '' when done, or what went wrong.
+ *  Maker Lab's own date is kept either way, so the two can differ only when this says so. */
+function classroomSetDue_(a) {
+  var g = a.classroom, due = classroomDue_(a.due);
+  if (a.due && !due) return 'saved in Maker Lab, but Google Classroom doesn\'t take a due date in the past, so Classroom still shows its old date.';
+  try {
+    // with no dueDate in the body, the mask clears the date in Classroom
+    classroomWork_().Courses.CourseWork.patch(due || {}, g.course_id, g.work_id, { updateMask: 'dueDate,dueTime' });
+    return '';
+  } catch (e) {
+    var msg = String((e && e.message) || e);
+    if (/not ?found|404|requested entity/i.test(msg)) return 'saved in Maker Lab, but this assignment isn\'t in Google Classroom any more (was it deleted there?).';
+    return 'saved in Maker Lab, but not in Google Classroom. ' + classroomError_(e);
+  }
+}
+
 /** What the Google Classroom page shows: this class's assignments and whether each is in Classroom yet. */
 function classroomPush(cid) {
   var cfg = teacher_(), cls = cfg.classes[cid];

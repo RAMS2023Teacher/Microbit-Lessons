@@ -562,7 +562,7 @@
     else {
       var hasRobot = d.students.some(function (s) { return s.robot; });
       h.push('<div class="table-scroll"><table class="gradebook"><thead><tr><th>Student</th>' + (hasRobot ? '<th title="Robot abilities each student has earned">🤖 Robot</th>' : ''));
-      d.cols.forEach(function (a) { h.push('<th title="' + E(a.title) + '">' + E(a.number) + '. ' + E(a.title) + (a.due ? '<small>due ' + E(due(a.due)) + '</small>' : '') + '</th>'); });
+      d.cols.forEach(function (a) { h.push('<th title="' + E(a.title) + '">' + E(a.number) + '. ' + E(a.title) + '<small data-due-of="' + E(a.id) + '">' + (a.due ? 'due ' + E(due(a.due)) : '') + '</small></th>'); });
       h.push('</tr></thead><tbody>');
       var names = {};
       d.students.forEach(function (s) { names[s.email] = s.name; });
@@ -585,7 +585,7 @@
         'The gradebook catches up with new work within about a minute.</p>');
     }
     h.push('</section><section class="card arcade-teacher" id="arcade-card"></section>');
-    h.push('<div class="grid-2"><section class="card"><h2>Assign lessons</h2><div class="assign-picker">');
+    h.push('<section class="card"><h2>Assign lessons</h2><div class="assign-plan"><div class="assign-list"><div class="assign-picker">');
     h.push('<fieldset><legend>The course</legend>');
     d.course.forEach(function (l) {
       if (l.soon) { h.push('<label class="check muted"><input type="checkbox" disabled> ' + E(l.number) + '. ' + E(l.title) + ' <small>(coming soon)</small></label>'); return; }
@@ -594,33 +594,66 @@
         E(l.icon) + ' ' + E(l.number) + '. ' + E(l.title) + ' <a href="/lessons/' + E(l.id) + '" class="small">preview</a></label>');
     });
     h.push('</fieldset>');
-    h.push('</div><div class="row"><label class="field"><span>Due date (optional)</span><input type="date" id="as-due"></label><label class="field grow"><span>Note to students (optional)</span>' +
+    h.push('</div><div class="row"><label class="field"><span>Same due date for all ticked (optional)</span><input type="date" id="as-due"></label><label class="field grow"><span>Note to students (optional)</span>' +
       '<input id="as-note" maxlength="500" placeholder="e.g. Bring your breakout board!"></label></div>' +
       (c.classroom ? '<label class="check"><input type="checkbox" id="as-gc" checked> Also post them to Google Classroom <small class="muted">(' + E(c.classroom.name) + ')</small></label>' : '') +
       '<button class="btn" id="as-go" type="button">Assign selected</button>');
     if (d.cols.length) {
       h.push('<h3>Assigned</h3><ul class="plain">');
       d.cols.forEach(function (a) {
-        h.push('<li>' + E(a.number) + '. ' + E(a.title) + (a.due ? ' <small class="muted">due ' + E(due(a.due)) + '</small>' : '') +
+        h.push('<li>' + E(a.number) + '. ' + E(a.title) + ' <small class="muted" data-due-of="' + E(a.id) + '">' + (a.due ? 'due ' + E(due(a.due)) : '') + '</small>' +
           (a.classroom ? ' <small class="ok">🎓 in Classroom</small>' : '') +
           ' <button type="button" class="linklike small un-assign" data-id="' + E(a.id) + '">remove</button></li>');
       });
       h.push('</ul>');
     }
-    h.push('</section><section class="card"><h2>Roster (' + d.students.length + ')</h2><ul class="roster plain">');
+    h.push('</div><div class="assign-cal"><h3>📅 Due date calendar</h3><div id="due-cal"></div><p class="small" id="cal-msg" role="status"></p></div></div>');
+    h.push('</section><section class="card"><h2>Roster (' + d.students.length + ')</h2><ul class="roster plain wide">');
     if (d.students.length) d.students.forEach(function (s) {
       h.push('<li><span data-avatar="' + A(s.avatar || {}) + '" data-size="26"></span> <a href="/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(s.email) + '">' +
         E(s.name) + '</a> <small class="muted">' + E(s.email) + (s.not_yet ? ' · not signed in yet' : ' · Lv ' + s.level) + '</small></li>');
     });
     else h.push('<li class="muted">Nobody yet.</li>');
     h.push('</ul><details class="danger-zone"><summary>Delete this class</summary><p class="small">Type <b>' + E(c.name) + '</b> to confirm. Student work is kept.</p>' +
-      '<input id="del-name"> <button class="btn small danger" id="del-go" type="button">Delete class</button></details></section></div>');
+      '<input id="del-name"> <button class="btn small danger" id="del-go" type="button">Delete class</button></details></section>');
     main.innerHTML = h.join('');
     var $ = function (id) { return document.getElementById(id); };
+    // 📅 the due date calendar (lib/duecal.js): dates for lessons that are assigned, plans for ones that aren't yet
+    var pickBox = function (lid) { return document.querySelector('.as-pick[value="' + lid + '"]'); };
+    var calSay = function (text, kind) { var m = $('cal-msg'); m.textContent = text; m.className = 'small ' + (kind === 'error' ? 'bad' : 'ok'); };
+    var asLabel = function () {
+      var n = document.querySelectorAll('.as-pick:checked:not(:disabled)').length;
+      $('as-go').textContent = n ? 'Assign ' + n + ' lesson' + (n === 1 ? '' : 's') : 'Assign selected';
+    };
+    var colOf = {};
+    d.cols.forEach(function (a) { colOf[a.lesson_id] = a; });
+    var cal = window.DueCal.mount($('due-cal'), {
+      lessons: d.course.filter(function (l) { return !l.soon; }).map(function (l) {
+        var a = colOf[l.id];
+        return { id: l.id, label: l.number + '. ' + l.title, aid: a ? a.id : '', due: a ? a.due || '' : '', classroom: !!(a && a.classroom) };
+      }),
+      ticked: function (lid) { var b = pickBox(lid); return !!b && b.checked && !b.disabled; },
+      tick: function (lid) { var b = pickBox(lid); if (b && !b.disabled) b.checked = true; },
+      changed: asLabel,
+      say: calSay,
+      save: function (dues) {
+        return ML.run('setDueDates', c.id, dues).then(function (r) {
+          Object.keys(r.due || {}).forEach(function (aid) {
+            document.querySelectorAll('[data-due-of="' + aid + '"]').forEach(function (el) { el.textContent = r.due[aid] ? 'due ' + due(r.due[aid]) : ''; });
+          });
+          return r;
+        });
+      },
+    });
+    document.querySelectorAll('.as-pick').forEach(function (b) {
+      b.addEventListener('change', function () { calSay(''); if (!b.checked) cal.drop(b.value); else if ($('as-due').value) cal.fill($('as-due').value); asLabel(); });
+    });
+    $('as-due').addEventListener('change', function () { cal.fill(this.value); });
     $('as-go').addEventListener('click', function () {
       var ids = Array.prototype.map.call(document.querySelectorAll('.as-pick:checked:not(:disabled)'), function (x) { return x.value; });
       var toGc = $('as-gc') && $('as-gc').checked, btn = this;
-      act(btn, 'assignLessons', [c.id, ids, $('as-due').value, $('as-note').value], function (r) {
+      if (!ids.length) { calSay('Tick a lesson first, or put one on the calendar.', 'error'); return; }
+      act(btn, 'assignLessons', [c.id, ids, $('as-due').value, $('as-note').value, cal.planned], function (r) {
         if (!toGc || !(r.ids || []).length) { ML.reload(); return; }
         btn.textContent = 'Posting to Classroom…';
         ML.run('postToClassroom', c.id, r.ids, 0).then(function (g) {

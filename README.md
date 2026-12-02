@@ -96,6 +96,11 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
 * A project that is shipped and waiting for your review counts for opening the next thing, so nobody waits on you.
 * Locks are a guide: a lesson you **assign** is always open, and so is one a student already started.
 * The gradebook has a **🤖 Robot** column with each student's abilities.
+* **📅 Due date calendar:** *Assign lessons* on a class page has a month calendar (`client/lib/duecal.js`, like the
+  ones in Pixel Trail and Scratch Quest). Press a lesson, then a day, or drag it. A lesson that is already assigned
+  is saved straight away (and changed in Google Classroom if it's there); one that isn't is a plan until you press
+  **Assign**. **Spread the ticked lessons** lays them out from a first date, so many school days apart (5 = once a
+  week), skipping weekends.
 * **Start the robot build now:** a class page has a **🤖 Start the robot build now** switch. With it on, that class
   chooses abilities straight away, without lessons 1-4 (for a class that already covered the basics).
 * **Robot lab on the class display:** ⚙ Set up → *Show progress as* → **🤖 Robot lab** (the default once the robot

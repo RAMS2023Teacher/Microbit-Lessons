@@ -9,6 +9,8 @@ There's no Google Cloud project to manage and no secret keys.
 * **Assignments:** on a linked class, *Assign lessons* has **Also post them to Google Classroom**, and the class's
   **🎓 Google Classroom** page posts assignments you made earlier. Each one appears in Classroom as an assignment with
   a link to the lesson, your note, the due date and the points you choose. Students do the work in Maker Lab.
+* **Due dates:** the class page's **📅 Due date calendar** (in *Assign lessons*) sets each lesson's due date. Moving
+  a lesson that is already in Classroom changes its due date there too; taking the date off removes it there.
 * **Grades:** the same page has **Send draft grades**. Pick how to score: the **rubric score from your review**
   (approved projects only), % complete, best quiz, or the average of % complete and quiz. A student with nothing to
   grade yet gets no grade, not a zero.
@@ -21,7 +23,8 @@ There's no Google Cloud project to manage and no secret keys.
   it posted, but not ones you made by hand in Classroom (or ones the older sender script made).
 * Students are matched by the email Classroom shares. A student whose email Classroom doesn't share is counted as
   "not matched" and left for you.
-* A due date in the past is left off the Classroom assignment (Classroom refuses it).
+* A due date in the past is left off the Classroom assignment (Classroom refuses it). Moving a posted
+  assignment to a past day saves the date in Maker Lab and tells you Classroom kept its old one.
 * Removing an assignment in Maker Lab doesn't delete it from Classroom.
 
 ## Turning it on (one time)

@@ -180,6 +180,19 @@ function makeWorld(dist, opts) {
             list.push(w);
             return { id: w.id, alternateLink: w.alternateLink, title: w.title };
           },
+          patch: (body, courseId, workId, o) => {
+            if (opts.noCourseworkScope) throw new Error('Request had insufficient authentication scopes.');
+            const w = ((state.classroom.work || {})[courseId] || []).find((x) => x.id === workId);
+            if (!w || w.deleted) throw new Error('Requested entity was not found.');
+            if (!o || o.updateMask !== 'dueDate,dueTime') throw new Error('updateMask must be dueDate,dueTime');
+            if (body.dueDate && !body.dueTime) throw new Error('dueTime is required with dueDate.');
+            if (body.dueDate) {
+              const t = Date.UTC(body.dueDate.year, body.dueDate.month - 1, body.dueDate.day, body.dueTime.hours || 0, body.dueTime.minutes || 0);
+              if (t <= state.clock) throw new Error('Due date must be in the future.');
+              w.dueDate = body.dueDate; w.dueTime = body.dueTime;
+            } else { delete w.dueDate; delete w.dueTime; }
+            return { id: w.id, title: w.title };
+          },
           list: (courseId) => {
             if (opts.noCourseworkScope) throw new Error('Request had insufficient authentication scopes.');
             return { courseWork: ((state.classroom.work || {})[courseId] || []).map((w) => ({ id: w.id, title: w.title })) };

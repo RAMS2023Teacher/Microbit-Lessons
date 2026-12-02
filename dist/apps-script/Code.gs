@@ -1054,7 +1054,8 @@ var RUN_ = {
   createClass: function (a) { return createClass(a[0], a[1]); },
   setClassGrade: function (a) { return setClassGrade(a[0], a[1]); },
   deleteClass: function (a) { return deleteClass(a[0], a[1]); },
-  assignLessons: function (a) { return assignLessons(a[0], a[1], a[2], a[3]); },
+  assignLessons: function (a) { return assignLessons(a[0], a[1], a[2], a[3], a[4]); },
+  setDueDates: function (a) { return setDueDates(a[0], a[1]); },
   reviewQueue: function (a) { return reviewQueue(a[0]); },
   reviewWork: function (a) { return reviewWork(a[0], a[1], a[2]); },
   gradeWork: function (a) { return gradeWork(a[0], a[1], a[2]); },
@@ -1092,7 +1093,7 @@ var RUN_ = {
 };
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
-var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, updateAssignment: 1, removeStudent: 1,
+var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, updateAssignment: 1, removeStudent: 1,
                     saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
@@ -1377,22 +1378,47 @@ function deleteClass(cid, typedName) {
   return { ok: true };
 }
 
-function assignLessons(cid, lessonIds, due, note) {
+/** dues (optional): { lessonId: 'YYYY-MM-DD' }, a date of its own for a lesson (from the due date calendar). Else `due` for all. */
+function assignLessons(cid, lessonIds, due, note, dues) {
   var cfg = teacher_();
   if (!cfg.classes[cid]) throw new Error('No such class.');
   var have = {};
   cfg.assignments.forEach(function (a) { if (a.class_id === cid) have[a.lesson_id] = 1; });
   var added = 0, ids = [];
+  dues = dues && typeof dues === 'object' ? dues : {};
   (lessonIds || []).forEach(function (lid) {
     if (!DATA.lessons[lid] || have[lid]) return;
+    have[lid] = 1;
     var id = String(nextId_(cfg));
-    cfg.assignments.push({ id: id, class_id: cid, lesson_id: lid, due: dateOrEmpty_(due),
+    cfg.assignments.push({ id: id, class_id: cid, lesson_id: lid, due: dateOrEmpty_(dues[lid]) || dateOrEmpty_(due),
                            note: String(note || '').slice(0, 500), created_at: now_() });
     ids.push(id);
     added++;
   });
   saveConfig_(cfg);
   return { added: added, ids: ids };            // ids: so the page can post the new ones to Google Classroom
+}
+
+/** The due date calendar: new due dates for assignments of one class. dues: { assignmentId: 'YYYY-MM-DD' or '' for no date }.
+ *  An assignment that is in Google Classroom has its due date changed there too (48_classroom_push.js). */
+function setDueDates(cid, dues) {
+  var cfg = teacher_();
+  if (!cfg.classes[cid]) throw new Error('No such class.');
+  dues = dues && typeof dues === 'object' ? dues : {};
+  var out = { changed: 0, classroom: 0, errors: [], due: {} };
+  cfg.assignments.forEach(function (a) {
+    if (a.class_id !== cid || !Object.prototype.hasOwnProperty.call(dues, a.id)) return;
+    var L = DATA.lessons[a.lesson_id], date = String(dues[a.id] || '');
+    if (date && !dateOrEmpty_(date)) { out.errors.push((L ? L.title : 'A lesson') + ': that date doesn\'t look right.'); return; }
+    if (date !== (a.due || '')) { a.due = date; out.changed++; }
+    out.due[a.id] = a.due;
+    if (a.classroom) {
+      var err = classroomSetDue_(a);
+      if (err) out.errors.push((L ? L.title : 'A lesson') + ': ' + err); else out.classroom++;
+    }
+  });
+  saveConfig_(cfg);
+  return out;
 }
 
 function updateAssignment(aid, due, note, remove) {
@@ -1964,6 +1990,22 @@ function classroomDue_(due) {
   if (end.getTime() <= new Date(now_()).getTime() + 5 * 60000) return null;        // Classroom refuses due dates in the past
   return { dueDate: { year: end.getUTCFullYear(), month: end.getUTCMonth() + 1, day: end.getUTCDate() },
            dueTime: { hours: end.getUTCHours(), minutes: end.getUTCMinutes() } };
+}
+
+/** Changes the due date of an assignment that is already in Classroom to a.due. Returns '' when done, or what went wrong.
+ *  Maker Lab's own date is kept either way, so the two can differ only when this says so. */
+function classroomSetDue_(a) {
+  var g = a.classroom, due = classroomDue_(a.due);
+  if (a.due && !due) return 'saved in Maker Lab, but Google Classroom doesn\'t take a due date in the past, so Classroom still shows its old date.';
+  try {
+    // with no dueDate in the body, the mask clears the date in Classroom
+    classroomWork_().Courses.CourseWork.patch(due || {}, g.course_id, g.work_id, { updateMask: 'dueDate,dueTime' });
+    return '';
+  } catch (e) {
+    var msg = String((e && e.message) || e);
+    if (/not ?found|404|requested entity/i.test(msg)) return 'saved in Maker Lab, but this assignment isn\'t in Google Classroom any more (was it deleted there?).';
+    return 'saved in Maker Lab, but not in Google Classroom. ' + classroomError_(e);
+  }
 }
 
 /** What the Google Classroom page shows: this class's assignments and whether each is in Classroom yet. */
@@ -2951,6 +2993,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "0c51631cca";
-var BUILD_EXPECT = {"Assets": "8f212caed0", "Data": "5bea5444e5"};
+var BUILD_ID = "6894453893";
+var BUILD_EXPECT = {"Assets": "a0706fd29e", "Data": "5bea5444e5"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
