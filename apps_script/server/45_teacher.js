@@ -60,15 +60,17 @@ function assignLessons(cid, lessonIds, due, note) {
   if (!cfg.classes[cid]) throw new Error('No such class.');
   var have = {};
   cfg.assignments.forEach(function (a) { if (a.class_id === cid) have[a.lesson_id] = 1; });
-  var added = 0;
+  var added = 0, ids = [];
   (lessonIds || []).forEach(function (lid) {
     if (!DATA.lessons[lid] || have[lid]) return;
-    cfg.assignments.push({ id: String(nextId_(cfg)), class_id: cid, lesson_id: lid, due: dateOrEmpty_(due),
+    var id = String(nextId_(cfg));
+    cfg.assignments.push({ id: id, class_id: cid, lesson_id: lid, due: dateOrEmpty_(due),
                            note: String(note || '').slice(0, 500), created_at: now_() });
+    ids.push(id);
     added++;
   });
   saveConfig_(cfg);
-  return { added: added };
+  return { added: added, ids: ids };            // ids: so the page can post the new ones to Google Classroom
 }
 
 function updateAssignment(aid, due, note, remove) {
@@ -164,7 +166,8 @@ function gradebook(cid) {
   var sum = summary_(), students = classStudents_(cfg, sum, cid);
   var cols = cfg.assignments.filter(function (a) { return a.class_id === cid && DATA.lessons[a.lesson_id]; }).map(function (a) {
     var L = DATA.lessons[a.lesson_id];
-    return { id: a.id, lesson_id: L.id, number: L.number, title: L.title, icon: L.icon, due: a.due, note: a.note };
+    return { id: a.id, lesson_id: L.id, number: L.number, title: L.title, icon: L.icon, due: a.due, note: a.note,
+             classroom: a.classroom ? (a.classroom.link || true) : null };
   });
   var grid = {};
   students.forEach(function (s) { cols.forEach(function (a) { grid[s.email + '|' + a.id] = gradebookCell_(a, s); }); });

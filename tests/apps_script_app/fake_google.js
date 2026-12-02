@@ -162,6 +162,45 @@ function makeWorld(dist, opts) {
             return start + size < all.length ? { students: page, nextPageToken: String(start + size) } : { students: page };
           },
         },
+        // coursework and grades: state.classroom.work = { courseId: [{ id, ...body, subs: [{ id, userId, draftGrade }] }] }
+        // opts.noCourseworkScope: like a script that hasn't been allowed the coursework scope yet
+        CourseWork: {
+          create: (body, courseId) => {
+            if (opts.noCourseworkScope) throw new Error('Request had insufficient authentication scopes.');
+            if (!(state.classroom.students || {})[courseId]) throw new Error('Requested entity was not found.');
+            if (!body.title || body.workType !== 'ASSIGNMENT') throw new Error('Invalid coursework.');
+            if (body.dueDate && !body.dueTime) throw new Error('dueTime is required with dueDate.');
+            if (body.dueDate) {
+              const t = Date.UTC(body.dueDate.year, body.dueDate.month - 1, body.dueDate.day, body.dueTime.hours || 0, body.dueTime.minutes || 0);
+              if (t <= state.clock) throw new Error('Due date must be in the future.');
+            }
+            const all = (state.classroom.work = state.classroom.work || {}), list = (all[courseId] = all[courseId] || []);
+            const w = Object.assign({}, body, { id: 'cw' + (list.length + 1), alternateLink: 'https://classroom.google.com/c/' + courseId + '/a/cw' + (list.length + 1),
+              subs: state.classroom.students[courseId].map((st, i) => ({ id: 'sub' + (i + 1), userId: st.userId, state: 'CREATED' })) });
+            list.push(w);
+            return { id: w.id, alternateLink: w.alternateLink, title: w.title };
+          },
+          list: (courseId) => {
+            if (opts.noCourseworkScope) throw new Error('Request had insufficient authentication scopes.');
+            return { courseWork: ((state.classroom.work || {})[courseId] || []).map((w) => ({ id: w.id, title: w.title })) };
+          },
+          StudentSubmissions: {
+            list: (courseId, workId, o) => {
+              const w = ((state.classroom.work || {})[courseId] || []).find((x) => x.id === workId);
+              if (!w) throw new Error('Requested entity was not found.');
+              const start = o && o.pageToken ? Number(o.pageToken) : 0, size = 2, page = w.subs.slice(start, start + size).map((x) => Object.assign({}, x));
+              return start + size < w.subs.length ? { studentSubmissions: page, nextPageToken: String(start + size) } : { studentSubmissions: page };
+            },
+            patch: (body, courseId, workId, subId, o) => {
+              const w = ((state.classroom.work || {})[courseId] || []).find((x) => x.id === workId), sub = w && w.subs.find((x) => x.id === subId);
+              if (!sub) throw new Error('Requested entity was not found.');
+              if (!o || o.updateMask !== 'draftGrade') throw new Error('updateMask must be draftGrade');
+              if (body.draftGrade > w.maxPoints) throw new Error('Grade is above the maximum points.');
+              sub.draftGrade = body.draftGrade; state.classroom.patches = (state.classroom.patches || 0) + 1;
+              return Object.assign({}, sub);
+            },
+          },
+        },
       },
     },
     Logger: { log: () => {} },

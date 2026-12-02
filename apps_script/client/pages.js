@@ -507,7 +507,7 @@
     h.push('<div class="page-head"><div><a class="muted small" href="/">← My classes</a><h1>' + E(c.name) + '</h1></div>' +
       '<div class="row"><a class="btn" href="/teacher/classes/' + E(c.id) + '/screen">📺 Class display</a>' +
       '<a class="btn ghost" href="/student-view/' + E(c.id) + '">👀 Student view</a>' +
-      '<a class="btn ghost" href="/teacher/classes/' + E(c.id) + '/google-classroom">Google Classroom grades</a></div>' +
+      '<a class="btn ghost" href="/teacher/classes/' + E(c.id) + '/google-classroom">🎓 Google Classroom</a></div>' +
       '<div class="join-code">Join code <b>' + E(c.code) + '</b><small>' + E(d.url) + '</small></div></div>' +
       '<p class="grade-pick">Course: <select id="grade-pick">' + (d.grades || []).map(function (g) { return '<option value="' + E(g.id) + '"' + (g.id === d.grade ? ' selected' : '') + '>' + E(g.name) + '</option>'; }).join('') +
       '</select> <small class="muted">Students in this class see only this course\'s lessons.</small></p>');
@@ -555,11 +555,14 @@
     });
     h.push('</fieldset>');
     h.push('</div><div class="row"><label class="field"><span>Due date (optional)</span><input type="date" id="as-due"></label><label class="field grow"><span>Note to students (optional)</span>' +
-      '<input id="as-note" maxlength="500" placeholder="e.g. Bring your breakout board!"></label></div><button class="btn" id="as-go" type="button">Assign selected</button>');
+      '<input id="as-note" maxlength="500" placeholder="e.g. Bring your breakout board!"></label></div>' +
+      (c.classroom ? '<label class="check"><input type="checkbox" id="as-gc" checked> Also post them to Google Classroom <small class="muted">(' + E(c.classroom.name) + ')</small></label>' : '') +
+      '<button class="btn" id="as-go" type="button">Assign selected</button>');
     if (d.cols.length) {
       h.push('<h3>Assigned</h3><ul class="plain">');
       d.cols.forEach(function (a) {
         h.push('<li>' + E(a.number) + '. ' + E(a.title) + (a.due ? ' <small class="muted">due ' + E(due(a.due)) + '</small>' : '') +
+          (a.classroom ? ' <small class="ok">🎓 in Classroom</small>' : '') +
           ' <button type="button" class="linklike small un-assign" data-id="' + E(a.id) + '">remove</button></li>');
       });
       h.push('</ul>');
@@ -576,7 +579,14 @@
     var $ = function (id) { return document.getElementById(id); };
     $('as-go').addEventListener('click', function () {
       var ids = Array.prototype.map.call(document.querySelectorAll('.as-pick:checked:not(:disabled)'), function (x) { return x.value; });
-      act(this, 'assignLessons', [c.id, ids, $('as-due').value, $('as-note').value]);
+      var toGc = $('as-gc') && $('as-gc').checked, btn = this;
+      act(btn, 'assignLessons', [c.id, ids, $('as-due').value, $('as-note').value], function (r) {
+        if (!toGc || !(r.ids || []).length) { ML.reload(); return; }
+        btn.textContent = 'Posting to Classroom…';
+        ML.run('postToClassroom', c.id, r.ids, 0).then(function (g) {
+          ML.reload(g.errors.length ? 'Assigned, but Classroom said: ' + g.errors[0] : 'Assigned, and posted to Google Classroom. Tap Continue.');
+        }).catch(function (e) { ML.reload('Assigned. Posting to Classroom didn\'t work: ' + e.message); });
+      });
     });
     document.querySelectorAll('.un-assign').forEach(function (b) {
       b.addEventListener('click', function () { if (confirm('Remove this assignment? Student work is kept.')) act(b, 'updateAssignment', [b.dataset.id, '', '', true]); });
@@ -761,6 +771,61 @@
         main.querySelector('p').textContent = (e && e.message) || '';
       });
     };
+    // Quick comments: tap a button to add (or take out) a sentence, so common feedback needn't be typed. Your own
+    // buttons are kept in this browser.
+    var QUICK = [['👍', 'Went well', ['Great work: everything runs the way the mission asks.', 'Your code is neat and easy to read.',
+        'Nice extension: you really made it your own.', 'Thoughtful reflection.', 'Great teamwork with your partner.']],
+      ['🔧', 'To fix', ['Your share link doesn\'t open your project. In MakeCode, click Share again and paste the new link.',
+        'Your code doesn\'t run yet. Check the indentation and compare it with the checkpoint step.',
+        'Part of the mission is missing. Go back through the build steps and test each one.',
+        'Add an extension and test it, so the project is your own.',
+        'Your reflection needs more detail: explain it in your own words.']]];
+    var mine = [];
+    try { mine = JSON.parse(localStorage.getItem('ml-review-comments') || '[]').filter(function (x) { return typeof x === 'string'; }).slice(0, 12); } catch (e) { mine = []; }
+    var saveMine = function () { try { localStorage.setItem('ml-review-comments', JSON.stringify(mine)); } catch (e) { /* fine */ } };
+    function drawQuick() {
+      var box = document.getElementById('rb-quick'), ta = document.getElementById('rb-feedback');
+      if (!box || !ta) return;
+      box.textContent = '';
+      var has = function (t) { return ta.value.indexOf(t) >= 0; };
+      var chip = function (t, own) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'quick-chip' + (own ? ' own' : ''); b.title = t;
+        b.textContent = t.length > 46 ? t.slice(0, 44) + '…' : t;
+        b.setAttribute('aria-pressed', String(has(t)));
+        b.addEventListener('click', function () {
+          if (has(t)) ta.value = ta.value.replace(t, '').replace(/ {2,}/g, ' ').trim();
+          else ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + t;
+          drawQuick();
+        });
+        return b;
+      };
+      QUICK.concat(mine.length ? [['⭐', 'My comments', mine]] : []).forEach(function (g) {
+        var row = box.appendChild(document.createElement('div'));
+        row.className = 'quick-row';
+        var lab = row.appendChild(document.createElement('span'));
+        lab.className = 'quick-label'; lab.textContent = g[0] + ' ' + g[1];
+        g[2].forEach(function (t) {
+          row.appendChild(chip(t, g[2] === mine));
+          if (g[2] !== mine) return;
+          var x = row.appendChild(document.createElement('button'));
+          x.type = 'button'; x.className = 'quick-x'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete my comment: ' + t);
+          x.addEventListener('click', function () { mine.splice(mine.indexOf(t), 1); saveMine(); drawQuick(); });
+        });
+      });
+      var add = box.appendChild(document.createElement('button'));
+      add.type = 'button'; add.className = 'linklike small'; add.id = 'rb-quick-save'; add.textContent = '＋ Save what I typed as a button';
+      add.addEventListener('click', function () {
+        var t = ta.value.trim(), msg = document.getElementById('rb-msg');
+        QUICK.forEach(function (g) { g[2].forEach(function (q) { t = t.replace(q, ''); }); });
+        mine.forEach(function (q) { t = t.replace(q, ''); });
+        t = t.replace(/ {2,}/g, ' ').trim();
+        if (t.length < 3) { msg.textContent = 'Type a comment of your own first, then save it.'; return; }
+        if (t.length > 200) { msg.textContent = 'Keep a saved comment under 200 letters.'; return; }
+        if (mine.length >= 12) { msg.textContent = 'You have 12 saved comments. Delete one with × first.'; return; }
+        mine.push(t); saveMine(); msg.textContent = ''; drawQuick();
+      });
+    }
     drawReview(d);
 
     function drawReview(d) {
@@ -835,6 +900,7 @@
     h.push('<p class="rubric-total">Total: <b id="rb-total"></b></p>' +
       '<label class="field"><span>Feedback for ' + E(s.name.split(' ')[0]) + (d.partner ? ' and ' + E(d.partner.split(' ')[0]) : '') + '</span>' +
       '<textarea id="rb-feedback" rows="5" maxlength="1500" placeholder="Name one thing that works well, and one thing to try next."></textarea></label>' +
+      '<div class="quick-comments" id="rb-quick"></div>' +
       '<p class="small bad" id="rb-msg" role="status"></p>' +
       '<div class="rubric-actions"><button class="btn" id="rb-approve" type="button">✅ Approve</button><button class="btn ghost warn" id="rb-return" type="button">🔧 Send back for changes</button></div>' +
       '<p class="muted small">Approve finishes the lesson for them: 100%, XP, play time, and the next lesson. Send back shows them your feedback and asks them to fix it and ship again.' +
@@ -845,6 +911,7 @@
     if ($('rv-skip')) $('rv-skip').addEventListener('click', advance);
     if (rest.length) fetchWork(rest[0]).catch(function () { delete cache[keyOf(rest[0] || {})]; });      // get the next one ready while you read this one
     $('rb-feedback').value = r.feedback || '';
+    drawQuick();
     var max = d.rubric.length * 4;
     var drawTotal = function () {
       var t = 0, n = 0;
@@ -912,27 +979,98 @@
     });
   };
 
+  // Google Classroom: post Maker Lab assignments there, and send draft grades (server: 48_classroom_push.js)
   pages.google = function () {
-    var c = d.cls, h = ['<a class="muted small" href="/teacher/classes/' + E(c.id) + '">← ' + E(c.name) + '</a><h1>Send grades to Google Classroom</h1>' +
-      '<div class="card"><p>This copies grades for the <b>Maker Lab to Google Classroom</b> sender (<code>maker-lab-classroom.gs</code>, see docs/GOOGLE_CLASSROOM.md). ' +
-      'Paste them there to save draft grades.</p><h3>1. Pick lessons</h3>'];
-    if (!d.cols.length) h.push('<p class="muted">Assign some lessons first.</p>');
-    d.cols.forEach(function (a) { h.push('<label class="check"><input type="checkbox" class="gc-l" value="' + E(a.lesson_id) + '" checked> ' + E(a.number) + '. ' + E(a.title) + '</label>'); });
-    h.push('<h3>2. How to score</h3><select id="gc-how"><option value="both">Average of % complete and quiz</option><option value="complete">% complete</option><option value="quiz">Best quiz score</option></select>' +
-      '<div class="row"><button class="btn" id="gc-go" type="button">Copy grades</button><span class="save-status small" id="gc-msg"></span></div>' +
-      '<textarea id="gc-out" rows="4" readonly hidden aria-label="Grades package"></textarea><p class="muted small">The copied grades include student names. Paste them only into the sender.</p></div>');
-    main.innerHTML = h.join('');
-    document.getElementById('gc-go').addEventListener('click', function () {
-      var ids = Array.prototype.map.call(document.querySelectorAll('.gc-l:checked'), function (x) { return x.value; });
-      act(this, 'classroomPackage', [c.id, document.getElementById('gc-how').value, ids], function (pkg) {
-        var out = document.getElementById('gc-out'), text = JSON.stringify(pkg);
-        out.value = text; out.hidden = false; out.select();
-        document.getElementById('gc-go').disabled = false;
-        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
-          function () { document.getElementById('gc-msg').textContent = 'Copied ✓ Paste it into the sender.'; },
-          function () { document.getElementById('gc-msg').textContent = 'Select the text below and copy it.'; });
+    var c = d.cls, gc = d.gc, HOWS = [['rubric', 'Rubric score from your review (approved projects only)'], ['both', 'Average of % complete and best quiz'],
+      ['complete', '% complete'], ['quiz', 'Best quiz score']];
+    var draw = function () {
+      var h = ['<a class="muted small" href="/teacher/classes/' + E(c.id) + '">← ' + E(c.name) + '</a><h1>🎓 Google Classroom</h1>'];
+      if (!gc.linked) {
+        h.push('<section class="card"><p>This class isn\'t linked to a Google Classroom class yet.</p>' +
+          '<p><a class="btn" href="/teacher/google-import">Import or link a class</a></p></section>');
+      } else {
+        var posted = gc.work.filter(function (w) { return w.posted; }), not = gc.work.filter(function (w) { return !w.posted; });
+        h.push('<p class="muted">Linked to <b>' + E(gc.linked.name) + (gc.linked.section ? ' (' + E(gc.linked.section) + ')' : '') + '</b>' +
+          (gc.linked.link ? ' · <a href="' + E(gc.linked.link) + '" target="_blank" rel="noopener">open in Classroom ↗</a>' : '') + '</p>');
+        h.push('<section class="card"><h2>1. Post assignments</h2>');
+        if (!gc.work.length) h.push('<p class="muted">Assign some lessons on the class page first.</p>');
+        else {
+          h.push('<ul class="plain gc-work">');
+          gc.work.forEach(function (w) {
+            h.push('<li>' + (w.posted
+              ? '<span>✅ <b>' + E(w.title) + '</b> <small class="muted">in Classroom · ' + E(w.posted.points) + ' points' + (w.due ? ' · due ' + E(due(w.due)) : '') + '</small>' +
+                (w.posted.link ? ' <a class="small" href="' + E(w.posted.link) + '" target="_blank" rel="noopener">open ↗</a>' : '') + '</span>'
+              : '<label class="check"><input type="checkbox" class="gc-post" value="' + E(w.id) + '" checked> <b>' + E(w.title) + '</b>' +
+                (w.due ? ' <small class="muted">due ' + E(due(w.due)) + '</small>' : '') + '</label>') + '</li>');
+          });
+          h.push('</ul>');
+          if (not.length) h.push('<div class="row"><label class="field"><span>Points for each</span><input id="gc-points" type="number" min="1" max="1000" value="' + E(gc.points) + '" style="width:110px"></label>' +
+            '<button class="btn" id="gc-post-go" type="button">Post to Google Classroom</button></div>' +
+            '<p class="muted small">Each one appears in Classroom as an assignment with a link to the lesson. Students do the work in Maker Lab.</p>');
+          else h.push('<p class="muted small">Every assignment is in Classroom.</p>');
+        }
+        h.push('<p class="save-status small" id="gc-post-msg" role="status"></p></section>');
+        h.push('<section class="card"><h2>2. Send grades</h2>');
+        if (!posted.length) h.push('<p class="muted">Post an assignment first. Google only lets Maker Lab grade assignments that Maker Lab posted.</p>');
+        else {
+          h.push('<label class="field"><span>How to score</span><select id="gc-how">' + HOWS.map(function (x) { return '<option value="' + x[0] + '">' + E(x[1]) + '</option>'; }).join('') + '</select></label>');
+          posted.forEach(function (w) { h.push('<label class="check"><input type="checkbox" class="gc-grade" value="' + E(w.id) + '" checked> ' + E(w.title) + ' <small class="muted">' + E(w.posted.points) + ' points</small></label>'); });
+          h.push('<div class="row"><button class="btn" id="gc-grade-go" type="button">Send draft grades</button></div>' +
+            '<p class="muted small">Grades are saved as <b>drafts</b>. Students see them when you press <b>Return</b> in Classroom. Sending again updates the drafts.</p>' +
+            '<ul class="plain gc-results" id="gc-results" role="status"></ul>');
+        }
+        h.push('</section>');
+      }
+      h.push('<details class="card"><summary>The old way: copy grades for the separate sender script</summary><p class="small">For classes that use <code>maker-lab-classroom.gs</code> (docs/GOOGLE_CLASSROOM.md).</p>');
+      d.cols.forEach(function (a) { h.push('<label class="check"><input type="checkbox" class="gc-l" value="' + E(a.lesson_id) + '" checked> ' + E(a.number) + '. ' + E(a.title) + '</label>'); });
+      h.push('<select id="gc-old-how"><option value="both">Average of % complete and quiz</option><option value="complete">% complete</option><option value="quiz">Best quiz score</option></select> ' +
+        '<button class="btn small ghost" id="gc-go" type="button">Copy grades</button> <span class="save-status small" id="gc-msg"></span>' +
+        '<textarea id="gc-out" rows="4" readonly hidden aria-label="Grades package"></textarea></details>');
+      main.innerHTML = h.join('');
+      var $ = function (id) { return document.getElementById(id); };
+      if ($('gc-post-go')) $('gc-post-go').addEventListener('click', function () {
+        var btn = this, ids = Array.prototype.map.call(document.querySelectorAll('.gc-post:checked'), function (x) { return x.value; });
+        if (!ids.length) { $('gc-post-msg').textContent = 'Tick at least one assignment.'; return; }
+        btn.disabled = true; btn.textContent = 'Posting…';
+        ML.run('postToClassroom', c.id, ids, $('gc-points').value).then(function (r) {
+          gc = r; draw();
+          var msg = document.getElementById('gc-post-msg');
+          msg.textContent = 'Posted ' + r.posted + ' assignment' + (r.posted === 1 ? '' : 's') + ' to Classroom.' + (r.errors.length ? ' Problems: ' + r.errors.join(' | ') : '');
+          msg.className = 'save-status small ' + (r.errors.length ? 'bad' : 'ok');
+        }).catch(function (e) { btn.disabled = false; btn.textContent = 'Post to Google Classroom'; $('gc-post-msg').textContent = e.message; $('gc-post-msg').className = 'save-status small bad'; });
       });
-    });
+      if ($('gc-grade-go')) $('gc-grade-go').addEventListener('click', function () {
+        var btn = this, ids = Array.prototype.map.call(document.querySelectorAll('.gc-grade:checked'), function (x) { return x.value; }), how = $('gc-how').value, out = $('gc-results');
+        if (!ids.length) return;
+        btn.disabled = true; out.textContent = '';
+        var next = function () {                       // one assignment per call, so a big class never runs out of time
+          var id = ids.shift();
+          if (!id) { btn.disabled = false; btn.textContent = 'Send draft grades'; return; }
+          btn.textContent = 'Sending… (' + (ids.length + 1) + ' left)';
+          var li = out.appendChild(document.createElement('li'));
+          li.textContent = '⏳ ' + gc.work.filter(function (w) { return w.id === id; })[0].title;
+          ML.run('gradeToClassroom', c.id, id, how).then(function (r) {
+            li.textContent = (r.errors.length ? '⚠️ ' : '✅ ') + r.title + ': ' + r.sent + ' sent' + (r.same ? ', ' + r.same + ' already up to date' : '') +
+              (r.none ? ', ' + r.none + (how === 'rubric' ? ' not approved yet' : ' not started') : '') +
+              (r.unmatched ? ', ' + r.unmatched + ' not matched (Classroom didn\'t share their email)' : '') + (r.errors.length ? '. ' + r.errors.slice(0, 3).join(' | ') : '');
+            if (r.errors.length) li.className = 'bad';
+          }).catch(function (e) { li.textContent = '⚠️ ' + e.message; li.className = 'bad'; }).then(next);
+        };
+        next();
+      });
+      $('gc-go').addEventListener('click', function () {
+        var ids = Array.prototype.map.call(document.querySelectorAll('.gc-l:checked'), function (x) { return x.value; });
+        act(this, 'classroomPackage', [c.id, $('gc-old-how').value, ids], function (pkg) {
+          var out = $('gc-out'), text = JSON.stringify(pkg);
+          out.value = text; out.hidden = false; out.select();
+          $('gc-go').disabled = false;
+          (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+            function () { $('gc-msg').textContent = 'Copied ✓ Paste it into the sender.'; },
+            function () { $('gc-msg').textContent = 'Select the text below and copy it.'; });
+        });
+      });
+    };
+    draw();
   };
 
   // ---------------------------------------------------------------- lesson feedback, and the report to paste to Claude
