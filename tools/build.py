@@ -196,6 +196,7 @@ OAUTH_SCOPES = [
     "https://www.googleapis.com/auth/classroom.courses.readonly",
     "https://www.googleapis.com/auth/classroom.rosters.readonly",
     "https://www.googleapis.com/auth/classroom.profile.emails",
+    "https://www.googleapis.com/auth/classroom.coursework.students",     # post assignments and draft grades (48_classroom_push.js)
 ]
 
 

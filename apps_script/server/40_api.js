@@ -93,6 +93,9 @@ var RUN_ = {
   gradebook: function (a) { return gradebook(a[0]); },
   studentDetail: function (a) { return studentDetail(a[0], a[1]); },
   classroomPackage: function (a) { return classroomPackage(a[0], a[1], a[2]); },
+  classroomPush: function (a) { return classroomPush(a[0]); },
+  postToClassroom: function (a) { return postToClassroom(a[0], a[1], a[2]); },
+  gradeToClassroom: function (a) { return gradeToClassroom(a[0], a[1], a[2]); },
   screenData: function (a) { return screenData(a[0]); },
   screenSave: function (a) { return screenSave(a[0], a[1]); },
   setTabIcon: function (a) { return setTabIcon(a[0], a[1]); },
@@ -115,7 +118,7 @@ var RUN_ = {
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
 var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, updateAssignment: 1, removeStudent: 1,
-                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1 };
+                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
   if (!fn) return { status: 404, body: { ok: false, error: 'Maker Lab doesn\'t know "' + name + '". Reload the page; if it keeps happening, the files may be from different versions.' } };

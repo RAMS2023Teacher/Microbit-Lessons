@@ -770,3 +770,15 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
   box-shadow: 0 4px 0 var(--outline); background: #fff; font-weight: 800; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .rv-status[hidden] { display: none; }
 .rv-status.ok { background: var(--good-soft); } .rv-status.bad { background: var(--bad-soft); }
+/* Google Classroom page */
+.gc-work li, .gc-results li { padding: 5px 0; }
+.gc-work, .gc-results { list-style: none; padding: 0; margin: 8px 0; }
+/* quick comment buttons on the review page */
+.quick-comments { margin: 0 0 8px; display: grid; gap: 6px; }
+.quick-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.quick-label { font-size: .78rem; font-weight: 900; letter-spacing: .04em; color: var(--ink-3); width: 100%; }
+.quick-chip { font: 700 .82rem/1.25 var(--body); padding: 5px 10px; border: 2px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; text-align: left; }
+.quick-chip:hover { border-color: var(--brand); }
+.quick-chip[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); }
+.quick-chip.own { border-style: dashed; }
+.quick-x { border: 0; background: none; color: var(--ink-3); font-weight: 900; cursor: pointer; margin-left: -4px; padding: 0 4px; }

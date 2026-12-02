@@ -27,6 +27,8 @@ in the teacher's school Google account, and student work stays in the teacher's 
 - The **rubric** has three rows scored 1-4: *It works*, *Uses* the lesson's big idea, and *Made it their own*. A lesson
   can set its own rows with `rubric:` (see docs/LESSONS.md). XP never comes from rubric scores.
 - **Approve** needs every row scored. **Send back for changes** needs feedback. Both partners get the same review.
+- Reviewing is quick: the page stays put, the next project is ready when you click, and **quick comment buttons**
+  add common feedback with a tap (you can save your own).
 - The student sees a **pop-up** the next time they open Maker Lab: sent back shows your feedback and *Fix it now*
   (they fix it in MakeCode, Share again for a new link, and ship again: round 2); approved shows the score, feedback
   and the XP and badges they earned. While they wait they can start the next lesson. Approved work is locked.
@@ -36,7 +38,7 @@ in the teacher's school Google account, and student work stays in the teacher's 
 
 Around that: XP, levels, badges and a robot avatar; a skill tree; partners on one Chromebook (work saves to both);
 a teacher gradebook with each student's stage, quiz score and project link; a projector **Class display**;
-Google Classroom roster import and a grades package.
+Google Classroom roster import, and posting assignments and draft grades to Classroom (docs/GOOGLE_CLASSROOM.md).
 
 ## The courses
 
