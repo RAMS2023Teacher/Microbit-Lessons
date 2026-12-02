@@ -89,7 +89,7 @@ build:
     say: |
       A button is **digital**: it is only on or off. This sensor is **analog**. An analog reading can be any whole number from **0 to 1023**, so it can say *how* wet.
 
-      `pins.analog_read_pin(AnalogPin.P1)` reads that number from P1. The simulator has no soil sensor, so this lesson runs on the real micro:bit.
+      `pins.analog_read_pin(AnalogPin.P1)` reads that number from P1. The simulator has no soil sensor, so use the real micro:bit.
 
       Open MakeCode and start a **New Project** named **Plant Doctor** in **Python**. Type this code, click **Download**, and hold the sensor in the air.
     code: |
@@ -228,7 +228,7 @@ build:
   - part: "Part 4: A robot sense"
     title: Test it on real plants
     say: |
-      Engineers test a device where it will really be used. A cup you prepared yourself is an easy test, and a real plant is a harder one.
+      Engineers test a device where it will really be used. A cup you prepared is an easy test, and a real plant is harder.
 
       Wipe the prongs with a paper towel between tests, so one sample can't change the next.
 

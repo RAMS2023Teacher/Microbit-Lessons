@@ -293,7 +293,7 @@ build:
           basic.pause(1000)
           stop()
       input.on_button_pressed(Button.A, on_button_pressed_a)
-    new: "1-9, 12-14"
+    new: "1-3, 5-9, 12-14"
     what: "`forward(600)` sets `speed` to 600, then hands that 600 to `left_forward` and `right_forward`. `stop()` needs no input, but it still needs its brackets."
     tip: "**Safety:** drive on the floor, not on a table. Your robot doesn't know where the edge is!"
     stuck:
@@ -421,7 +421,7 @@ build:
           side()
           side()
       input.on_button_pressed(Button.A, on_button_pressed_a)
-    new: "1-11, 14-17"
+    new: "1, 3-11, 14-17"
     what: "`turn_time` goes at the top with your other variables, and `side()` goes under your move functions. The short `basic.pause(200)` after each `stop()` lets the robot settle, so every turn starts from a standstill."
     tip: Put a piece of tape on the floor where the robot starts. After four sides it should be back on the tape, pointing the same way.
     stuck:
@@ -599,7 +599,7 @@ ship:
             curve(450, 800)
             basic.pause(3000)
             stop()
-      new: "1-9"
+      new: "1-3, 5-10"
       hints: ["curve has two inputs. The first number goes to the left wheel and the second to the right wheel.", "The faster wheel is on the outside of the curve.", "Tune the two pauses until each loop of the 8 closes.", "If the slow wheel stops turning, make 450 bigger."]
     - title: One command for every move
       level: Challenge

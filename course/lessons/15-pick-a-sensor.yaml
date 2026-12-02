@@ -58,7 +58,7 @@ build:
     say: |
       Every sensor on the menu has the same three pins. **G** is ground, **V** is power and **S** is the signal, the wire that carries the reading.
 
-      So one recipe wires them all. Power comes from **3V** and never from anything bigger, because the micro:bit's pins are 3 V only. The signal goes to **P1**.
+      So one recipe wires them all. Power always comes from **3V**, because the micro:bit's pins are 3 V only. The signal goes to **P1**.
 
       Unplug the USB cable. Wire your sensor as the list and picture below show, then have your partner check it.
     wiring:
@@ -109,9 +109,9 @@ build:
     say: |
       An **analog read** gives a number from **0 to 1023**, so it can say *how much*: how bright, how loud, how hard.
 
-      Here is the clue to look for. A digital sensor stays near two numbers, one low and one high. An analog sensor gives lots of numbers in between.
+      Here is the clue. A digital sensor stays near two numbers, one low and one high. An analog sensor gives lots of numbers in between.
 
-      Change line 2 and line 3 to match, and download it. Set your sensor off gently, then strongly. Write the lowest and highest numbers you see.
+      Change lines 2 and 3 to match, and download it. Set your sensor off gently, then strongly. Write the lowest and highest numbers you see.
     code: |
       while True:
           basic.show_number(pins.analog_read_pin(AnalogPin.P1))
@@ -128,11 +128,11 @@ build:
   - part: "Part 3: Make it a robot sense"
     title: "Digital sensors: decide with 0 or 1"
     say: |
-      **This step is for digital sensors.** If yours is analog, read it, answer the question and go on to the next step.
+      **This step is for digital sensors.** If yours is analog, read it, answer the question and go on.
 
       A digital sensor is easy to turn into a decision. `==` asks whether the reading equals the number that means "set off". Test 1 told you if that is 0 or 1.
 
-      Replace your code with this. If your sensor shows 1 when it is set off, change the 0 on line 2 to 1. Download it and test.
+      Replace your code with this. If your sensor shows 1 when set off, change the 0 on line 2 to 1. Download it and test.
     code: |
       while True:
           if pins.digital_read_pin(DigitalPin.P1) == 0:
@@ -153,9 +153,9 @@ build:
     say: |
       **This step is for analog sensors.** If yours is digital, read it, answer the question and go on.
 
-      An analog sensor needs a **threshold**: a cutoff number that splits its readings into yes and no. A good threshold sits about halfway between your lowest and highest numbers from Test 2.
+      An analog sensor needs a **threshold**: a cutoff number that splits its readings into yes and no. A good threshold sits halfway between your lowest and highest numbers from Test 2.
 
-      Replace your code with this, using your threshold instead of 500. If your sensor should react to **low** numbers, change `>` to `<`. Download it and test.
+      Replace your code with this, using your threshold instead of 500. If it should react to **low** numbers, change `>` to `<`. Download it and test.
     picture:
       type: graph
       points: [120, 130, 110, 780, 800, 790, 125, 115]
@@ -181,9 +181,9 @@ build:
   - part: "Part 3: Make it a robot sense"
     title: "A function that answers: sensed()"
     say: |
-      Your robot shouldn't need to know which pin or which number your sensor uses. A **function** can hide that and answer one question: did you sense something?
+      Your robot shouldn't need to know which pin or number your sensor uses. A **function** can hide that and answer one question: did you sense something?
 
-      `return` makes a function **hand an answer back** to the line that asked. `sensed()` hands back **True** or **False**, so the loop can just say `if sensed():`.
+      `return` makes a function **hand an answer back** to the line that asked. `sensed()` hands back **True** or **False**, so the loop can say `if sensed():`.
 
       Add the function above your loop, with **your own** `if` line as line 2. Then change the loop's `if` line. Download and test.
     code: |
@@ -217,7 +217,7 @@ build:
 
       `music.play_tone(262, 200)` plays one note. The first number is the pitch, and a bigger number sounds higher. The second is how long it lasts, in milliseconds. A micro:bit V2 plays it from its own speaker.
 
-      Change the loop to match the highlighted lines and download it. Set your sensor off, then choose your own two icons and your own pitch.
+      Change the loop to match and download it. Set your sensor off, then choose your own two icons and your own pitch.
     code: |
       def sensed():
           if pins.digital_read_pin(DigitalPin.P1) == 0:
@@ -243,11 +243,11 @@ build:
   - part: "Part 3: Make it a robot sense"
     title: "Mini-challenge: robot alarm"
     say: |
-      Now give your sense a real job: a **robot alarm** that guards something. It waits quietly. Once the sensor is set off, the alarm keeps going, even after the cause is gone.
+      Now give your sense a real job: a **robot alarm** that guards something. It waits quietly. Once the sensor is set off, the alarm doesn't stop.
 
       The first loop does the waiting: it repeats as long as `sensed()` is False. The second loop is the alarm.
 
-      Replace your `while True` loop with the highlighted lines, keeping your function above them. Download it and set it off. Then design your own alarm pattern.
+      Replace your `while True` loop with the highlighted lines, keeping your function above them. Download it, set it off, then design your own alarm pattern.
     code: |
       def sensed():
           if pins.digital_read_pin(DigitalPin.P1) == 0:
