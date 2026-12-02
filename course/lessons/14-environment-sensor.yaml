@@ -1,0 +1,400 @@
+id: environment-sensor
+title: Plant Doctor
+tagline: Find out when a plant is thirsty
+minutes: 90          # about two class periods
+
+mission:
+  big_question: "How can a machine tell what a plant needs?"
+  goal: |
+    Build a **plant doctor**: a device that tells you when a plant needs water. A soil sensor turns
+    how wet the soil is into a number. You'll measure real soil, choose the number where "thirsty"
+    begins, and write a function your robot can ask: **is the soil dry?**
+  picture:
+    type: flow
+    steps:
+      - {icon: "🌱", label: "Prongs in soil"}
+      - {icon: "🔢", label: "Read a number"}
+      - {icon: "⚖️", label: "Compare it"}
+      - {icon: "💧", label: "Needs water?"}
+    caption: Sense, then decide. Farms and greenhouses do this to water plants only when they need it.
+  you_need:
+    - A partner
+    - A Chromebook with MakeCode open
+    - A **real** micro:bit in its breakout board, on a breadboard, and a USB cable
+    - A soil moisture sensor (two long prongs) and 3 jumper wires
+    - A cup of dry soil and a cup of wet soil (or a dry paper towel, a damp one and a cup of water)
+    - A paper towel to dry the sensor
+  learn:
+    - "**analog** readings: a whole range of numbers, not just on or off"
+    - "**calibration**: choosing a threshold from your own measurements"
+    - "a function that **returns** True or False"
+  talk: How do you decide when a plant needs water? What would a machine need to know to decide the same thing?
+
+build:
+  - part: "Part 1: Wire the sensor"
+    title: Meet the soil sensor
+    say: |
+      A **soil moisture sensor** turns how wet the soil is into a number. Farms and greenhouses use sensors like it to water plants only when needed.
+
+      The two long **prongs** are the part that goes into the soil. The top end holds the electronics and the three pins, and it must **stay dry**.
+
+      Find the two prongs on your sensor. Then find its three pins, labeled **G**, **V** and **S**.
+    picture:
+      type: compare
+      items:
+        - {icon: "🌱", title: "The two prongs", text: "These go into the soil. Only the prongs may get wet."}
+        - {icon: "⚡", title: "The top end", text: "The electronics and the pins G, V and S. Keep this end dry."}
+      caption: Two ends, two rules.
+    test:
+      - I found the two prongs
+      - I found the pins labeled G, V and S
+    ask: Is the soil sensor an input or an output for the micro:bit? How do you know?
+
+  - part: "Part 1: Wire the sensor"
+    title: "Wire it: G, V and S"
+    say: |
+      Each of the three pins has a job. **G** is ground, **V** is power and **S** is the signal, the wire that carries the number.
+
+      The micro:bit's pins are 3 V only, so the power comes from **3V**. The signal goes to **P1**, the pin your code will read.
+
+      Unplug the USB cable. Then wire the sensor as the list and picture below show, and have your partner check it.
+    picture:
+      type: compare
+      items:
+        - {icon: "⚫", title: "G", text: "Ground → GND"}
+        - {icon: "🔴", title: "V", text: "Power → 3V"}
+        - {icon: "🟡", title: "S", text: "Signal: the number → P1"}
+      caption: The sensor's three pins
+    wiring:
+      - "Unplug the micro:bit's USB cable while you wire."
+      - "**G** → **GND** on the breakout board"
+      - "**V** → **3V**"
+      - "**S** → **P1**"
+    breadboard:
+      add:
+        - {type: module, id: soil, label: "Soil sensor", terminals: [G, V, S]}
+        - {type: wire, color: black, from: mb.GND, to: soil.G}
+        - {type: wire, color: red, from: mb.3V, to: soil.V}
+        - {type: wire, color: yellow, from: mb.P1, to: soil.S}
+      check: [[mb.GND, soil.G], [mb.3V, soil.V], [mb.P1, soil.S]]
+      caption: "Three wires: G to GND, V to 3V, S to P1. Go by the letters printed on your sensor, not by the order in the picture."
+    tip: "**Stop:** have your partner check all three wires against the list before you plug in the USB cable."
+    test:
+      - G goes to GND, V goes to 3V and S goes to P1
+      - My partner checked my wiring
+    ask: Which of the three wires carries the reading to the micro:bit? What do the other two do?
+
+  - part: "Part 2: Measure"
+    title: Read the number
+    say: |
+      A button is **digital**: it is only on or off. This sensor is **analog**. An analog reading can be any whole number from **0 to 1023**, so it can say *how* wet.
+
+      `pins.analog_read_pin(AnalogPin.P1)` reads that number from P1. The simulator has no soil sensor, so this lesson runs on the real micro:bit.
+
+      Open MakeCode and start a **New Project** named **Plant Doctor** in **Python**. Type this code, click **Download**, and hold the sensor in the air.
+    code: |
+      while True:
+          reading = pins.analog_read_pin(AnalogPin.P1)
+          basic.show_number(reading)
+          basic.pause(500)
+    what: "Line 2 reads the sensor and keeps the number in a variable called `reading`. Line 3 shows it. A long number **scrolls** across the LEDs, so wait for it to finish before you read the next one."
+    stuck:
+      - "**Nothing shows?** Click **Download** again, and check the yellow light on the back blinks while it copies."
+      - "**Capital letters matter:** `AnalogPin.P1` has a capital A and two capital Ps."
+    test:
+      - A number shows on the micro:bit
+      - I read the number with the sensor in the air
+    ask: A button can only say on or off. What can an analog sensor tell you that a button can't?
+
+  - part: "Part 2: Measure"
+    title: "Measure: air, dry and wet"
+    say: |
+      Now find out what the numbers mean. Don't guess: **measure**. Only the two prongs may touch soil or water, so keep the top of the sensor dry.
+
+      **Predict first:** will wet soil give a bigger number than dry soil, or a smaller one?
+
+      Write the reading in the air. Push the prongs into the dry cup, wait for the number to settle, and write it down. Wipe the prongs, then measure the wet cup.
+    tip: "**No soil?** Wrap a dry paper towel around the prongs, then a damp one. Or dip just the prongs into a cup of water."
+    test:
+      - I measured in the air, in the dry cup and in the wet cup
+      - The top of my sensor stayed dry
+    fields: ["In the air", "Dry soil", "Wet soil"]
+    ask: Was your prediction right? Does a bigger number mean wetter or drier?
+
+  - part: "Part 3: Diagnose"
+    title: "Calibrate: choose your number"
+    say: |
+      Your readings won't match another pair's, because sensors and soils differ. Fitting a device to your own measurements is called **calibration**.
+
+      Your plant doctor needs a **threshold**: the cutoff number where "needs water" begins. A good threshold sits between your dry reading and your wet reading.
+
+      Look at the picture. Then choose a threshold between **your** two numbers and write all three below.
+    picture:
+      type: graph
+      points: [180, 175, 185, 620, 640, 630, 190, 180]
+      line: {y: 400, label: "threshold: below = needs water"}
+      x_label: "dry cup → wet cup → dry cup"
+      y_label: "reading"
+      caption: Example numbers only. Here dry is about 180 and wet is about 630, so 400 works. Use your own.
+    test:
+      - My threshold is between my dry reading and my wet reading
+    fields: ["My dry reading", "My wet reading", "My threshold"]
+    ask: How did you choose your threshold? What could go wrong if it were very close to your dry number?
+
+  - part: "Part 3: Diagnose"
+    title: Sad plant, happy plant
+    say: |
+      Now the micro:bit can make the diagnosis. Below the threshold, the soil is dry and the plant is sad. Otherwise, the plant is happy.
+
+      The threshold goes in a **variable** with a clear name, `dry_below`, on line 1. Then there is one place to change it, and the `if` line reads almost like English.
+
+      Replace your code with this, using your own threshold instead of 400. Download it and test it in both cups.
+    code: |
+      dry_below = 400
+      while True:
+          reading = pins.analog_read_pin(AnalogPin.P1)
+          if reading < dry_below:
+              basic.show_icon(IconNames.SAD)
+          else:
+              basic.show_icon(IconNames.HAPPY)
+          basic.pause(500)
+    new: "1, 4-7"
+    what: "`dry_below` holds your threshold. Line 4 asks: **is the reading less than dry_below?** If so, the soil is dry and the sad face shows. Every half second the loop reads the sensor and decides again."
+    test:
+      - The dry cup shows a sad face
+      - The wet cup shows a happy face
+      - Changing only line 1 changes when the face flips
+    ask: Why is `dry_below` a better name than `x` or `n`?
+
+  - part: "Part 3: Diagnose"
+    title: A moisture meter
+    say: |
+      A happy face says the plant is fine, but not *how* wet the soil is. A **bar graph** shows that at a glance: the bigger the number, the more LEDs light up.
+
+      `led.plot_bar_graph(reading, 1023)` draws it. The second number is the biggest reading possible, which would fill the whole LED display.
+
+      Change line 7 to match. Download it, then move the sensor from the dry cup to the wet cup and watch the bars.
+    code: |
+      dry_below = 400
+      while True:
+          reading = pins.analog_read_pin(AnalogPin.P1)
+          if reading < dry_below:
+              basic.show_icon(IconNames.SAD)
+          else:
+              led.plot_bar_graph(reading, 1023)
+          basic.pause(500)
+    new: "7"
+    what: "`led.plot_bar_graph` lives in the **Led** drawer, not Basic. Its first number is the reading to draw. Its second number is the reading that would fill every LED."
+    test:
+      - The dry cup still shows a sad face
+      - The wet cup shows bars, and wetter soil lights more of them
+    ask: Do the bars ever fill the whole display? Change 1023 to your wet reading and try again. What changed, and why?
+
+  - part: "Part 4: A robot sense"
+    title: "A function that answers: is_dry()"
+    say: |
+      Your robot will want to ask one simple question: **is the soil dry?** A function can answer it. `return` makes a function **hand an answer back** to the line that asked.
+
+      `is_dry()` reads the sensor. It hands back **True** if the soil is dry and **False** if it isn't. So the loop can just say `if is_dry():`.
+
+      Add the highlighted function above your loop and change the loop's `if` line. Download it and test both cups.
+    code: |
+      dry_below = 400
+
+      def is_dry():
+          if pins.analog_read_pin(AnalogPin.P1) < dry_below:
+              return True
+          else:
+              return False
+
+      while True:
+          reading = pins.analog_read_pin(AnalogPin.P1)
+          if is_dry():
+              basic.show_icon(IconNames.SAD)
+          else:
+              led.plot_bar_graph(reading, 1023)
+          basic.pause(500)
+    new: "3-7, 11"
+    what: "In Traffic Light your functions **did** something. This one **answers** a question. `return True` hands back True and ends the function. `is_dry()` takes its own reading, so the loop keeps `reading` only for the bar graph."
+    tip: "**Why bother?** Later, your finished robot can ask `is_dry()` without knowing anything about pins or thresholds."
+    stuck:
+      - "**Red error marks?** `def is_dry():` needs both brackets and the colon, and the lines inside it are pushed in."
+      - "**Capital T and F:** Python spells them `True` and `False`."
+    test:
+      - It works exactly like the last step
+      - "My loop's `if` line is now `if is_dry():`"
+    ask: Your robot will get wheels and other parts. What could it do when `is_dry()` hands back True?
+
+  - part: "Part 4: A robot sense"
+    title: Test it on real plants
+    say: |
+      Engineers test a device where it will really be used. A cup you prepared yourself is an easy test, and a real plant is a harder one.
+
+      Wipe the prongs with a paper towel between tests, so one sample can't change the next.
+
+      Test your plant doctor in three places, like a classroom plant, a dry cup and a freshly watered cup. Write what it showed. If a diagnosis is wrong, change `dry_below` and test again.
+    test:
+      - I tested in three places
+      - My plant doctor gave the right diagnosis in all three
+      - Only the prongs got wet
+    fields: ["Place 1: what it showed", "Place 2: what it showed", "Place 3: what it showed"]
+    ask: Did you change `dry_below`? What number works best, and how do you know?
+
+  - part: "Part 4: A robot sense"
+    title: "Checkpoint: the whole plant doctor"
+    say: |
+      Your plant doctor is finished, so this is a good moment to check it. Your `dry_below` number will be different, and that's fine.
+
+      Compare your program with this one, line by line, especially the indentation. Test it one last time. Then unplug the USB cable and dry the prongs with a paper towel.
+    code: |
+      dry_below = 400
+
+      def is_dry():
+          if pins.analog_read_pin(AnalogPin.P1) < dry_below:
+              return True
+          else:
+              return False
+
+      while True:
+          reading = pins.analog_read_pin(AnalogPin.P1)
+          if is_dry():
+              basic.show_icon(IconNames.SAD)
+          else:
+              led.plot_bar_graph(reading, 1023)
+          basic.pause(500)
+    stuck:
+      - "**Always a sad face?** Your threshold may be too high, or a wire is loose. Show the number again with `basic.show_number(reading)` and check."
+      - "**Never a sad face?** Your threshold may be too low. It should sit between your dry and wet readings."
+      - "**The number never changes?** Check that S goes to P1 and that your code says `AnalogPin.P1`."
+      - "**Indentation:** the lines inside `is_dry()` are pushed in once, and the two `return` lines twice."
+    test:
+      - My program matches, and the plant doctor works on the real micro:bit
+      - My sensor is dry and put away
+
+quiz:
+  - question: "What makes a sensor **analog**?"
+    choices: ["It can only say on or off", "Its reading can be any number in a range, like 0 to 1023", "It needs no wires", "It only works in soil"]
+    answer: 1
+    why: A digital part like a button has two states. An analog sensor gives a whole range of numbers, so it can say how much.
+  - question: Your dry soil reads 150 and your wet soil reads 650. Which "needs water" threshold is best?
+    choices: ["100", "160", "400", "900"]
+    answer: 2
+    why: 400 sits between the two readings. 160 is so close to the dry reading that slightly dry soil would count as wet, and 100 and 900 aren't between them at all.
+  - question: "`dry_below` is 400 and the sensor reads 250. What does `is_dry()` hand back?"
+    choices: ["True", "False", "250", "400"]
+    answer: 0
+    why: "250 < 400 is True, so the function runs `return True`. The soil is dry."
+  - question: "What does `return` do inside a function?"
+    choices: ["Starts the program again", "Hands an answer back to the line that called the function", "Shows a number on the LEDs", "Repeats the function forever"]
+    answer: 1
+    why: "That's why the loop can say `if is_dry():`. The function hands back True or False, and the `if` uses it."
+  - question: Why did you measure your own dry and wet readings instead of copying another pair's threshold?
+    choices: ["Copying is slower", "Sensors and soils differ, so a threshold has to fit your own measurements", "The micro:bit only accepts your own numbers", "Thresholds must always be 500"]
+    answer: 1
+    why: That's calibration. A threshold that works for one sensor in one kind of soil can be wrong for another.
+
+ship:
+  extensions:
+    - title: Press A to check
+      level: Easier
+      goal: Make a tester you carry from plant to plant. It stays dark until you press A, then shows the diagnosis for two seconds.
+      where: Replace your whole while True loop. Keep dry_below and is_dry() above it.
+      code: |
+        def on_button_pressed_a():
+            if is_dry():
+                basic.show_icon(IconNames.SAD)
+            else:
+                basic.show_icon(IconNames.HAPPY)
+            basic.pause(2000)
+            basic.clear_screen()
+        input.on_button_pressed(Button.A, on_button_pressed_a)
+      new: "1-8"
+      hints: ["You made button events like this in Name Badge.", "`basic.clear_screen()` turns all the LEDs off.", "The last line starts at the left edge, outside the function."]
+    - title: Thirsty alarm
+      level: Easier
+      goal: Play a note when the soil is dry, so you notice without looking.
+      where: Inside the if is_dry() part of your loop, under the sad face.
+      code: |
+        if is_dry():
+            basic.show_icon(IconNames.SAD)
+            music.play_tone(262, 500)
+      new: "3"
+      hints: ["`music.play_tone(262, 500)` plays a note. 262 is the pitch and 500 is how long it lasts, in milliseconds.", "Sound comes from the speaker on a micro:bit V2, or from headphones clipped to pin 0 and GND.", "It beeps on every trip through the loop while the soil is dry. Try a longer pause so it isn't annoying."]
+    - title: Dry, just right, too wet
+      level: Medium
+      goal: Plants can drown too. Show three faces, one each for too dry, just right and too wet.
+      where: Add a second threshold on line 2, then replace the if / else inside your loop.
+      code: |
+        dry_below = 400
+        wet_above = 700
+        while True:
+            reading = pins.analog_read_pin(AnalogPin.P1)
+            if reading < dry_below:
+                basic.show_icon(IconNames.SAD)
+            elif reading > wet_above:
+                basic.show_icon(IconNames.SURPRISED)
+            else:
+                basic.show_icon(IconNames.HAPPY)
+            basic.pause(500)
+      new: "2, 7-8"
+      hints: ["`elif` means **else if**. It is only checked when the `if` above it was False.", "Choose wet_above from your own measurements, somewhere between wet soil and a cup of water.", "Keep is_dry() in your program. Your robot still needs it."]
+    - title: Moisture percent
+      level: Medium
+      goal: Show the moisture as a percent, where your wettest reading counts as 100.
+      where: Add wettest at the top. Then swap the bar graph line in your loop for the two percent lines.
+      code: |
+        wettest = ___
+        # in the loop, in place of the bar graph line:
+        percent = Math.round(reading * 100 / wettest)
+        basic.show_number(percent)
+      new: "1, 3-4"
+      hints: ["Fill in the blank with the biggest reading you measured.", "reading × 100 ÷ wettest turns the reading into a percent.", "`Math.round` rounds to a whole number. It needs a capital M.", "What percent is your threshold? Work it out by hand, then check with the sensor."]
+    - title: Soil data logger
+      level: Challenge
+      goal: Graph the moisture over time. Start with dry soil, add water a little at a time, and watch the line.
+      where: Inside your loop, right after the reading line.
+      code: |
+        while True:
+            reading = pins.analog_read_pin(AnalogPin.P1)
+            serial.write_value("moisture", reading)
+            basic.pause(1000)
+      new: "3"
+      hints: ["`serial.write_value` sends each reading down the USB cable to MakeCode, with a name for the graph.", "Keep the micro:bit plugged in and connected, then click **Show data Device** under the simulator.", "No Show data button? Click the three dots next to Download and choose Connect device.", "Pour the water next to the prongs, never over the top of the sensor."]
+  reflect:
+    - Explain how your plant doctor decides that a plant needs water. Use the words analog and threshold.
+    - "Your robot now has the sense `is_dry()`. Describe one job on a farm or in a greenhouse that a robot could do with it."
+
+teacher_notes: |
+  * **Timing:** two class periods. Parts 1-2 (wiring and measuring) on day 1; Parts 3-4 and an extension on day 2.
+  * **Stands alone:** students only need lessons 1-4. `return`, analog readings, the bar graph and `music.play_tone` are
+    all explained where they first appear.
+  * **Prep:** for each pair, a cup of **dry** soil and a cup of **wet** soil. No soil? A dry paper towel, a damp one and a
+    cup of water work. Put paper towels on every table, and keep the cups away from the Chromebooks. A few real plants
+    make Part 4 much better.
+  * **The sensor** is the soil humidity sensor, **item 27 in the 45-in-1 kit** (also sold as KS0049). It has three pins:
+    **G → GND, V → 3V, S → P1**. It runs on 3.3 V, and Keyestudio gives its output as 0-2.3 V, so it is safe for a
+    micro:bit pin. **Wetter = higher reading.**
+  * **Numbers:** Keyestudio's kit example uses 500 as its cutoff, and its Arduino page gives ranges measured at 5 V, which
+    don't carry over to a micro:bit. So the lesson gives **no** expected values: every pair measures its own. Accept any
+    threshold that sits between a pair's own dry and wet readings. The 400 in the code is only a placeholder.
+  * **The bar graph may never fill.** With an output that tops out at 2.3 V, readings should stay well under 1023 (not
+    measured here: try one sensor in a cup of water before class). The question in "A moisture meter" has students find
+    this out and swap 1023 for their own wet reading.
+  * **Care:** only the two prongs go in soil or water. The top end with the electronics stays dry. Students wipe the prongs
+    between samples and dry them at the end (it's a test box in the checkpoint).
+  * **Real micro:bit only.** The simulator has no soil sensor, so students download after every step.
+  * **The Python idea** is a function that returns True or False. `is_dry()` is the "sense" this lesson gives the robot;
+    Final Assembly can call it without knowing the pin or the threshold.
+  * **Sound** for the Thirsty alarm extension comes from the speaker on a micro:bit V2, or headphones on pin 0 and GND.
+  * **The turbidity sensor is not used.** It is 5 V only and its output can go above what a micro:bit pin is rated for.
+    See `docs/ROBOT_HARDWARE.md`.
+
+standards:
+  - code: 6-8.CS.a.4
+    how: Students wire a soil moisture sensor and explain how its analog reading lets the micro:bit decide when a plant needs water.
+  - code: 6-8.CS.a.6
+    how: Students collect readings in air, dry soil and wet soil, then use that data to calibrate a threshold.
+  - code: 6-8.CT.d.2
+    how: Students wrap the reading and the threshold in is_dry(), a function that returns True or False and hides the detail from the main loop.
+  - code: 6-8.CT.b.1
+    how: Students design a loop with an if / else that shows a diagnosis based on the sensor reading.

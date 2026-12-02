@@ -1,79 +1,88 @@
-id: invent-it
-title: Invent It
-tagline: Design and build your own micro:bit invention
-minutes: 180         # about four class periods
+id: invent-it        # keep this id: students' saved progress is keyed on it. The lesson is now "Final Assembly".
+title: Final Assembly
+tagline: Put every ability into one robot that does a real job
+minutes: 135         # about three class periods
 
 mission:
-  big_question: "How do engineers turn a problem into a working solution?"
+  big_question: "How do separate abilities become one robot that does a job?"
   goal: |
-    This time **you** decide what to build. Pick a real problem for a real person, then solve it with
-    the parts and Python you've learned. Engineers don't get it right the first time. They **plan,
-    build, test, fix and improve**. That's exactly what you'll do.
+    Your robot learned its abilities **one at a time**, each in its own program. Now you assemble them
+    into **one robot** with **one program** that senses, decides and acts by itself. Give it a **job**:
+    night guard, plant helper, rescue bot, delivery bot, pet, or your own idea. Then test it and present it.
   picture:
     type: flow
     steps:
-      - {icon: "🎯", label: "Pick a problem"}
-      - {icon: "📝", label: "Plan it"}
-      - {icon: "🛠️", label: "Build v1"}
-      - {icon: "🧪", label: "Test it"}
-      - {icon: "🔧", label: "Fix & improve"}
-    loop: true
-    loop_label: and again!
-    caption: The design cycle. Real inventors go around it many times.
+      - {icon: "🧰", label: "Take stock"}
+      - {icon: "📝", label: "Plan the job"}
+      - {icon: "🔩", label: "Assemble in stages"}
+      - {icon: "🧪", label: "Mission runs"}
+      - {icon: "🎤", label: "Present it"}
+    caption: Your plan for the three days.
   you_need:
-    - A partner (or work on your own if your teacher says so)
-    - A Chromebook with MakeCode open
-    - A micro:bit and USB cable
-    - Any parts from earlier lessons that your idea needs
+    - A partner
+    - Your robot, able to move, with fresh or charged batteries
+    - The parts for the other abilities your robot has earned (sensors, wires, headphones)
+    - Your old MakeCode projects. They hold the code for each ability
+    - Floor space, and props for your robot's job (a box, a plant, a flashlight)
   learn:
-    - "the **design process**: plan, build, test, improve"
-    - "**sense → decide → act**, the pattern inside most inventions"
-    - "**testing with a real user** to find problems you missed"
-  talk: Think of something at school or at home that is annoying, unsafe or boring. Who has that problem? Could a micro:bit help?
+    - "**sense → decide → act**: one loop that runs the whole robot"
+    - "**functions** as building blocks: the main loop just calls them"
+    - "assembling in **stages**: one change, one test"
+  talk: A robot vacuum can drive, sense walls and beep. Those are abilities. What is its **job**? What job could your robot do with the abilities it has now?
 
 build:
   - part: "Part 1: Plan"
-    title: Pick a problem and a person
+    title: Take stock of your abilities
     say: |
-      Good inventions start with a **person** and a **problem**, not with a part. "A plant that tells you when it's too dark" is better than "something with the light sensor."
+      Each lesson you finished gave your robot an **ability**, and each ability left you some code. Most of it is in **functions**: named commands like `forward()` that you can call again.
 
-      Small is good, because you can always add more later.
+      Those functions are your building blocks. You already tested them, so now you reuse them.
 
-      With your partner, list three ideas and say who each one is for. Pick the one you can build in about two class periods, then fill in the two blanks.
-    test:
-      - We listed at least three ideas
-      - We picked one, and it's for a real person
-    fields: ["Who it's for", "The problem"]
-    ask: Why did you pick this idea over your other two?
-
-  - part: "Part 1: Plan"
-    title: Choose your parts
-    say: |
-      An **input** is how your invention senses the world, like a button or the light sensor. An **output** is how it acts, like the LEDs, a tone or a servo.
-
-      You've already used every part in the picture, so earlier lessons have code you can borrow.
-
-      Pick at least one input and one output, and check with your teacher that they're available. Then write them and the lesson you'll borrow from below.
+      Open your old projects from MakeCode's **Home** screen. Then write each ability your robot has below, with the function or code it gave you.
     picture:
       type: compare
       items:
-        - {icon: "🎛️", title: "Inputs (sense)", text: "Buttons, tilt, shake, light level, sound level, temperature, ultrasonic distance, pulse sensor"}
-        - {icon: "🧠", title: "Decide", text: "if / elif / else, thresholds, counting, random, timers"}
-        - {icon: "💡", title: "Outputs (act)", text: "LED screen, LEDs on a breadboard, music and tones, servos and wheels"}
-        - {icon: "📡", title: "Talk", text: "Radio to a second micro:bit"}
+        - {icon: "🦿", title: "Move", text: "Servo robot: forward(), backward(), turn_right(), stop(). DC motor robot: forward(600), back(600), spin_right(600), stop()."}
+        - {icon: "🔢", title: "Senses that give a number", text: "distance() in cm, input.light_level(), input.acceleration() for tilt, measure() for a pulse"}
+        - {icon: "✅", title: "Senses that say True or False", text: "is_dry() from Plant Doctor, sensed() from Pick a Sensor"}
+        - {icon: "📣", title: "Ways to act and talk", text: "music.play_tone for a voice, radio messages, avoid() to dodge"}
+      caption: Your robot has some of these, not all of them. Your own names may be a little different.
     test:
-      - We picked at least one input and one output
-      - The parts we need are available
-    fields: ["Input(s)", "Output(s)", "Lesson we'll borrow from"]
+      - I found the old project for every ability my robot has
+      - I wrote each ability with the function or code it gave me
+    fields: ["How it moves (servo or DC)", "Ability 2 and its code", "Ability 3 and its code", "Any other abilities"]
+    ask: Which of your abilities **sense** something, and which ones **do** something?
 
   - part: "Part 1: Plan"
-    title: Sense → decide → act
+    title: Give your robot a job
     say: |
-      Almost every invention follows one pattern. **Sense**: read an input. **Decide**: use `if` to choose what to do. **Act**: do it with an output. Then **repeat**.
+      Abilities alone don't make a robot useful. A **job** does: one task it does for someone, using the abilities it has.
 
-      For example, a night light senses the light level, decides if it's under 50, and turns on an LED.
+      Engineers start with a **design brief**. It is a short plan that says who the robot helps, what it senses and what it does about it.
 
-      Fill in the three blanks for your invention in plain English, using that shape.
+      Pick a job that fits your robot's abilities, and keep it small. Then fill in the design brief below.
+    picture:
+      type: compare
+      items:
+        - {icon: "🌙", title: "Night guard", text: "Patrols, and sounds an alarm when something comes close or the lights go out."}
+        - {icon: "🌱", title: "Plant helper", text: "Tests the soil, and calls for help when a plant is dry."}
+        - {icon: "🚑", title: "Rescue or medical bot", text: "Drives to a person, then checks a pulse or signals for help."}
+        - {icon: "📦", title: "Delivery bot or pet", text: "Carries things and stops for obstacles, or reacts when you tilt it, touch it or call it."}
+      caption: Some ideas. The best job is one your robot's own abilities can do.
+    test:
+      - Our job uses moving and at least two other abilities our robot has
+      - We filled in the design brief
+    fields: ["Robot's name", "Who it helps", "What it senses", "What it does about it"]
+    ask: What is one thing your robot will **not** do, so the job stays small enough to finish?
+
+  - part: "Part 1: Plan"
+    title: "One loop: sense, decide, act"
+    say: |
+      Every robot with a job runs one pattern: it **senses**, **decides** with an `if`, and **acts**. A `while True` loop repeats that many times a second.
+
+      The loop stays short because it only **calls functions**. This skeleton's parts are pretend: button A plays the sensor, and two icons play the actions.
+
+      Make a **New Project** in Python, named after your robot. Type the skeleton, run it in the simulator and hold button A.
     picture:
       type: flow
       steps:
@@ -81,257 +90,513 @@ build:
         - {icon: "🧠", label: "Decide"}
         - {icon: "⚡", label: "Act"}
       loop: true
-      loop_label: repeat
+      loop_label: many times a second
+    code: |
+      # 1. SETTINGS: your numbers will go here
+
+      # 2. FUNCTIONS: your ability functions will go here
+
+      def react():
+          # PLACEHOLDER: what your robot does when it senses something
+          basic.show_icon(IconNames.SURPRISED)
+
+      def carry_on():
+          # PLACEHOLDER: what your robot does the rest of the time
+          basic.show_icon(IconNames.HAPPY)
+
+      # 3. MAIN LOOP: sense, decide, act
+      while True:
+          found = input.button_is_pressed(Button.A)   # SENSE (placeholder)
+          if found:                                   # DECIDE
+              react()                                 # ACT
+          else:
+              carry_on()                              # ACT
+          basic.pause(50)
+    what: "A **placeholder** is a stand-in that you swap for the real thing later. In the loop, `found` is True while A is held down (**sense**). `if found:` chooses (**decide**). The two function calls do something (**act**). Showing an icon takes about half a second, so **hold** A until the face changes."
+    tip: "**Every `def` goes above the main loop.** A function has to be defined before the loop can call it."
     test:
-      - I can say what my invention senses, decides and does
-    fields: ["Sense", "Decide", "Act"]
-    ask: What should your invention do when the decision is **False**? (Do nothing? Turn something off? Something else?)
+      - A happy face shows until I hold button A
+      - Holding A shows a surprised face, and letting go brings the happy face back
+    ask: Which line senses, which line decides, and which two lines act?
 
   - part: "Part 1: Plan"
-    title: Write pseudo-code
+    title: Plan it in pseudo-code
     say: |
-      **Pseudo-code** is a plan that *looks* like code but is written in plain English. Programmers write it to think a plan through before they type real code.
+      **Pseudo-code** is a plan that looks like code but is written in plain English. Programmers write it first, because a plan is quicker to fix than a program.
 
-      Use the same indentation as Python, so the lines inside a loop or an `if` are pushed in.
+      Yours has the skeleton's shape: a loop, a sense line, an `if`, and what happens each way. Indent it like Python.
 
-      Write your pseudo-code, with a loop and at least one `if`, in the answer box below. Then read it to your partner. Can they tell what your invention does?
+      Write your robot's pseudo-code in the answer box below. Then read it to your partner, who tells you what the robot will do.
     picture:
       type: compare
       items:
-        - {icon: "📝", title: "Pseudo-code", text: "forever: read distance. if it's under 10 cm, beep and show X. otherwise show a check."}
-        - {icon: "🐍", title: "Python", text: "while True: cm = distance() if cm < 10: ..."}
+        - {icon: "📝", title: "Pseudo-code", text: "forever: measure the distance. if something is closer than 30 cm: stop and sound the alarm. otherwise: keep patrolling."}
+        - {icon: "🐍", title: "Python", text: "while True: cm = distance() if cm < 30: react() else: carry_on()"}
+      caption: The plan on the left becomes the program on the right.
     test:
-      - My pseudo-code has a loop and at least one if
-      - My partner understood my plan
+      - My pseudo-code has a loop, a sense line and at least one if
+      - It uses moving and two other abilities my robot has
+      - My partner could tell me what my robot will do
     ask: Paste or type your pseudo-code here.
 
-  - part: "Part 2: Build"
-    title: "Pattern 1: the forever loop"
+  - part: "Part 1: Plan"
+    title: Make a pin map
     say: |
-      Here is **sense → decide → act** as Python. Line 2 senses the light level, line 3 decides using a **threshold** of 50, and lines 4 and 6 act.
+      A **pin** is one of the micro:bit's numbered connectors, and each can do only **one job**. Your lessons were separate, so two may have used the same pin.
 
-      Most inventions can start from this. Test the starter first, so you know it works before you change it.
+      A **pin map** lists which part gets which pin. When two parts clash, one moves to a free pin, and its code changes to match.
 
-      Make a **New Project** with your invention's name, in Python. Type this, run it and drag the simulator's light level down. Then swap in **your** input and output.
+      Find the pins in your old code, like `P1`. Then give every part below a pin, with no pin used twice.
+    picture:
+      type: compare
+      items:
+        - {icon: "🔌", title: "Needs pins", text: "Wheels, the ultrasonic sensor (2 pins), the pulse sensor, the soil sensor, a kit sensor, an LED, headphones"}
+        - {icon: "🆓", title: "Built in: no pins", text: "The light sensor, tilt, radio, the buttons and the LED display"}
+        - {icon: "⚠️", title: "A clash", text: "Build a Robot put the servos on P1 and P2. Distance Detector put Trig and Echo on P1 and P2 too."}
+        - {icon: "✅", title: "The fix", text: "Move one part to a free pin. Then change that pin in the part's function."}
+    tip: "**Ask your teacher which pins are free** on your robot before you move a part. A sensor read with `pins.analog_read_pin` only works on P0, P1 or P2, so move a different part and leave that sensor where it is. Write **built in** for an ability that needs no pin."
+    test:
+      - Every part that needs a pin has one on my map
+      - No pin is used twice
+    fields: ["Left wheel pin(s)", "Right wheel pin(s)", "Ability 2 pin(s)", "Ability 3 pin(s)"]
+    ask: Did two of your parts want the same pin? Which part did you move, and what will you change in its code?
+
+  - part: "Part 2: Assemble"
+    title: "Stage 1: make it move"
+    say: |
+      Engineers assemble in **stages**: add one part, test it, and only then add the next. When something breaks, the newest part is the first suspect.
+
+      Stage 1 is moving only. Your move functions replace the icons, and button A stays as the pretend sensor.
+
+      Paste your settings and move functions from your old robot project into this one. Make `react()` and `carry_on()` call your moves, then download and test with the wheels in the air.
     code: |
+      # 1. SETTINGS: paste your numbers here (like your turn time)
+
+      # 2. FUNCTIONS: paste your move functions here, then change these two
+
+      def react():
+          stop()
+
+      def carry_on():
+          forward()
+
+      # 3. MAIN LOOP: sense, decide, act
+      stop()
       while True:
-          reading = input.light_level()
-          if reading < 50:
-              basic.show_icon(IconNames.HEART)
+          found = input.button_is_pressed(Button.A)   # SENSE (still pretend)
+          if found:                                   # DECIDE
+              react()                                 # ACT
           else:
-              basic.clear_screen()
-          basic.pause(200)
-    new: "2-6"
-    what: "Line 2 senses. Line 3 decides, using a **threshold** (50). Lines 4 and 6 act. The pause keeps the loop from running too fast."
+              carry_on()                              # ACT
+          basic.pause(50)
+    new: "6, 9, 12"
+    what: "`forward()` and `stop()` are **your** functions from Build a Robot or DC Motor Robot. They only work here once you have pasted them into section 2. A DC motor robot's moves take a speed, so write `forward(600)`. Does your robot's job need other moves, like a slow turn? Follow your pseudo-code."
+    tip: "**Wheels in the air first!** This program drives as soon as the robot has power. Hold the robot up, or it may drive off the table."
+    stuck:
+      - "**Red error mark on `forward()`?** That function isn't in this project yet. Paste every `def` above the lines that call it."
+      - "**A wheel creeps, or the robot drives in a curve?** Your tuning numbers didn't come along. Copy the settings from the top of your old project too."
+      - "**Nothing moves?** Is the battery pack switched on?"
     test:
-      - The starter works before I change anything
-      - I swapped in my own input or output
-    fields: ["My threshold or condition"]
+      - My settings and move functions are in the new project, above the main loop
+      - The wheels do my carry-on move, and holding A makes the robot react
+      - It also works on the floor
+    ask: Why keep button A as a pretend sensor for now, instead of adding your real sensor right away?
 
-  - part: "Part 2: Build"
-    title: "Pattern 2: events"
+  - part: "Part 2: Assemble"
+    title: "Stage 2: add your first ability"
     say: |
-      Some inventions don't loop. They **wait** for something to happen, like a button, a shake or a radio message. That's an **event**.
+      Now one real ability replaces the pretend button. A **sense** goes on the SENSE line, and the `if` decides with its answer. An ability that **acts**, like a voice, goes inside `react()`.
 
-      This event switches the invention on and off with button A. `global armed` lets the function change the variable made at the top, and `not armed` flips it.
+      The example is a robot that can see. Yours uses **your** function, in the same places.
 
-      If your invention reacts to a button, shake or radio message, add an event like this. If not, read it anyway and tick the box.
+      Switch everything off and wire the part to its pin from your pin map. Paste in its function, change the loop, then download and test.
     code: |
-      armed = False
-
-      def on_button_pressed_a():
-          global armed
-          armed = not armed
-          if armed:
-              basic.show_icon(IconNames.YES)
+      # EXAMPLE: a robot that can see. Use YOUR ability's function instead.
+      while True:
+          cm = distance()               # SENSE: this was the pretend button
+          if cm > 0 and cm < 20:        # DECIDE: compare with your number
+              react()
           else:
-              basic.show_icon(IconNames.NO)
-      input.on_button_pressed(Button.A, on_button_pressed_a)
-    new: "3-10"
-    what: "This turns the invention **on and off** with button A. `not armed` flips True to False and back. Your forever loop can check `if armed:` before it acts."
-    test:
-      - I know whether my invention needs an event
-      - If it does, my event works
-    ask: Does your invention use the forever loop, an event, or both? Why?
-
-  - part: "Part 2: Build"
-    title: Build version 1
-    say: |
-      **Version 1** is the smallest thing that works: one input and one output working together. Fancy features can wait.
-
-      Most parts need three wires: power, ground, and a signal wire to the pin your code uses. No circuit in your idea? Skip the wiring.
-
-      Wire one part at a time, as the list and picture below show. Build version 1, test it in the simulator, then **Download** it to the real micro:bit.
-    wiring:
-      - "**Unplug the USB** (or battery) before you change any wires."
-      - "Wire one part at a time. Test it, then add the next part."
-      - "Check: **GND** to GND, **3V** to the power pin, signal to the pin your code uses."
-    breadboard:
-      board: false
-      add:
-        - {type: module, id: part, label: "Your part", terminals: [power, signal, ground]}
-        - {type: wire, color: red, from: mb.3V, to: part.power}
-        - {type: wire, color: green, from: mb.P0, to: part.signal}
-        - {type: wire, color: black, from: mb.GND, to: part.ground}
-      check: [[mb.3V, part.power], [mb.P0, part.signal], [mb.GND, part.ground]]
-      caption: "An example: most parts need power, ground and one signal wire. Use the pin your code uses for the signal."
+              carry_on()
+          basic.pause(50)
+    new: "3-4"
+    what: "`distance()` is the function from Distance Detector, pasted into section 2 with its pins changed to match the pin map. `cm > 0` skips a reading of 0, which means no echo came back. **A function that answers True or False** needs no comparing: write `if is_dry():` or `if sensed():`. **Light:** read `input.light_level()` and compare it with your threshold. **Tilt:** read `input.acceleration(Dimension.X)`. **A voice:** put `music.play_tone(Note.C5, 200)` inside `react()`. **Remote control** fits best as your second ability, in stage 3."
+    tip: "**Power off first.** Switch the battery pack off and unplug the USB before you move any wire. Sensors get their power from **3V** and **GND**."
     stuck:
-      - "**Is the pin in your code the pin on your wire?** P0, P1 and P2 are easy to mix up."
-      - "**Show the reading.** Add `basic.show_number(reading)` to see what your sensor really reads."
-      - "**Indentation:** lines inside `if` are pushed in one more step than the loop."
+      - "**It never reacts, or it always reacts?** Show the reading for a moment with `basic.show_number`, then pick a better number for your `if`."
+      - "**The part worked in its own lesson but not here?** The pin in its code must be the pin its wire is on. Check both against your pin map."
+      - "**Stage 1 stopped working?** Take the new lines out, test, and put them back one at a time."
     test:
-      - One input and one output work together
-      - It works on the real micro:bit, not just the simulator
-    ask: What was harder than you expected?
+      - The new part is wired to the pin on my pin map (or it is built in)
+      - My robot uses its first ability without the pretend button
+      - Everything from stage 1 still works
+    fields: ["What we added", "How we tested it"]
+    ask: What reading or answer makes your robot react? How did you choose it?
 
-  - part: "Part 3: Test and improve"
-    title: Test it with someone else
+  - part: "Part 2: Assemble"
+    title: "Stage 3: add your second ability"
     say: |
-      You know how your invention is *supposed* to work, but someone else doesn't. That's why real engineers watch **users**, the people a design is for, try it out.
+      One more ability finishes the robot. A second **sense** gets its own SENSE line and an `elif`, so the robot can choose between three things.
 
-      So don't explain how it works. Just hand it over and watch.
+      Order matters. Python checks from the top and runs only the **first** branch that is True, so the most urgent check goes first.
 
-      Find a tester from another pair and tell them only who it's for. Watch without helping, write down where they get stuck, and ask what they'd change.
-    test:
-      - Someone outside our pair tested it
-      - We wrote down at least one problem they found
-    fields: ["Tester's name", "Where they got stuck", "What they'd change"]
+      Wire and add your second ability the same way as the first. Then test the new part **and** everything from stages 1 and 2.
+    code: |
+      # EXAMPLE: a robot that can see and can sense light. Use YOUR abilities.
+      def react_dark():
+          stop()
+          basic.show_icon(IconNames.ASLEEP)
+          basic.clear_screen()
 
-  - part: "Part 3: Test and improve"
-    title: Fix one bug
-    say: |
-      A **bug** is anything that doesn't work the way you planned, even if nothing crashes. Fixing one is like an experiment: guess the cause, change **one thing**, and test.
-
-      Pick the biggest problem from testing. Guess its cause, change one thing, and test again. If it's still broken, undo that change and try a different guess.
+      while True:
+          cm = distance()               # SENSE 1
+          light = input.light_level()   # SENSE 2
+          if cm > 0 and cm < 20:        # DECIDE: the most urgent check first
+              react()
+          elif light < threshold:
+              react_dark()
+          else:
+              carry_on()
+          basic.pause(50)
+    new: "2-5, 9, 12-13"
+    what: "This robot stops and sleeps when the lights go out, but something close in front still comes first. `threshold` is its number from Night Light, kept in section 1. `react_dark()` is a second reaction, kept in section 2. **A voice** is not a sense, so it needs no `elif`: it goes inside a reaction."
+    tip: "**Remote control?** A message arrives in an event, not in the loop. Make `command = \"\"` in section 1. Inside your `on_received_string` function, write `global command` and then `command = receivedString`. Now the loop can decide with `if command == \"S\":`. Your radio lines from Radio Messenger go in section 2."
     stuck:
-      - "**Threshold wrong?** Show the sensor reading on the screen and pick a better number."
-      - "**Too fast or too slow?** Change the `basic.pause` time."
-      - "**Never happens?** Check that `if` uses `<` or `>` the right way round."
+      - "**The second reaction never happens?** The first `if` may always be True. Test each sense on its own with `basic.show_number`."
+      - "**An old part stopped working?** Look for a pin that is now used twice."
+      - "**`measure()` from Heartbeat Monitor** takes 15 seconds. Call `stop()` before it, or the robot drives blind the whole time."
     test:
-      - We fixed at least one bug
-      - We tested again after the fix
-    ask: What was the bug, what caused it, and how did you fix it?
+      - My second ability works in the robot
+      - Everything from stages 1 and 2 still works
+      - One program runs the whole robot
+    fields: ["What we added", "What we tested again"]
+    ask: "Where did your second ability go: a SENSE line and an elif, or inside a reaction? Why there?"
 
-  - part: "Part 3: Test and improve"
-    title: Add one improvement
+  - part: "Part 2: Assemble"
+    title: "Debug it: three usual suspects"
     say: |
-      Now that version 1 works, make **version 2** by adding one thing that helps your user. You could add a sound, a start button, a counter, a second sensor, radio or a case.
+      Parts that worked alone can misbehave together. Three causes come up again and again: two parts on one **pin**, a long **pause** that leaves the robot blind, and weak **batteries**.
 
-      New code can break old code. So after any change, test the **whole** invention again.
+      Debugging is an experiment. Guess the cause, change **one thing** and test again, so you know what fixed it.
 
-      Add your one improvement. Then test everything, including the parts that already worked.
+      Watch your robot run and pick its biggest problem. Check the three suspects below, fix one thing, and write what you found.
+    picture:
+      type: compare
+      items:
+        - {icon: "📌", title: "Pin clash", text: "A part acts strangely only when another part is plugged in."}
+        - {icon: "🙈", title: "Blind robot", text: "It reacts late, because a pause, a tune or scrolling text is still running."}
+        - {icon: "🪫", title: "Weak batteries", text: "The micro:bit restarts, the wheels slow down or the turns change."}
+    stuck:
+      - "**Pin clash:** check both parts against your pin map. The pin in the code must match the pin on the wire."
+      - "**Blind robot:** the loop can't sense while a `basic.pause`, a tune, an icon or scrolling text is running. Keep them short, and call `stop()` first."
+      - "**Weak batteries:** try fresh batteries **before** you change any code."
+      - "**Still stuck?** Go back one stage. Does the robot work with the newest part's lines taken out?"
     test:
-      - We added one improvement
-      - Everything that worked before still works
-    fields: ["Our improvement"]
-    ask: How does this improvement help the person you built it for?
+      - We guessed the cause before we changed anything
+      - We changed one thing and tested again
+    fields: ["The problem", "What caused it", "What we changed"]
+    ask: Why is it a bad idea to change three things before you test again?
 
-  - part: "Part 3: Test and improve"
-    title: Get ready to demo
+  - part: "Part 3: Mission"
+    title: Mission runs
     say: |
-      Inventors show their work. Your demo is **one minute**: say **who** it's for and the **problem**, then show it working.
+      A robot that works once might have been lucky. A job only counts when the robot does it **every** time, so engineers repeat their tests.
 
-      Clear code is part of a good demo too. Give variables names that say what they hold, like `distance` instead of `d`.
+      A **mission run** is one full try at the job, from start to finish, with nobody helping the robot.
 
-      Practice your demo and tidy your variable names. Then click **Share** in MakeCode and copy the link to paste in **Ship it**.
+      Set up the job and run it three times, writing down what happens each time. Then improve **one thing** and run it again.
+    tip: "**Mark the start** with a piece of tape, and start every run from the same spot. Then the runs are fair to compare."
     test:
-      - We practiced our 1-minute demo
-      - We have our MakeCode share link
-    ask: If you had one more week, what would you add next?
+      - We ran the whole job three times and wrote down each result
+      - We improved one thing and ran the job again
+    fields: ["Run 1", "Run 2", "Run 3", "The one thing we improved"]
+    ask: Did your improvement help? How do you know?
+
+  - part: "Part 3: Mission"
+    title: Get ready to present
+    say: |
+      Engineers present their work so that other people can use it and learn from it. Your presentation is **one minute** long.
+
+      Say your robot's **name**, its **job** and who it helps. Name the **abilities** it uses while it does the job. End with one thing that was hard.
+
+      Practice the whole minute with your partner, with the robot running. Then write the hard thing below.
+    test:
+      - We practiced our one-minute presentation with the robot running
+      - We can name each ability and the function that runs it
+    ask: What was the hardest thing about putting your robot together, and how did you solve it?
+
+  - part: "Part 3: Mission"
+    title: "Checkpoint: one robot's whole program"
+    say: |
+      This is the whole program of **one example robot**, a night guard that moves, sees and has a voice. Your robot has other abilities, so your code will differ.
+
+      Don't copy it. Compare its **shape**: settings first, then functions, then one short main loop that only calls them.
+
+      Tidy your program into that shape. Then click **Share** in MakeCode, which makes a link to your project, and copy the link for **Ship it**.
+    code: |
+      # EXAMPLE ONLY: "Night Guard", a servo robot that can see and has a voice.
+      # Your robot has other abilities. Compare the shape. Don't copy the lines.
+
+      # 1. SETTINGS
+      left_stop = 90
+      right_stop = 90
+      speed = 90
+      turn_time = 500
+      too_close = 30
+
+      # 2. FUNCTIONS
+      # Ability: move (from Build a Robot)
+      def forward():
+          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, right_stop - speed)
+
+      def turn_right():
+          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, right_stop + speed)
+
+      def stop():
+          pins.servo_write_pin(AnalogPin.P1, left_stop)
+          pins.servo_write_pin(AnalogPin.P2, right_stop)
+
+      # Ability: see (from Distance Detector, moved to P8 and P12)
+      def distance():
+          pins.digital_write_pin(DigitalPin.P8, 0)
+          control.wait_micros(2)
+          pins.digital_write_pin(DigitalPin.P8, 1)
+          control.wait_micros(10)
+          pins.digital_write_pin(DigitalPin.P8, 0)
+          echo = pins.pulse_in(DigitalPin.P12, PulseValue.HIGH)
+          return Math.round(echo / 58)
+
+      # The job: react() and carry_on(), renamed to fit a guard
+      def alarm():
+          stop()
+          for i in range(3):
+              music.play_tone(Note.C5, 150)   # Ability: voice
+              music.play_tone(Note.G, 150)
+          turn_right()
+          basic.pause(turn_time)
+          stop()
+
+      def patrol():
+          forward()
+
+      # 3. MAIN LOOP: sense, decide, act
+      stop()
+      while True:
+          cm = distance()                   # SENSE
+          if cm > 0 and cm < too_close:     # DECIDE
+              alarm()                       # ACT
+          else:
+              patrol()                      # ACT
+          basic.pause(50)
+    what: "The main loop is only seven lines, because every ability lives in a function. This guard renamed `react()` to `alarm()` and `carry_on()` to `patrol()`, so its loop reads like its job. After the alarm it turns away, so it can keep patrolling."
+    stuck:
+      - "**Every `def` goes above the main loop.** A function has to be defined before it's called."
+      - "**A long main loop?** Move a group of lines into a function with a clear name, then call it."
+      - "**Test lines left over?** Delete the pretend button and any `basic.show_number` you added for testing."
+    test:
+      - "My program has the same shape: settings, functions, one short main loop"
+      - My robot does its job from this one program
+      - I shared my project in MakeCode and copied the link
 
 quiz:
-  - question: What's the best first step when you invent something?
-    choices: ["Pick the coolest part", "Pick a person and a problem to solve", "Write as much code as you can", "Add sound effects"]
+  - question: A guard robot measures the distance, checks whether it is under 30 cm, then sounds an alarm. Which part is the **decide**?
+    choices: ["Measuring the distance", "Checking whether it is under 30 cm", "Sounding the alarm", "The pause at the end of the loop"]
     answer: 1
-    why: Inventions solve problems for people. Once you know the problem, you can pick the parts that fit it.
-  - question: In **sense → decide → act**, which part is the `if`?
-    choices: ["Sense", "Decide", "Act", "None of them"]
+    why: Measuring is the sense, the `if` that checks the number is the decide, and the alarm is the act.
+  - question: "Why does each ability live in its own function, like `distance()` or `forward()`?"
+    choices: ["Functions make the batteries last longer", "Python doesn't allow code outside a function", "The main loop stays short, and tested code can be reused without retyping it", "Functions run faster than other code"]
+    answer: 2
+    why: A function hides the details behind one name. The main loop just calls it, and you can reuse code you already tested.
+  - question: You add a sensor, add a voice **and** change the speed, all before testing. Now the robot doesn't work. What's the problem?
+    choices: ["You can't tell which change broke it", "Three changes use too much memory", "The micro:bit allows only one change per download", "Nothing. More changes at once saves time"]
+    answer: 0
+    why: Change one thing and test. Then, when something breaks, you know the cause is the thing you just changed.
+  - question: Your servos use P1 and P2. The code for your ultrasonic sensor also says P1 and P2. What should you do?
+    choices: ["Plug both parts into the same pins", "Take one servo off the robot", "Nothing. The micro:bit shares pins by itself", "Move the sensor to two free pins, and change those pins in distance()"]
+    answer: 3
+    why: A pin can only do one job. Move one part to free pins, and change the pins in its function to match.
+  - question: "A main loop says `if cm > 0 and cm < 20: react()`, then `elif is_dry(): beep()`, then `else: carry_on()`. A wall is 10 cm away **and** the soil is dry. What runs?"
+    choices: ["react() and then beep()", "Only react()", "Only beep()", "carry_on()"]
     answer: 1
-    why: The sensor reading is the sense, the if chooses what to do (decide), and the output is the act.
-  - question: Why build a small version 1 before adding extras?
-    choices: ["Extras aren't allowed", "So you know the core works before adding more that could break it", "Small programs run faster", "The teacher grades on size"]
-    answer: 1
-    why: If one small thing works, any new bug must be in what you just added. That makes bugs much easier to find.
-  - question: Your night light never turns on. What should you try first?
-    choices: ["Delete everything and start over", "Show the sensor reading on the screen to check your threshold", "Add more LEDs", "Change three things at once"]
-    answer: 1
-    why: Seeing the real reading tells you if your threshold makes sense. Then change one thing and test again.
-  - question: Why do engineers watch someone else test their invention?
-    choices: ["To show off", "Users find problems the builders didn't notice", "It's faster than testing it yourself", "So the tester can fix the code"]
-    answer: 1
-    why: You know how it's supposed to work, so you use it the "right" way. A new user shows you what's confusing.
+    why: Python checks from the top and runs only the first branch that is True. That's why the most urgent check goes first.
 
 ship:
   extensions:
-    - title: Add feedback
+    - title: Press A to start
       level: Easier
-      goal: Make your invention tell the user what it's doing, with a sound, an icon or a light.
-      where: Inside the part of your code that acts.
+      goal: The robot shows a face and waits for button A, so it never drives off while you are still holding it.
+      where: Just above your main loop, after stop().
       code: |
-        if reading < 50:
-            music.play_tone(Note.C, 100)
-            basic.show_icon(IconNames.HEART)
-      new: "2"
-      hints: ["Users like to know something worked.", "Keep sounds short so they don't get annoying."]
-    - title: A start screen
-      level: Easier
-      goal: Show your invention's name and wait for button A before it starts.
-      where: At the very top of your program.
-      code: |
-        basic.show_string("NAME")
+        stop()
+        basic.show_icon(IconNames.HAPPY)
         while not input.button_is_pressed(Button.A):
             basic.pause(20)
-      new: "1-3"
-      hints: ["You wrote this loop in Dodge the Drop.", "Use a short name, it has to scroll."]
-    - title: Use a function
-      level: Medium
-      goal: Move your decide-and-act code into a function with a clear name, so your loop reads like a sentence.
-      where: Above your forever loop.
+        basic.clear_screen()
+        # your main loop starts here, unchanged
+      new: "2-5"
+      hints: ["The loop does nothing except wait. When A is pressed, it ends and your main loop begins.", "Does your robot use button A for something else? Wait for Button.B instead."]
+    - title: Show how it feels
+      level: Easier
+      goal: A status display. The LEDs show one face when the robot reacts, and its normal face when the reaction is over.
+      where: The first and last lines of your react() function. Show the normal face once before the main loop too.
       code: |
-        def warn():
-            basic.show_icon(IconNames.NO)
-            music.play_tone(Note.C, 200)
+        def react():
+            basic.show_icon(IconNames.SURPRISED)
+            stop()
+            music.play_tone(Note.C5, 200)
+            basic.show_icon(IconNames.HAPPY)
+      new: "2, 5"
+      hints: ["Lines 3 and 4 are an example. Keep your own reaction between the two icons.", "Pick icons that fit the job, like IconNames.ANGRY for a guard, IconNames.SAD for a thirsty plant or IconNames.HEART for a medical bot.", "Keep icons out of carry_on(). Showing an icon takes about half a second, and the robot can't sense during that time."]
+    - title: A third ability
+      level: Medium
+      goal: Add one more ability your robot has earned, as stage 4. A new sense gets its own SENSE line and one more elif.
+      where: In the main loop. Decide where the new check belongs. The most urgent check goes first.
+      code: |
+        # EXAMPLE: tilt as a third ability. If the robot tips over, stop the wheels.
+        while True:
+            cm = distance()
+            light = input.light_level()
+            x = input.acceleration(Dimension.X)
+            if x > 600:
+                stop()
+            elif cm > 0 and cm < 20:
+                react()
+            elif light < threshold:
+                react_dark()
+            else:
+                carry_on()
+            basic.pause(50)
+      new: "5-7"
+      hints: ["Add it like stages 2 and 3. Put it on the pin map first, then wire, add and test.", "This example only catches a lean to one side. Add an elif with x < -600 for the other side.", "No third ability yet? Go and earn one. Any ability lesson you haven't done counts."]
+    - title: Radio stop switch
+      level: Challenge
+      goal: If you learned Remote control, make a second micro:bit into an emergency stop. Button A on the remote stops the robot, and button B lets it go again.
+      where: Lines 1-10 go in section 2 of the robot's program. The new check goes first in the main loop's if.
+      code: |
+        radio.set_group(7)
+        running = True
+
+        def on_received_string(receivedString):
+            global running
+            if receivedString == "S":
+                running = False
+            elif receivedString == "G":
+                running = True
+        radio.on_received_string(on_received_string)
 
         while True:
-            if input.light_level() < 50:
-                warn()
-            basic.pause(200)
-      new: "1-3"
-      hints: ["You made functions in Traffic Light and Build a Robot.", "A good function name says what it does: warn(), drive_forward(), show_score()."]
-    - title: Go wireless
-      level: Challenge
-      goal: Split your invention across two micro:bits. One senses, the other acts, and radio connects them.
-      where: Sender and receiver programs, like Radio Messenger.
+            cm = distance()              # your own SENSE lines stay
+            if not running:              # the stop switch comes first
+                stop()
+            elif cm > 0 and cm < 20:     # your old if becomes an elif
+                react()
+            else:
+                carry_on()
+            basic.pause(50)
+      new: "1-10, 14-16"
+      hints: ["Write the remote's program yourself, in its own project. Button A sends \"S\" and button B sends \"G\" with radio.send_string, like your remote in Radio Messenger.", "Both micro:bits need the same group number. Use your own, not 7.", "global running lets the function change the variable made on line 2.", "The loop is an example. Keep your own SENSE lines and reactions."]
+    - title: Celebration routine
+      level: Medium
+      goal: When the job is done, or when you press B, your robot celebrates with a wiggle, a tune and a smile.
+      where: A new celebrate() function in section 2, and one more elif in the main loop that calls it.
       code: |
-        # sensor micro:bit
-        radio.set_group(7)
-        while True:
-            radio.send_number(input.light_level())
-            basic.pause(500)
-      new: "2-5"
-      hints: ["Write the receiver yourself. It needs radio.on_received_number.", "Use your own group number.", "Now the sensor can be across the room from the alarm."]
-    - title: Build a case
-      level: Challenge
-      goal: Make a case, stand or holder (cardboard, LEGO or 3D printed) so your invention is ready for a real user.
-      where: Not code. Plan where the micro:bit, battery and wires go, and leave the buttons and sensors uncovered.
-      hints: ["Light and ultrasonic sensors must be able to see out.", "Leave a gap for the USB cable so you can update the code.", "Sketch it on paper first."]
+        def celebrate():
+            stop()
+            basic.show_icon(IconNames.HAPPY)
+            for i in range(2):
+                turn_left()
+                basic.pause(300)
+                turn_right()
+                basic.pause(300)
+            stop()
+            music.play_tone(Note.C, 150)
+            music.play_tone(Note.E, 150)
+            music.play_tone(Note.G, 150)
+            music.play_tone(Note.C5, 300)
+      new: "1-13"
+      hints: ["Call it from the main loop with an elif that checks input.button_is_pressed(Button.B).", "On a DC motor robot the turns are spin_left(600) and spin_right(600).", "The tune plays from a micro:bit V2's speaker, or from headphones on pin 0 and GND.", "Make it yours. Change the moves, the tune and the icon."]
   reflect:
-    - Describe one bug you found and how you fixed it.
-    - What did your tester teach you about your design?
-    - What Python idea from this course did you use most in your invention?
+    - Walk through one trip of your robot's main loop. What does it sense, how does it decide, and what does it do?
+    - Which ability was the hardest to fit into the robot? What did you change to make it work?
+    - If your robot earned one more ability, which should it be, and how would its job change?
 
 teacher_notes: |
-  * **Timing:** about four class periods. Day 1 Part 1 (plan; check their plan before they build). Day 2-3 Part 2 build. Day 4 test, improve and demo.
-  * **Scope check:** the most common problem is an idea that's too big. Steer pairs to one input and one output for version 1.
-  * **Parts:** have a sign-out sheet for sensors, servos and robots. Not every pair needs a circuit; screen, button, tilt and sound ideas are fine.
-  * **Starter ideas** for stuck pairs: plant light alarm, locker or door alarm (ultrasonic), step counter, reaction-time tester, heart-rate coach, tilt-controlled robot, quiet-room noise meter, classroom vote counter by radio.
-  * **Grading:** the reflections, the plan fields (sense/decide/act, pseudo-code) and the share link show the process. Weight the process, not how fancy the result is.
-  * **Demo day:** one minute per pair: who it's for, the problem, show it working, one bug they fixed.
+  * **Who is here:** this lesson opens when a robot can move and has at least two other abilities. Every student arrives
+    with a different set, so the steps name no parts. They ask for "your ability" and "your function". The code blocks
+    in stages 2 and 3 and the checkpoint are **examples** (a robot that can see); nobody's program should match them.
+  * **Timing:** three periods. Day 1: Part 1, the plan. Check each pair's design brief, pseudo-code and pin map
+    **before** they touch a wire. Day 2: Part 2, assembly in stages. Day 3: mission runs and presentations.
+  * **Keep jobs small.** The most common problem is a job that is too big. One loop with one `if` / `elif` / `else`
+    that uses moving and two other abilities is a complete robot.
+  * **Robots without a sensor part are fine.** Light level, tilt, the buttons and radio messages are all built-in
+    senses, and a voice is an action. Voice + Remote control is a valid pair of abilities.
+  * **Pins:** clashes are certain, because the lessons each started from the same pins. Build a Robot: servos on P1
+    and P2. Distance Detector: Trig P1, Echo P2 (Robot with Eyes moves them to P8 and P12). Heartbeat Monitor: P0.
+    Plant Doctor: P1. Night Light's LED: P0. Headphones: P0, and tones come out on P0 even with a V2 speaker. The DC
+    motor driver board uses P12, P13, P15 and P16, so the P8 / P12 move does not work on a DC robot. A DC robot's
+    micro:bit sits in the driver board, not the breakout: check how its sensors will reach free pins before day 2.
+    Sensors read with
+    `pins.analog_read_pin` (pulse, soil, analog kit sensors) only work on P0, P1 or P2; move the servos or the
+    ultrasonic sensor instead. **Post a class chart of the free pins on your robots** before day 1 ends.
+  * **Batteries:** start assembly day with fresh or charged batteries. More parts draw more power, and weak
+    batteries look like code bugs: restarts, slow wheels, turns that change. Swap batteries before debugging code.
+  * **Blocking code:** `basic.pause`, tunes, icons, `basic.show_string` and Heartbeat Monitor's `measure()` (15
+    seconds) all stop the loop from sensing. The debugging step covers this. The fix is to keep them short and to
+    call `stop()` first.
+  * **Remote control** robots need the pattern in stage 3's tip: the receive event saves the message in a variable
+    (with `global`), and the main loop decides with it. The Radio stop switch extension shows it in full.
+  * **Two kinds of robot:** servo robots have `forward()`, `backward()`, `turn_left()`, `turn_right()` and `stop()`.
+    DC motor robots have `forward(speed)`, `back(speed)`, `spin_left(speed)`, `spin_right(speed)` and `stop()`. The
+    example code calls the servo names; DC students use their own.
+  * **Copying code between projects:** students open the old project from MakeCode's Home screen, copy the settings
+    and functions, and paste them into the new project. Have them paste one ability per stage, not everything at once.
+  * **Safety:** stage 1 drives as soon as the robot has power. Wheels in the air first, robots on the floor, power
+    off before moving wires. The Press A to start extension is worth recommending to everyone.
+  * **Grading:** every robot differs, so grade with the rubric, not against the example program. The blanks (design
+    brief, pin map, mission runs) and the share link show the process.
+  * **Presentation day:** one minute per pair: the robot's name, its job, its abilities, and one thing that was hard.
+  * The simulator runs the skeleton (Part 1) but can't drive a robot. From stage 1 on, students download.
 
 standards:
   - code: 6-8.CS.a.5
-    how: Students design, build and demonstrate their own embedded device that uses sensors and outputs to accomplish a task for a user.
-  - code: 6-8.CT.d.6
-    how: Students build a small version 1, test it with a user, fix a bug and add an improvement, testing again each time.
+    how: Students design, assemble and present a robot that uses its sensors and motors to do a job they chose for a user.
   - code: 6-8.CT.b.3
-    how: Students decompose their invention into sense, decide and act parts and write pseudo-code before programming.
+    how: Students decompose the robot's job into abilities, plan it in pseudo-code and reuse one function for each part.
+  - code: 6-8.CT.d.2
+    how: Each ability is a function that hides its pins and numbers, so the main loop only calls functions.
+  - code: 6-8.CT.d.6
+    how: Students assemble in stages, test after each change, run the job three times and improve one thing.
+  - code: 6-8.CS.a.7
+    how: Students diagnose hardware and software problems (pin clashes, blocking pauses, weak batteries) one change at a time.
+
+rubric:
+  - id: job
+    label: It does its job
+    levels:
+      - "Doesn't run, or only one ability works"
+      - "Runs, but the job works only with help or only some of the time"
+      - "Does its job on its own in a mission run"
+      - "Does its job on every run, even when something changes (a new obstacle, different light)"
+  - id: loop
+    label: "Sense → decide → act"
+    levels:
+      - "No main loop, or nothing it senses changes what it does"
+      - "One sense decides one action"
+      - "One loop senses, decides with if / elif / else and acts, using moving and two more abilities"
+      - "The checks are in a thought-out order, and the student can explain every number"
+  - id: functions
+    label: Built from its own functions
+    levels:
+      - "Code pasted in without functions, or abilities missing"
+      - "Some abilities are functions, but the main loop is long or repeats code"
+      - "Every ability is a function, and the main loop mostly calls them"
+      - "Clear names, settings in variables at the top, and new job functions built from the ability functions"
+  - id: tested
+    label: Tested and improved
+    levels:
+      - "No test results written down"
+      - "Tested, but nothing was changed"
+      - "Three mission runs written down, and one improvement made"
+      - "The results show the improvement worked, and the student can explain a bug they fixed"

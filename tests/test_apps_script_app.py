@@ -82,3 +82,11 @@ def test_classroom_push(built):
     r = subprocess.run(["node", str(ROOT / "tests/apps_script_app/classroom_push_check.js"), str(built)],
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+@needs_node
+def test_robot_course(built):
+    """7th grade: basics in order, then abilities in any order; the final assembly opens with Move plus two more."""
+    r = subprocess.run(["node", str(ROOT / "tests/apps_script_app/robot_check.js"), str(built)],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr

@@ -1,0 +1,113 @@
+// 🤖 The robot course (apps_script/server/32_robot.js, course/rules.py ROBOT): four basics in order, then the student
+// chooses abilities in any order; the final assembly opens with Move plus two more. Called by tests/test_apps_script_app.py.
+const assert = require('assert');
+const { makeWorld } = require('./fake_google');
+const dist = process.argv[2];
+const w = makeWorld(dist);
+const D = w.g.DATA, T = w.owner, SAM = 'sam@students.school.org', AVA = 'ava@students.school.org', SIX = 'six@students.school.org';
+const pageData = (who, p) => {
+  const html = w.page(who, p).getContent();
+  const setup = Buffer.from(/<div id="ml-code" hidden>([^<]*)<\/div>/.exec(html)[1].split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+  return JSON.parse(setup.slice('window.ML='.length, setup.lastIndexOf(';'))).data;
+};
+let n = 0;
+/** Do a whole lesson and ship it; with approve, the teacher approves it too. */
+function finish(who, lid, approve) {
+  const L = D.lessons[lid], api = (action, body) => w.call(who, 'api', [`/api/lessons/${lid}/${action}`, JSON.stringify(body || {})]).body;
+  api('mission', { talk: 'We talked it over and agreed.' });
+  L.build.forEach((st, i) => api('step', { i, tests: st.test.map((_, k) => k), answer: st.ask ? 'my answer' : '', fields: st.fields.map(() => '7') }));
+  assert.ok(api('quiz', { answers: L.quiz.map((q) => q.answer) }).quiz.passed, lid);
+  const r = api('ship', { share: 'https://makecode.microbit.org/_Robot' + String(1000 + n++), ext: L.ship.extensions.length ? [0] : [], reflect: L.ship.reflect.map(() => 'What I learned.'), submit: true });
+  assert.ok(r.shipped, lid + ': ' + JSON.stringify(r.missing));
+  if (approve === false) return;
+  const scores = {};
+  w.g.rubric_(L).forEach((row) => { scores[row.id] = 3; });
+  w.call(T, 'gradeWork', [who, lid, { status: 'approved', scores, feedback: 'Nice' }]);
+}
+const R = D.courses.g7.robot;
+assert.ok(R && R.basics.length === 4 && R.final.lesson === 'invent-it' && R.final.more === 2 && R.final.needs.join() === 'move');
+assert.strictEqual(D.courses.g6.robot, null);
+const used = R.abilities.flatMap((a) => a.lessons);
+assert.strictEqual(new Set(used.concat(R.basics, [R.final.lesson])).size, D.courses.g7.plan.length, 'every lesson is a basic, an ability or the final');
+
+w.call(T, 'setup');
+const cls = w.call(T, 'createClass', ['Period 3', 'g7']), cls6 = w.call(T, 'createClass', ['Period 1', 'g6']);
+w.call(SAM, 'joinClass', [cls.code, 'Sam K.']);
+w.call(AVA, 'joinClass', [cls.code, 'Ava R.']);
+w.call(SIX, 'joinClass', [cls6.code, 'Six G.']);
+
+// before the basics are done: the basics go in order, and every ability is locked with the reason
+let home = pageData(SAM, '/');
+assert.ok(home.robot && !home.robot.basics_done && home.robot.basics_left === 4 && home.next_up.lesson.id === 'name-badge');
+let map = pageData(SAM, '/map').map;
+const node = (id) => map.nodes.find((x) => x.id === id);
+assert.ok(node('name-badge').state === 'open' && node('blink-an-led').state === 'locked' && !node('blink-an-led').lock_note);
+assert.ok(node('servo-robot').state === 'locked' && /Finish the basics first: Name Badge/.test(node('servo-robot').lock_note), node('servo-robot').lock_note);
+assert.ok(node('servo-robot').ability.id === 'move' && node('invent-it').final && !node('name-badge').ability);
+assert.strictEqual(pageData(SAM, '/lessons/night-light').ability.name, 'See in the dark');
+assert.strictEqual(pageData(SAM, '/lessons/name-badge').ability, null);
+R.basics.slice(0, 3).forEach((id) => finish(SAM, id));
+assert.strictEqual(pageData(SAM, '/').next_up.lesson.id, 'reaction-game');
+
+// the basics are done: nothing is "next" any more, the student chooses
+finish(SAM, 'reaction-game');
+home = pageData(SAM, '/');
+assert.ok(home.robot.basics_done && home.next_up === null, JSON.stringify(home.next_up));
+const ab = (id) => home.robot.abilities.find((a) => a.id === id);
+assert.ok(ab('move').open && ab('move').required && ab('see').open && ab('night').open && !ab('move').earned);
+assert.ok(!ab('avoid').open && /needs this first: Make it move and Make it see/.test(ab('avoid').note), ab('avoid').note);
+assert.ok(!home.robot.final.open && /Still needed: Make it move and 2 more abilities/.test(home.robot.final.note), home.robot.final.note);
+map = pageData(SAM, '/map').map;
+assert.ok(node('servo-robot').state === 'open' && node('making-music').state === 'open' && node('robot-eyes').state === 'locked' && node('invent-it').state === 'locked');
+assert.strictEqual(map.current, null, 'no lesson is marked as the next one');
+assert.match(node('invent-it').lock_note, /2 more abilities/);
+
+// one lesson earns its ability; the other Move lesson would have too
+finish(SAM, 'servo-robot');
+home = pageData(SAM, '/');
+assert.ok(ab('move').earned && ab('move').lessons[0].done && home.robot.count === 1);
+assert.ok(w.g.loadStudent_(SAM).badges['robot-builder']);
+assert.match(home.robot.final.note, /Still needed: 2 more abilities/);
+// a project that is shipped and waiting for review counts for what opens next (nobody waits on the teacher)
+finish(SAM, 'distance-detector', false);
+home = pageData(SAM, '/');
+assert.ok(!ab('see').earned && ab('see').waiting && ab('avoid').open, JSON.stringify(ab('see')));
+assert.match(home.robot.final.note, /Still needed: 1 more ability/);
+finish(SAM, 'night-light');
+home = pageData(SAM, '/');
+assert.ok(home.robot.final.open && !home.robot.final.done && home.robot.final.note === '');
+map = pageData(SAM, '/map').map;
+assert.strictEqual(node('invent-it').state, 'open');
+
+// the final assembly finishes the course: Graduate, without doing every lesson
+assert.ok(!w.g.loadStudent_(SAM).badges.graduate);
+finish(SAM, 'invent-it');
+assert.ok(w.g.loadStudent_(SAM).badges.graduate, 'graduate comes from the final assembly');
+assert.ok(pageData(SAM, '/').robot.final.done);
+
+// a lesson the teacher assigned is open even when the plan says locked; so is one already started
+w.call(T, 'assignLessons', [cls.id, ['heartbeat-monitor'], '', '']);
+map = pageData(AVA, '/map').map;
+assert.strictEqual(node('heartbeat-monitor').state, 'open');
+assert.strictEqual(node('night-light').state, 'locked');
+// the DC motor lesson is the other way to earn Move
+if (D.lessons['dc-robot']) {
+  R.basics.forEach((id) => finish(AVA, id));
+  finish(AVA, 'dc-robot');
+  home = pageData(AVA, '/');
+  assert.ok(ab('move').earned && ab('move').lessons.length === 2 && w.g.loadStudent_(AVA).badges['robot-builder']);
+}
+
+// the teacher sees each student's abilities; the 6th grade course works as before
+w.advance(120000);
+const gb = w.call(T, 'gradebook', [cls.id]);
+const row = gb.students.find((s) => s.email === SAM);
+assert.ok(row.robot.map((a) => a.icon).join('').includes('🦿') && row.robot.length >= 2, JSON.stringify(row.robot));
+assert.strictEqual(w.call(T, 'gradebook', [cls6.id]).students[0].robot, null);
+const six = pageData(SIX, '/');
+assert.ok(six.robot === null && six.next_up.lesson.id === 'hello-microbit');
+assert.strictEqual(pageData(SIX, '/map').map.robot, null);
+const cat = pageData(SAM, '/lessons');
+assert.strictEqual(cat.course.find((c) => c.id === 'making-music').ability.name, 'Give it a voice');
+
+console.log('robot course checks passed');

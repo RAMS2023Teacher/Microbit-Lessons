@@ -105,7 +105,8 @@ def build_data() -> dict:
             by_id[c["id"]] = c
         written = [c["id"] for c in plan if c["id"] in lessons]
         order += written
-        courses[cid] = dict(rules.COURSES[cid], id=cid, plan=plan, order=written, requires=requires)
+        courses[cid] = dict(rules.COURSES[cid], id=cid, plan=plan, order=written, requires=requires,
+                            robot=robot_plan(cid, {c["id"] for c in plan}))
     return {
         "lessons": lessons, "order": order, "courses": courses, "course_ids": list(rules.COURSES), "default_course": rules.DEFAULT_COURSE,
         "course_by_id": by_id,
@@ -117,6 +118,33 @@ def build_data() -> dict:
         "games": [dict(g, unlock=list(g["unlock"]) if g["unlock"] else None) for g in rules.GAMES],
         "powerups": [{"id": u[0], "icon": u[1], "name": u[2], "desc": u[3], "costs": u[4]} for u in rules.POWERUPS], "default_avatar": rules.DEFAULT_AVATAR, "makecode_url": rules.MAKECODE_URL,
     }
+
+
+def robot_plan(cid, ids):
+    """The course's robot plan (rules.ROBOT), checked: every lesson after the basics belongs to exactly one ability."""
+    R = getattr(rules, "ROBOT", None)
+    if not R or R["course"] != cid:
+        return None
+    ability_ids = [a["id"] for a in R["abilities"]]
+    used = [l for a in R["abilities"] for l in a["lessons"]]
+    problems = []
+    for l in R["basics"] + used + [R["final"]["lesson"]]:
+        if l not in ids:
+            problems.append(f"{l!r} isn't a lesson in the {cid} plan")
+    if len(set(used)) != len(used) or set(used) & set(R["basics"]) or R["final"]["lesson"] in used:
+        problems.append("a lesson is in two places (basics, an ability, or the final)")
+    if ids - set(R["basics"]) - set(used) - {R["final"]["lesson"]}:
+        problems.append(f"lessons with no ability: {sorted(ids - set(R['basics']) - set(used) - {R['final']['lesson']})}")
+    for a in R["abilities"]:
+        if set(a.get("needs") or []) - set(ability_ids):
+            problems.append(f"ability {a['id']!r} needs an ability that doesn't exist")
+    if set(R["final"]["needs"]) - set(ability_ids):
+        problems.append("final.needs names an ability that doesn't exist")
+    if problems:
+        raise SystemExit("rules.ROBOT problems:\n" + "\n".join("  " + p for p in problems))
+    return {"basics": list(R["basics"]), "final": dict(R["final"]),
+            "abilities": [{"id": a["id"], "icon": a["icon"], "name": a["name"], "blurb": a["blurb"], "lessons": list(a["lessons"]),
+                           "needs": list(a.get("needs") or [])} for a in R["abilities"]]}
 
 
 def breadboard_data(b):

@@ -89,3 +89,17 @@ def test_step_instructions_explain_themselves():
     assert any("sentence is 30 words" in e for e in L.check_say("s", long))
     assert any("76 words" in e for e in L.check_say("s", ("Word " * 37 + "end.\n\n") + ("Word " * 37 + "end.")))
     assert L.check_say("s", "Press `basic.pause` once. It waits.\n\nRun it.") == []   # a dot inside code isn't a sentence end
+
+
+def test_robot_plan_covers_the_course():
+    """rules.ROBOT: every 7th grade lesson is a basic, belongs to exactly one ability, or is the final assembly."""
+    R = rules.ROBOT
+    ids = [c[0] for c in rules.PLANS[R["course"]][0]]
+    used = [l for a in R["abilities"] for l in a["lessons"]]
+    assert sorted(R["basics"] + used + [R["final"]["lesson"]]) == sorted(ids)
+    abilities = {a["id"] for a in R["abilities"]}
+    assert set(R["final"]["needs"]) <= abilities and all(set(a["needs"]) <= abilities for a in R["abilities"])
+    free = [a for a in R["abilities"] if not a["needs"] and a["id"] not in R["final"]["needs"]]
+    assert len(free) >= R["final"]["more"], "not enough abilities to choose from"
+    for i, b in enumerate(R["basics"][1:], 1):             # the basics are a chain
+        assert rules.REQUIRES[b] == [R["basics"][i - 1]]

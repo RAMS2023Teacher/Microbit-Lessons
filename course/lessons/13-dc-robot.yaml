@@ -1,0 +1,671 @@
+id: dc-robot
+title: DC Motor Robot
+tagline: Two motors, a driver board, and move commands that take a speed
+minutes: 90          # about two class periods
+
+mission:
+  big_question: "How can one function do many jobs just by changing its input?"
+  goal: |
+    Build a robot that drives with two **DC motors** and a **motor driver board**. You'll test which way
+    each wheel turns, then write your own move commands with a **speed input**, like `forward(600)` and
+    `spin_left(400)`. Then you'll tune your robot to drive straight and program it to **drive a square**.
+  picture:
+    type: flow
+    steps:
+      - {icon: "🔌", label: Connect the motors}
+      - {icon: "🧪", label: Test each wheel}
+      - {icon: "🧩", label: Make move functions}
+      - {icon: "🟦", label: Drive a square}
+    caption: Your plan for this project.
+  you_need:
+    - A partner
+    - The robot chassis with two DC motors (wheels)
+    - The motor driver board (Keyestudio KS4033) and a micro:bit
+    - The battery pack (charged or fresh batteries)
+    - A USB cable and a Chromebook with MakeCode open
+    - Some floor space, and tape to mark a start line
+  learn:
+    - "**DC motors**: more power means more speed, and flipping the current flips the spin"
+    - "a **motor driver board** lets small pin signals switch big battery power"
+    - "**parameters**: a function with an input, like `forward(speed)`"
+    - "**calibration**: test, measure, then correct"
+  talk: A fan, an electric scooter and a toy car all have DC motors. Pick one. What does it need to control about its motor (speed, direction or both)? How does the person using it tell it?
+
+build:
+  - part: "Part 1: Meet the motors"
+    title: What a DC motor does
+    say: |
+      A **DC motor** is the simplest kind of motor. Give it electricity and it spins until the power is gone.
+
+      Two things control it. **More power** makes it spin faster. Sending the current through it **the other way** makes it spin backward. A servo, the other robot motor, has a controller built in. A DC motor does not.
+
+      Find the two motors on your robot. Then find the two wires on each one.
+    picture:
+      type: compare
+      items:
+        - {icon: "🌀", title: "DC motor", text: "2 wires. It just spins: power sets the speed."}
+        - {icon: "🎯", title: "Servo", text: "3 wires. A controller inside follows a signal."}
+      caption: Two kinds of robot motor. This lesson uses DC motors.
+    test:
+      - I found both motors and the two wires on each one
+    ask: A DC motor has only two wires. What two things about its spin will your code have to control?
+
+  - part: "Part 1: Meet the motors"
+    title: Why the micro:bit needs a driver board
+    say: |
+      A micro:bit pin can light an LED, but a motor needs far more current than a pin can supply. That power comes from the **battery pack**.
+
+      The **motor driver board** sits in between. The micro:bit's pins tell the board what to do, and the board sends battery power to the motors.
+
+      Find the board's slot for the micro:bit, its motor connections and its power connection.
+    picture:
+      type: compare
+      items:
+        - {icon: "🧠", title: "micro:bit", text: "decides, with small signals on its pins"}
+        - {icon: "💪", title: "Driver board", text: "switches battery power to the motors"}
+        - {icon: "🔋", title: "Battery pack", text: "supplies the power the motors need"}
+    test:
+      - I found the micro:bit slot, the motor connections and the power connection
+    ask: Why can't you wire a motor straight to a micro:bit pin, the way you wired an LED?
+
+  - part: "Part 1: Meet the motors"
+    title: Connect the motors and the battery
+    say: |
+      The micro:bit **plugs straight into** the driver board, so its pins need no jumper wires. Only the motors and the battery pack get connected.
+
+      The board has two motor outputs, **A** and **B**. Each motor's two wires go to one output. This lesson puts the left motor on A and the right motor on B.
+
+      Switch the battery pack off and unplug the USB cable. Then connect everything as the list and picture show.
+    picture:
+      type: compare
+      items:
+        - {icon: "🅰️", title: "Motor A", text: "left motor. Pins P13 + P12"}
+        - {icon: "🅱️", title: "Motor B", text: "right motor. Pins P15 + P16"}
+      caption: Each motor output listens to its own pair of micro:bit pins.
+    wiring:
+      - "**Switch the battery pack off and unplug the USB** before you connect anything."
+      - "Push the **micro:bit** all the way into the slot on the driver board. Ask your teacher which way it faces."
+      - "**Left** motor's two wires → the two **motor A** connections (A1 and A2). Either wire can go in either one."
+      - "**Right** motor's two wires → the two **motor B** connections (B1 and B2)."
+      - "**Battery pack** → the board's power connection: **red to +, black to –**. Leave the pack switched off."
+      - "Ask your teacher to check the battery wires **before** you switch anything on."
+    breadboard:
+      board: false
+      add:
+        - {type: module, id: left, label: "Left motor", terminals: ["wire 1", "wire 2"]}
+        - {type: module, id: drv, label: "Motor driver board", terminals: ["A1", "A2", "B1", "B2", "power +", "power -"]}
+        - {type: battery, id: batt, label: "Battery pack"}
+        - {type: module, id: right, label: "Right motor", terminals: ["wire 1", "wire 2"]}
+        - {type: wire, color: orange, from: "left.wire 1", to: drv.A1}
+        - {type: wire, color: orange, from: "left.wire 2", to: drv.A2}
+        - {type: wire, color: blue, from: drv.B1, to: "right.wire 1"}
+        - {type: wire, color: blue, from: drv.B2, to: "right.wire 2"}
+        - {type: wire, color: red, from: "drv.power +", to: batt.plus}
+        - {type: wire, color: black, from: "drv.power -", to: batt.minus}
+      check: [["left.wire 1", drv.A1], ["left.wire 2", drv.A2], ["right.wire 1", drv.B1], ["right.wire 2", drv.B2], [batt.plus, "drv.power +"], [batt.minus, "drv.power -"]]
+      caption: "The micro:bit sits in the board's slot, so it has no wires here. Left motor on A, right motor on B, battery on the power connection."
+    tip: "**Check with your teacher** that this matches your robot. If your robot is already wired, check each connection against the list instead."
+    stuck:
+      - "**Left and right** are as if you were sitting on the robot, facing forward. Not sure which end is the front? Ask your teacher."
+      - "Your board may not look like the picture. The picture shows **what joins to what**, not where things sit."
+    test:
+      - The micro:bit is pushed all the way into the board's slot
+      - The left motor is on motor A and the right motor is on motor B
+      - Battery red goes to + and black to –, and my teacher checked it
+
+  - part: "Part 2: One wheel"
+    title: Spin one wheel
+    say: |
+      Motor A listens to two pins, **P13** and **P12**. Hold one at 0 and send a number to the other, and the motor spins.
+
+      Which wheel, and which way? Find out by testing. **Prop the robot up** so its wheels are in the air.
+
+      Make a **New Project** named **DC Robot** in Python and type this. Plug in the USB, click **Download**, then switch the battery pack on. Write what you see.
+    code: |
+      pins.digital_write_pin(DigitalPin.P12, 0)
+      pins.analog_write_pin(AnalogPin.P13, 600)
+    what: "Line 1 holds pin P12 at 0. Line 2 sends the number 600 to pin P13. The wheel keeps spinning until you switch the battery pack off, so switch it off when you have your answers."
+    tip: "**Safety:** test with the wheels off the table, or your robot may drive off the edge! The simulator can't spin a real motor, so every test in this lesson is on the real robot."
+    stuck:
+      - "**Nothing turns?** Is the battery pack switched on? Is the micro:bit pushed all the way into the board?"
+      - "**The right wheel turned?** Switch the battery off and swap where the two motors connect, so this code turns the left wheel."
+      - "**The wheel hums but doesn't turn?** Change 600 to 800 and download again."
+    test:
+      - One wheel spins when the battery pack is on
+      - This code turns my left wheel (I swapped the motors if it didn't)
+      - I wrote down which way the wheel rolls
+    fields: ["Which wheel turned?", "Did it roll forward or backward?"]
+    ask: The code never says left or forward. How did you find out what pins P13 and P12 do on your robot?
+
+  - part: "Part 2: One wheel"
+    title: How fast?
+    say: |
+      The number you send is the motor's **power**. It can be anything from **0** to **1023**. A bigger number gives the motor more power, so the wheel spins faster.
+
+      Very small numbers can't get the wheel moving at all. Every motor has its own slowest number.
+
+      Change 600 to 1023 and download it, then try 300. Keep trying smaller numbers until the wheel won't turn. Write your slowest working number below.
+    picture:
+      type: scale
+      min: 0
+      max: 1023
+      marks:
+        - {at: 0, label: "0 = off"}
+        - {at: 600, label: "600", pointer: true}
+        - {at: 1023, label: "1023 = full"}
+      caption: The power number goes from 0 to 1023. You started at 600.
+    code: |
+      pins.digital_write_pin(DigitalPin.P12, 0)
+      pins.analog_write_pin(AnalogPin.P13, 1023)
+    new: "2"
+    tip: "A motor that hums without turning is using power and going nowhere. Don't leave it like that: pick a bigger number, or switch the battery pack off."
+    test:
+      - 1023 spins the wheel clearly faster than 300
+      - I found the slowest number that still turns my wheel
+    fields: ["Slowest number that still turns the wheel"]
+    ask: At very small numbers the motor gets some power, but the wheel stays still. What do you think is holding it back?
+
+  - part: "Part 2: One wheel"
+    title: Backward and stop
+    say: |
+      The two pins also set the **direction**. Put the 0 on P12 and the number on P13, and the wheel spins one way. Swap those jobs, and the current flows the other way, so the wheel spins backward. A **0 on both pins** stops it.
+
+      This test waits for button **A**, like the events in your Name Badge.
+
+      Replace your code with this and download it. Press **A** and watch the wheel.
+    picture:
+      type: compare
+      items:
+        - {icon: "↻", title: "One way", text: "P12 = 0, P13 = speed"}
+        - {icon: "↺", title: "Other way", text: "P13 = 0, P12 = speed"}
+        - {icon: "✋", title: "Stop", text: "P13 = 0, P12 = 0"}
+    code: |
+      def on_button_pressed_a():
+          pins.digital_write_pin(DigitalPin.P12, 0)
+          pins.analog_write_pin(AnalogPin.P13, 600)
+          basic.pause(1000)
+          pins.digital_write_pin(DigitalPin.P13, 0)
+          pins.analog_write_pin(AnalogPin.P12, 600)
+          basic.pause(1000)
+          pins.digital_write_pin(DigitalPin.P13, 0)
+          pins.digital_write_pin(DigitalPin.P12, 0)
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    what: "Lines 2 and 3 spin the wheel one way for a second. Lines 5 and 6 swap the two pins' jobs. Lines 8 and 9 write 0 to both pins. Nothing moves until you press A."
+    test:
+      - Pressing A spins the wheel one way, then the other way
+      - The wheel stops by itself at the end
+    ask: "Predict: what will the wheel do if you delete lines 5 and 6? Then try it. Were you right?"
+
+  - part: "Part 3: Your own move commands"
+    title: A function with an input
+    say: |
+      A **function** can hold your two pin lines, as in Traffic Light. This one has something new: an **input**.
+
+      The name in the brackets, `speed`, is a **parameter**. It is a variable that gets its value when you call the function. `left_forward(500)` runs the function with `speed` set to 500.
+
+      Replace your code with this. If your wheel rolled backward in Step 4, swap `P12` and `P13` inside the function. Download it and press **A**.
+    code: |
+      def left_forward(speed):
+          pins.digital_write_pin(DigitalPin.P12, 0)
+          pins.analog_write_pin(AnalogPin.P13, speed)
+
+      def on_button_pressed_a():
+          left_forward(500)
+          basic.pause(1000)
+          left_forward(1000)
+          basic.pause(1000)
+          left_forward(0)
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    new: "1-3, 6-10"
+    what: "`def left_forward(speed):` defines the function and names its input. Each call puts a different number into `speed`: 500, then 1000, then 0. A speed of 0 stops the wheel."
+    tip: "If the wheel doesn't move at 500, use a number above your slowest number from Step 5."
+    test:
+      - Pressing A spins the left wheel slowly, then fast, then it stops
+      - The left wheel rolls forward both times
+    ask: left_forward(500) and left_forward(1000) run the same two lines. What is different each time?
+
+  - part: "Part 3: Your own move commands"
+    title: Finish the motor functions
+    say: |
+      Each wheel needs a forward function and a backward one. `left_back` is your `left_forward` with the two pin names swapped. The right motor is motor **B**, which listens to **P15** and **P16**.
+
+      Nobody knows yet which way your right wheel turns, so test it.
+
+      Add the three highlighted functions and change the button code. Download it and press **A**. If the right wheel rolls backward, swap `P15` and `P16` in both right functions.
+    code: |
+      def left_forward(speed):
+          pins.digital_write_pin(DigitalPin.P12, 0)
+          pins.analog_write_pin(AnalogPin.P13, speed)
+
+      def left_back(speed):
+          pins.digital_write_pin(DigitalPin.P13, 0)
+          pins.analog_write_pin(AnalogPin.P12, speed)
+
+      def right_forward(speed):
+          pins.digital_write_pin(DigitalPin.P16, 0)
+          pins.analog_write_pin(AnalogPin.P15, speed)
+
+      def right_back(speed):
+          pins.digital_write_pin(DigitalPin.P15, 0)
+          pins.analog_write_pin(AnalogPin.P16, speed)
+
+      def on_button_pressed_a():
+          right_forward(600)
+          basic.pause(1000)
+          right_forward(0)
+          basic.pause(500)
+          left_back(600)
+          basic.pause(1000)
+          left_back(0)
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    new: "5-7, 9-11, 13-15, 18-24"
+    tip: "A wheel's two functions must always be **opposites**. If you swapped `P12` and `P13` in `left_forward`, swap them in `left_back` too."
+    stuck:
+      - "**The right wheel doesn't move?** Check that the right motor's wires are in motor B, and that you typed P15 and P16."
+      - "Swapping a motor's two wires on the board also flips its direction. Switch the battery pack off first."
+    test:
+      - Pressing A rolls the right wheel forward, then the left wheel backward
+      - I wrote down which pin gets the speed in each forward function
+    fields: ["left_forward: pin that gets the speed", "right_forward: pin that gets the speed"]
+    ask: Look at how the two motors sit on your robot. Why might the right motor need its pins the other way around from the left one?
+
+  - part: "Part 3: Your own move commands"
+    title: forward() and stop()
+    say: |
+      Now build whole-robot moves out of your motor functions. `forward(speed)` calls both forward functions and **passes its speed along** to them. `stop()` writes 0 to all four pins.
+
+      Only the new code is shown. Your four motor functions stay above it, because Python must read a function before it can call it.
+
+      Add the highlighted code and change the button code. Download it, unplug the USB, set the robot on the floor and press **A**.
+    code: |
+      def forward(speed):
+          left_forward(speed)
+          right_forward(speed)
+
+      def stop():
+          pins.digital_write_pin(DigitalPin.P13, 0)
+          pins.digital_write_pin(DigitalPin.P12, 0)
+          pins.digital_write_pin(DigitalPin.P15, 0)
+          pins.digital_write_pin(DigitalPin.P16, 0)
+
+      def on_button_pressed_a():
+          forward(600)
+          basic.pause(1000)
+          stop()
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    new: "1-9, 12-14"
+    what: "`forward(600)` sets `speed` to 600, then hands that 600 to `left_forward` and `right_forward`. `stop()` needs no input, but it still needs its brackets."
+    tip: "**Safety:** drive on the floor, not on a table. Your robot doesn't know where the edge is!"
+    stuck:
+      - "**The micro:bit goes dark when you unplug the USB?** Check that the battery pack is switched on. Still dark? Ask your teacher."
+      - "**The robot spins or backs up?** One wheel is going the wrong way. Go back to Step 8 and test each wheel again."
+    test:
+      - On the floor, pressing A drives the robot forward for 1 second, then it stops
+      - Both wheels roll forward (the robot doesn't spin or back up)
+    ask: When you call forward(600), what value does speed have inside left_forward? How did it get there?
+
+  - part: "Part 3: Your own move commands"
+    title: Back and spins
+    say: |
+      To go **back**, both wheels roll backward. To **spin in place**, the wheels roll opposite ways: one forward and one backward. Spinning is how this robot turns left and right.
+
+      Each new move is just two motor calls, as the picture shows.
+
+      Add the three new functions above your button code. Change the button code so **A** backs up and **B** spins right. Download it and test on the floor.
+    picture:
+      type: compare
+      items:
+        - {icon: "⬆️", title: forward, text: "left forward, right forward"}
+        - {icon: "⬇️", title: back, text: "left back, right back"}
+        - {icon: "↩️", title: spin_left, text: "left back, right forward"}
+        - {icon: "↪️", title: spin_right, text: "left forward, right back"}
+    code: |
+      def back(speed):
+          left_back(speed)
+          right_back(speed)
+
+      def spin_left(speed):
+          left_back(speed)
+          right_forward(speed)
+
+      def spin_right(speed):
+          left_forward(speed)
+          right_back(speed)
+
+      def on_button_pressed_a():
+          back(600)
+          basic.pause(1000)
+          stop()
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+
+      def on_button_pressed_b():
+          spin_right(600)
+          basic.pause(500)
+          stop()
+      input.on_button_pressed(Button.B, on_button_pressed_b)
+    new: "1-3, 5-7, 9-11, 14, 19-23"
+    what: Keep your motor functions, `forward` and `stop` above this code. Button B gets its own event with its own name, `on_button_pressed_b`.
+    test:
+      - A makes the robot back up
+      - B spins the robot to the right, in place
+      - I changed B to spin_left and tested that too
+    ask: Look at spin_left and spin_right. What is the only thing that changes between them?
+
+  - part: "Part 4: Drive"
+    title: Drive straight
+    say: |
+      No two motors are exactly alike. One usually spins a little faster, so the robot **curves** instead of driving straight.
+
+      The fix is **calibration**: measure the error, then correct it. Two variables hold a little extra speed, one for each wheel.
+
+      Add the highlighted lines and drive along a line on the floor. If the robot curves left, add 20 to `left_extra`. If it curves right, use `right_extra`. Repeat until it stays near the line.
+    code: |
+      left_extra = 0
+      right_extra = 0
+
+      def forward(speed):
+          left_forward(speed + left_extra)
+          right_forward(speed + right_extra)
+
+      def on_button_pressed_a():
+          forward(600)
+          basic.pause(2000)
+          stop()
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    new: "1-2, 5-6, 9-10"
+    what: "The two variables go at the very top of your program. A robot that curves left has a slower left wheel, so `left_extra` gives that wheel a boost every time `forward` runs."
+    tip: "Only one of your two numbers should be above 0. Keep `speed` plus the extra at 1023 or less, because 1023 is the biggest number a pin takes."
+    stuck:
+      - "**Different every time?** Weak batteries make the motors slower and less even. Try fresh ones."
+      - "Start the same way each time: wheels on the tape line, robot pointing straight along it."
+    test:
+      - My robot drives for 2 seconds and stays close to the line
+      - I wrote my two numbers below
+    fields: ["My left_extra", "My right_extra"]
+    ask: Why might your two numbers be different from your neighbor's, even with exactly the same code?
+
+  - part: "Part 4: Drive"
+    title: Drive a square
+    say: |
+      A square is the same job four times: drive one side, then make a quarter turn. `side()` does one side, and the button code calls it four times.
+
+      Your robot can't measure angles. It turns for an amount of **time**, kept in the variable `turn_time`.
+
+      Add `turn_time`, `side()` and the new button code, then press **A** on the floor. If the corners turn too far, make `turn_time` smaller. Not far enough? Make it bigger.
+    picture:
+      type: flow
+      steps:
+        - {icon: "⬆️", label: forward}
+        - {icon: "✋", label: stop}
+        - {icon: "↪️", label: spin right}
+        - {icon: "✋", label: stop}
+      loop: true
+      loop_label: 4 times
+      caption: One side of the square, done 4 times.
+    code: |
+      turn_time = 400
+
+      def side():
+          forward(600)
+          basic.pause(1000)
+          stop()
+          basic.pause(200)
+          spin_right(600)
+          basic.pause(turn_time)
+          stop()
+          basic.pause(200)
+
+      def on_button_pressed_a():
+          side()
+          side()
+          side()
+          side()
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    new: "1-11, 14-17"
+    what: "`turn_time` goes at the top with your other variables, and `side()` goes under your move functions. The short `basic.pause(200)` after each `stop()` lets the robot settle, so every turn starts from a standstill."
+    tip: Put a piece of tape on the floor where the robot starts. After four sides it should be back on the tape, pointing the same way.
+    stuck:
+      - "**Turns are different every time?** Fresh batteries help. Weak batteries make the robot slower."
+      - Carpet and smooth floors need different times. Always tune on the floor you'll use.
+    test:
+      - Pressing A drives four sides and four turns
+      - The robot ends close to where it started
+    fields: ["My turn_time"]
+    ask: How close to the start did your robot finish? What would you change to make it closer?
+
+  - part: "Part 4: Drive"
+    title: "Checkpoint: the whole program"
+    say: |
+      Your robot program is finished. Check it against this one, which shows every function in one place. Your pin names, extra speeds and turn time may be different.
+
+      **Share**, at the top of MakeCode, makes a link to your project. Your teacher opens that link to see your code.
+
+      Compare your program line by line, then drive the square once more. Click **Share**, then **Share Project**, and copy the link for **Ship it**.
+    code: |
+      left_extra = 0
+      right_extra = 0
+      turn_time = 400
+
+      def left_forward(speed):
+          pins.digital_write_pin(DigitalPin.P12, 0)
+          pins.analog_write_pin(AnalogPin.P13, speed)
+
+      def left_back(speed):
+          pins.digital_write_pin(DigitalPin.P13, 0)
+          pins.analog_write_pin(AnalogPin.P12, speed)
+
+      def right_forward(speed):
+          pins.digital_write_pin(DigitalPin.P16, 0)
+          pins.analog_write_pin(AnalogPin.P15, speed)
+
+      def right_back(speed):
+          pins.digital_write_pin(DigitalPin.P15, 0)
+          pins.analog_write_pin(AnalogPin.P16, speed)
+
+      def forward(speed):
+          left_forward(speed + left_extra)
+          right_forward(speed + right_extra)
+
+      def back(speed):
+          left_back(speed)
+          right_back(speed)
+
+      def spin_left(speed):
+          left_back(speed)
+          right_forward(speed)
+
+      def spin_right(speed):
+          left_forward(speed)
+          right_back(speed)
+
+      def stop():
+          pins.digital_write_pin(DigitalPin.P13, 0)
+          pins.digital_write_pin(DigitalPin.P12, 0)
+          pins.digital_write_pin(DigitalPin.P15, 0)
+          pins.digital_write_pin(DigitalPin.P16, 0)
+
+      def side():
+          forward(600)
+          basic.pause(1000)
+          stop()
+          basic.pause(200)
+          spin_right(600)
+          basic.pause(turn_time)
+          stop()
+          basic.pause(200)
+
+      def on_button_pressed_a():
+          side()
+          side()
+          side()
+          side()
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    stuck:
+      - "**Functions must come before the code that calls them.** Keep every `def` above your button code."
+      - "**A wheel goes the wrong way:** its two functions have the pins the wrong way around. Swap the two pin names in both of them."
+      - "**The robot drives in a curve:** tune `left_extra` and `right_extra` again (Step 11)."
+      - "**The robot twitches, or the micro:bit restarts:** the batteries are weak, or a motor wire is loose."
+    test:
+      - My program matches, and the robot drives a square
+      - I shared my project in MakeCode and copied the link
+
+quiz:
+  - question: Why does the micro:bit need a motor driver board to run a DC motor?
+    choices: ["A motor needs more current than a micro:bit pin can supply", "The micro:bit has no pins", "Motors only work with servos", "The board makes the code shorter"]
+    answer: 0
+    why: A pin can light an LED, but not turn a motor. The board switches battery power to the motors when the pins tell it to.
+  - question: "This spins a wheel one way: 0 on P12 and `pins.analog_write_pin(AnalogPin.P13, 800)`. How do you make it spin the other way?"
+    choices: ["Change 800 to 1023", "Put the 0 on P13 and the 800 on P12", "Write 0 to both pins", "Add a basic.pause"]
+    answer: 1
+    why: Swapping which pin gets the number makes the current flow the other way through the motor. A 0 on both pins stops it.
+  - question: "In `def forward(speed):`, what is `speed`?"
+    choices: ["A pin on the micro:bit", "A parameter: a variable that gets its value when the function is called", "A function that makes the robot faster", "A number that is always 600"]
+    answer: 1
+    why: "`forward(600)` runs the function with speed set to 600. `forward(900)` runs the same lines with speed set to 900."
+  - question: "`left_extra` is 40 and `forward` runs `left_forward(speed + left_extra)`. You call `forward(700)`. What number does the left motor get?"
+    choices: ["40", "700", "740", "1023"]
+    answer: 2
+    why: speed is 700 and left_extra is 40, so the left motor gets 700 + 40 = 740.
+  - question: Driving forward, your robot curves to the left. What should you try?
+    choices: ["Make left_extra bigger", "Make right_extra bigger", "Make turn_time smaller", "Swap the pins in left_forward"]
+    answer: 0
+    why: A robot that curves left has a slower left wheel. A little extra speed on the left straightens it out.
+
+ship:
+  extensions:
+    - title: Countdown start
+      level: Easier
+      goal: Show 3, 2, 1 and a checkmark before the robot drives, so you have time to step back.
+      where: At the top of your button A code, before the first side().
+      code: |
+        def on_button_pressed_a():
+            basic.show_number(3)
+            basic.show_number(2)
+            basic.show_number(1)
+            basic.show_icon(IconNames.YES)
+            side()
+            side()
+            side()
+            side()
+        input.on_button_pressed(Button.A, on_button_pressed_a)
+      new: "2-5"
+      hints: ["Each show_number stays on the screen for a moment before the next line runs.", "Add basic.clear_screen() after the last side() to clear the checkmark."]
+    - title: Victory dance
+      level: Easier
+      goal: Press B to make the robot do a dance of at least 5 moves, with at least 2 different speeds, ending with a smiley face.
+      where: Add a dance() function above your button code, and a button B event that calls it.
+      code: |
+        def dance():
+            spin_left(700)
+            basic.pause(300)
+            spin_right(700)
+            basic.pause(300)
+            back(500)
+            basic.pause(400)
+            stop()
+            basic.show_icon(IconNames.HAPPY)
+
+        def on_button_pressed_b():
+            dance()
+        input.on_button_pressed(Button.B, on_button_pressed_b)
+      new: "1-9, 11-13"
+      hints: ["This dance has 3 moves. Add at least 2 more of your own.", "Remember to call stop() at the end, or the robot keeps going!", "If you already have a button B event, change it instead of adding a second one."]
+    - title: Speed up smoothly
+      level: Medium
+      goal: Make the robot start slowly and speed up a little at a time, like a real car, instead of jumping to full speed.
+      where: A new function above your button code. Call speed_up() from a button.
+      code: |
+        def speed_up():
+            speed = 400
+            while speed < 900:
+                forward(speed)
+                basic.pause(100)
+                speed = speed + 50
+            stop()
+      new: "1-7"
+      hints: ["You've used `while True`, which never stops. `while speed < 900:` repeats its lines only as long as speed is less than 900.", "Each trip through the loop adds 50 to speed, so the loop ends by itself.", "Start at your slowest number from Step 5 instead of 400.", "Can you write slow_down() too? Start fast and take 50 away each trip."]
+    - title: Figure 8
+      level: Medium
+      goal: Drive a curve by giving the two wheels different speeds. Then join two curves into a figure 8.
+      where: Two new functions above your button code. Call figure_8() from a button.
+      code: |
+        def curve(left, right):
+            left_forward(left)
+            right_forward(right)
+
+        def figure_8():
+            curve(800, 450)
+            basic.pause(3000)
+            curve(450, 800)
+            basic.pause(3000)
+            stop()
+      new: "1-9"
+      hints: ["curve has two inputs. The first number goes to the left wheel and the second to the right wheel.", "The faster wheel is on the outside of the curve.", "Tune the two pauses until each loop of the 8 closes.", "If the slow wheel stops turning, make 450 bigger."]
+    - title: One command for every move
+      level: Challenge
+      goal: "Let a **negative** speed mean backward, so one command does every move: `drive(600, 600)` goes forward and `drive(600, -600)` spins right."
+      where: Three new functions under your four motor functions. Then test drive() from a button.
+      code: |
+        def left_motor(speed):
+            if speed >= 0:
+                left_forward(speed)
+            else:
+                left_back(0 - speed)
+
+        def right_motor(speed):
+            if speed >= 0:
+                right_forward(___)
+            else:
+                right_back(___)
+
+        def drive(left, right):
+            left_motor(left)
+            right_motor(right)
+      hints: ["`>=` means greater than or equal to.", "A pin can't take a negative number. `0 - speed` turns -600 into 600.", "Fill in the two blanks in right_motor.", "Now rewrite forward, back and the spins so each one is a single drive(...) line."]
+  reflect:
+    - "In your own words, what is a parameter? Use `forward(speed)` from your robot as the example."
+    - You tested which way each wheel turned instead of being told. What did you find, and what did you change to fix it?
+
+teacher_notes: |
+  * **This is the DC-motor way to "Make it move".** Build a Robot (servos) is the other one; a student does one or the
+    other. Both end with the same thing: a robot with reusable move functions (`forward`, `back`, `spin_left`,
+    `spin_right`, `stop`). Students only need lessons 1-4, so the square uses `side()` four times, not a `for` loop.
+  * **Hardware facts this lesson relies on** (Keyestudio's KS4033 page, see `docs/ROBOT_HARDWARE.md`): the KS4033 is a
+    DRV8833 board that the micro:bit plugs straight into. **Motor A is P13 + P12 and motor B is P15 + P16.** Motor
+    supply (VM) is DC 5-10.8 V, so use a battery pack in that range. Up to 700 mA per motor. The board has its own
+    3.3 V and 5 V regulators.
+  * **NOT confirmed. Please check these on a real board before class:**
+    * **Which way each motor turns for which pin.** Students test it (Steps 4 and 8) and fix it by swapping the two pin
+      names in that wheel's functions, or by swapping the motor's two wires. Never tell them the answer in advance.
+    * **Which connector is motor A and which is B**, and how they are labelled on the board. The lesson calls them
+      A1/A2 and B1/B2, the names Keyestudio uses. Step 4 has students find out which wheel P13 + P12 turns.
+    * **The code itself.** Keyestudio shows its example only as a picture. This lesson uses the usual DRV8833 rule:
+      a number from 0 to 1023 on one pin of the pair with `pins.analog_write_pin` and 0 on the other; swap them to
+      reverse; 0 on both to stop. Run the Checkpoint program on one robot first.
+    * **Power:** how your battery pack connects to the board and which side is +; which way the micro:bit faces in the
+      slot; and whether the micro:bit stays on from the battery pack once the USB is unplugged (Step 9 needs that).
+      If it doesn't, give the micro:bit its own battery pack.
+  * **Wiring assumed:** left motor on A, right motor on B. Decide which end of the chassis is the front and tell the
+    class. You can pre-wire the robots; students then check the connections in Step 3 instead of making them.
+  * **Why the 0 comes first:** each motor function writes the 0 with `digital_write_pin` before it sends the speed to
+    the other pin, so only two pins are ever in analog (PWM) mode. The micro:bit can run only a few PWM pins at once,
+    so keep that order if you rewrite the functions.
+  * **Speeds:** each robot has a slowest number that still turns the wheel (Step 5). Below it the motor hums and
+    stalls; don't let students leave a motor stalled. `speed` plus `left_extra` or `right_extra` must stay at 1023 or less.
+  * **Timing:** about two periods. Day 1: Parts 1-2 and the first function. Day 2: the move functions, calibration,
+    the square and an extension.
+  * **Batteries** are the #1 cause of weird behavior (curving, uneven turns, restarts). Keep spares.
+  * **Safety:** battery pack off while connecting wires; wheels in the air for Parts 1-2; drive on the floor, never
+    on a table.
+  * The simulator can't drive the robot. Students must download to a real micro:bit, with the USB plugged in.
+  * Students turn in their MakeCode **share link** in Ship it.
+
+standards:
+  - code: 6-8.CT.a.2
+    how: Students define motor and move functions with a speed parameter and reuse them at different speeds for every move.
+  - code: 6-8.CT.d.2
+    how: Students use functions (forward, back, spin_left, spin_right, stop) to hide the pin details, then build a square from them.
+  - code: 6-8.CS.a.4
+    how: Students explain why a motor (an actuator) needs a driver board between it and the micro:bit, and control two motors through it.
+  - code: 6-8.CT.d.6
+    how: Students test which way each wheel turns, fix it in code, and calibrate straight driving and turns by testing again and again.

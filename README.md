@@ -63,7 +63,9 @@ skill tree and badges; XP, levels, robots, the shop and Robot Rush are shared.
 Lessons 7-9 use micro:bit CreateAI (createai.microbit.org). Any micro:bit can collect data and train a model;
 running the model in MakeCode needs a micro:bit V2.
 
-### 7th grade: Python & Circuits (MakeCode Python)
+### 7th grade: Python & Circuits (MakeCode Python): build a robot, one ability at a time
+
+**The basics, in order** (everyone):
 
 | # | Project | Python idea | Hardware |
 |---|---|---|---|
@@ -71,19 +73,35 @@ running the model in MakeCode needs a micro:bit V2.
 | 2 | Blink an LED | `while True` loops | LED + resistor |
 | 3 | Traffic Light | functions with `def` | 3 LEDs |
 | 4 | Reaction Game | variables, `if`/`else`, random | a push button |
-| 5 | Making Music | `for` loops · frequency | headphones or buzzer |
-| 6 | Dodge the Drop | `while` loops · tilt · sprites | just the micro:bit |
-| 7 | Night Light | sensor readings, thresholds | light sensor + LED |
-| 8 | Distance Detector | functions that return a value | ultrasonic sensor |
-| 9 | Heartbeat Monitor | signals, thresholds, counting | pulse sensor |
-| 10 | Build a Robot | functions for moves | 2 servos + the robot chassis |
-| 11 | Robot with Eyes | sense → decide → act | robot + ultrasonic sensor |
-| 12 | Radio Messenger | events: on radio received | two micro:bits |
-| 13 | Invent It | put it all together | your choice |
 
-Robot lessons (10–11) assume: left servo signal on P1, right on P2, servo power from a battery pack whose − is joined to
-the micro:bit GND, and the ultrasonic sensor on Trig P8 / Echo P12 through the breakout board. Change the pins in
-`course/lessons/10-servo-robot.yaml` and `11-robot-eyes.yaml` if your robot is wired differently.
+**Then the student chooses.** Every other lesson gives their robot an ability, in any order. The home page shows
+"🤖 Your robot" with the abilities earned and a card for each one still to choose.
+
+| Robot ability | Lesson (finish any one) | Python idea | Hardware |
+|---|---|---|---|
+| 🦿 Make it move *(every robot needs this)* | 10 Build a Robot **or** 13 DC Motor Robot | functions for moves · functions with a speed input | 2 servos + chassis · 2 DC motors + KS4033 driver board |
+| 👀 Make it see | 8 Distance Detector | functions that return a value | ultrasonic sensor |
+| 🌙 See in the dark | 7 Night Light | sensor readings, thresholds | light sensor + LED |
+| ❤️ Sense people (medical robot) | 9 Heartbeat Monitor | signals, thresholds, counting | pulse sensor |
+| 🌱 Sense the environment | 14 Plant Doctor | analog readings, calibration | soil moisture sensor |
+| 🧰 Your own sensor | 15 Pick a Sensor | digital or analog? reading a new part | any sensor from the 45-in-1 kit |
+| 🎵 Give it a voice | 5 Making Music | `for` loops · frequency | headphones or buzzer |
+| ⚖️ Sense tilt | 6 Dodge the Drop | `while` loops · tilt · sprites | just the micro:bit |
+| 📡 Remote control | 12 Radio Messenger | events: on radio received | two micro:bits |
+| 🚧 Dodge obstacles *(needs Move and See)* | 11 Robot with Eyes | sense → decide → act | robot + ultrasonic sensor |
+
+**16 Final Assembly** opens when the robot can **move** and has **two more abilities** of the student's choice: one
+robot, one program that senses, decides and acts. Finishing it finishes the course (the Graduate badge).
+
+* A project that is shipped and waiting for your review counts for opening the next thing, so nobody waits on you.
+* Locks are a guide: a lesson you **assign** is always open, and so is one a student already started.
+* The gradebook has a **🤖 Robot** column with each student's abilities.
+* The plan is `ROBOT` in `course/rules.py` (basics, abilities, what the final needs). The hardware facts the new
+  lessons rely on, and which ones still need checking on a real board, are in `docs/ROBOT_HARDWARE.md`.
+
+Pins: the servo lessons (10–11) use left servo P1, right servo P2, and the ultrasonic sensor on Trig P8 / Echo P12.
+Plant Doctor and Pick a Sensor read their sensor on P1, and the DC motor board uses P12, P13, P15 and P16. Final
+Assembly has students draw a pin map and move a part when two would share a pin.
 
 ## Robot Rush and the shop
 

@@ -128,10 +128,11 @@ LEVELS = [  # (XP needed, title)
 # ---------------------------------------------------------------- badges
 # id, icon, name, description, rule. Rules are checked by apps_script/server/30_rewards.js:
 #   ["steps", n] build steps done · ["lesson", id] that lesson complete · ["lessons", n] lessons complete
+#   ["any_lesson", [ids]] any one of those lessons complete
 #   ["wired", n] lessons complete that have wiring · ["perfect", n] perfect quizzes · ["first_try", n]
 #   ["extensions", n] · ["shipped", n] · ["partner", n] lessons complete with a partner
 #   ["avatar"] customized the robot · ["early"] finished an assignment before it was due · ["teacher"] given by the teacher
-#   ["course_done"] every lesson in the student's course complete
+#   ["course_done"] every lesson in the student's course complete (a robot course: its final assembly)
 # A badge tied to one lesson only shows to students in that lesson's course.
 BADGES = [
     ("first-step", "⚡", "First Step", "Finish your first build step.", ["steps", 1]),
@@ -143,7 +144,7 @@ BADGES = [
     ("game-maker", "🎮", "Game Maker", "Complete Dodge the Drop.", ["lesson", "dodge-the-drop"]),
     ("echo-hunter", "🦇", "Echo Hunter", "Complete Distance Detector.", ["lesson", "distance-detector"]),
     ("heart-hacker", "❤️", "Heart Hacker", "Complete Heartbeat Monitor.", ["lesson", "heartbeat-monitor"]),
-    ("robot-builder", "🤖", "Robot Builder", "Complete Build a Robot.", ["lesson", "servo-robot"]),
+    ("robot-builder", "🤖", "Robot Builder", "Make your robot move: complete Build a Robot or DC Motor Robot.", ["any_lesson", ["servo-robot", "dc-robot"]]),
     ("quiz-whiz", "🧠", "Quiz Whiz", "Get a perfect quiz score.", ["perfect", 1]),
     ("sharpshooter", "🎯", "Sharpshooter", "Get 3 quizzes perfect on the first try.", ["first_try", 3]),
     ("remixer", "🎨", "Remixer", "Add 5 extensions to your projects.", ["extensions", 5]),

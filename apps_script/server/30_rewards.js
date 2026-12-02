@@ -53,6 +53,7 @@ function badgeChecks_(rec, cfg) {
   DATA.badges.forEach(function (b) {
     var rule = b[4] || [], ok = false;
     if (rule[0] === 'lesson') ok = !!c.done[rule[1]];
+    else if (rule[0] === 'any_lesson') ok = rule[1].some(function (l) { return c.done[l]; });
     else if (rule[0] === 'avatar') ok = !!rec.avatar;
     else if (rule[0] === 'teacher') ok = !!(cfg.picks || {})[rec.email];
     else if (rule[0] === 'early') {
@@ -62,8 +63,9 @@ function badgeChecks_(rec, cfg) {
         return classes.indexOf(a.class_id) >= 0 && a.due && p && p.completed_at && p.completed_at.slice(0, 10) <= a.due;
       });
     } else if (rule[0] === 'course_done') {
-      var list = lessonList_(courseOf_(rec, cfg));
-      ok = list.length > 0 && list.every(function (L) { return complete_(L, (rec.progress || {})[L.id]); });
+      var list = lessonList_(courseOf_(rec, cfg)), R = robotPlan_(courseOf_(rec, cfg));
+      if (R) ok = !!c.done[R.final.lesson];                    // a robot course is finished by its final assembly, not by every lesson
+      else ok = list.length > 0 && list.every(function (L) { return complete_(L, (rec.progress || {})[L.id]); });
     } else if (c[rule[0]] !== undefined) ok = c[rule[0]] >= rule[1];
     if (ok) earned[b[0]] = 1;
   });
@@ -162,6 +164,7 @@ var COLOR_UNIT_ = { blue: 1, gold: 2, green: 3, red: 4, purple: 5, teal: 6, oran
 function mapData_(rec, assigned, cid) {
   var course = DATA.courses[cid || DATA.default_course], plan = course.plan, requires = course.requires;
   var prog = (rec && rec.progress) || {}, complete = {}, nodes = [], current = null;
+  var robot = robotState_(course.id, prog);
   plan.forEach(function (c) { var L = DATA.lessons[c.id]; if (L && complete_(L, prog[c.id])) complete[c.id] = 1; });
   var recent = Object.keys(prog).filter(function (l) { return DATA.lessons[l] && DATA.lessons[l].course === course.id && !complete[l]; })
     .sort(function (a, b) { return String(prog[b].updated_at || '').localeCompare(String(prog[a].updated_at || '')); });
@@ -170,19 +173,25 @@ function mapData_(rec, assigned, cid) {
     var L = DATA.lessons[c.id], p = prog[c.id], pct = L && p ? percent_(p, L) : 0;
     var reqs = requires[c.id] || [];
     var unlocked = !reqs.length || reqs.some(function (r) { return complete[r]; }) || assigned[c.id] || pct > 0;
+    var chosen = robot && !robotBasic_(course.id, c.id);        // after the basics the robot plan decides, not the path
+    if (chosen) unlocked = !!robot.open[c.id] || !!assigned[c.id] || pct > 0;
     var state = !L ? 'locked' : complete[c.id] ? 'complete' : pct > 0 ? 'progress' : unlocked ? 'open' : 'locked';
     nodes.push({ id: c.id, number: c.number, title: c.title, unit: COLOR_UNIT_[c.color] || 1, x: c.pos[0], y: c.pos[1],
                  requires: i === 0 ? [] : reqs,
                  requires_titles: !L ? ['Coming soon'] : reqs.filter(function (r) { return !complete[r]; }).map(function (r) { return DATA.course_by_id[r].title; }),
                  or_titles: reqs.length > 1 ? reqs.map(function (r) { return DATA.course_by_id[r].title; }) : [],
                  state: state, pct: pct, stars: L ? lessonStars_(L, p) : 0, assigned: !!assigned[c.id],
-                 xp_possible: L ? possibleXp_(L) : 0, soon: !L });
+                 xp_possible: L ? possibleXp_(L) : 0, soon: !L,
+                 lock_note: chosen && L ? robot.why[c.id] || '' : '', ability: (robot && robot.ability_of[c.id]) || null,
+                 final: !!(robot && robot.final.lesson === c.id) });
   });
   if (!current) {
     var open = nodes.filter(function (n) { return n.state === 'open'; })[0];
     current = open ? open.id : (nodes.length ? nodes[0].id : null);
   }
-  return { nodes: nodes, current: current, units: {}, course: { id: course.id, name: course.name } };
+  if (robot && robot.basics_done && !(current && prog[current] && !complete[current])) current = null;   // their choice: nothing is "next"
+  if (!current && !robot) current = nodes.length ? nodes[0].id : null;
+  return { nodes: nodes, current: current, units: {}, course: { id: course.id, name: course.name }, robot: robot };
 }
 
 // ---------------------------------------------------------------- avatars

@@ -129,7 +129,10 @@ function courseCards_(rec, cid) {
   });
 }
 
-function catalogData_(rec, cid) { return { course: courseCards_(rec, cid), course_name: DATA.courses[cid].name }; }
+function catalogData_(rec, cid) {
+  var robot = robotState_(cid, rec ? rec.progress : {});
+  return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; return c; }), course_name: DATA.courses[cid].name };
+}
 /** The teacher sees every course. */
 function allCourses_() {
   return DATA.course_ids.map(function (cid) { return { id: cid, name: DATA.courses[cid].name, short: DATA.courses[cid].short, cards: courseCards_(null, cid) }; });
@@ -154,12 +157,13 @@ function dashboardData_(rec, cfg) {
   var done = cards.filter(function (c) { return !c.soon && c.pct === 100; }).length;
   var reviews = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l] && ['submitted', 'returned'].indexOf(reviewStatus_(rec.progress[l])) >= 0; })
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
-  return { rows: rows, next_up: nextUp_(rec, rows, cards), badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
+  var robot = robotState_(cid, rec.progress);
+  return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
 
 /** One clear thing to do: the lesson they were last working on, else the next assignment, else the next lesson. */
-function nextUp_(rec, rows, cards) {
+function nextUp_(rec, rows, cards, robot) {
   var pick = function (verb, c) { return { verb: verb, lesson: c, stage: stageName_(c.stage) }; };
   var started = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l]; })
     .sort(function (a, b) { return String(rec.progress[b].updated_at || '').localeCompare(String(rec.progress[a].updated_at || '')); });
@@ -168,6 +172,7 @@ function nextUp_(rec, rows, cards) {
   var waiting = function (id) { return reviewStatus_(rec.progress[id]) === 'submitted'; };          // shipped: the teacher has it
   for (var i = 0; i < started.length; i++) if (byId[started[i]] && byId[started[i]].pct < 100 && !waiting(started[i])) return pick('Keep going', byId[started[i]]);
   for (var j = 0; j < rows.length; j++) if (rows[j].pct < 100 && !waiting(rows[j].lesson.id)) return pick('Start', rows[j].lesson);
+  if (robot && robot.basics_done) return null;        // the basics are done: the student chooses what the robot learns next
   for (var k = 0; k < cards.length; k++) if (!cards[k].soon && cards[k].pct < 100 && !waiting(cards[k].id)) return pick('Start', cards[k]);
   return null;
 }
@@ -198,6 +203,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
            data: merge_(base, { lesson: publicLesson_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
                                 lesson_xp: rec ? lessonXp_(rec, lid) : 0, xp_possible: possibleXp_(L), stars: lessonStars_(L, p),
                                 pct: percent_(p, L), feedback: rec ? ((cfg.feedback[rec.email] || {})[lid] || '') : '',
+                                ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),
                                 shipped_by: p && rec && p.shipped_by && p.shipped_by !== rec.email ? partnerName_(cfg, p.shipped_by) : null,
                                 review: p && p.review ? reviewForStudent_(L, p.review) : (p && p.shipped_at ? { status: 'approved', legacy: true } : null),
                                 video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),

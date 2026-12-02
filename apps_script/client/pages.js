@@ -46,6 +46,39 @@
     return t.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   };
 
+  // 🤖 The robot course (server: 32_robot.js): what the robot can do so far, and the student's next choice
+  var robotCard = function (R, choosing) {
+    var h = ['<section class="card robot-card" id="robot-card"><h2>🤖 Your robot</h2>'];
+    h.push('<div class="robot-abilities">' + R.abilities.map(function (a) {
+      return '<span class="ability-chip' + (a.earned ? ' earned' : a.waiting ? ' waiting' : '') + '" title="' + E(a.blurb) + '"><span class="ability-icon">' + E(a.icon) + '</span>' +
+        E(a.name) + (a.earned ? ' ✓' : a.waiting ? ' ⏳' : '') + '</span>';
+    }).join('') + '</div>');
+    if (!R.basics_done) {
+      h.push('<p class="muted">' + (R.basics_left === 1 ? 'Finish the last basics lesson.' : 'Finish the ' + R.basics_left + ' basics lessons left.') + ' Then <b>you choose</b> what your robot learns, in any order.</p></section>');
+      return h.join('');
+    }
+    var F = R.final;
+    if (F.done) h.push('<p class="ok"><b>' + E(F.icon) + ' ' + E(F.title) + ' is done: your robot is assembled!</b> You can still teach it more abilities.</p>');
+    else if (F.open) h.push('<a class="banner mission-banner purple robot-final-banner" href="/lessons/' + E(F.lesson) + '"><div class="banner-icon">' + E(F.icon) + '</div><div class="grow"><small>Unlocked!</small><h1>' + E(F.title) + '</h1>' +
+      '<p>Put every ability into one robot with one program.</p></div><span class="btn go big">' + (F.pct ? 'Keep going' : 'GO') + ' ▶</span></a>');
+    else h.push('<p class="small robot-final">' + E(F.icon) + ' <b>' + E(F.title) + '</b>: ' + E(F.note) + '</p>');
+    var todo = R.abilities.filter(function (a) { return !a.earned && !a.waiting; });
+    if (todo.length) {
+      h.push('<h3 class="choose-head">' + (choosing ? '👉 Your choice: what should your robot learn next?' : 'More abilities to choose from') + '</h3><div class="choice-grid">');
+      todo.forEach(function (a) {
+        h.push('<div class="choice-card' + (a.open ? '' : ' locked') + '"><div class="choice-top"><span class="choice-icon">' + E(a.icon) + '</span><div><b>' + E(a.name) + '</b>' +
+          (a.required ? ' <span class="chip submitted">every robot needs this</span>' : '') + '<br><small>' + E(a.blurb) + '</small></div></div>' +
+          (a.open ? a.lessons.map(function (l) {
+            return '<a class="choice-lesson" href="/lessons/' + E(l.id) + '"><span class="icon-tile ' + E(l.color) + '">' + E(l.icon) + '</span><span class="grow"><b>' + E(l.title) + '</b><br><small class="muted">🔌 ' + E(l.hardware) + '</small></span>' +
+              '<span class="btn small' + (l.pct ? '' : ' go') + '">' + (l.pct ? 'Keep going ' + l.pct + '%' : 'Start') + ' ▶</span></a>';
+          }).join(a.lessons.length > 1 ? '<div class="choice-or">or</div>' : '') : '<p class="small muted">🔒 ' + E(a.note) + '</p>') + '</div>');
+      });
+      h.push('</div>');
+    } else h.push('<p class="muted">Your robot has learned every ability. Wow!</p>');
+    h.push('</section>');
+    return h.join('');
+  };
+
   var pages = {};
 
   pages.error = function () {
@@ -83,7 +116,8 @@
     if (nu) h.push('<a class="banner mission-banner ' + E(nu.lesson.color) + '" href="/lessons/' + E(nu.lesson.id) + '"><div class="banner-icon">' + E(nu.lesson.icon) + '</div>' +
       '<div class="grow"><small>' + (nu.verb === 'Keep going' ? 'Keep going' : 'Next mission') + '</small><h1>' + E(nu.lesson.title) + '</h1>' +
       '<p>' + (nu.verb === 'Keep going' ? 'Next up: ' + E(nu.stage) : E(nu.lesson.tagline)) + '</p></div><span class="btn go big">GO ▶</span></a>');
-    else h.push('<div class="card" style="padding:18px;margin:18px 0"><h2>🎉 You\'ve finished every lesson so far!</h2><p>Check the skill tree for what\'s coming next.</p></div>');
+    else if (!d.robot) h.push('<div class="card" style="padding:18px;margin:18px 0"><h2>🎉 You\'ve finished every lesson so far!</h2><p>Check the skill tree for what\'s coming next.</p></div>');
+    if (d.robot) h.push(robotCard(d.robot, !nu));
     h.push('<div class="stat-tiles"><div class="card stat"><span>🗺️</span><span class="big">' + d.done + '/' + d.total + '</span><small>Lessons done</small></div>' +
       '<div class="card stat"><span>🏅</span><span class="big">' + earned + '</span><small>Badges</small></div>' +
       '<div class="card stat"><span>⭐</span><span class="big">' + lv.xp + '</span><small>XP</small></div>' +
@@ -116,7 +150,8 @@
     var cardHtml = function (c) {
       var inner = '<span class="num">' + E(c.number) + '</span><span class="icon-tile ' + E(c.color) + '">' + E(c.icon) + '</span><h3>' + E(c.title) + '</h3>' +
         (c.soon ? '<p class="muted">Coming soon</p>' : '<p>' + E(c.tagline) + '</p>' + (c.pct ? meter(c.pct) : '')) +
-        '<div class="tags"><span class="tag">' + (c.course === 'g6' ? '🧩 ' : '🐍 ') + E(c.python) + '</span><span class="tag">🔌 ' + E(c.hardware) + '</span>' +
+        '<div class="tags">' + (c.ability ? '<span class="tag ability-tag">' + E(c.ability.icon) + ' ' + E(c.ability.name) + '</span>' : '') +
+        '<span class="tag">' + (c.course === 'g6' ? '🧩 ' : '🐍 ') + E(c.python) + '</span><span class="tag">🔌 ' + E(c.hardware) + '</span>' +
         (c.stars ? '<span class="tag">' + '★'.repeat(c.stars) + '</span>' : '') + '</div>';
       return c.soon ? '<div class="card course-card soon">' + inner + '</div>' : '<a class="card course-card" href="/lessons/' + E(c.id) + '">' + inner + '</a>';
     };
@@ -522,7 +557,8 @@
     if (!d.students.length) h.push('<p class="muted">No students yet. Share the web address above and the code <b>' + E(c.code) + '</b>.</p>');
     else if (!d.cols.length) h.push('<p class="muted">No assignments yet — assign lessons below.</p>');
     else {
-      h.push('<div class="table-scroll"><table class="gradebook"><thead><tr><th>Student</th>');
+      var hasRobot = d.students.some(function (s) { return s.robot; });
+      h.push('<div class="table-scroll"><table class="gradebook"><thead><tr><th>Student</th>' + (hasRobot ? '<th title="Robot abilities each student has earned">🤖 Robot</th>' : ''));
       d.cols.forEach(function (a) { h.push('<th title="' + E(a.title) + '">' + E(a.number) + '. ' + E(a.title) + (a.due ? '<small>due ' + E(due(a.due)) + '</small>' : '') + '</th>'); });
       h.push('</tr></thead><tbody>');
       var names = {};
@@ -531,6 +567,7 @@
         var link = '/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(s.email);
         h.push('<tr' + (s.not_yet ? ' class="muted"' : '') + '><th class="who"><span data-avatar="' + A(s.avatar || {}) + '" data-size="34"></span><span><a href="' + link + '">' + E(s.name) + '</a><small>' +
           (s.not_yet ? 'hasn\'t opened Maker Lab yet' : 'Lv ' + s.level + ' · ' + (s.xp || 0) + ' XP') + '</small></span></th>');
+        if (hasRobot) h.push('<td class="robot-cell">' + ((s.robot || []).map(function (a) { return '<span title="' + E(a.name) + '">' + E(a.icon) + '</span>'; }).join(' ') || '<small class="muted">none yet</small>') + '</td>');
         d.cols.forEach(function (a) {
           var cell = d.grid[s.email + '|' + a.id];
           h.push('<td class="cell ' + cell.status + (cell.late ? ' late' : '') + '"><a href="' + link + '#' + E(a.lesson_id) + '">' + meter(cell.pct) + '<span class="cell-detail">' + cell.pct + '%' +

@@ -174,6 +174,7 @@
     main.innerHTML =
       `<section class="banner ${E(L.color)}"><div class="banner-icon">${E(L.icon)}</div><div>` +
       `<h1>${E(L.title)}</h1><p>${E(L.tagline)}</p><div class="pills"><span class="pill">Lesson ${E(L.number)}</span>` +
+      (d.ability ? `<span class="pill ability-pill">${E(d.ability.icon)} Robot ability: ${E(d.ability.name)}</span>` : '') +
       `<span class="pill">${L.editor === 'blocks' ? '🧩' : '🐍'} ${E(L.python)}</span><span class="pill">🔌 ${E(L.hardware)}</span>` +
       `<span class="pill" id="xp-chip">⭐ ${d.lesson_xp} / ${xpPossible} XP</span></div></div></section>` +
       `<nav class="stages" id="stages" aria-label="Lesson stages"></nav>` +

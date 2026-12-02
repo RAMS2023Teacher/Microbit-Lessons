@@ -37,6 +37,18 @@
       `<p class="small"><b>🤖 Robot <span translate="no">${pct}%</span> built</b></p><p class="lab-next">${line}</p></div>`;
   }
 
+  // ---------------------------------------------------------------- 🤖 the robot's abilities (a course with choices)
+  if (hero && M.robot) {
+    const R = M.robot, strip = document.createElement('div');
+    strip.className = 'robot-strip card';
+    strip.innerHTML = `<div class="robot-strip-head"><b>🤖 ${teacher ? 'The robot' : 'Your robot'} can…</b> <span class="muted small">` +
+      (R.basics_done || teacher ? `Finish a lesson to earn its ability. Pick any order.` : (R.basics_left === 1 ? 'Finish the last basics lesson, then you choose.' : `Finish the ${R.basics_left} basics lessons left, then you choose.`)) + `</span></div>` +
+      `<div class="robot-abilities">${R.abilities.map((a) => `<span class="ability-chip${a.earned ? ' earned' : a.waiting ? ' waiting' : ''}" title="${esc(a.blurb)}">` +
+        `<span class="ability-icon">${esc(a.icon)}</span>${esc(a.name)}${a.earned ? ' ✓' : a.waiting ? ' ⏳' : ''}${a.required ? ' <small>(needed)</small>' : ''}</span>`).join('')}</div>` +
+      `<p class="small robot-final">${esc(R.final.icon)} <b>${esc(R.final.title)}</b>: ${R.final.done ? 'done! Your robot is assembled.' : R.final.open ? 'unlocked! Assemble your robot.' : esc(R.final.note)}</p>`;
+    hero.after(strip);
+  }
+
   // ---------------------------------------------------------------- pixel paths between stations
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -72,7 +84,7 @@
     parents.forEach((p, entry) => {
       const [x1, y1] = px(p);
       const siblings = childrenOf(p);
-      const lane = spread(siblings.indexOf(n), siblings.length);
+      const lane = siblings.length > 4 ? 0 : spread(siblings.indexOf(n), siblings.length);    // many choices: one trunk with branches, not a cable
       const startX = x1 + lane, endX = x2 + spread(entry, parents.length);
       const far = y2 - y1 > ROW * 1.7;
       const jog = far ? y2 - 60 + spread(entry, parents.length) : Math.min(y1 + 80 + lane / 2, y2 - 48);
@@ -122,10 +134,12 @@
     const action = { complete: 'Review lesson', progress: `Continue (${n.pct}%)`, open: 'Start lesson', locked: 'Peek anyway' }[n.state];
     const parts = PX.partFor(M.nodes.indexOf(n) + 1, total);
     let body = `<div class="detail-art ${n.state}">${PX.sprite(n.sprite, { ghost: n.state === 'locked', size: 72 })}</div>` +
-      `<div class="eyebrow">Lesson ${n.number}</div><h2>${esc(n.title)}</h2>` +
+      `<div class="eyebrow">${n.ability ? esc(n.ability.icon) + ' Robot ability: ' + esc(n.ability.name) : n.final ? '🏁 The last lesson' : 'Lesson ' + n.number}</div><h2>${esc(n.title)}</h2>` +
       `<p class="small detail-earn">${n.state === 'complete' ? '✅ Built:' : '🔧 Builds:'} <b>${esc(PX.names[n.sprite] || 'a gadget')}</b>` +
       (parts.length ? ` + robot <b>${esc(parts.join(' + '))}</b>` : '') + '</p>';
-    if (n.state === 'locked') {
+    if (n.state === 'locked' && n.lock_note) {
+      body += `<p class="lock-note">🔒 ${esc(n.lock_note)}</p>`;
+    } else if (n.state === 'locked') {
       body += `<p class="lock-note">🔒 Finish <b>${n.requires_titles.map(esc).join('</b> and <b>')}</b> to unlock this path.${n.or_titles.length ? ` Or finish <b>${n.or_titles.map(esc).join('</b> or <b>')}</b>.` : ''}</p>`;
     } else {
       body += `<p class="stars-big">${STAR(n.stars)}</p><div class="meter wide"><i style="width:${n.pct}%"></i></div><p class="muted small">${n.pct}% complete · up to ${n.xp_possible} XP</p>`;

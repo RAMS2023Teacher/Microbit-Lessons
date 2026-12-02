@@ -172,7 +172,8 @@ function gradebook(cid) {
   var grid = {};
   students.forEach(function (s) { cols.forEach(function (a) { grid[s.email + '|' + a.id] = gradebookCell_(a, s); }); });
   return { cls: c, cols: cols, students: students.map(function (s) {
-             return { email: s.email, name: s.name, xp: s.xp, level: s.level, avatar: s.avatar, not_yet: !!s.not_yet };
+             return { email: s.email, name: s.name, xp: s.xp, level: s.level, avatar: s.avatar, not_yet: !!s.not_yet,
+                      robot: robotIcons_(courseOfClass_(cfg, cid), s.lessons || {}) };
            }), grid: grid,
            assigned: cols.map(function (a) { return a.lesson_id; }), url: ScriptApp.getService().getUrl() };
 }

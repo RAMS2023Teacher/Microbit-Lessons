@@ -37,7 +37,7 @@ let home = pageData(S, '/');
 assert.strictEqual(home.next_up.lesson.id, LID);
 assert.strictEqual(home.rows[0].lesson.id, LID);
 assert.ok(home.badges.length >= 15 && home.badges.every((b) => !b.earned));
-assert.strictEqual(home.total, 13);
+assert.strictEqual(home.total, 16);
 
 // the lesson page: answers never reach the browser
 const lp = pageView(S, '/lessons/' + LID);
@@ -185,7 +185,7 @@ assert.ok(tp.key.quiz.length === L.quiz.length && tp.key.notes);
 assert.ok(api(T, 'step', { i: 0, tests: [0] }).body.teacher);
 assert.ok(api(T, 'quiz', { answers: right }).body.quiz.passed);
 const map = pageData(S, '/map').map;
-assert.strictEqual(map.nodes.length, 13);
+assert.strictEqual(map.nodes.length, 16);
 assert.strictEqual(map.nodes.find((n) => n.id === LID).state, 'complete');
 assert.ok(map.nodes.every((n) => !n.soon), 'a lesson is missing');
 assert.match(w.call(T, 'classroomPackage', [cls.id, 'both', [LID]]).assignments[0].title, /Dodge the Drop/);

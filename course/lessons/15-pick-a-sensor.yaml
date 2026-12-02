@@ -1,0 +1,467 @@
+id: pick-a-sensor
+title: Pick a Sensor
+tagline: Choose a new part and work out how it talks
+minutes: 90          # about two class periods
+
+mission:
+  big_question: "How do you figure out a part you have never used before?"
+  goal: |
+    Engineers meet parts they've never used all the time. Pick **one sensor** from the class kit and
+    work out how to read it. You'll test whether it is **digital** or **analog**, find out what its
+    numbers mean, and wrap it in a function your robot can ask. Then your robot will **react** to it.
+  picture:
+    type: flow
+    steps:
+      - {icon: "🧰", label: "Pick a sensor"}
+      - {icon: "🔌", label: "Wire G, V, S"}
+      - {icon: "🔍", label: "Test it"}
+      - {icon: "🧠", label: "Decide"}
+      - {icon: "🤖", label: "React"}
+    caption: The same five moves work for almost any new sensor.
+  you_need:
+    - A partner
+    - A Chromebook with MakeCode open
+    - A **real** micro:bit in its breakout board, on a breadboard, and a USB cable
+    - One sensor module from the class kit, and 3 jumper wires
+    - Something to set your sensor off (your hand, a magnet, a flashlight, a clap...)
+  learn:
+    - "**digital** sensors say 0 or 1; **analog** sensors give a number from 0 to 1023"
+    - "**test, don't assume**: find out what a new part's numbers mean"
+    - "a function that **returns** True or False"
+  talk: Think of a machine that notices something by itself, like an automatic door or a smoke alarm. What does it sense, and what does it do about it?
+
+build:
+  - part: "Part 1: Pick and wire"
+    title: Pick your sensor
+    say: |
+      Engineers often meet a part they have never used. Nobody hands them a lesson about it. They test it and work it out, and today you will too.
+
+      The kit's sensors come in two kinds. **Digital** sensors say only 0 or 1. **Analog** sensors give a number from 0 to 1023.
+
+      Read the menu below and pick **one** sensor with your partner. Collect it from the table, then fill in the blanks.
+    picture:
+      type: compare
+      items:
+        - {icon: "👆", title: "Digital: touch and bumps", text: "Button or touch (feel a press). Crash (feel a bump). Tilt, knock or vibration (feel a shake)."}
+        - {icon: "👀", title: "Digital: notice things", text: "PIR motion (notice a person). IR obstacle (something in front). Line tracking (see a line). Photo interrupter (a blocked gap). Hall or reed switch (a magnet)."}
+        - {icon: "🔆", title: "Analog: light and sound", text: "Photocell or TEMT6000 (how bright). UV (how much sunlight). Sound (hear a clap)."}
+        - {icon: "💧", title: "Analog: water, heat and force", text: "Water (detect a spill). Steam (feel vapor). LM35 (temperature). Pressure (how hard a squeeze). Rotation knob (how far it's turned)."}
+      caption: "The sensor menu. Digital sensors answer 0 or 1. Analog sensors give a number from 0 to 1023."
+    test:
+      - My partner and I picked one sensor and collected it
+      - I know from the menu whether it should be digital or analog
+    fields: ["My sensor", "Digital or analog (from the menu)", "Why I picked it"]
+    ask: What could a robot do with this sensor? Give one idea.
+
+  - part: "Part 1: Pick and wire"
+    title: "Wire it: G, V and S"
+    say: |
+      Every sensor on the menu has the same three pins. **G** is ground, **V** is power and **S** is the signal, the wire that carries the reading.
+
+      So one recipe wires them all. Power comes from **3V** and never from anything bigger, because the micro:bit's pins are 3 V only. The signal goes to **P1**.
+
+      Unplug the USB cable. Wire your sensor as the list and picture below show, then have your partner check it.
+    wiring:
+      - "Unplug the micro:bit's USB cable while you wire."
+      - "Find the letters **G**, **V** and **S** printed next to your sensor's pins."
+      - "**G** → **GND** on the breakout board"
+      - "**V** → **3V**"
+      - "**S** → **P1**"
+    breadboard:
+      add:
+        - {type: module, id: sensor, label: "Your sensor", terminals: [G, V, S]}
+        - {type: wire, color: black, from: mb.GND, to: sensor.G}
+        - {type: wire, color: red, from: mb.3V, to: sensor.V}
+        - {type: wire, color: yellow, from: mb.P1, to: sensor.S}
+      check: [[mb.GND, sensor.G], [mb.3V, sensor.V], [mb.P1, sensor.S]]
+      caption: "The same three wires for every sensor on the menu: G to GND, V to 3V, S to P1. Go by the letters printed on your sensor, not by the order in the picture."
+    tip: "**Stop:** have your partner check all three wires against the list before you plug in the USB cable."
+    test:
+      - G goes to GND, V goes to 3V and S goes to P1
+      - My partner checked my wiring
+    ask: Why is it useful that every sensor in the kit uses the same three pins?
+
+  - part: "Part 2: How does it talk?"
+    title: "Test 1: a digital read"
+    say: |
+      A **digital read** asks a pin one yes-or-no question and gets back **0** or **1**. You used it for your button in Reaction Game.
+
+      Which number means "I sense something"? It depends on the part. For some sensors it's 1 and for others it's 0, so never assume.
+
+      Open MakeCode and start a **New Project** named **My Sensor** in **Python**. Type this code and click **Download**. Then set your sensor off and watch the number.
+    code: |
+      while True:
+          basic.show_number(pins.digital_read_pin(DigitalPin.P1))
+          basic.pause(100)
+    what: "`pins.digital_read_pin(DigitalPin.P1)` reads P1 as 0 or 1, and `basic.show_number` shows it. The loop keeps reading, so the number changes as soon as the sensor does."
+    tip: "**How do you set it off?** Do what its name suggests: press it, tilt it, tap it, wave at it, bring a magnet close, cover it or shine a light on it. The simulator doesn't have your sensor, so use the real micro:bit. **Analog sensor?** Do this test anyway. The number may hardly change, and that is a clue."
+    stuck:
+      - "**Nothing shows?** Click **Download** again."
+      - "**The number never changes?** Check that S goes to P1. Then try setting it off a different way, or more slowly."
+    test:
+      - I saw the number with nothing happening
+      - I saw the number while I set my sensor off
+    fields: ["Nothing happening: it shows", "Set off: it shows"]
+    ask: What exactly did you have to do to set your sensor off? Did the number change?
+
+  - part: "Part 2: How does it talk?"
+    title: "Test 2: an analog read"
+    say: |
+      An **analog read** gives a number from **0 to 1023**, so it can say *how much*: how bright, how loud, how hard.
+
+      Here is the clue to look for. A digital sensor stays near two numbers, one low and one high. An analog sensor gives lots of numbers in between.
+
+      Change line 2 and line 3 to match, and download it. Set your sensor off gently, then strongly. Write the lowest and highest numbers you see.
+    code: |
+      while True:
+          basic.show_number(pins.analog_read_pin(AnalogPin.P1))
+          basic.pause(500)
+    new: "2-3"
+    what: "`pins.analog_read_pin(AnalogPin.P1)` reads P1 as a number from 0 to 1023. A long number **scrolls**, so wait for it to finish before you read the next one."
+    test:
+      - I wrote the lowest and highest numbers I saw
+      - I can say whether my sensor is digital or analog, using my own numbers
+      - It matches the menu (or I told my teacher it doesn't)
+    fields: ["Lowest number", "Highest number", "Numbers in between? (yes / no)", "So my sensor is..."]
+    ask: What is your evidence that your sensor is digital, or that it is analog? Use your numbers.
+
+  - part: "Part 3: Make it a robot sense"
+    title: "Digital sensors: decide with 0 or 1"
+    say: |
+      **This step is for digital sensors.** If yours is analog, read it, answer the question and go on to the next step.
+
+      A digital sensor is easy to turn into a decision. `==` asks whether the reading equals the number that means "set off". Test 1 told you if that is 0 or 1.
+
+      Replace your code with this. If your sensor shows 1 when it is set off, change the 0 on line 2 to 1. Download it and test.
+    code: |
+      while True:
+          if pins.digital_read_pin(DigitalPin.P1) == 0:
+              basic.show_icon(IconNames.YES)
+          else:
+              basic.show_icon(IconNames.NO)
+          basic.pause(100)
+    new: "2-5"
+    what: "Line 2 reads the sensor and compares it with 0. If they are equal, the check mark shows. Otherwise the X shows. Remember: two equals signs **ask**, one equals sign **puts a value in**."
+    stuck:
+      - "**Backwards?** If the check mark shows when nothing is happening, swap the 0 on line 2 for 1."
+    test:
+      - "Digital sensor: a check mark shows only while my sensor is set off. (Analog sensor: I read this step and answered the question.)"
+    ask: Why can't you know whether to type 0 or 1 on line 2 without testing the sensor first?
+
+  - part: "Part 3: Make it a robot sense"
+    title: "Analog sensors: decide with a threshold"
+    say: |
+      **This step is for analog sensors.** If yours is digital, read it, answer the question and go on.
+
+      An analog sensor needs a **threshold**: a cutoff number that splits its readings into yes and no. A good threshold sits about halfway between your lowest and highest numbers from Test 2.
+
+      Replace your code with this, using your threshold instead of 500. If your sensor should react to **low** numbers, change `>` to `<`. Download it and test.
+    picture:
+      type: graph
+      points: [120, 130, 110, 780, 800, 790, 125, 115]
+      line: {y: 450, label: "threshold: above = yes"}
+      x_label: "quiet → set off → quiet"
+      y_label: "reading"
+      caption: Example numbers only. Here the low readings are about 120 and the high ones about 790, so 450 works. Use your own.
+    code: |
+      while True:
+          if pins.analog_read_pin(AnalogPin.P1) > 500:
+              basic.show_icon(IconNames.YES)
+          else:
+              basic.show_icon(IconNames.NO)
+          basic.pause(100)
+    new: "2-5"
+    what: "Line 2 reads the sensor and asks: **is the reading greater than 500?** `>` means greater than, and `<` means less than."
+    stuck:
+      - "**Always a check mark, or never?** Go back to Test 2, look at the numbers again and move your threshold."
+    test:
+      - "Analog sensor: a check mark shows only when the reading passes my threshold. (Digital sensor: I read this step and answered the question.)"
+    ask: A sensor reads about 200 when nothing is happening and 800 when it is set off. What threshold would you choose, and why not 790?
+
+  - part: "Part 3: Make it a robot sense"
+    title: "A function that answers: sensed()"
+    say: |
+      Your robot shouldn't need to know which pin or which number your sensor uses. A **function** can hide that and answer one question: did you sense something?
+
+      `return` makes a function **hand an answer back** to the line that asked. `sensed()` hands back **True** or **False**, so the loop can just say `if sensed():`.
+
+      Add the function above your loop, with **your own** `if` line as line 2. Then change the loop's `if` line. Download and test.
+    code: |
+      def sensed():
+          if pins.digital_read_pin(DigitalPin.P1) == 0:
+              return True
+          else:
+              return False
+
+      while True:
+          if sensed():
+              basic.show_icon(IconNames.YES)
+          else:
+              basic.show_icon(IconNames.NO)
+          basic.pause(100)
+    new: "1-5, 8"
+    what: "Line 2 is the `if` line you already tested: `== 0` or `== 1` for a digital sensor, or `pins.analog_read_pin(AnalogPin.P1)` and your threshold for an analog one. `return True` hands back True and ends the function."
+    tip: "In Traffic Light your functions **did** something. This one **answers** a question, so you can use it anywhere an `if` needs a yes or a no."
+    stuck:
+      - "**Red error marks?** `def sensed():` needs both brackets and the colon, and the lines inside it are pushed in."
+      - "**Capital T and F:** Python spells them `True` and `False`."
+    test:
+      - It works exactly like my last step
+      - "My loop's `if` line is now `if sensed():`"
+    ask: Imagine swapping in a different sensor. Which line would you have to change, and which lines could stay the same?
+
+  - part: "Part 3: Make it a robot sense"
+    title: "React: a face and a sound"
+    say: |
+      A robot that senses something should **react**. Yours will change its face and play a sound.
+
+      `music.play_tone(262, 200)` plays one note. The first number is the pitch, and a bigger number sounds higher. The second is how long it lasts, in milliseconds. A micro:bit V2 plays it from its own speaker.
+
+      Change the loop to match the highlighted lines and download it. Set your sensor off, then choose your own two icons and your own pitch.
+    code: |
+      def sensed():
+          if pins.digital_read_pin(DigitalPin.P1) == 0:
+              return True
+          else:
+              return False
+
+      while True:
+          if sensed():
+              basic.show_icon(IconNames.SURPRISED)
+              music.play_tone(262, 200)
+          else:
+              basic.show_icon(IconNames.ASLEEP)
+          basic.pause(100)
+    new: "9-10, 12"
+    what: "Lines 9 and 10 are the reaction: a surprised face, then a note at pitch 262 for 200 milliseconds. Line 12 is what the robot does the rest of the time. To see every icon, type `IconNames.` and MakeCode lists them."
+    tip: "**No sound?** Only the micro:bit V2 has a speaker. On an older micro:bit, clip headphones to pin **0** and **GND**. Or use your Blink an LED circuit on **P0**: write `pins.digital_write_pin(DigitalPin.P0, 1)` in place of the tone, and the same line with `0` in the `else`."
+    test:
+      - Setting my sensor off changes the face and plays a sound (or lights my LED)
+      - I chose my own icons and my own pitch
+    ask: Which icons and pitch did you choose? What do they tell a person standing nearby?
+
+  - part: "Part 3: Make it a robot sense"
+    title: "Mini-challenge: robot alarm"
+    say: |
+      Now give your sense a real job: a **robot alarm** that guards something. It waits quietly. Once the sensor is set off, the alarm keeps going, even after the cause is gone.
+
+      The first loop does the waiting: it repeats as long as `sensed()` is False. The second loop is the alarm.
+
+      Replace your `while True` loop with the highlighted lines, keeping your function above them. Download it and set it off. Then design your own alarm pattern.
+    code: |
+      def sensed():
+          if pins.digital_read_pin(DigitalPin.P1) == 0:
+              return True
+          else:
+              return False
+
+      basic.show_icon(IconNames.ASLEEP)
+      while sensed() == False:
+          basic.pause(50)
+      while True:
+          basic.show_icon(IconNames.ANGRY)
+          music.play_tone(523, 200)
+          basic.clear_screen()
+          basic.pause(200)
+    new: "7-14"
+    what: "Line 8 keeps asking `sensed()`. While the answer is False, the program stays in that small loop. The moment it is True, the loop ends and the alarm loop below starts. To stop the alarm, press the **reset** button on the back of the micro:bit."
+    stuck:
+      - "**The alarm starts right away?** Your `if` line in `sensed()` may be backwards. Check it against your numbers from Test 1 or Test 2."
+      - "**Indentation:** line 9 is inside the first loop. Lines 11 to 14 are inside the second."
+    test:
+      - It waits quietly until my sensor is set off
+      - Then the alarm keeps going until I press reset
+      - I changed the alarm to my own pattern
+    ask: What would your robot alarm guard, and where would you put the sensor?
+
+  - part: "Part 4: Share what you learned"
+    title: Make a sensor card
+    say: |
+      Engineers write down what they learn about a part, so the next person doesn't start from zero. That record is called **documentation**.
+
+      Your **sensor card** is your documentation. Someone who has never seen your sensor should be able to use it from the card alone.
+
+      Fill in the four blanks from your own tests, and answer the question. Then ask your partner to read the card and say what is unclear.
+    test:
+      - My card comes from my own tests, not from guesses
+      - My partner read my card and understood it
+    fields: ["Sensor name", "Digital or analog?", "What its numbers mean", "One use for a robot"]
+    ask: What is one tip or warning for the next person who uses this sensor?
+
+  - part: "Part 4: Share what you learned"
+    title: "Checkpoint: the whole program"
+    say: |
+      Your robot's new sense is finished, so this is a good moment to check it. Your own `if` line on line 2 may be different, and that's fine.
+
+      Compare your program with this one, line by line, especially the indentation. Test it one last time. Then unplug the USB cable and put your sensor back in its place on the table.
+    code: |
+      def sensed():
+          if pins.digital_read_pin(DigitalPin.P1) == 0:
+              return True
+          else:
+              return False
+
+      basic.show_icon(IconNames.ASLEEP)
+      while sensed() == False:
+          basic.pause(50)
+      while True:
+          basic.show_icon(IconNames.ANGRY)
+          music.play_tone(523, 200)
+          basic.clear_screen()
+          basic.pause(200)
+    stuck:
+      - "**Nothing ever happens?** Show the raw reading again (Test 1 or Test 2) and check that it still changes. A wire may have come loose."
+      - "**It reacts at the wrong time?** Check the 0 or 1, or the threshold and the `>` or `<`, on line 2."
+      - "**Red error marks?** Check the colon after `def`, `if`, `else` and `while`, and the indentation."
+      - "**Two equals signs** in `== 0` and `== False`."
+    test:
+      - My program matches (with my own line 2) and my alarm works
+      - My sensor is back in its place on the table
+
+quiz:
+  - question: Which sentence describes a **digital** sensor?
+    choices: ["It gives any number from 0 to 1023", "It only ever says 0 or 1", "It needs no power", "It only works with sound"]
+    answer: 1
+    why: Digital means two states, like on and off. An analog sensor gives a whole range of numbers.
+  - question: You want to know **how loud** a sound is, not just whether there is one. Which line do you need?
+    choices: ["`pins.digital_read_pin(DigitalPin.P1)`", "`pins.analog_read_pin(AnalogPin.P1)`", "`basic.show_icon(IconNames.YES)`", "`music.play_tone(262, 200)`"]
+    answer: 1
+    why: An analog read gives a number from 0 to 1023, so it can say how much. A digital read can only say 0 or 1.
+  - question: An analog sensor reads about 100 when nothing is happening and about 900 when it is set off. Which threshold is best?
+    choices: ["90", "500", "895", "1023"]
+    answer: 1
+    why: 500 is about halfway, so small wobbles in the reading can't fool it. 895 is so close to the high reading that a slightly weaker signal would be missed.
+  - question: Your friend's sensor reads 1 when it is set off. Why should you still test yours before writing your `if` line?
+    choices: ["Some sensors read 0 when they are set off", "Testing makes the micro:bit faster", "The number changes every day", "MakeCode won't run code that hasn't been tested"]
+    answer: 0
+    why: Different parts work in different ways. For some sensors 0 means "I sense something". The only way to be sure is to test the part in your hand.
+  - question: A sensor module has pins G, V and S. Where does **S** go?
+    choices: ["To GND", "To 3V", "To the pin your code reads, like P1", "It isn't connected"]
+    answer: 2
+    why: S is the signal, the wire that carries the reading. G goes to GND and V goes to 3V.
+
+ship:
+  extensions:
+    - title: A warning light
+      level: Easier
+      goal: Add an LED that lights up while your sensor is set off.
+      where: Unplug the USB first and build your Blink an LED circuit, but from P2. Then replace the loops under your function.
+      code: |
+        while True:
+            if sensed():
+                pins.digital_write_pin(DigitalPin.P2, 1)
+            else:
+                pins.digital_write_pin(DigitalPin.P2, 0)
+            basic.pause(100)
+      new: "3, 5"
+      hints: ["It's the circuit from Blink an LED: P2 → resistor → the LED's long leg. The short leg goes to GND.", "1 turns the pin on and 0 turns it off.", "Why P2? Your sensor is on P1, and P0 can carry sound."]
+    - title: Trade sensors
+      level: Medium
+      goal: Swap sensors and sensor cards with another pair. Get their sensor working in your program by changing only one line.
+      where: Unplug the USB, swap the sensor, and wire it G, V, S as before. Then change only the if line inside sensed().
+      hints: ["Use their sensor card to write the new if line. Don't ask them!", "If the card wasn't enough, tell them what was missing so they can fix it.", "Everything below the function stays the same. That's the point of a function."]
+    - title: Graph your sensor
+      level: Medium
+      goal: See your sensor's readings as a moving graph in MakeCode.
+      where: Replace the loops under your function. For a digital sensor, use pins.digital_read_pin(DigitalPin.P1) on line 2 instead.
+      code: |
+        while True:
+            reading = pins.analog_read_pin(AnalogPin.P1)
+            serial.write_value("sensor", reading)
+            basic.pause(100)
+      new: "2-3"
+      hints: ["`serial.write_value` sends each reading down the USB cable to MakeCode, with a name for the graph.", "Keep the micro:bit plugged in and connected, then click **Show data Device** under the simulator.", "No Show data button? Click the three dots next to Download and choose Connect device.", "Set your sensor off a few times. What shape does the graph make?"]
+    - title: Count it
+      level: Medium
+      goal: Count how many times your sensor is set off, and show the count.
+      where: Replace the loops under your function.
+      code: |
+        count = 0
+        before = False
+        while True:
+            now = sensed()
+            if now == True:
+                if before == False:
+                    count = count + 1
+                    basic.show_number(count)
+            before = now
+            basic.pause(50)
+      new: "1-2, 4-9"
+      hints: ["`count = count + 1` adds one to the count.", "`before` remembers the last answer, so one long press or one slow wave only counts once.", "An `if` inside an `if` means both must be true: sensed now, and not sensed a moment ago."]
+    - title: Two senses
+      level: Challenge
+      goal: Add a second sensor on P2 and react only when both sensors are set off at once.
+      where: Wire sensor 2 with G to GND, V to 3V and S to P2. Add sensed_2() under sensed(), then replace your loops.
+      code: |
+        def sensed_2():
+            if pins.digital_read_pin(DigitalPin.P2) == 0:
+                return True
+            else:
+                return False
+
+        while True:
+            if sensed():
+                if sensed_2():
+                    basic.show_icon(IconNames.YES)
+                else:
+                    basic.show_icon(IconNames.NO)
+            else:
+                basic.show_icon(IconNames.NO)
+            basic.pause(100)
+      new: "1-5, 9"
+      hints: ["Run Test 1 and Test 2 on the new sensor first, on P2, so you know its numbers.", "Line 2 must be the right if line for sensor 2.", "Both sensors share 3V and GND. Put their wires in the same breadboard rows as the breakout's 3V and GND pins.", "Can you change it so either sensor sets it off?"]
+  reflect:
+    - How did you find out whether your sensor was digital or analog? What was your evidence?
+    - "Your robot now has the sense `sensed()`. What will your finished robot do with it?"
+
+teacher_notes: |
+  * **Timing:** two class periods. Parts 1-2 (pick, wire, the two tests) on day 1; Parts 3-4 and an extension on day 2.
+  * **Stands alone:** students only need lessons 1-4. Analog reads, `return` and `music.play_tone` are explained where
+    they first appear.
+  * **Set-up:** lay the modules out on a **labeled table**, one spot per module, split into a digital side and an analog
+    side to match the menu. Students return each module to its spot (a test box in the checkpoint). All facts below are
+    from `docs/ROBOT_HARDWARE.md`.
+  * **Offer these** (plain digital or analog read, 3.3 V, no extension). Digital: push button, tilt, photo interrupter,
+    capacitive touch, hall magnetic, line tracking, IR obstacle, PIR motion, crash, reed switch, vibration, knock.
+    Analog: photocell, TEMT6000 light, sound, rotation knob, water, steam, thin-film pressure, UV, LM35 temperature.
+  * **Keep these off the table:** the flame sensor (it needs a flame); the gas (MQ-2) and alcohol (MQ-3) sensors (heaters,
+    5 V "external power"); the relay (a 5 V relay, and an output); the turbidity sensor (5 V only, and its output can go
+    above what a micro:bit pin is rated for); everything that needs a MakeCode extension or a special protocol (1602 LCD,
+    OLED, DHT11, IR receiver and remote, DS18B20, magic light cups); the joystick (two analog reads plus a button); and
+    the outputs (LEDs, buzzers, servo, fan). The soil sensor and the ultrasonic sensor have their own lessons.
+  * **3 V only.** Every module is wired **G → GND, V → 3V, S → P1**. Never power a module from 5 V or a battery pack:
+    the micro:bit's pins are 3 V only.
+  * **Everyone runs both tests**, whatever their sensor. A digital sensor read with an analog read stays near two numbers;
+    an analog sensor read with a digital read may hardly change. Seeing both is how students find out the kind for
+    themselves. Only the two "decide" steps split: each student does one and reads the other (the test box says so).
+    From `sensed()` on, the listings show the digital `if` line; analog students keep their own line 2.
+  * **Answer key** (what Keyestudio says; students should find it themselves). IR obstacle: 0 = something in front.
+    PIR: 1 = someone moved. Crash: 0 = pressed. Reed switch: 0 = magnet near. Photo interrupter: blocked = 1.
+    Line tracking: 1 over a black line or with nothing below, 0 over white. Push button, hall, vibration and knock: the
+    0 or 1 isn't stated, so students' tests are the answer. Every analog module on the list reads **higher** for more
+    (brighter, louder, deeper, more pressure), but "set off" can still mean a low number (a dark room), hence the
+    `>` or `<` choice.
+  * **Ranges worth knowing:** PIR notices movement up to about 3 m away, so in a busy room it may be set off all the
+    time: aim it at a wall or shade it with a box. IR obstacle works at 2-40 cm, line tracking at 0-3 cm, the hall
+    sensor needs a magnet within about 3 cm. Capacitive touch needs about half a second to settle. LM35 changes only
+    10 mV per °C, so its reading moves just a little: a good pick for a patient pair.
+  * **Not confirmed, so try each module with the Test 1 program before class:** (1) whether any digital module needs a
+    `pins.set_pull` line, as the bare button in Reaction Game did. The lesson doesn't use one. If a module's reading
+    never changes or flickers, leave it off the table or work out the fix first. (2) How long a knock or vibration
+    lasts. A very short event can be over before the loop looks, which would make those two frustrating.
+  * **Real micro:bit only.** The simulator doesn't have these sensors.
+  * **Sound** comes from the speaker on a micro:bit V2. On a V1, use headphones on pin 0 and GND, or the LED option in
+    the step's tip. The sensor is on P1 so that P0 stays free.
+  * **Stopping the alarm:** the robot alarm runs until the reset button on the back is pressed. That's on purpose.
+  * **The sensor card** (last-but-one step) is the assessment artifact: name, kind, what the numbers mean, one robot use.
+    The **Trade sensors** extension tests whether a card is good enough for someone else to use.
+
+standards:
+  - code: 6-8.CS.a.4
+    how: Students choose a sensor, find out by testing whether it is digital or analog, and explain what its readings mean for a robot.
+  - code: 6-8.CT.d.2
+    how: Students wrap their sensor in sensed(), a function that returns True or False and hides the pin and the numbers from the rest of the program.
+  - code: 6-8.CS.a.5
+    how: Students build and demonstrate a robot alarm that uses their sensor to guard something.
+  - code: 6-8.CT.d.6
+    how: Students test a new part step by step, record evidence, and adjust their 0 or 1 or their threshold until the decision is right.

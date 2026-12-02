@@ -377,6 +377,7 @@ function badgeChecks_(rec, cfg) {
   DATA.badges.forEach(function (b) {
     var rule = b[4] || [], ok = false;
     if (rule[0] === 'lesson') ok = !!c.done[rule[1]];
+    else if (rule[0] === 'any_lesson') ok = rule[1].some(function (l) { return c.done[l]; });
     else if (rule[0] === 'avatar') ok = !!rec.avatar;
     else if (rule[0] === 'teacher') ok = !!(cfg.picks || {})[rec.email];
     else if (rule[0] === 'early') {
@@ -386,8 +387,9 @@ function badgeChecks_(rec, cfg) {
         return classes.indexOf(a.class_id) >= 0 && a.due && p && p.completed_at && p.completed_at.slice(0, 10) <= a.due;
       });
     } else if (rule[0] === 'course_done') {
-      var list = lessonList_(courseOf_(rec, cfg));
-      ok = list.length > 0 && list.every(function (L) { return complete_(L, (rec.progress || {})[L.id]); });
+      var list = lessonList_(courseOf_(rec, cfg)), R = robotPlan_(courseOf_(rec, cfg));
+      if (R) ok = !!c.done[R.final.lesson];                    // a robot course is finished by its final assembly, not by every lesson
+      else ok = list.length > 0 && list.every(function (L) { return complete_(L, (rec.progress || {})[L.id]); });
     } else if (c[rule[0]] !== undefined) ok = c[rule[0]] >= rule[1];
     if (ok) earned[b[0]] = 1;
   });
@@ -486,6 +488,7 @@ var COLOR_UNIT_ = { blue: 1, gold: 2, green: 3, red: 4, purple: 5, teal: 6, oran
 function mapData_(rec, assigned, cid) {
   var course = DATA.courses[cid || DATA.default_course], plan = course.plan, requires = course.requires;
   var prog = (rec && rec.progress) || {}, complete = {}, nodes = [], current = null;
+  var robot = robotState_(course.id, prog);
   plan.forEach(function (c) { var L = DATA.lessons[c.id]; if (L && complete_(L, prog[c.id])) complete[c.id] = 1; });
   var recent = Object.keys(prog).filter(function (l) { return DATA.lessons[l] && DATA.lessons[l].course === course.id && !complete[l]; })
     .sort(function (a, b) { return String(prog[b].updated_at || '').localeCompare(String(prog[a].updated_at || '')); });
@@ -494,19 +497,25 @@ function mapData_(rec, assigned, cid) {
     var L = DATA.lessons[c.id], p = prog[c.id], pct = L && p ? percent_(p, L) : 0;
     var reqs = requires[c.id] || [];
     var unlocked = !reqs.length || reqs.some(function (r) { return complete[r]; }) || assigned[c.id] || pct > 0;
+    var chosen = robot && !robotBasic_(course.id, c.id);        // after the basics the robot plan decides, not the path
+    if (chosen) unlocked = !!robot.open[c.id] || !!assigned[c.id] || pct > 0;
     var state = !L ? 'locked' : complete[c.id] ? 'complete' : pct > 0 ? 'progress' : unlocked ? 'open' : 'locked';
     nodes.push({ id: c.id, number: c.number, title: c.title, unit: COLOR_UNIT_[c.color] || 1, x: c.pos[0], y: c.pos[1],
                  requires: i === 0 ? [] : reqs,
                  requires_titles: !L ? ['Coming soon'] : reqs.filter(function (r) { return !complete[r]; }).map(function (r) { return DATA.course_by_id[r].title; }),
                  or_titles: reqs.length > 1 ? reqs.map(function (r) { return DATA.course_by_id[r].title; }) : [],
                  state: state, pct: pct, stars: L ? lessonStars_(L, p) : 0, assigned: !!assigned[c.id],
-                 xp_possible: L ? possibleXp_(L) : 0, soon: !L });
+                 xp_possible: L ? possibleXp_(L) : 0, soon: !L,
+                 lock_note: chosen && L ? robot.why[c.id] || '' : '', ability: (robot && robot.ability_of[c.id]) || null,
+                 final: !!(robot && robot.final.lesson === c.id) });
   });
   if (!current) {
     var open = nodes.filter(function (n) { return n.state === 'open'; })[0];
     current = open ? open.id : (nodes.length ? nodes[0].id : null);
   }
-  return { nodes: nodes, current: current, units: {}, course: { id: course.id, name: course.name } };
+  if (robot && robot.basics_done && !(current && prog[current] && !complete[current])) current = null;   // their choice: nothing is "next"
+  if (!current && !robot) current = nodes.length ? nodes[0].id : null;
+  return { nodes: nodes, current: current, units: {}, course: { id: course.id, name: course.name }, robot: robot };
 }
 
 // ---------------------------------------------------------------- avatars
@@ -554,6 +563,76 @@ function cleanAvatar_(rec, data, teacher) {
   if (!/^[A-Za-z0-9 .\-_!']{0,20}$/.test(name)) return { error: 'Robot names can be up to 20 letters, numbers and spaces.' };
   out.name = name;
   return { avatar: out };
+}
+
+// ---------------------------------------------------------------- 🤖 the robot course: abilities and choice
+// A course with a `robot` plan (course/rules.py ROBOT) has a few basics in order, then the student chooses: every
+// other lesson gives their robot an ability, in any order. An ability is earned by finishing any ONE of its lessons.
+// The final lesson opens when the robot has the abilities in final.needs plus final.more others.
+//
+// A project that is shipped and waiting for the teacher counts for opening the next thing, so nobody is stuck
+// waiting for a review. Locks are a guide, not a wall: a lesson the teacher assigned, or one already started, is open.
+
+function robotPlan_(cid) { return (DATA.courses[cid || DATA.default_course] || {}).robot || null; }
+
+/** Where a student's robot stands. prog: their progress by lesson id (or {} for a preview). */
+function robotState_(cid, prog) {
+  var R = robotPlan_(cid);
+  if (!R) return null;
+  prog = prog || {};
+  var done = function (id) { var L = DATA.lessons[id]; return !!(L && complete_(L, prog[id])); };
+  var sent = function (id) { return done(id) || reviewStatus_(prog[id]) === 'submitted'; };       // finished, or with the teacher
+  var basicsLeft = R.basics.filter(function (id) { return DATA.lessons[id] && !sent(id); });
+  var has = {}, earned = {}, nameOf = {};
+  R.abilities.forEach(function (a) {
+    nameOf[a.id] = a.name;
+    earned[a.id] = a.lessons.some(done);
+    has[a.id] = a.lessons.some(sent);
+  });
+  var open = {}, why = {}, abilityOf = {};
+  var basicsNote = function () {
+    return 'Finish the basics first: ' + basicsLeft.map(function (id) { return DATA.lessons[id].title; }).join(', ') + '.';
+  };
+  var abilities = R.abilities.map(function (a) {
+    var missing = a.needs.filter(function (n) { return !has[n]; });
+    var ok = !basicsLeft.length && !missing.length;
+    var note = basicsLeft.length ? basicsNote() : missing.length ? 'Your robot needs this first: ' + missing.map(function (n) { return nameOf[n]; }).join(' and ') + '.' : '';
+    a.lessons.forEach(function (id) { open[id] = ok; why[id] = note; abilityOf[id] = { id: a.id, icon: a.icon, name: a.name }; });
+    return { id: a.id, icon: a.icon, name: a.name, blurb: a.blurb, earned: earned[a.id], waiting: !earned[a.id] && has[a.id], open: ok, note: note,
+             required: R.final.needs.indexOf(a.id) >= 0,
+             lessons: a.lessons.filter(function (id) { return DATA.lessons[id]; }).map(function (id) {
+               var L = DATA.lessons[id], p = prog[id];
+               return { id: id, title: L.title, icon: L.icon, color: L.color, hardware: L.hardware, minutes: L.minutes, tagline: L.tagline || '',
+                        pct: p ? percent_(p, L) : 0, done: done(id), waiting: !done(id) && sent(id) };
+             }) };
+  });
+  var needLeft = R.final.needs.filter(function (n) { return !has[n]; });
+  var others = R.abilities.filter(function (a) { return R.final.needs.indexOf(a.id) < 0 && has[a.id]; }).length;
+  var moreLeft = Math.max(0, R.final.more - others);
+  var finalOpen = !basicsLeft.length && !needLeft.length && !moreLeft;
+  var finalNote = basicsLeft.length ? basicsNote() : finalOpen ? '' :
+    'Opens when your robot can ' + R.final.needs.map(function (n) { return nameOf[n].toLowerCase().replace(/^make it /, ''); }).join(' and ') +
+    ' and has ' + R.final.more + ' more abilities of your choice. Still needed: ' +
+    needLeft.map(function (n) { return nameOf[n]; }).concat(moreLeft ? [moreLeft + ' more abilit' + (moreLeft === 1 ? 'y' : 'ies')] : []).join(' and ') + '.';
+  open[R.final.lesson] = finalOpen;
+  why[R.final.lesson] = finalNote;
+  var FL = DATA.lessons[R.final.lesson];
+  return { basics_done: !basicsLeft.length, basics_left: basicsLeft.length, abilities: abilities, open: open, why: why, ability_of: abilityOf,
+           count: R.abilities.filter(function (a) { return earned[a.id]; }).length,
+           final: { lesson: R.final.lesson, title: FL ? FL.title : '', icon: FL ? FL.icon : '🚀', open: finalOpen, note: finalNote, done: done(R.final.lesson),
+                    pct: FL && prog[R.final.lesson] ? percent_(prog[R.final.lesson], FL) : 0, more: R.final.more,
+                    needs: R.final.needs.map(function (n) { return nameOf[n]; }) } };
+}
+
+/** Is this lesson a basic of a robot course? (Basics keep their fixed order.) */
+function robotBasic_(cid, lid) { var R = robotPlan_(cid); return !!R && R.basics.indexOf(lid) >= 0; }
+
+/** The robot's abilities for a class list: icons a student has earned, from their summary. */
+function robotIcons_(cid, lessons) {
+  var R = robotPlan_(cid);
+  if (!R) return null;
+  return R.abilities.filter(function (a) { return a.lessons.some(function (id) { return (lessons[id] || {}).pct === 100; }); })
+    .map(function (a) { return { icon: a.icon, name: a.name }; });
 }
 
 // ---------------------------------------------------------------- the shop and the arcade games (Robot Rush, Circuit Driver)
@@ -1397,7 +1476,8 @@ function gradebook(cid) {
   var grid = {};
   students.forEach(function (s) { cols.forEach(function (a) { grid[s.email + '|' + a.id] = gradebookCell_(a, s); }); });
   return { cls: c, cols: cols, students: students.map(function (s) {
-             return { email: s.email, name: s.name, xp: s.xp, level: s.level, avatar: s.avatar, not_yet: !!s.not_yet };
+             return { email: s.email, name: s.name, xp: s.xp, level: s.level, avatar: s.avatar, not_yet: !!s.not_yet,
+                      robot: robotIcons_(courseOfClass_(cfg, cid), s.lessons || {}) };
            }), grid: grid,
            assigned: cols.map(function (a) { return a.lesson_id; }), url: ScriptApp.getService().getUrl() };
 }
@@ -2078,7 +2158,10 @@ function courseCards_(rec, cid) {
   });
 }
 
-function catalogData_(rec, cid) { return { course: courseCards_(rec, cid), course_name: DATA.courses[cid].name }; }
+function catalogData_(rec, cid) {
+  var robot = robotState_(cid, rec ? rec.progress : {});
+  return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; return c; }), course_name: DATA.courses[cid].name };
+}
 /** The teacher sees every course. */
 function allCourses_() {
   return DATA.course_ids.map(function (cid) { return { id: cid, name: DATA.courses[cid].name, short: DATA.courses[cid].short, cards: courseCards_(null, cid) }; });
@@ -2103,12 +2186,13 @@ function dashboardData_(rec, cfg) {
   var done = cards.filter(function (c) { return !c.soon && c.pct === 100; }).length;
   var reviews = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l] && ['submitted', 'returned'].indexOf(reviewStatus_(rec.progress[l])) >= 0; })
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
-  return { rows: rows, next_up: nextUp_(rec, rows, cards), badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
+  var robot = robotState_(cid, rec.progress);
+  return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
 
 /** One clear thing to do: the lesson they were last working on, else the next assignment, else the next lesson. */
-function nextUp_(rec, rows, cards) {
+function nextUp_(rec, rows, cards, robot) {
   var pick = function (verb, c) { return { verb: verb, lesson: c, stage: stageName_(c.stage) }; };
   var started = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l]; })
     .sort(function (a, b) { return String(rec.progress[b].updated_at || '').localeCompare(String(rec.progress[a].updated_at || '')); });
@@ -2117,6 +2201,7 @@ function nextUp_(rec, rows, cards) {
   var waiting = function (id) { return reviewStatus_(rec.progress[id]) === 'submitted'; };          // shipped: the teacher has it
   for (var i = 0; i < started.length; i++) if (byId[started[i]] && byId[started[i]].pct < 100 && !waiting(started[i])) return pick('Keep going', byId[started[i]]);
   for (var j = 0; j < rows.length; j++) if (rows[j].pct < 100 && !waiting(rows[j].lesson.id)) return pick('Start', rows[j].lesson);
+  if (robot && robot.basics_done) return null;        // the basics are done: the student chooses what the robot learns next
   for (var k = 0; k < cards.length; k++) if (!cards[k].soon && cards[k].pct < 100 && !waiting(cards[k].id)) return pick('Start', cards[k]);
   return null;
 }
@@ -2147,6 +2232,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
            data: merge_(base, { lesson: publicLesson_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
                                 lesson_xp: rec ? lessonXp_(rec, lid) : 0, xp_possible: possibleXp_(L), stars: lessonStars_(L, p),
                                 pct: percent_(p, L), feedback: rec ? ((cfg.feedback[rec.email] || {})[lid] || '') : '',
+                                ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),
                                 shipped_by: p && rec && p.shipped_by && p.shipped_by !== rec.email ? partnerName_(cfg, p.shipped_by) : null,
                                 review: p && p.review ? reviewForStudent_(L, p.review) : (p && p.shipped_at ? { status: 'approved', legacy: true } : null),
                                 video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
@@ -2818,6 +2904,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "45dbee9b2c";
-var BUILD_EXPECT = {"Assets": "1eaac4c804", "Data": "a636fd03f6"};
+var BUILD_ID = "36587d8e29";
+var BUILD_EXPECT = {"Assets": "5e8c0cf138", "Data": "f0ddf384b2"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
