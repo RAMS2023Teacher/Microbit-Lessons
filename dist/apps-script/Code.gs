@@ -970,7 +970,7 @@ var RUN_ = {
   deleteClass: function (a) { return deleteClass(a[0], a[1]); },
   assignLessons: function (a) { return assignLessons(a[0], a[1], a[2], a[3]); },
   reviewQueue: function (a) { return reviewQueue(a[0]); },
-  reviewWork: function (a) { return reviewWork(a[0], a[1]); },
+  reviewWork: function (a) { return reviewWork(a[0], a[1], a[2]); },
   gradeWork: function (a) { return gradeWork(a[0], a[1], a[2]); },
   updateAssignment: function (a) { return updateAssignment(a[0], a[1], a[2], a[3]); },
   removeStudent: function (a) { return removeStudent(a[0], a[1]); },
@@ -2343,14 +2343,15 @@ function reviewCount_() {
 }
 
 /** One project to review: the share link, what they wrote, the rubric and the lesson's standards. */
-function reviewWork(email, lid) {
+function reviewWork(email, lid, light) {     // light: the page already has the queue (it loads the next project itself)
   var cfg = teacher_(), L = DATA.lessons[lid];
   if (!L) throw new Error('No such lesson.');
   var rec = loadStudentFresh_(email);
   if (!rec || !rec.progress[lid]) throw new Error('No work saved for that lesson yet.');
   applyGrades_(rec);
-  var p = rec.progress[lid], r = p.review || {}, ship = L.ship || {}, q = reviewQueue().queue;
-  var rest = q.filter(function (x) { return !(x.email === email && x.lesson_id === lid); });
+  var p = rec.progress[lid], r = p.review || {}, ship = L.ship || {}, q = light ? [] : reviewQueue().queue;
+  var mate = p.partner || '';
+  var rest = q.filter(function (x) { return x.lesson_id !== lid || (x.email !== email && x.email !== mate); });
   return {
     student: { email: email, name: rec.name, avatar: avatarOf_(rec) },
     classes: studentClassIds_(rec, cfg).map(function (c) { return { id: c, name: cfg.classes[c].name }; }),
@@ -2364,6 +2365,7 @@ function reviewWork(email, lid) {
     reflect: (ship.reflect || []).map(function (qq, i) { return { q: qq, a: (p.reflect || [])[i] || '' }; }),
     rubric: rubric_(L), standards: L.standards_full || [],
     next: rest.length ? { email: rest[0].email, lesson_id: rest[0].lesson_id, left: rest.length } : null,
+    rest: rest.map(function (x) { return { email: x.email, lesson_id: x.lesson_id }; }),
   };
 }
 
@@ -2656,6 +2658,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "3e9a73868f";
-var BUILD_EXPECT = {"Assets": "e515b066eb", "Data": "a636fd03f6"};
+var BUILD_ID = "828a35a390";
+var BUILD_EXPECT = {"Assets": "8052b777d5", "Data": "a636fd03f6"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];

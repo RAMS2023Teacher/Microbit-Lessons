@@ -80,6 +80,9 @@ assert.ok(work.checks.steps_done === L.build.length && work.checks.quiz_best ===
 assert.ok(work.rubric.length === 3 && work.standards.length && work.standards[0].code && work.standards[0].text);
 assert.ok(work.extensions[0].done && work.reflect.every((x) => x.a));
 assert.ok(work.next && work.next.left === 1 && work.next.email !== S);
+assert.ok(work.rest.length === 1 && work.rest[0].lesson_id === LID && work.rest[0].email !== S, JSON.stringify(work.rest));   // the page walks this list itself
+const light = w.call(T, 'reviewWork', [work.rest[0].email, LID, true]);                   // loading the next project doesn't rebuild the queue
+assert.ok(light.student.email === work.rest[0].email && light.rest.length === 0 && light.rubric.length === 3);
 const rp = pageData(T, '/teacher/review/' + LID + '/' + encodeURIComponent(S));
 assert.ok(rp.page === 'review' && rp.data.project === '_Abc123XyZ', rp.page);
 assert.strictEqual(pageData(T, '/teacher/review').page, 'review-queue');

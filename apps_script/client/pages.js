@@ -699,15 +699,81 @@
     if (pick) pick.addEventListener('change', function () { ML.go('/teacher/review' + (pick.value ? '/' + pick.value : '')); });
   };
 
+  // One page for the whole queue, so reviewing is quick: the next project is fetched while you grade this one, and
+  // Approve / Send back shows it straight away while the save finishes behind it (the bar at the bottom says so).
   pages.review = function () {
     main.className = 'container wide';
+    var rest = (d.rest || []).slice(), cache = {}, saving = 0, failed = [], leaveTo = '';
+    var keyOf = function (x) { return x.lesson_id + '|' + x.email; };
+    var fetchWork = function (x) { var k = keyOf(x); return cache[k] || (cache[k] = ML.run('reviewWork', x.email, x.lesson_id, true)); };
+    var bar = document.body.appendChild(document.createElement('div'));
+    bar.id = 'rv-status'; bar.className = 'rv-status'; bar.setAttribute('role', 'status'); bar.hidden = true;
+    var toastTimer = null;
+    var note = function (text, cls, sticky) {
+      clearTimeout(toastTimer);
+      if (failed.length) {
+        bar.hidden = false; bar.className = 'rv-status bad'; bar.textContent = '';
+        var f = failed[0], p = bar.appendChild(document.createElement('span'));
+        p.textContent = '⚠️ The review for ' + f.name + ' was not saved (' + f.error + '). ';
+        var again = bar.appendChild(document.createElement('button'));
+        again.type = 'button'; again.className = 'btn small'; again.textContent = 'Try again';
+        again.addEventListener('click', function () { failed.shift(); send(f); });
+        return;
+      }
+      if (leaveTo && !saving) {                       // they clicked a link while a save was still going: go now
+        try { window.top.location.href = leaveTo; return; } catch (e) {
+          bar.hidden = false; bar.className = 'rv-status ok'; bar.innerHTML = 'All saved. <a class="btn small" target="_top">Continue ▶</a>';
+          bar.querySelector('a').setAttribute('href', leaveTo); return;
+        }
+      }
+      if (saving) { bar.hidden = false; bar.className = 'rv-status'; bar.textContent = '⏳ Saving ' + saving + ' review' + (saving > 1 ? 's' : '') + '…' + (leaveTo ? ' then leaving this page.' : ''); return; }
+      if (!text) { bar.hidden = true; return; }
+      bar.hidden = false; bar.className = 'rv-status ' + (cls || 'ok'); bar.textContent = text;
+      if (!sticky) toastTimer = setTimeout(function () { bar.hidden = true; }, 3500);
+    };
+    var send = function (job) {
+      saving++; note();
+      ML.run('gradeWork', job.email, job.lid, job.body).then(function (res) {
+        saving--;
+        if (job.body.status === 'approved' && window.Celebrate) window.Celebrate.sound('coin');
+        note((job.body.status === 'approved' ? '✅ Approved for ' : '🔧 Sent back to ') + res.students.join(' and ') + '. Saved.');
+      }).catch(function (e) {
+        saving--; job.error = (e && e.message) || 'something went wrong';
+        failed.push(job); note();
+      });
+    };
+    document.addEventListener('click', function (ev) {            // don't lose a save by leaving in the middle of it
+      var a = ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a || !saving || a.getAttribute('target') === '_blank' || /^#/.test(a.getAttribute('href'))) return;
+      ev.preventDefault(); leaveTo = a.href; note();
+    }, true);
+    var advance = function () {
+      var nx = rest.shift();
+      window.scrollTo(0, 0);
+      if (!nx) {
+        main.innerHTML = '<section class="card center review-empty"><div class="big-icon">🎉</div><h2>All caught up</h2><p class="muted">That was the last project waiting for review.</p>' +
+          '<a class="btn" href="/teacher/review">Back to the review queue</a></section>';
+        return;
+      }
+      main.innerHTML = '<section class="card center review-empty"><div class="big-icon">📨</div><h2>Loading the next project…</h2></section>';
+      fetchWork(nx).then(drawReview).catch(function (e) {
+        main.innerHTML = '<section class="card center review-empty"><h2>Couldn\'t load the next project</h2><p class="bad"></p><a class="btn" href="/teacher/review">Back to the review queue</a></section>';
+        main.querySelector('p').textContent = (e && e.message) || '';
+      });
+    };
+    drawReview(d);
+
+    function drawReview(d) {
     var s = d.student, L = d.lesson, r = d.review || {}, scores = {}, h = [];
     Object.keys(r.scores || {}).forEach(function (k) { scores[k] = r.scores[k]; });
     var mc = 'https://makecode.microbit.org/';
+    var pref = 'code';
+    try { pref = localStorage.getItem('ml-review-view') || 'code'; } catch (e) { /* fine */ }
     var views = d.project ? [
       { id: 'code', label: 'Code + simulator', src: mc + '#pub:' + d.project },
       { id: 'sim', label: 'Simulator only', src: mc + '---run?id=' + encodeURIComponent(d.project) },
     ] : [];
+    var first = views.filter(function (v) { return v.id === pref; })[0] || views[0];      // the view you used last (the simulator alone loads faster)
     var chip = { submitted: ['submitted', '📨 Waiting for you'], approved: ['approved', '✅ Approved'], returned: ['returned', '🔧 Sent back'], draft: ['draft', '✏️ Being changed'] }[d.status] || ['draft', 'Not shipped yet'];
     h.push('<div class="page-head"><div><a class="muted small" href="/teacher/review">← Review queue</a>' +
       '<h1>' + E(L.icon) + ' ' + E(L.number) + '. ' + E(L.title) + ' <span class="chip ' + chip[0] + '">' + chip[1] + '</span></h1>' +
@@ -716,15 +782,15 @@
       (d.classes.length ? ' <span class="muted">· ' + d.classes.map(function (c) { return '<a href="/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(s.email) + '#' + E(L.id) + '">' + E(c.name) + '</a>'; }).join(', ') + '</span>' : '') +
       (d.submitted_at ? ' <span class="muted">· shipped ' + E(whenSent(d.submitted_at)) + '</span>' : '') +
       (d.round > 1 ? ' <span class="chip returned">try ' + d.round + '</span>' : '') + '</p></div>' +
-      (d.next ? '<a class="btn ghost" href="' + reviewUrl(d.next.lesson_id, d.next.email) + '">Skip to next (' + d.next.left + ' left) ▶</a>' : '') + '</div>');
+      (rest.length ? '<button type="button" class="btn ghost" id="rv-skip">Skip to next (' + rest.length + ' left) ▶</button>' : '') + '</div>');
     h.push('<div class="review-grid"><div class="review-main">');
     // the project, running in MakeCode
     h.push('<section class="card mc-card">');
     if (views.length) {
       h.push('<div class="mc-bar"><div class="seg" role="tablist" aria-label="How to show the project">' + views.map(function (v, i) {
-        return '<button type="button" role="tab" class="seg-btn" data-view="' + v.id + '" aria-selected="' + (i === 0) + '">' + E(v.label) + '</button>';
+        return '<button type="button" role="tab" class="seg-btn" data-view="' + v.id + '" aria-selected="' + (v === first) + '">' + E(v.label) + '</button>';
       }).join('') + '</div><a class="btn small ghost" href="' + E(d.share) + '" target="_blank" rel="noopener">Open in MakeCode ↗</a></div>' +
-        '<div class="mc-frame"><iframe id="mc-embed" title="' + E(s.name) + '\'s MakeCode project" src="' + E(views[0].src) + '" ' +
+        '<div class="mc-frame"><iframe id="mc-embed" title="' + E(s.name) + '\'s MakeCode project" src="' + E(first.src) + '" ' +
         'sandbox="allow-popups allow-forms allow-scripts allow-same-origin" allow="usb; autoplay; camera; microphone" loading="lazy"></iframe></div>' +
         '<p class="muted small">Their shared project, read-only: changes you make here don\'t touch theirs. If it stays blank, use <b>Open in MakeCode ↗</b>. Share link: <a href="' + E(d.share) + '" target="_blank" rel="noopener">' + E(d.share) + '</a></p>');
     } else if (d.share) {
@@ -774,7 +840,10 @@
       '<p class="muted small">Approve finishes the lesson for them: 100%, XP, play time, and the next lesson. Send back shows them your feedback and asks them to fix it and ship again.' +
       (d.partner ? ' <b>Both partners</b> get the same review.' : '') + '</p></aside></div>');
     main.innerHTML = h.join('');
+    if (window.RobotAvatar) window.RobotAvatar.renderAll(main);
     var $ = function (id) { return document.getElementById(id); };
+    if ($('rv-skip')) $('rv-skip').addEventListener('click', advance);
+    if (rest.length) fetchWork(rest[0]).catch(function () { delete cache[keyOf(rest[0] || {})]; });      // get the next one ready while you read this one
     $('rb-feedback').value = r.feedback || '';
     var max = d.rubric.length * 4;
     var drawTotal = function () {
@@ -797,6 +866,7 @@
       b.addEventListener('click', function () {
         main.querySelectorAll('.seg-btn').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
         $('mc-embed').src = views.filter(function (v) { return v.id === b.dataset.view; })[0].src;
+        try { localStorage.setItem('ml-review-view', b.dataset.view); } catch (e) { /* fine */ }
       });
     });
     var grade = function (btn, status) {
@@ -816,24 +886,14 @@
         $('rb-feedback').focus();
         return;
       }
-      $('rb-approve').disabled = $('rb-return').disabled = true;
-      btn.textContent = 'Saving…';
-      ML.run('gradeWork', s.email, L.id, { status: status, scores: scores, feedback: fb }).then(function (res) {
-        var who = res.students.join(' and ');
-        btn.textContent = status === 'approved' ? '✅ Approved' : '🔧 Sent back';
-        msg.className = 'small ok';
-        msg.textContent = (status === 'approved' ? 'Approved for ' : 'Sent back to ') + who + '. They\'ll see it next time they open Maker Lab.';
-        if (status === 'approved' && window.Celebrate) window.Celebrate.sound('coin');
-        ML.go(d.next ? reviewUrl(d.next.lesson_id, d.next.email) : '/teacher/review', msg.textContent + (d.next ? ' Tap Continue for the next project.' : ' Tap Continue to go back to the queue.'));
-      }).catch(function (e) {
-        $('rb-approve').disabled = $('rb-return').disabled = false;
-        btn.textContent = status === 'approved' ? '✅ Approve' : '🔧 Send back for changes';
-        msg.className = 'small bad';
-        msg.textContent = (e && e.message) || 'Something went wrong. Try again.';
-      });
+      var copy = {};
+      Object.keys(scores).forEach(function (k) { copy[k] = scores[k]; });
+      send({ email: s.email, lid: L.id, name: s.name + (d.partner ? ' and ' + d.partner : ''), body: { status: status, scores: copy, feedback: fb } });
+      advance();
     };
     $('rb-approve').addEventListener('click', function () { grade(this, 'approved'); });
     $('rb-return').addEventListener('click', function () { grade(this, 'returned'); });
+    }
   };
 
   pages.videos = function () {

@@ -765,3 +765,8 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .ship-partner p { margin: 4px 0; }
 .ship-partner .sp-check { font-weight: 800; cursor: pointer; }
 .ship-partner .inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+/* the review page's save bar: reviews save behind you while the next project shows */
+.rv-status { position: fixed; left: 16px; bottom: 16px; z-index: 120; max-width: min(560px, calc(100vw - 32px)); padding: 10px 16px; border: 3px solid var(--outline); border-radius: 14px;
+  box-shadow: 0 4px 0 var(--outline); background: #fff; font-weight: 800; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.rv-status[hidden] { display: none; }
+.rv-status.ok { background: var(--good-soft); } .rv-status.bad { background: var(--bad-soft); }

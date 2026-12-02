@@ -82,7 +82,7 @@ var RUN_ = {
   deleteClass: function (a) { return deleteClass(a[0], a[1]); },
   assignLessons: function (a) { return assignLessons(a[0], a[1], a[2], a[3]); },
   reviewQueue: function (a) { return reviewQueue(a[0]); },
-  reviewWork: function (a) { return reviewWork(a[0], a[1]); },
+  reviewWork: function (a) { return reviewWork(a[0], a[1], a[2]); },
   gradeWork: function (a) { return gradeWork(a[0], a[1], a[2]); },
   updateAssignment: function (a) { return updateAssignment(a[0], a[1], a[2], a[3]); },
   removeStudent: function (a) { return removeStudent(a[0], a[1]); },
