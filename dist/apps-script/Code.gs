@@ -467,7 +467,7 @@ function possibleXp_(L) {
 /** Badges for a student's course: a badge for a lesson in another course is left out (unless they earned it). */
 function badgeList_(rec, cid) {
   return DATA.badges.filter(function (b) {
-    var r = b[4] || [], plan = r[0] === 'lesson' ? DATA.course_by_id[r[1]] : null;
+    var r = b[4] || [], plan = r[0] === 'lesson' ? DATA.course_by_id[r[1]] : r[0] === 'any_lesson' ? DATA.course_by_id[r[1][0]] : null;
     return !cid || !plan || plan.course === cid || (rec.badges || {})[b[0]];
   }).map(function (b) {
     var at = (rec.badges || {})[b[0]];
@@ -2904,6 +2904,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "36587d8e29";
-var BUILD_EXPECT = {"Assets": "5e8c0cf138", "Data": "f0ddf384b2"};
+var BUILD_ID = "ded983bafc";
+var BUILD_EXPECT = {"Assets": "84df44ab2b", "Data": "5bea5444e5"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];

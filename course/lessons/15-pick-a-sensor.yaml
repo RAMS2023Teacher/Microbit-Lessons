@@ -42,9 +42,9 @@ build:
     picture:
       type: compare
       items:
-        - {icon: "👆", title: "Digital: touch and bumps", text: "Button or touch (feel a press). Crash (feel a bump). Tilt, knock or vibration (feel a shake)."}
+        - {icon: "👆", title: "Digital: touch and bumps", text: "Button or touch (feel a press). Crash (feel a bump). Tilt (feel a lean). Knock or vibration (feel a tap or a shake)."}
         - {icon: "👀", title: "Digital: notice things", text: "PIR motion (notice a person). IR obstacle (something in front). Line tracking (see a line). Photo interrupter (a blocked gap). Hall or reed switch (a magnet)."}
-        - {icon: "🔆", title: "Analog: light and sound", text: "Photocell or TEMT6000 (how bright). UV (how much sunlight). Sound (hear a clap)."}
+        - {icon: "🔆", title: "Analog: light and sound", text: "Photocell or TEMT6000 (how bright). UV (how much UV light). Sound (hear a clap)."}
         - {icon: "💧", title: "Analog: water, heat and force", text: "Water (detect a spill). Steam (feel vapor). LM35 (temperature). Pressure (how hard a squeeze). Rotation knob (how far it's turned)."}
       caption: "The sensor menu. Digital sensors answer 0 or 1. Analog sensors give a number from 0 to 1023."
     test:

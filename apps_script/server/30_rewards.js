@@ -143,7 +143,7 @@ function possibleXp_(L) {
 /** Badges for a student's course: a badge for a lesson in another course is left out (unless they earned it). */
 function badgeList_(rec, cid) {
   return DATA.badges.filter(function (b) {
-    var r = b[4] || [], plan = r[0] === 'lesson' ? DATA.course_by_id[r[1]] : null;
+    var r = b[4] || [], plan = r[0] === 'lesson' ? DATA.course_by_id[r[1]] : r[0] === 'any_lesson' ? DATA.course_by_id[r[1][0]] : null;
     return !cid || !plan || plan.course === cid || (rec.badges || {})[b[0]];
   }).map(function (b) {
     var at = (rec.badges || {})[b[0]];

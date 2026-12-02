@@ -217,7 +217,7 @@ assert.strictEqual(pageData(T, '/map/g6').map.nodes.length, 10);
 assert.ok(pageData(T, `/teacher/classes/${six.id}`).course.every((c) => c.course === 'g6'));
 assert.ok(pageData(T, `/teacher/classes/${six.id}/screen`).units[0].lessons.every((l) => w.g.DATA.lessons[l.id].course === 'g6'));
 w.call(T, 'setClassGrade', [six.id, 'g7']);                                                      // switching keeps work, changes the course
-assert.strictEqual(pageData(S6, '/').total, 13);
+assert.strictEqual(pageData(S6, '/').total, 16);
 w.call(T, 'setClassGrade', [six.id, 'g6']);
 
 // ✋ help: a student asks, the display lists it (no emails), the teacher marks it helped

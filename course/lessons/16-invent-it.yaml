@@ -42,7 +42,7 @@ build:
     picture:
       type: compare
       items:
-        - {icon: "🦿", title: "Move", text: "Servo robot: forward(), backward(), turn_right(), stop(). DC motor robot: forward(600), back(600), spin_right(600), stop()."}
+        - {icon: "🦿", title: "Move", text: "Servo robot: forward(), backward(), turn_right(), stop(). DC motor robot: the same names with a speed, like forward(600) and turn_right(600)."}
         - {icon: "🔢", title: "Senses that give a number", text: "distance() in cm, input.light_level(), input.acceleration() for tilt, measure() for a pulse"}
         - {icon: "✅", title: "Senses that say True or False", text: "is_dry() from Plant Doctor, sensed() from Pick a Sensor"}
         - {icon: "📣", title: "Ways to act and talk", text: "music.play_tone for a voice, radio messages, avoid() to dodge"}
@@ -516,7 +516,7 @@ ship:
             music.play_tone(Note.G, 150)
             music.play_tone(Note.C5, 300)
       new: "1-13"
-      hints: ["Call it from the main loop with an elif that checks input.button_is_pressed(Button.B).", "On a DC motor robot the turns are spin_left(600) and spin_right(600).", "The tune plays from a micro:bit V2's speaker, or from headphones on pin 0 and GND.", "Make it yours. Change the moves, the tune and the icon."]
+      hints: ["Call it from the main loop with an elif that checks input.button_is_pressed(Button.B).", "On a DC motor robot the turns take a speed: turn_left(600) and turn_right(600).", "The tune plays from a micro:bit V2's speaker, or from headphones on pin 0 and GND.", "Make it yours. Change the moves, the tune and the icon."]
   reflect:
     - Walk through one trip of your robot's main loop. What does it sense, how does it decide, and what does it do?
     - Which ability was the hardest to fit into the robot? What did you change to make it work?
@@ -548,7 +548,7 @@ teacher_notes: |
   * **Remote control** robots need the pattern in stage 3's tip: the receive event saves the message in a variable
     (with `global`), and the main loop decides with it. The Radio stop switch extension shows it in full.
   * **Two kinds of robot:** servo robots have `forward()`, `backward()`, `turn_left()`, `turn_right()` and `stop()`.
-    DC motor robots have `forward(speed)`, `back(speed)`, `spin_left(speed)`, `spin_right(speed)` and `stop()`. The
+    DC motor robots have the same names with a speed input: `forward(speed)`, `backward(speed)`, `turn_left(speed)`, `turn_right(speed)` and `stop()`. The
     example code calls the servo names; DC students use their own.
   * **Copying code between projects:** students open the old project from MakeCode's Home screen, copy the settings
     and functions, and paste them into the new project. Have them paste one ability per stage, not everything at once.
