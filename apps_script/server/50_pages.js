@@ -69,7 +69,7 @@ function studentPage_(me, path, preview) {
   if (path === '/me') return { name: 'profile', title: 'My robot', data: merge_(base, profileData_(rec, courseOf_(rec, cfg))) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url }) };
-  if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Build the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
+  if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], rec, cfg, base, false);
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
 }
@@ -99,7 +99,7 @@ function teacherPage_(path) {
   if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos }) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url }) };
-  if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Build the body', data: merge_(base, { body: DATA.robot_body }) };
+  if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: DATA.robot_body }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
     var map = mapData_(null, {}, DATA.courses[m[1]] ? m[1] : DATA.default_course);
     map.courses = DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].short }; });
@@ -133,7 +133,8 @@ function courseCards_(rec, cid) {
 
 function catalogData_(rec, cid) {
   var robot = robotState_(cid, rec ? rec.progress : {});
-  return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; return c; }), course_name: DATA.courses[cid].name };
+  return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; return c; }), course_name: DATA.courses[cid].name,
+    body: !!robotBody_(cid) };
 }
 /** The teacher sees every course. */
 function allCourses_() {

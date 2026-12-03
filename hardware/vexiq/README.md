@@ -16,7 +16,7 @@ mount you need before making a class set.
 
 The mounts are also parts in **VEX IQ CAD Studio** (category *micro:bit Robot*, in orange), with a ready-made
 **micro:bit Robot Starter** model that students can open, spin and change. Maker Lab's robot build links to it from
-its **🛠️ Build the body** page. The files and the steps for adding them to CAD Studio are in
+its **🛠️ Design your robot's body** page. The files and the steps for adding them to CAD Studio are in
 [`cad-studio/`](cad-studio/INSTALL.md).
 
 | File | What it holds | Size in VEX holes | Solid PLA |
@@ -28,12 +28,12 @@ its **🛠️ Build the body** page. The files and the steps for adding them to 
 | `vexiq_servo_mount_mirror.stl` | The mirror image, for the other side of the robot | 3 × 4 | 15 g |
 | `vexiq_dc_mount.stl` | A small DC motor with no gearbox (130 size). Print 2 | 5 × 2 | 14 g |
 | `vexiq_microbit_mount.stl` | A micro:bit on its own | 5 × 4 | 27 g |
-| `vexiq_board_mount.stl` | A circuit board 68 × 56 mm (the motor driver board). Any other size: see below | 7 × 6 | 52 g |
+| `vexiq_board_mount.stl` | The Keyestudio KS4033 motor driver board (70 × 58 mm). Any other board: see below | 7 × 6 | 52 g |
 | `vexiq_breadboard_mount.stl` | A half-size breadboard (with the micro:bit breakout on it) | 8 × 6 | 58 g |
 | `vexiq_battery_mount.stl` | A flat 4×AA battery pack | 6 × 5 | 37 g |
 | `vexiq_eyes_mount.stl` | The ultrasonic sensor (HC-SR04) | 1 × 4 foot | 8 g |
 | `vexiq_mounts.scad` | The design, in OpenSCAD. Every size is a number at the top of the file | | |
-| `pictures/web/` | Small pictures of each mount. Maker Lab's *Build the body* page shows them | | |
+| `pictures/web/` | Small pictures of each mount. Maker Lab's *Design your robot's body* page shows them | | |
 | `cad-studio/` | The mounts and a starter robot for VEX IQ CAD Studio | | |
 
 The weights are for a solid print. With 15-20% infill they are lower.
@@ -112,17 +112,31 @@ the two corners. An edge connector (the breakout board) does **not** fit this mo
 ![Board mount](pictures/board-mount.png)
 
 A tray with a fence at each corner so the board cannot slide. Nothing clips onto the board itself, because boards put
-their parts in different places. Instead, four posts at the sides have a lip: stretch a rubber band over the board
-from post to post. A zip tie through any free pin hole works too.
+their parts in different places. Instead, four posts have a lip: stretch a rubber band over the board from post to
+post. A zip tie through any free pin hole works too.
 
-`vexiq_board_mount.stl` is sized for a board 68 × 56 mm. That is the size one manual gives for the Keyestudio KS4033
-motor driver board. **Measure your board before printing.** For any other board:
+`vexiq_board_mount.stl` is made for the **Keyestudio KS4033 motor driver board**, which Keyestudio lists as
+70 × 58 mm. The picture shows the board in red, its micro:bit socket in gray and the micro:bit in green.
+
+* **The micro:bit plugs into one end of the board and lies flat.** It sticks out about 36 mm past the board, so about
+  26 mm past the mount. Leave that space free on the robot. The two fences at that end are low, level with the top
+  of the board, so they cannot touch the socket or the micro:bit.
+* **The board is not a full rectangle.** The corner beside the **B2** screw terminal is cut back. The fence at that
+  corner steps in to fill the cut, so the board only goes in the right way round.
+* **The rubber bands go across the board, one at each end**: one over the black micro:bit socket and one over the
+  blue screw terminals. Wire the terminals before the band goes on.
+
+The first version of this file (before 3 December 2026) was for a 68 × 56 mm board and had four full-height fences.
+The KS4033 does not fit it: print this one.
+
+For any other board, turn the KS4033 features off and give the size:
 
 ```bash
-openscad -o my_board_mount.stl -D 'part="board_mount"' -D 'board_w=70' -D 'board_l=50' vexiq_mounts.scad
+openscad -o my_board_mount.stl -D 'part="board_mount"' -D 'board_plug=false' -D 'board_w=70' -D 'board_l=50' vexiq_mounts.scad
 ```
 
-`board_up` is how far the board sits above the plate (4 mm, room for the solder points underneath).
+`board_up` is how far the board sits above the plate (4 mm, room for the solder points underneath). `board_key` is
+how far the fence steps in at the cut corner (1.6 mm; 0 makes a plain corner).
 
 The breadboard mount is the same tray, sized for a half-size breadboard (82.5 × 55 mm). The micro:bit breakout and
 the micro:bit stand on the breadboard as usual.
@@ -147,7 +161,8 @@ to change:
 | `pin_hole` | The pin hole size (from the fit test) | 4.4 |
 | `fit` | Extra room around every part. Raise it if parts are too tight | 0.30 |
 | `gear_t`, `gear_h` | The geared motor's gearbox: thickness and height | 18.8, 22.5 |
-| `board_w`, `board_l` | The circuit board the tray holds | 68, 56 |
+| `board_w`, `board_l` | The circuit board the tray holds | 70, 58 |
+| `board_plug` | `true` for a board with a micro:bit socket across one end (the KS4033) | true |
 | `bat_l`, `bat_w`, `bat_h` | The battery pack | 62.5, 58, 15.5 |
 | `mirror_part` | `true` makes the mirror image of a part | false |
 
@@ -166,7 +181,11 @@ openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
   sheet itself could not be opened from where this was designed. The fit test is there to catch any error.
 * **The geared motor** sizes are the usual ones for a yellow TT motor, from memory. The GiggleBot's own motors were not
   measured. Check `gear_t` and `gear_h` against yours with a ruler.
-* **The motor driver board**: only its outline (68 × 56 mm) is known, from a third-party manual. Its mounting holes
-  are not known, which is why the tray uses fences and a rubber band, not screws.
+* **The motor driver board (KS4033)**: 70 × 58 mm is Keyestudio's own figure. Everything else about its shape was
+  read off Keyestudio's wiring drawing, which is not drawn to scale: the cut corner (about 2.6 mm deep and 12 mm
+  long), how far the micro:bit sticks out (about 36 mm), and how high the micro:bit sits. The step in the fence is
+  only 1.6 mm deep to leave room for error. **Print one and try the board in it before printing a class set.** If the
+  board will not go in, set `board_key=0`. Its four mounting holes were not measured, which is why the tray uses
+  fences and rubber bands, not screws.
 * **The micro:bit mount** assumes the corners of the gold edge are free of anything you need to reach, and that
   the battery plug is at the top left. Check with a real micro:bit before printing more than one.

@@ -53,7 +53,7 @@
       return '<span class="ability-chip' + (a.earned ? ' earned' : a.waiting ? ' waiting' : '') + '" title="' + E(a.blurb) + '"><span class="ability-icon">' + E(a.icon) + '</span>' +
         E(a.name) + (a.earned ? ' ✓' : a.waiting ? ' ⏳' : '') + '</span>';
     }).join('') + '</div>');
-    if (R.body) h.push('<p class="robot-body-link"><a href="/robot-body">🛠️ <b>Build the body:</b> see the starter robot and the parts that hold everything →</a></p>');
+    if (R.body) h.push(bodyBanner('Design mission · no code'));
     if (!R.basics_done) {
       h.push('<p class="muted">' + (R.basics_left === 1 ? 'Finish the last basics lesson.' : 'Finish the ' + R.basics_left + ' basics lessons left.') + ' Then <b>you choose</b> what your robot learns, in any order.</p></section>');
       return h.join('');
@@ -167,7 +167,7 @@
       });
     } else {
       h.push('<p class="muted">' + E(d.course_name) + ' · ' + d.course.length + ' projects. You code in MakeCode' + (ML.data.editor === 'blocks' ? ' Blocks.' : ' Python.') + '</p>' +
-        '<div class="course-grid">' + d.course.map(cardHtml).join('') + '</div>');
+        (d.body ? bodyBanner('Robot build · design mission') : '') + '<div class="course-grid">' + d.course.map(cardHtml).join('') + '</div>');
     }
     main.innerHTML = h.join('');
   };
@@ -179,41 +179,80 @@
 
   // 🛠️ The robot's body: a VEX IQ robot with 3D-printed mounts for the micro:bit parts (server: robotBody_, course/rules.py
   // ROBOT_BODY; the mounts are in hardware/vexiq/). The big button opens the starter model in the teacher's VEX IQ CAD Studio.
+  // 🛠️ Design your robot's body: a design mission with no code. Five steps, each with a box to tick. The ticks are
+  // kept in this browser only (nothing is handed in): the student shows the design to the teacher in step 5.
+  var bodyBanner = function (small) {
+    return '<a class="banner mission-banner orange robot-body-banner" href="/robot-body"><div class="banner-icon">🛠️</div><div class="grow"><small>' + E(small) + '</small>' +
+      '<h1>Design your robot\'s body</h1><p>Open the starter robot in 3D. Plan where every part goes, then build it.</p></div><span class="btn go big">Open ▶</span></a>';
+  };
   pages['robot-body'] = function () {
-    var B = d.body, h = [];
-    h.push('<div class="page-head"><div><h1>🛠️ Build your robot\'s body</h1><p class="muted">Your robot\'s body is built from VEX IQ. 3D-printed mounts hold the micro:bit parts on it.</p></div>' +
+    var B = d.body, h = [], KEY = 'ml-body-steps', done = {};
+    try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+    var step = function (n, title, inner, check) {
+      return '<section class="card body-step' + (done[n] ? ' done' : '') + '" data-step="' + n + '"><div class="body-step-head"><span class="body-step-num">' + n + '</span><h2>' + title + '</h2></div>' +
+        inner + '<label class="body-check"><input type="checkbox" data-step="' + n + '"' + (done[n] ? ' checked' : '') + '> <span>' + check + '</span></label></section>';
+    };
+    h.push('<div class="page-head"><div><h1>🛠️ Design your robot\'s body</h1><p class="muted">A design mission with no code. Plan where every part goes before you build.</p></div>' +
       '<a class="btn ghost" href="/">← Home</a></div>');
-    h.push('<section class="card body-hero"><img src="' + E(B.picture) + '" alt="The starter robot: a gray VEX IQ plate with orange mounts, two black wheels, a red board with a micro:bit, and a sensor at the front.">' +
-      '<div class="body-hero-text"><h2>The starter robot</h2><p>This model is here to learn from. Every <b class="mount-word">orange</b> part is a 3D-printed mount. ' +
-      'Copy the robot, or change it to fit your own idea.</p>' +
+    h.push('<p class="body-progress" id="body-progress" aria-live="polite"></p>');
+    h.push(step(1, 'Look at the starter robot',
+      '<div class="body-hero"><img src="' + E(B.picture) + '" alt="The starter robot: a gray VEX IQ plate with orange mounts, two black wheels, a red board with a micro:bit lying flat behind it, and a sensor at the front.">' +
+      '<div class="body-hero-text"><p>The body is built from VEX IQ. Every <b class="mount-word">orange</b> part is a 3D-printed mount that holds one micro:bit part.</p>' +
       (B.cad ? '<p><a class="btn go big" id="body-cad" href="' + E(B.cad) + '" target="_blank" rel="noopener">Open it in CAD Studio ↗</a></p>' +
-        '<p class="muted small">It opens in a new tab. Drag to spin the robot. Click a part to move it or delete it. Press <b>Save</b> to keep your own version.</p>' : '') +
-      '</div></section>');
-    h.push('<section class="card"><h2>How it goes together</h2><ol class="body-steps">' +
-      '<li><b>The deck</b> is one VEX IQ plate. Every other part pins to it.</li>' +
-      '<li><b>Two geared motors</b> hang under the front. A wheel pushes onto each shaft.</li>' +
-      '<li><b>Two standoffs</b> at the back are skids. They keep the robot level.</li>' +
-      '<li><b>The battery pack</b> clicks into its mount under the deck.</li>' +
-      '<li><b>The motor driver board</b> sits on top, with the micro:bit plugged in.</li>' +
-      '<li><b>The ultrasonic sensor</b> looks out of the front.</li></ol>' +
+        '<p class="muted small">It opens in a new tab. Drag to spin the robot.</p>' : '') +
+      '<p><b>Find these six things on the model:</b></p><ol class="body-steps">' +
+      '<li><b>The deck</b>: one VEX IQ plate. Every other part pins to it.</li>' +
+      '<li><b>Two geared motors</b> under the front, with a wheel on each shaft.</li>' +
+      '<li><b>Two standoffs</b> at the back. They are skids that keep the robot level.</li>' +
+      '<li><b>The battery pack</b>, in its mount under the deck.</li>' +
+      '<li><b>The motor driver board</b> on top. The micro:bit plugs into its end and lies flat.</li>' +
+      '<li><b>The ultrasonic sensor</b>, looking out of the front.</li></ol></div></div>',
+      'I found all six on the model.'));
+    h.push(step(2, 'Choose your mounts',
+      '<p>Each mount is a small plate with VEX IQ pin holes. One part clicks into each mount. Pick the mounts for the parts <b>your</b> robot uses.</p>' +
       '<div class="body-kits"><div class="panel-soft"><h3>🏎️ For a DC motor robot</h3><p>Two geared motor mounts, the motor driver board mount and the battery pack mount. This is the starter robot.</p></div>' +
-      '<div class="panel-soft"><h3>🤖 For a servo robot</h3><p>Two servo mounts, the breadboard mount and the battery pack mount.</p></div></div></section>');
-    h.push('<section class="card"><h2>The mounts</h2><p class="muted">Each mount is a small plate with VEX IQ pin holes. One part clicks into each mount.</p><div class="mount-grid">' +
-      B.mounts.map(function (m) {
+      '<div class="panel-soft"><h3>🤖 For a servo robot</h3><p>Two servo mounts, the breadboard mount and the battery pack mount.</p></div></div>' +
+      '<div class="mount-grid">' + B.mounts.map(function (m) {
         return '<div class="mount-card"><img src="' + E(m.picture) + '" alt=""><h3>' + E(m.name) + '</h3>' +
           '<p><b>Holds:</b> ' + E(m.holds) + '</p><p><b>Size:</b> ' + E(m.size) + ' VEX holes</p><p class="small">' + E(m.how) + '</p></div>';
-      }).join('') + '</div></section>');
-    h.push('<section class="card body-two"><div><h2>📌 Pin a mount on</h2><ol class="body-steps">' +
-      '<li>Lay the mount flat on a VEX plate or beam. Line up the holes.</li>' +
-      '<li>Push VEX pins through from the VEX side. Use at least two pins for each mount.</li>' +
-      '<li>Some holes are under the part. Pin the mount on first, then click the part in.</li></ol></div>' +
-      '<div><h2>✅ Check your design</h2><ul class="body-checks">' +
+      }).join('') + '</div>',
+      'I know which mounts my robot needs.'));
+    h.push(step(3, 'Make it yours',
+      '<p>Now change the starter robot in CAD Studio, or start again with your own idea. The mounts are in the <b>micro:bit Robot</b> group of the parts list.</p>' +
+      '<ul class="body-checks"><li>Click a part to move it, turn it or delete it.</li>' +
+      '<li>Add a mount for each sensor your robot will use.</li>' +
+      '<li>Try a different shape: longer, wider, or with the wheels at the back.</li></ul>',
+      'I changed at least one thing.'));
+    h.push(step(4, 'Check your design',
+      '<p>Spin your model and answer each question. Fix the design if an answer is no.</p><ul class="body-checks">' +
       '<li>Does every part your robot needs have a place?</li>' +
       '<li>Do both wheels and the skids touch the ground?</li>' +
-      '<li>Can the USB cable still reach the micro:bit?</li>' +
+      '<li>Is there room behind the board for the micro:bit, and can the USB cable reach it?</li>' +
       '<li>Can you take the battery pack out to change the batteries?</li>' +
-      '<li>Can the sensor see past the wheels and the wires?</li></ul></div></section>');
+      '<li>Can the sensor see past the wheels and the wires?</li></ul>',
+      'My design passes every check.'));
+    h.push(step(5, 'Save it, show it, build it',
+      '<p>In CAD Studio, press <b>Save</b>. It keeps your design as a file on your Chromebook. Show your design to your teacher before you build.</p>' +
+      '<p><b>To pin a mount on:</b></p><ol class="body-steps">' +
+      '<li>Lay the mount flat on a VEX plate or beam. Line up the holes.</li>' +
+      '<li>Push VEX pins through from the VEX side. Use at least two pins for each mount.</li>' +
+      '<li>Some holes are under the part. Pin the mount on first, then click the part in.</li></ol>',
+      'My teacher has seen my design.'));
     main.innerHTML = h.join('');
+    var total = 5, show = function () {
+      var n = 0; for (var i = 1; i <= total; i++) if (done[i]) n++;
+      document.getElementById('body-progress').innerHTML = (n === total ? '🎉 <b>All 5 steps done.</b> Time to build!' : '<b>' + n + ' of ' + total + '</b> steps done') + ' ' + meter(Math.round(100 * n / total));
+    };
+    main.querySelectorAll('.body-check input').forEach(function (box) {
+      box.addEventListener('change', function () {
+        var n = box.getAttribute('data-step');
+        if (box.checked) done[n] = 1; else delete done[n];
+        box.closest('.body-step').classList.toggle('done', box.checked);
+        try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* the ticks just won't be remembered */ }
+        show();
+      });
+    });
+    show();
   };
 
   pages.help = function () {

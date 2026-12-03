@@ -182,19 +182,30 @@ index a0f9552..00b892d 100644
      updateLoadStatus();
      // Fetch every part file in the background, a couple at a time, so the library fills in.
 diff --git a/vex-cad-studio/src/electronics.js b/vex-cad-studio/src/electronics.js
-index 92fc661..0a9b268 100644
+index 92fc661..b471375 100644
 --- a/vex-cad-studio/src/electronics.js
 +++ b/vex-cad-studio/src/electronics.js
-@@ -20,6 +20,8 @@
+@@ -20,6 +20,19 @@
      parts.forEach(g => { g.deleteAttribute('uv'); });
      return THREE.BufferGeometryUtils.mergeBufferGeometries(parts, false);
    }
-+  // The driver board's micro:bit slot: two rails with a gap between them, so a micro:bit standing in it shows.
-+  function difference_slot() { return merge([box(58, 9, 3, 0, 5.3, -10.5), box(58, 9, 3, 0, 5.3, -5.5)]); }
++  // The driver board itself (Keyestudio KS4033, 70 x 58 mm). It is not a full rectangle: the corner beside the B2
++  // screw terminal is cut back about 2.6 mm. The middle of the board is the origin; the cut corner is at +x, -z.
++  function driver_board() {
++    const pts = [[-35, 29], [35, 29], [35, -17.1], [32.4, -19.4], [32.4, -26.1], [29.6, -29], [-35, -29]];
++    const shape = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], -p[1])));
++    const g = new THREE.ExtrudeGeometry(shape, { depth: 1.6, bevelEnabled: false });
++    g.rotateX(Math.PI / 2);          // the outline was drawn in x and y: lay it flat, 1.6 mm thick
++    g.translate(0, 0.8, 0);
++    return g;
++  }
++  // The driver board's micro:bit socket, across the board's -x end: a lower and an upper lip with a gap between
++  // them, so a micro:bit lying in it shows. The gap's middle is 5.8 mm above the middle of the board.
++  function driver_socket() { return merge([box(12, 4.2, 58, -29, 2.9, 0), box(12, 3.4, 58, -29, 8.3, 0), box(5, 9.2, 58, -20.5, 5.4, 0)]); }
    const BUILD = {
      'e-brain': () => merge([
        box(8 * P, 3 * P, 11 * P),
-@@ -39,6 +41,60 @@
+@@ -39,6 +52,60 @@
      'e-optical': () => merge([box(2 * P, 1.2 * P, 2 * P), cyl(0.45 * P, 0.4 * P, 0, 0, 1.15 * P, 'z')]),
      'e-gyro': () => merge([box(2 * P, 1 * P, 2 * P), box(0.8 * P, 0.2 * P, 0.8 * P, 0, 0.6 * P, 0)])
    };
@@ -203,10 +214,10 @@ index 92fc661..0a9b268 100644
 +  Object.assign(BUILD, {
 +    // The micro:bit lying flat, face up, gold edge towards +z.
 +    'mb-microbit': () => merge([
-+      box(51.6, 1.6, 42),
++      box(51.6, 1.6, 43),
 +      box(17, 0.5, 17, 0, 1.05, -3),                                   // the LED display
 +      box(6, 1.6, 6, -20, 1.6, -3), box(6, 1.6, 6, 20, 1.6, -3),       // buttons A and B
-+      box(50, 0.3, 7, 0, 0.95, 17.3)                                   // the gold edge
++      box(50, 0.3, 7, 0, 0.95, 17.8)                                   // the gold edge
 +    ]),
 +    // A yellow "TT" geared motor. The origin is the middle of the wheel shaft; the shaft lies along z, the motor points to -x.
 +    'mb-ttmotor': () => merge([
@@ -227,10 +238,10 @@ index 92fc661..0a9b268 100644
 +    'mb-battery': () => merge([box(62.5, 15.5, 58), box(8, 3, 4, 20, 0, 31)]),
 +    // The motor driver board. The micro:bit stands in the slot (add the micro:bit stand-in, tilted up).
 +    'mb-driver': () => merge([
-+      box(68, 1.6, 56),
-+      difference_slot(),                                               // the slot the micro:bit plugs into
-+      box(10, 9, 8, -27, 5.3, 20), box(10, 9, 8, 27, 5.3, 20),         // the two motor terminals
-+      box(30, 8, 5, 0, 4.8, 22)                                        // the pin headers
++      driver_board(),                                                  // 70 x 58 mm, with its cut corner
++      driver_socket(),                                                 // the micro:bit plugs in flat, at the -x end
++      box(8, 10, 30.5, 31, 5.8, 0),                                    // the blue screw terminals (G VM A1 A2 B1 B2)
++      box(21, 8.5, 14, 12.5, 5.05, -20), box(21, 8.5, 14, 12.5, 5.05, 20)   // the pin headers
 +    ]),
 +    'mb-breadboard': () => merge([box(82.5, 9.5, 55), box(80, 0.4, 6, 0, 4.95, 0)]),
 +    // The ultrasonic sensor standing up. Its two round "eyes" point to +z.
@@ -255,7 +266,7 @@ index 92fc661..0a9b268 100644
    const LIST = [
      ['e-brain', 'Robot Brain (stand-in)'],
      ['e-battery', 'Battery (stand-in)'],
-@@ -50,7 +106,8 @@
+@@ -50,7 +117,8 @@
      ['e-gyro', 'Gyro Sensor (stand-in)']
    ];
    window.VIQ_ELECTRONICS = {
@@ -266,10 +277,10 @@ index 92fc661..0a9b268 100644
        const g = BUILD[id]();
        g.computeVertexNormals();
 diff --git a/vex-cad-studio/src/examples.js b/vex-cad-studio/src/examples.js
-index 65568cc..b36b9a7 100644
+index 65568cc..26aadd0 100644
 --- a/vex-cad-studio/src/examples.js
 +++ b/vex-cad-studio/src/examples.js
-@@ -63,9 +63,55 @@
+@@ -63,9 +63,56 @@
      return model('Simple Drive Base', list, { position: [270, 230, 330], target: [0, 30, 0] });
    }
  
@@ -303,7 +314,8 @@ index 65568cc..b36b9a7 100644
 +    list.push(part('mb-board-mount', [-0.5 * P, deckTop + 3.15, 0], orange));
 +    const boardY = deckTop + 6.3 + 4 + 0.8;
 +    list.push(part('mb-driver', [-0.5 * P, boardY, 0], C.red));
-+    list.push(part('mb-microbit', [-0.5 * P, boardY + 24.8, -8], C.teal, ['x', 90]));        // standing in the board's slot, gold edge down
++    // The micro:bit plugs into the back end of the board and lies flat, 7 mm of its gold edge inside the socket.
++    list.push(part('mb-microbit', [-0.5 * P - 35 + 7 - 21.5, boardY + 5.8, 0], C.teal, ['y', 90]));
 +    for (const x of [-1.5 * P, 0.5 * P]) for (const sz of [-1, 1]) list.push(part('060', [x, deckTop, sz * 2.5 * P], C.teal));
 +    list.push(part('mb-eyes-mount', [5.5 * P, deckTop + 3.15, 0], orange, ['y', -90]));
 +    list.push(part('mb-sonar', [5.5 * P + 6.35 - 3.5 - 0.8, deckTop + 3.15 + 16.75, 0], C.blue, ['z', 180], ['y', 90]));
@@ -315,7 +327,7 @@ index 65568cc..b36b9a7 100644
 +      o.t = new THREE.Vector3().fromArray(o.t).applyQuaternion(turn).toArray().map(r3);
 +      o.q = new THREE.Quaternion().fromArray(o.q).premultiply(turn).toArray().map(r6);
 +    }
-+    return model('micro:bit Robot Starter', list, { position: [250, 220, 330], target: [0, 45, 0] });
++    return model('micro:bit Robot Starter', list, { position: [260, 300, 250], target: [0, 45, -8] });
 +  }
 +
    window.VIQ_EXAMPLES = [

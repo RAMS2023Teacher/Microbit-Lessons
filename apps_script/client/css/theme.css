@@ -903,11 +903,22 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .robot-work li span { font-weight: 700; }
 .robot-work p { margin: 0; }
 
-/* 🛠️ Build the body (pages.js 'robot-body'): the starter robot, how it goes together, and the printed mounts */
-.robot-body-link { margin: 10px 0 4px; }
-.robot-body-link a { display: inline-block; padding: 8px 12px; border-radius: 10px; background: var(--soft, #f3f5f9); text-decoration: none; }
-.robot-body-link a:hover, .robot-body-link a:focus-visible { text-decoration: underline; }
-.body-hero { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
+/* 🛠️ Design your robot's body (pages.js 'robot-body'): the banner button, the five steps, and the printed mounts */
+.robot-body-banner { margin: 12px 0 6px; padding: 14px 18px; }
+.robot-body-banner h1 { font-size: 1.7rem; }
+.robot-body-banner .banner-icon { width: 64px; height: 64px; font-size: 2.1rem; }
+.robot-body-banner .btn { font-size: 1.25rem; }
+@media (max-width: 620px) { .robot-body-banner { flex-wrap: wrap; } .robot-body-banner .banner-icon { display: none; } }
+.body-progress { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.body-step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.body-step-head h2 { margin: 0; }
+.body-step-num { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--c-orange, #f57c00); color: #fff; font-weight: 900; font-size: 1.15rem; }
+.body-step.done .body-step-num { background: var(--c-green, #2e9e5b); }
+.body-check { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 14px; border: 2px dashed var(--line, #dfe3ea); border-radius: 12px; font-weight: 800; cursor: pointer; }
+.body-check input { width: 22px; height: 22px; flex: none; }
+.body-step.done .body-check { border-style: solid; border-color: var(--c-green, #2e9e5b); }
+.body-step .mount-grid { margin-top: 14px; }
+.body-hero { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
 .body-hero img { flex: 1 1 380px; min-width: 0; max-width: 560px; width: 100%; height: auto; border-radius: 12px; background: #e4e9f0; }
 .body-hero-text { flex: 1 1 260px; }
 .mount-word { color: #c25e00; }

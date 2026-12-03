@@ -30,6 +30,12 @@ every wiring step has a picture (`breadboard:`). Keyestudio sensor modules have 
   have students **test which way their wheel turns** and fix it in code (or by swapping the motor's two wires),
   never assume it.
 * It is a separate board from the breakout: a DC robot's micro:bit sits in the KS4033, not on the breadboard.
+* **Shape.** Keyestudio: "Size: 70mm*58mm". The micro:bit socket runs across one 58 mm end, and the micro:bit plugs
+  in **flat**, face up, sticking straight out of that end. It does not stand up. The blue screw terminals are across
+  the other end, in the order **G, VM, A1, A2, B1, B2**.
+* **(from Keyestudio's drawing, not measured)** The corner beside B2 is cut back about 2.6 mm for about 12 mm. There
+  are four mounting holes, one near each corner of the part of the board behind the socket. The micro:bit sticks out
+  about 36 mm. The drawing is not to scale, so do not print or write anything that depends on these being exact.
 
 ## Soil humidity sensor (kit item 27, also sold as KS0049)
 
@@ -108,6 +114,8 @@ them (`ROBOT_BODY` in `course/rules.py`).
 
 * **What is known:** each mount's size in VEX holes (it is the size of the plate in the design file), and that the
   teacher printed the mounts and reports they work (December 2026).
+* **The student page is a design mission, not a lesson.** It has five steps with a box to tick on each. The ticks
+  are kept in the student's browser. Nothing is handed in, and it gives no XP: the last step is "show your teacher".
 * **The starter robot in CAD Studio is a picture of an idea, not a tested build.** Nobody has built that exact
   robot. The motors, wheels, battery pack, driver board and sensor in it are simple stand-in shapes. The wheel is
   drawn at 65 mm, the usual size sold with yellow geared motors; the school's wheels were not measured.

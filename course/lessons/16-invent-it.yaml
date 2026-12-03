@@ -22,7 +22,7 @@ mission:
     - A partner
     - Your robot, able to move, with fresh or charged batteries
     - The parts for the other abilities your robot has earned (sensors, wires, headphones)
-    - "A place on the robot for each part. [Build the body](/robot-body) shows the mounts that hold them"
+    - "A place on the robot for each part. [Design the body](/robot-body) shows the mounts that hold them"
     - Your old MakeCode projects. They hold the code for each ability
     - Floor space, and props for your robot's job (a box, a plant, a flashlight)
   learn:

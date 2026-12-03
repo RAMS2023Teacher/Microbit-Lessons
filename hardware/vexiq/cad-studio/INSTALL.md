@@ -8,7 +8,7 @@ This folder adds three things to **VEX IQ CAD Studio**:
 * **Stand-in shapes** for what the mounts hold: micro:bit, motor driver board, yellow geared motor, wheel, servo,
   small DC motor, battery pack, breadboard and ultrasonic sensor.
 * **A starter model, "micro:bit Robot Starter"**, first in the Examples menu. It also opens straight from a link:
-  `YOUR_CAD_STUDIO_URL?example=microbit-robot`. Maker Lab's **🛠️ Build the body** page uses that link.
+  `YOUR_CAD_STUDIO_URL?example=microbit-robot`. Maker Lab's **🛠️ Design your robot's body** page uses that link.
 
 ![The starter robot in CAD Studio](../pictures/cad-studio.png)
 
@@ -49,7 +49,8 @@ CAD Studio comes straight back.
 * **The starter robot has not been built.** It is a sensible layout, not a tested one. Check it against real parts
   before telling a class to copy it hole for hole.
 * **The stand-in shapes are rough.** The wheel is drawn at 65 mm across and the battery pack at 62 × 58 × 15 mm. The
-  motor driver board is only its outline, 68 × 56 mm. Measure yours.
+  motor driver board is 70 × 58 mm (Keyestudio's figure) with its cut corner and the micro:bit lying flat out of its
+  end. The size of the cut and how far the micro:bit sticks out were read off Keyestudio's drawing, not measured.
 
 ## For whoever keeps the CAD Studio source
 

@@ -109,9 +109,11 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
 * **Robot lab on the class display:** ⚙ Set up → *Show progress as* → **🤖 Robot lab** (the default once the robot
   build is open). One big robot is built part by part: a part turns from a grey outline to colour when a student
   earns that ability, and each student's character stands at the part they are working on.
-* **🛠️ Build the body:** the robot card (and each class page) links to `/robot-body`: a picture of a starter robot,
-  a button that opens it in **VEX IQ CAD Studio**, and a card for each 3D-printed mount (what it holds, its size in
-  VEX holes, how the part clicks in). It is `ROBOT_BODY` in `course/rules.py`; the mounts are in `hardware/vexiq/`.
+* **🛠️ Design your robot's body:** the robot card and the Lessons page have a big orange button to `/robot-body`
+  (each class page links to it too). It is a design mission with no code, in five steps: look at the starter robot
+  (a button opens it in **VEX IQ CAD Studio**), choose your mounts (a card for each 3D-printed mount: what it holds,
+  its size in VEX holes, how the part clicks in), make it yours, check your design, then save it, show the teacher
+  and build. Each step has a box to tick. The ticks stay in the student's browser: nothing is handed in or graded. It is `ROBOT_BODY` in `course/rules.py`; the mounts are in `hardware/vexiq/`.
   The CAD Studio link is `CAD_STUDIO_URL` in the same file. The starter model has to be added to CAD Studio once:
   see `hardware/vexiq/cad-studio/INSTALL.md`.
 * The plan is `ROBOT` in `course/rules.py` (basics, abilities, what the final needs). The hardware facts the new

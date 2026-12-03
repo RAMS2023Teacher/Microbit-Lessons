@@ -1,5 +1,6 @@
-// 🛠️ Build the body: the robot card links to the page; the page shows the starter robot, every mount with its picture,
-// and a button that opens the starter model in CAD Studio in a new tab. A 6th grader (no robot course) has no such page.
+// 🛠️ Design your robot's body: the robot card and the lessons page have a big button to the page. The page is a design
+// mission in five steps: the starter robot with a button that opens it in CAD Studio in a new tab, every mount with its
+// picture, and a box to tick on each step (remembered in the browser). A 6th grader (no robot course) has no such page.
 // Run: IFRAME=1 node tests/apps_script_app/serve.js dist/apps-script  then  node tests/browser/robot_body.js [screenshot folder]
 const assert = require('assert');
 const path = require('path');
@@ -20,13 +21,16 @@ const shots = process.argv[2] || '';
 
   // the robot card on the home page has the link
   await p.goto(`${T}?as=${SAM}`); await p.waitForTimeout(1500);
-  const link = fr().locator('.robot-body-link a');
-  assert.match(await link.textContent(), /Build the body/);
+  const link = fr().locator('#robot-card a.robot-body-banner');
+  assert.match(await link.textContent(), /Design your robot's body/);
+  assert.match(await link.getAttribute('href'), /robot-body$/);
   if (shots) await fr().locator('#robot-card').screenshot({ path: `${shots}/robot-body-1-card.png` });
 
   // the page
   await p.goto(`${T}?as=${SAM}&p=${encodeURIComponent('/robot-body')}`); await p.waitForTimeout(1500);
-  assert.match(await fr().textContent('h1'), /Build your robot's body/);
+  assert.match(await fr().textContent('h1'), /Design your robot's body/);
+  assert.strictEqual(await fr().locator('.body-step').count(), 5);
+  assert.match(await fr().textContent('#body-progress'), /0 of 5 steps done/);
   const cad = fr().locator('#body-cad');
   assert.strictEqual(await cad.getAttribute('href'), D.robot_body.cad);
   assert.strictEqual(await cad.getAttribute('target'), '_blank');
@@ -34,7 +38,15 @@ const shots = process.argv[2] || '';
   const loaded = await fr().evaluate(() => Array.prototype.every.call(document.querySelectorAll('.body-hero img, .mount-card img'), (i) => i.complete && i.naturalWidth > 100));
   assert.ok(loaded, 'every picture loads');
   assert.match(await fr().textContent('.mount-grid'), /Geared motor mount[\s\S]*Holds: A yellow geared motor[\s\S]*Size: 3 × 3 VEX holes/);
+  // ticking a step is remembered when the page is opened again
+  await fr().locator('.body-step[data-step="1"] .body-check input').check();
+  assert.match(await fr().textContent('#body-progress'), /1 of 5 steps done/);
   if (shots) await p.screenshot({ path: `${shots}/robot-body-2-page.png`, fullPage: true });
+  await p.goto(`${T}?as=${SAM}&p=${encodeURIComponent('/robot-body')}`); await p.waitForTimeout(1500);
+  assert.ok(await fr().locator('.body-step[data-step="1"] .body-check input').isChecked(), 'the tick is still there');
+  assert.ok(!(await fr().locator('.body-step[data-step="2"] .body-check input').isChecked()));
+  for (const n of [2, 3, 4, 5]) await fr().locator('.body-step[data-step="' + n + '"] .body-check input').check();
+  assert.match(await fr().textContent('#body-progress'), /All 5 steps done/);
   await p.setViewportSize({ width: 420, height: 900 }); await p.waitForTimeout(400);
   const wide = await fr().evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.ok(wide <= 2, 'no sideways scrolling on a narrow screen (' + wide + ')');
@@ -42,7 +54,12 @@ const shots = process.argv[2] || '';
 
   // the lessons that need a chassis point here
   await p.goto(`${T}?as=${TEACH}&p=${encodeURIComponent('/lessons/dc-robot')}`); await p.waitForTimeout(1500);
-  assert.match(await fr().locator('.need-list').innerHTML(), /Build the body<\/a>/);
+  assert.match(await fr().locator('.need-list').innerHTML(), /Design the body<\/a>/);
+  // the lessons page has the button too
+  await p.goto(`${T}?as=${SAM}&p=${encodeURIComponent('/lessons')}`); await p.waitForTimeout(1500);
+  assert.strictEqual(await fr().locator('a.robot-body-banner').count(), 1);
+  await p.goto(`${T}?as=${SIX}&p=${encodeURIComponent('/lessons')}`); await p.waitForTimeout(1500);
+  assert.strictEqual(await fr().locator('a.robot-body-banner').count(), 0, 'not in a course without a robot');
 
   // a course without a robot has no body page
   await p.goto(`${T}?as=${SIX}&p=${encodeURIComponent('/robot-body')}`); await p.waitForTimeout(1200);

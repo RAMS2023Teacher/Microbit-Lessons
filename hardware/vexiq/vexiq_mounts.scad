@@ -64,10 +64,16 @@ mb_t = 1.6;                // thickness of the board itself
 mb_up = 10;                // how far the board sits above the plate (room for the battery plug, and for clips on the pins)
 
 /* [Any circuit board] */
-board_w = 68;              // across     (68 x 56 is the size a manual gives for the Keyestudio KS4033 motor driver:
-board_l = 56;              // front-back  measure yours)
+board_w = 70;              // long way   (70 x 58 is the size Keyestudio gives for the KS4033 motor driver board:
+board_l = 58;              // short way   measure yours)
 board_t = 1.6;             // thickness of the board itself
 board_up = 4;              // how far the board sits above the plate (room for the solder points underneath)
+board_plug = true;         // true: a micro:bit plugs into the board's left end and lies flat (the KS4033). That end
+                           // gets low fences, and the rubber band posts go on the two long sides. false: a plain tray
+board_key = 1.6;           // with board_plug: the KS4033 is not a full rectangle. One corner at the far end (the screw
+                           // terminal end) is cut back about 2.6 mm. The fence at that corner steps in this far, so the
+                           // board only goes in the right way round. 0 = a plain corner there
+board_key_len = 7;         // how far along the end the step runs (the cut is about 9.6 mm long before it slopes back out)
 
 /* [Breadboard: half size] */
 bb_w = 82.5;
@@ -292,28 +298,41 @@ module microbit_ghost() {
 // ------------------------------------------------------------------ a tray for any board, or a breadboard
 // Four corner fences keep the board from sliding. Nothing clips onto the board itself (boards differ too much): four
 // posts with a lip take a rubber band across the top, and a zip tie fits through any free hole.
-module tray(bw, bl, bt, up) {
+// plug = true is for a board with a micro:bit socket across its left end (x = 0), where the micro:bit sticks straight
+// out. The two fences at that end stop level with the top of the board, so they cannot touch the socket or the
+// micro:bit, and the posts move to the long sides: one band goes over the socket and one over the far end.
+module band_post(ch) {       // a post with a lip that points to -x
+  translate([0, -2.5, -sink]) cube([3.2, 5, ch + sink]);
+  hull() { translate([0, -2.5, ch - 2.6]) cube([0.01, 5, 2.6]); translate([-1.3, -2.5, ch - 1.2]) cube([0.01, 5, 1.2]); }
+}
+module tray(bw, bl, bt, up, plug = false) {
   nx = ceil((bw + 13) / pitch); ny = ceil((bl + 13) / pitch);
   W = nx * pitch; L = ny * pitch; x0 = (W - bw) / 2 - fit; x1 = (W + bw) / 2 + fit; y0 = (L - bl) / 2 - fit; y1 = (L + bl) / 2 + fit;
   leg = 8; h = up + min(bt, 6) + 2; ch = up + bt + 3;
   cy = [for (j = [1 : ny - 1]) if (j == 1 || j == ny - 1) j * pitch];           // band posts sit between two rows of holes
+  px = [pitch, (nx - 1) * pitch];                                              // with a plug: the posts on the long sides
+  key = plug && board_key > 0;                                                 // the far right corner follows the board's cut corner
   keep = concat(
     [for (cx = [0, 1], cyy = [0, 1]) [cx ? x1 - leg : x0 - wall, cx ? x1 + wall : x0 + leg, cyy ? y1 - leg : y0 - wall, cyy ? y1 + wall : y0 + leg]],
-    [for (y = cy, sx = [0, 1]) [sx ? W - 4.8 : 1.6, sx ? W - 1.6 : 4.8, y - 2.5, y + 2.5]]);
+    key ? [[x1 - 2 * leg, x1 - leg, y1, y1 + wall]] : [],
+    plug ? [for (x = px, sy = [0, 1]) [x - 2.5, x + 2.5, sy ? L - 4.8 : 1.6, sy ? L - 1.6 : 4.8]]
+         : [for (y = cy, sx = [0, 1]) [sx ? W - 4.8 : 1.6, sx ? W - 1.6 : 4.8, y - 2.5, y + 2.5]]);
   vex_plate(nx, ny, keep);
   on_plate() {
     for (cx = [0, 1], cyy = [0, 1]) {
-      translate([cx ? x1 - leg : x0 - wall, cyy ? y1 : y0 - wall, -sink]) cube([leg + wall, wall, h + sink]);
-      translate([cx ? x1 : x0 - wall, cyy ? y1 - leg : y0 - wall, -sink]) cube([wall, leg + wall, h + sink]);
-      if (up > 0) translate([cx ? x1 - 5 : x0, cyy ? y1 - 5 : y0, -sink]) cube([5, 5, up + sink]);                  // the board's corner rests here
+      fh = plug && cx == 0 ? up + bt : h;                                                                           // low at the micro:bit end
+      kc = key && cx == 1 && cyy == 1;
+      sl = kc ? 2 * leg : leg;                                                                                      // the side fence is longer at the cut corner: the board's edge stops short there
+      translate([cx ? x1 - sl : x0 - wall, cyy ? y1 : y0 - wall, -sink]) cube([sl + wall, wall, fh + sink]);
+      translate([cx ? x1 : x0 - wall, cyy ? y1 - leg : y0 - wall, -sink]) cube([wall, leg + wall, fh + sink]);
+      if (kc) translate([x1 - board_key, y1 - board_key_len, -sink]) cube([board_key + 0.01, board_key_len + 0.01, fh + sink]);   // the step that fills the cut
+      if (up > 0) translate(kc ? [x1 - 8, y1 - 5, -sink] : [cx ? x1 - 5 : x0, cyy ? y1 - 5 : y0, -sink]) cube([kc ? 6 : 5, 5, up + sink]);   // the board's corner rests here
     }
-    for (y = cy, sx = [0, 1]) translate([sx ? W - 1.6 : 1.6, y, 0]) mirror([sx, 0, 0]) {                            // a post with a lip that points outwards
-      translate([0, -2.5, -sink]) cube([3.2, 5, ch + sink]);
-      hull() { translate([0, -2.5, ch - 2.6]) cube([0.01, 5, 2.6]); translate([-1.3, -2.5, ch - 1.2]) cube([0.01, 5, 1.2]); }
-    }
+    if (plug) for (x = px, sy = [0, 1]) translate([x, sy ? L - 1.6 : 1.6, 0]) mirror([0, sy, 0]) rotate([0, 0, 90]) band_post(ch);
+    else for (y = cy, sx = [0, 1]) translate([sx ? W - 1.6 : 1.6, y, 0]) mirror([sx, 0, 0]) band_post(ch);          // the lips point outwards
   }
 }
-module board_mount() { tray(board_w, board_l, board_t, board_up); }
+module board_mount() { tray(board_w, board_l, board_t, board_up, board_plug); }
 module breadboard_mount() { tray(bb_w, bb_l, bb_h, 0); }
 
 // ------------------------------------------------------------------ battery pack (6 x 5 holes)
@@ -369,6 +388,15 @@ module tray_ghost(bw, bl, bt, up, c) {
   nx = ceil((bw + 13) / pitch); ny = ceil((bl + 13) / pitch);
   color(c, 0.8) translate([(nx * pitch - bw) / 2, (ny * pitch - bl) / 2, plate_t + up + 0.1]) cube([bw, bl, bt]);
 }
+module driver_ghost() {      // the KS4033 with a micro:bit plugged into its end (sizes of the socket and blocks are by eye)
+  nx = ceil((board_w + 13) / pitch); ny = ceil((board_l + 13) / pitch);
+  bx = (nx * pitch - board_w) / 2; by = (ny * pitch - board_l) / 2; z = plate_t + board_up + 0.1;
+  color("firebrick", 0.85) translate([bx, by, z]) linear_extrude(board_t)            // the outline, with its cut corner
+    polygon([[0, 0], [board_w, 0], [board_w, board_l - 11.9], [board_w - 2.6, board_l - 9.6], [board_w - 2.6, board_l - 2.9], [board_w - 5.4, board_l], [0, board_l]]);
+  color("dimgray", 0.9) translate([bx, by, z + board_t]) difference() { cube([14, board_l, 9.2]); translate([-1, 2, 4.2]) cube([11, board_l - 4, 1.8]); }
+  color("dodgerblue", 0.9) translate([bx + board_w - 8, by + (board_l - 30.5) / 2, z + board_t]) cube([8, 30.5, 10]);
+  color("teal", 0.8) translate([bx - 36, by + (board_l - mb_w) / 2, z + board_t + 4.3]) cube([43, mb_w, mb_t]);
+}
 module battery_ghost() {
   color("dimgray", 0.8) translate([(6 * pitch - bat_l) / 2, (5 * pitch - bat_w) / 2, plate_t + 0.1]) cube([bat_l, bat_w, bat_h]);
 }
@@ -382,7 +410,7 @@ module ghost(p) {
   else if (p == "servo_mount") servo_ghost();
   else if (p == "dc_mount") dc_ghost();
   else if (p == "microbit_mount") microbit_ghost();
-  else if (p == "board_mount") tray_ghost(board_w, board_l, board_t, board_up, "firebrick");
+  else if (p == "board_mount") { if (board_plug) driver_ghost(); else tray_ghost(board_w, board_l, board_t, board_up, "firebrick"); }
   else if (p == "breadboard_mount") tray_ghost(bb_w, bb_l, bb_h, 0, "white");
   else if (p == "battery_mount") battery_ghost();
   else if (p == "eyes_mount") eyes_ghost();
