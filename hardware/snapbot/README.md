@@ -3,7 +3,8 @@
 A simpler robot for the Maker Lab robot build. One flat plate, **no screws**: the servos and the battery pack click
 in underneath, and the top is a flat pegboard deck for the breadboard and sensors.
 
-There are two versions: one for **micro servos** with wheels, and one for **small DC motors** (further down).
+There are three versions: one for **micro servos** with wheels, and two for **small DC motors** (further down):
+motors lying flat with small wheels, or motors tilted so the robot drives on the shaft tips.
 
 **This design has not been test-printed yet.** Print the small fit test first (about 15 minutes) and adjust before
 printing a class set.
@@ -12,8 +13,11 @@ printing a class set.
 |---|---|
 | `snapbot_fit_test.stl` | **Print this first.** One servo cradle, three peg holes and one slot (6 g) |
 | `snapbot_chassis.stl` | The servo robot (100 × 132 mm, about 44 g of PLA if printed solid; less with infill) |
-| `snapbot_dc_fit_test.stl` | **Print this first for DC motors.** One motor cradle on a small plate |
-| `snapbot_dc_chassis.stl` | The DC motor robot (same deck, about 60 g if printed solid; less with infill) |
+| `snapbot_dc_wheels_fit_test.stl` | **Print this first for DC motors with wheels.** One flat motor cradle on a small plate |
+| `snapbot_dc_wheels_chassis.stl` | The DC motor robot with the motors lying flat, for 30 mm wheels |
+| `snapbot_dc_wheel.stl` | A 30 mm wheel that pushes onto a 2 mm shaft. Print 2 per robot |
+| `snapbot_dc_fit_test.stl` | The fit test for the tilted version |
+| `snapbot_dc_chassis.stl` | The DC motor robot with tilted motors and no wheels (about 60 g if printed solid) |
 | `snapbot_eyes.stl` | A bracket for the ultrasonic sensor (3 g) |
 | `snapbot.scad` | The design, in OpenSCAD. Every size is a number at the top of the file |
 | `pictures/` | What it looks like |
@@ -72,6 +76,30 @@ zip ties or rubber bands.
 For small DC motors with no gearbox: the common "130" size, about 20 × 15 mm across, 25 mm of metal can, 27 mm with
 the plastic end cap, and a 2 mm shaft that sticks out 10 mm. Each motor clicks into a cradle with two springy arms.
 
+### With wheels (`drive = "dc_wheels"`)
+
+The motors lie flat under the deck with their shafts pointing straight out, and a small wheel pushes onto each
+shaft. It looks and goes together like the servo robot.
+
+* **Wheels:** `snapbot_dc_wheel.stl` is 30 mm across with a 2.1 mm hole. Print it lying flat. Stretch a **rubber
+  band into the groove** as a tyre: bare plastic slips. If you have your own wheels with a 2 mm hole, use those and
+  set `push_wheel_d` to their diameter so the skid is the right height (26 mm or more, or the battery drags).
+* **Be ready for it to be weak.** A bare motor spins thousands of times a minute with very little turning force,
+  and a wheel straight on the shaft gives it no help. It may need full speed to get going, and may not manage carpet.
+  Keep the robot light and the wheels small. If it won't drive, the tilted version below is the fix that needs no
+  new parts; motors with a gearbox are the fix that keeps the wheels.
+
+| If | Change in `snapbot.scad` |
+|---|---|
+| The wheel won't go onto the shaft | make `wheel_hole` bigger (2.2) |
+| The wheel slips or falls off | make `wheel_hole` smaller (2.0), or add a drop of glue |
+| The wheel rubs the deck | push it a little further out on the shaft |
+
+Make new files: `openscad -o snapbot_dc_wheels_chassis.stl -D 'drive="dc_wheels"' -D 'part="chassis"' snapbot.scad`
+(`part="fit_test"` and `part="wheel"` for the others). The motor clip notes below apply to both DC versions.
+
+### Tilted, no wheels (`drive = "dc"`)
+
 **Why there are no wheels.** A bare motor like this spins thousands of times a minute with very little turning
 force. Put a big wheel straight on its shaft and it can't get the robot moving. So the motors are tilted 45° and the
 robot **drives on the tips of the two motor shafts**. A 2 mm shaft is a tiny wheel, which is what a fast, weak motor
@@ -100,7 +128,6 @@ It will be quick. Start with low speeds in the code and work up.
 | The motor is loose side to side | make `motor_w` smaller |
 | Your motor is a different size | measure it: `motor_w`, `motor_flat`, `motor_len`, `shaft_out`, `boss_d` |
 | The motor's corner scrapes the floor | make `motor_tilt` bigger (50) or the sleeve thicker (`dc_wheel_d`) |
-| You have wheels with a 2 mm hole and want to try them | `motor_tilt = 0` and `dc_wheel_d` = the wheel's diameter (30 or more) |
 
 Make new files: `openscad -o snapbot_dc_chassis.stl -D 'drive="dc"' -D 'part="chassis"' snapbot.scad`
 (and `part="fit_test"` for the fit test). The skid's height follows the tilt and the sleeve, so the deck stays level.
