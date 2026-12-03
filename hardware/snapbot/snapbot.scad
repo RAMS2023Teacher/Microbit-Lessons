@@ -9,11 +9,19 @@
 // Extra parts: an "eyes" bracket for the ultrasonic sensor (two tabs press into the slots at the front of the deck)
 // and a small FIT TEST piece. Print the fit test first, and change the numbers below until your servo clicks in.
 //
+// Two versions, picked with `drive`:
+//   "servo"  two micro servos with their wheels (above)
+//   "dc"     two small DC motors (130 size, no gearbox) that snap into tilted cradles. A bare motor is far too fast and
+//            too weak to turn a big wheel, so there are no wheels: the motors point down and out, and the robot drives
+//            on the tips of the two motor shafts (with a short rubbery sleeve on each for grip).
+//
 // Make an STL:  openscad -o snapbot_chassis.stl -D 'part="chassis"' snapbot.scad      (part: chassis | eyes | fit_test)
+//               openscad -o snapbot_dc_chassis.stl -D 'drive="dc"' -D 'part="chassis"' snapbot.scad
 //
 // NOT yet test-printed. The sizes are the usual ones for these parts; measure yours and change them here.
 
 part = "chassis";          // chassis | eyes | fit_test | all (a picture of everything, not for printing)
+drive = "servo";           // servo | dc
 
 /* [Your printer] */
 fit = 0.30;                // extra room around every part, in mm. Too tight? make it bigger. Rattles? smaller.
@@ -37,6 +45,20 @@ edge_wall = 2.0;           // plastic between an ear and the edge of the deck
 
 /* [Wheels] */
 wheel_d = 60;              // wheel diameter: sets how tall the front skid is
+
+/* [DC motor: 130 size, for drive = "dc"] */
+motor_w = 20.2;            // across the two ROUND sides of the motor
+motor_flat = 15.2;         // across the two FLAT sides
+motor_len = 27.0;          // the metal can plus the plastic end cap (not the shaft)
+shaft_out = 10.0;          // how far the shaft sticks out past the front of the can
+boss_d = 6.2;              // the round bump the shaft comes out of
+motor_tilt = 45;           // degrees the motors point down. 0 = flat, shafts straight out, for wheels you push on
+dc_wheel_d = 4.0;          // the thing that rolls on the floor: the shaft with its sleeve (4), or a wheel's diameter
+motor_y = 24;              // where the motors sit, from the back edge of the deck
+clip_t = 1.6;              // thickness of the two springy clip arms
+clip_len = 12;             // their length along the motor
+clip_wrap = 22;            // degrees they reach over the motor's widest point. More = tighter click
+clip_gap = 0.10;           // room between the clip arms and the motor
 
 /* [Battery pack: 4xAA, flat] */
 bat_l = 62.5;              // across the robot
@@ -108,6 +130,79 @@ module servo_ghost() {       // the servo, for pictures only
   }
 }
 
+// ------------------------------------------------------------------ the DC motor cradle (drawn for the right-hand side)
+// The motor lies with one flat side on a sloping floor and its shaft pointing down and out. The front of the can rests
+// against a wall with a U-shaped notch for the shaft; a low stop sits behind the end cap, under the two terminals.
+// Two springy arms follow the motor's round sides and reach a little over its widest point: push the motor in and
+// they click. The floor and the stop take the robot's weight; the arms only keep the motor from falling out.
+front_t = 2.0;             // the wall in front of the can
+stop_t = 2.5;              // the stop behind the end cap
+stop_h = 3.2;              // ...kept low, so it stays under the terminals and the back bearing
+stop_w = 10;
+back_gap = 0.5;            // spare room behind the end cap
+function m_hf() = motor_flat / 2 + 0.1;                              // the shaft's height above the cradle floor
+function m_rc() = motor_w / 2 + clip_gap;                            // inside radius of the clip arms
+function m_hw() = m_rc() + clip_t;                                   // half the cradle's width
+function m_back() = motor_len + back_gap + stop_t;                   // from the front of the can to the back of the cradle
+// O: the middle of the front of the can. The back of the floor sits 0.8 mm above the deck; the front reaches the deck's edge.
+function m_oz() = deck_t + 0.8 + m_back() * sin(motor_tilt) + m_hf() * cos(motor_tilt);
+function m_ox() = deck_w - 1 - front_t * cos(motor_tilt) - m_hf() * sin(motor_tilt);
+function m_x0() = m_ox() - m_back() * cos(motor_tilt) + m_hf() * sin(motor_tilt);   // where the cradle starts on the deck
+function dc_ground_drop() = m_oz() + shaft_out * sin(motor_tilt) + dc_wheel_d / 2 * cos(motor_tilt) - deck_t;
+function dc_clearance() = dc_ground_drop() + deck_t - (m_oz() + motor_flat / 2 * cos(motor_tilt));   // floor to the lowest corner of the motor
+
+module motor_frame() {       // x: along the shaft, outwards. z: up from the cradle floor (away from the deck)
+  translate([m_ox(), motor_y, m_oz()]) rotate([0, -motor_tilt, 0]) children();
+}
+module along_motor(len) { rotate([90, 0, 90]) linear_extrude(len) children(); }     // a flat shape, pushed along the shaft
+
+module clip_arm_2d() {       // one arm, seen from the front of the motor (the other is its mirror image)
+  rc = m_rc(); t0 = -asin(m_hf() / rc) - 6; t1 = clip_wrap; n = 24;
+  polygon(concat([for (i = [0 : n]) let (t = t0 + (t1 - t0) * i / n) rc * [cos(t), sin(t)]],
+                 [for (i = [n : -1 : 0]) let (t = t0 + (t1 - t0) * i / n) (rc + clip_t) * [cos(t), sin(t)]]));
+  hull() {                                                   // a rounded tip that leans out: the motor pushes the arms apart going in
+    rotate(t1) translate([rc + clip_t / 2, 0]) circle(d = clip_t, $fn = 20);
+    rotate(t1 + 13) translate([rc + clip_t / 2 + 1.4, 0]) circle(d = clip_t, $fn = 20);
+  }
+}
+
+module motor_cradle() {
+  hw = m_hw(); hf = m_hf(); back = m_back();
+  x1 = m_ox() + front_t * cos(motor_tilt) + hf * sin(motor_tilt);
+  hull() {                                                   // a solid wedge from the deck up to the sloping floor
+    motor_frame() translate([-back, -hw, -hf - 0.01]) cube([back + front_t, 2 * hw, 0.01]);
+    translate([m_x0(), motor_y - hw, deck_t - sink]) cube([x1 - m_x0(), 2 * hw, 0.01]);
+  }
+  motor_frame() {
+    difference() {                                           // the front wall and its notch
+      translate([0, -hw, -hf - 0.01]) cube([front_t, 2 * hw, hf + boss_d / 2 + 1.5]);
+      hull() for (z = [0, 20]) translate([-1, 0, z]) rotate([0, 90, 0]) cylinder(d = boss_d + 0.6, h = front_t + 2);
+    }
+    translate([-back, -stop_w / 2, -hf - 0.01]) cube([stop_t, stop_w, stop_h]);
+    for (s = [0, 1]) mirror([0, s, 0]) translate([-motor_len / 2 - clip_len / 2 + 1, 0, 0]) intersection() {
+      along_motor(clip_len) clip_arm_2d();
+      translate([-1, 0, -hf - 0.5]) cube([clip_len + 2, 40, 40]);    // nothing below the floor's underside
+    }
+  }
+}
+
+module motor_ghost() {       // the motor, for pictures only
+  motor_frame() {
+    color("silver", 0.8) intersection() {
+      translate([-25, 0, 0]) rotate([0, 90, 0]) cylinder(d = motor_w, h = 25);
+      translate([-25, -motor_w, -motor_flat / 2]) cube([25, 2 * motor_w, motor_flat]);
+    }
+    color("white", 0.8) intersection() {
+      translate([-motor_len, 0, 0]) rotate([0, 90, 0]) cylinder(d = motor_w, h = motor_len - 25);
+      translate([-motor_len, -motor_w, -motor_flat / 2]) cube([motor_len, 2 * motor_w, motor_flat]);
+    }
+    color("silver") rotate([0, 90, 0]) cylinder(d = boss_d, h = 1.8);
+    color("silver") rotate([0, 90, 0]) cylinder(d = 2, h = shaft_out);
+    color("red") translate([shaft_out - 6, 0, 0]) rotate([0, 90, 0]) cylinder(d = dc_wheel_d, h = 6);     // the sleeve
+    for (s = [-1, 1]) color("goldenrod") translate([-motor_len - 3.5, s * 7 - 1, -0.3]) cube([3.5, 2, 0.6]);   // the terminals
+  }
+}
+
 // ------------------------------------------------------------------ the battery cradle
 module battery_cradle() {
   x0 = (deck_w - bat_l) / 2 - fit; x1 = (deck_w + bat_l) / 2 + fit;
@@ -123,11 +218,13 @@ module battery_cradle() {
 }
 
 // ------------------------------------------------------------------ the front skid (instead of a caster wheel)
-function skid_h() = wheel_d / 2 - (servo_thick + fit) / 2 - 1.0;   // the deck sits level with 1 mm to spare
+// From the underside of the deck down to the floor: the wheel's axle is half a servo below the deck.
+function ground_drop() = drive == "dc" ? dc_ground_drop() : (servo_thick + fit) / 2 + wheel_d / 2;
+function skid_h() = ground_drop() - 1.0;                    // the deck sits level, with 1 mm to spare
 module skid() {
   translate([deck_w / 2, deck_l - 12, deck_t]) {
     translate([0, 0, -sink]) cylinder(d = 20, h = sink + 0.01);
-    cylinder(d1 = 20, d2 = 13, h = 5);
+    cylinder(d1 = 22, d2 = 13, h = 6);
     cylinder(d = 13, h = skid_h() - 6.5);
     translate([0, 0, skid_h() - 6.5]) scale([1, 1, 1]) sphere(d = 13);
   }
@@ -136,8 +233,9 @@ module skid() {
 // ------------------------------------------------------------------ the deck
 function in_rect(x, y, r) = x > r[0] && x < r[1] && y > r[2] && y < r[3];
 // where the pegboard holes must not go: under the cradles, hooks and skid (x0, x1, y0, y1)
+function drive_zone() = drive == "dc" ? [m_x0() - 3, deck_w + 1, motor_y - m_hw() - 3, motor_y + m_hw() + 3] : [deck_w - 30, deck_w + 1, servo_y - 22, servo_y + 22];
 function keep_out() = [
-  [deck_w - 30, deck_w + 1, servo_y - 22, servo_y + 22], [-1, 30, servo_y - 22, servo_y + 22],
+  drive_zone(), [-1, deck_w - drive_zone()[0], drive_zone()[2], drive_zone()[3]],
   [(deck_w - bat_l) / 2 - 8, (deck_w - bat_l) / 2 + 4, bat_y - 5, bat_y + bat_w + 5],
   [(deck_w + bat_l) / 2 - 4, (deck_w + bat_l) / 2 + 8, bat_y - 5, bat_y + bat_w + 5],
   [(deck_w - bat_l) / 2 - 5, (deck_w + bat_l) / 2 + 5, bat_y - 5, bat_y + 2],
@@ -161,15 +259,23 @@ module deck() {
       if (!blocked(x, y)) translate([x, y, -1]) cylinder(d = peg_d, h = deck_t + 2);
     }
     tab_slots();
-    // slots for the servo cables to come up to the breadboard
-    for (x = [32, deck_w - 32 - 12]) translate([x, servo_y - 3.5, -1]) hull() { translate([3.5, 3.5, 0]) cylinder(d = 7, h = deck_t + 2); translate([8.5, 3.5, 0]) cylinder(d = 7, h = deck_t + 2); }
+    // slots for the servo (or motor) cables to come up to the breadboard
+    for (x = [32, deck_w - 32 - 12]) translate([x, (drive == "dc" ? motor_y : servo_y) - 3.5, -1]) hull() { translate([3.5, 3.5, 0]) cylinder(d = 7, h = deck_t + 2); translate([8.5, 3.5, 0]) cylinder(d = 7, h = deck_t + 2); }
   }
 }
 
+module drive_cradle() { if (drive == "dc") motor_cradle(); else servo_cradle(); }
+
 module chassis() {
+  if (drive == "dc") {
+    echo(str("DC drive: the deck rides ", dc_ground_drop(), " mm above the floor; the motor's lowest corner clears the floor by ", dc_clearance(), " mm"));
+    assert(dc_clearance() >= 2, "The motor would drag on the floor: make motor_tilt or dc_wheel_d bigger.");
+    assert(dc_ground_drop() >= bat_h + fit + 5, "The battery pack would drag on the floor: make motor_tilt or dc_wheel_d bigger.");
+    assert(m_x0() > deck_w / 2 + 6, "The two motors would meet in the middle: make deck_w bigger.");
+  }
   deck();
-  servo_cradle();
-  translate([deck_w, 0, 0]) mirror([1, 0, 0]) servo_cradle();
+  drive_cradle();
+  translate([deck_w, 0, 0]) mirror([1, 0, 0]) drive_cradle();
   battery_cradle();
   skid();
 }
@@ -190,7 +296,20 @@ module eyes() {
 }
 
 // ------------------------------------------------------------------ the fit test: one servo cradle, one slot, pegs
-module fit_test() {
+module fit_test() { if (drive == "dc") motor_fit_test(); else servo_fit_test(); }
+
+module motor_fit_test() {    // one motor cradle on a small plate, with three peg holes
+  x0 = m_x0() - 12; y0 = motor_y - m_hw() - 3; w = deck_w - x0; l = 2 * m_hw() + 6;
+  translate([-x0, -y0, 0]) {
+    difference() {
+      translate([x0, y0, 0]) rounded_plate(w, l, deck_t, 3);
+      for (j = [-1 : 1]) translate([x0 + 5.5, motor_y + j * peg_pitch, -1]) cylinder(d = peg_d, h = deck_t + 2);
+    }
+    motor_cradle();
+  }
+}
+
+module servo_fit_test() {
   x0 = deck_w - 34; y0 = servo_y - 22; w = 34; l = 52;
   translate([-x0, -y0, 0]) {
     difference() {
@@ -211,11 +330,12 @@ else assembled(part);
 // Pictures of the robot the right way up, with pretend parts (not for printing).
 //   all | show_chassis | show_servos | show_battery | show_wheels | show_eyes
 module assembled(which) {
-  translate([0, 0, wheel_d / 2 + (servo_thick + fit) / 2 + deck_t]) mirror([0, 0, 1]) {
+  translate([0, 0, ground_drop() + deck_t]) mirror([0, 0, 1]) {
     if (which == "all" || which == "show_chassis") color("gold") chassis();
-    if (which == "all" || which == "show_servos") { servo_ghost(); translate([deck_w, 0, 0]) mirror([1, 0, 0]) servo_ghost(); }
+    if (drive == "dc") { if (which == "all" || which == "show_servos") { motor_ghost(); translate([deck_w, 0, 0]) mirror([1, 0, 0]) motor_ghost(); } }
+    else if (which == "all" || which == "show_servos") { servo_ghost(); translate([deck_w, 0, 0]) mirror([1, 0, 0]) servo_ghost(); }
     if (which == "all" || which == "show_battery") color("dimgray", 0.7) translate([(deck_w - bat_l) / 2, bat_y, deck_t + 0.2]) cube([bat_l, bat_w, bat_h]);
-    if (which == "all" || which == "show_wheels") for (x = [-9, deck_w + 9]) color("black", 0.7)
+    if (drive != "dc" && (which == "all" || which == "show_wheels")) for (x = [-9, deck_w + 9]) color("black", 0.7)
       translate([x - 3.5, servo_y + servo_len / 2 - 6, deck_t + (servo_thick + fit) / 2]) rotate([0, 90, 0]) cylinder(d = wheel_d, h = 7, $fn = 64);
     if (which == "all" || which == "show_eyes") color("orangered")                       // the eyes bracket standing in its slots
       translate([deck_w / 2 - max(eye_gap + eye_d + 8, tab_gap + tab_w + 6) / 2, deck_l - 7 + deck_t + fit / 2, -0.01]) rotate([90, 0, 0]) mirror([0, 1, 0]) eyes();
