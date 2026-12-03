@@ -6,8 +6,18 @@ adapters.
 
 ![All the mounts](pictures/all.png)
 
-**None of this has been test-printed yet.** Print the fit test first (about 10 minutes) to find the hole size that
-your VEX pins click into, then print one of each mount you need before making a class set.
+**Printed and tried at RAMS in December 2026: the mounts print and work.** Printers differ, so on a new printer
+still print the fit test first (about 10 minutes) to find the hole size your VEX pins click into, then one of each
+mount you need before making a class set.
+
+## See them on a robot
+
+![The starter robot in CAD Studio](pictures/cad-studio.png)
+
+The mounts are also parts in **VEX IQ CAD Studio** (category *micro:bit Robot*, in orange), with a ready-made
+**micro:bit Robot Starter** model that students can open, spin and change. Maker Lab's robot build links to it from
+its **🛠️ Build the body** page. The files and the steps for adding them to CAD Studio are in
+[`cad-studio/`](cad-studio/INSTALL.md).
 
 | File | What it holds | Size in VEX holes | Solid PLA |
 |---|---|---|---|
@@ -23,6 +33,8 @@ your VEX pins click into, then print one of each mount you need before making a 
 | `vexiq_battery_mount.stl` | A flat 4×AA battery pack | 6 × 5 | 37 g |
 | `vexiq_eyes_mount.stl` | The ultrasonic sensor (HC-SR04) | 1 × 4 foot | 8 g |
 | `vexiq_mounts.scad` | The design, in OpenSCAD. Every size is a number at the top of the file | | |
+| `pictures/web/` | Small pictures of each mount. Maker Lab's *Build the body* page shows them | | |
+| `cad-studio/` | The mounts and a starter robot for VEX IQ CAD Studio | | |
 
 The weights are for a solid print. With 15-20% infill they are lower.
 
@@ -147,7 +159,8 @@ openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
 
 ## What has not been checked
 
-* **Nothing here has been printed.** Every piece exports as a clean solid, and that is all that has been tested.
+* **Which pieces were printed.** The teacher reports the mounts print and work. This file does not record which of
+  the eleven pieces were tried, so treat any piece you have not printed yourself as untested.
 * **The VEX IQ sizes** (holes 12.7 mm apart and 4.2 mm across, 4.57 mm of plastic for the pin to snap through, a
   5.0 mm recess on each face) come from VEX's published "3D Print Dimensions" sheet as quoted in search results. The
   sheet itself could not be opened from where this was designed. The fit test is there to catch any error.

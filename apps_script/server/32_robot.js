@@ -85,6 +85,9 @@ function robotTurnedIn_(R, prog, skip) {
   return out.sort(function (x, y) { return x.at < y.at ? -1 : x.at > y.at ? 1 : x.order - y.order; });
 }
 
+/** 🛠️ The robot's body for a course: the starter model, the printed mounts and the CAD Studio link (rules.py ROBOT_BODY). */
+function robotBody_(cid) { var B = DATA.robot_body; return B && B.course === (cid || DATA.default_course) ? B : null; }
+
 /** Is this lesson a basic of a robot course? (Basics keep their fixed order.) */
 function robotBasic_(cid, lid) { var R = robotPlan_(cid); return !!R && R.basics.indexOf(lid) >= 0; }
 

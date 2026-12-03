@@ -364,14 +364,32 @@ module one(p) {
   else if (p == "eyes_mount") eyes_mount();
   else assert(false, str("no part called ", p));
 }
+// Pretend parts for the pictures (never printed).
+module tray_ghost(bw, bl, bt, up, c) {
+  nx = ceil((bw + 13) / pitch); ny = ceil((bl + 13) / pitch);
+  color(c, 0.8) translate([(nx * pitch - bw) / 2, (ny * pitch - bl) / 2, plate_t + up + 0.1]) cube([bw, bl, bt]);
+}
+module battery_ghost() {
+  color("dimgray", 0.8) translate([(6 * pitch - bat_l) / 2, (5 * pitch - bat_w) / 2, plate_t + 0.1]) cube([bat_l, bat_w, bat_h]);
+}
+module eyes_ghost() {        // the sensor, behind the face (above it, the way the bracket prints)
+  w = 4 * pitch; cy = plate_t + (eye_d + 9) / 2 + 1;
+  color("dodgerblue", 0.8) translate([w / 2 - 22.5, cy - 10, 2.4 + 3.5]) cube([45, 20, 1.6]);
+  color("silver", 0.9) for (s = [-1, 1]) translate([w / 2 + s * eye_gap / 2, cy, 2.4 + 3.5 - 12]) cylinder(d = 16, h = 12);
+}
 module ghost(p) {
   if (p == "gear_mount") gear_ghost();
   else if (p == "servo_mount") servo_ghost();
   else if (p == "dc_mount") dc_ghost();
   else if (p == "microbit_mount") microbit_ghost();
+  else if (p == "board_mount") tray_ghost(board_w, board_l, board_t, board_up, "firebrick");
+  else if (p == "breadboard_mount") tray_ghost(bb_w, bb_l, bb_h, 0, "white");
+  else if (p == "battery_mount") battery_ghost();
+  else if (p == "eyes_mount") eyes_ghost();
 }
-show = "";                   // for pictures only: one part, with a pretend motor or micro:bit in it
-if (show != "") { color("gold") one(show); ghost(show); }
+show = "";                   // for pictures only: one part, with a pretend motor, board or micro:bit in it
+if (show == "eyes_mount") rotate([90, 0, 0]) { color("gold") one(show); ghost(show); }      // stood up, the way it is used
+else if (show != "") { color("gold") one(show); ghost(show); }
 else if (part == "all") {    // a picture of everything, with pretend parts
   color("gold") gear_mount(); gear_ghost();
   translate([50, 0, 0]) { color("gold") servo_mount(); servo_ghost(); }

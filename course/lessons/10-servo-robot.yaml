@@ -20,6 +20,7 @@ mission:
   you_need:
     - A partner
     - The robot chassis with two servos (wheels) and a breadboard on the front
+    - "No chassis yet? [Build the body](/robot-body) from VEX IQ and the printed mounts first"
     - A micro:bit in a breakout board, plus a USB cable
     - The battery pack (charged or fresh batteries)
     - Some floor space or a big table, and a tape mark to start from

@@ -38,6 +38,23 @@ w.call(SIX, 'joinClass', [cls6.code, 'Six G.']);
 
 // before the basics are done: the basics go in order, and every ability is locked with the reason
 let home = pageData(SAM, '/');
+
+// 🛠️ the robot's body: a page for the robot course only, with the starter picture, every mount and the CAD Studio link
+{
+  const B = D.robot_body, page = (who, p) => { const html = w.page(who, p).getContent(); const s = Buffer.from(/<div id="ml-code" hidden>([^<]*)<\/div>/.exec(html)[1].split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'); return JSON.parse(s.slice('window.ML='.length, s.lastIndexOf(';'))); };
+  assert.ok(B && B.course === 'g7' && B.mounts.length >= 6);
+  assert.match(B.cad, /^https:\/\/script\.google\.com\/.+\/exec\?example=microbit-robot$/);
+  assert.match(B.picture, /^data:image\/webp;base64,/);
+  B.mounts.forEach((m) => { assert.match(m.picture, /^data:image\/webp;base64,/); assert.ok(m.name && m.holds && m.how && /^\d+ × \d+$/.test(m.size), m.id); });
+  assert.strictEqual(home.robot.body, true, 'the robot card links to the body page');
+  let pg = page(SAM, '/robot-body');
+  assert.strictEqual(pg.page, 'robot-body');
+  assert.strictEqual(pg.data.body.mounts.length, B.mounts.length);
+  assert.strictEqual(page(SIX, '/robot-body').page, 'error', 'no body page in a course without a robot');
+  assert.strictEqual(pageData(SIX, '/').robot, null);
+  assert.strictEqual(page(T, '/robot-body').page, 'robot-body', 'the teacher can open it too');
+  ['servo-robot', 'dc-robot', 'invent-it'].forEach((id) => assert.ok(D.lessons[id].mission.you_need.some((x) => x.indexOf('href="/robot-body"') >= 0), id + ' points to the body page'));
+}
 assert.ok(home.robot && !home.robot.basics_done && home.robot.basics_left === 4 && home.next_up.lesson.id === 'name-badge');
 let map = pageData(SAM, '/map').map;
 const node = (id) => map.nodes.find((x) => x.id === id);

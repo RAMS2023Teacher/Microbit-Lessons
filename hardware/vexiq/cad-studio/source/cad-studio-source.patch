@@ -1,0 +1,507 @@
+diff --git a/vex-cad-studio/README.md b/vex-cad-studio/README.md
+index 4043e09..ce9e817 100644
+--- a/vex-cad-studio/README.md
++++ b/vex-cad-studio/README.md
+@@ -12,7 +12,8 @@ A 3D editor where students build VEX IQ models from the **real VEX IQ CAD parts*
+ - **Edit like a CAD tool:** multi-select by Shift+click or by dragging a box, copy and paste, duplicate, colors, hide and show, undo and redo, and a parts list (bill of materials) that downloads as CSV.
+ - **Save to the Chromebook and open again.** Save downloads a `.vexiq.json` file, and Open… (or dragging the file onto the 3D view) loads it back. Work also autosaves in the browser.
+ - **Export** an STL for 3D printing, or a PNG picture of the model.
+-- **Example models:** a gear train, a criss-cross beam tower and a simple drive base.
++- **Example models:** a micro:bit robot starter, a gear train, a criss-cross beam tower and a simple drive base.
++- **micro:bit robot parts.** The **micro:bit Robot** category has the 3D-printed mounts from micro:bit Maker Lab (plates with VEX IQ pin holes that hold a geared motor, a servo, a micro:bit, the motor driver board, a breadboard, the battery pack and the ultrasonic sensor), with their real shapes, plus stand-in blocks for the parts they hold.
+ 
+ The server stores nothing. Students keep their own model files, so there's no data spreadsheet and no extra permissions to approve.
+ 
+@@ -43,6 +44,11 @@ The first visit takes a few seconds while the part shapes load. After that the b
+ ### Updating later
+ Paste in the changed files, then **Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. The link stays the same.
+ 
++**A project made before November 2026** has files named `Index` and `Parts01`–`Parts09`. The nine part files are the same as `CadParts01`–`CadParts09`, so you don't have to paste them again: `CadStudio.gs` looks for the old names when the new ones are missing. Replace `Code.gs`, add `CadStudio.gs`, `CadStudioPage` and any new part files (`CadParts10`), and delete `Index`.
++
++### Opening an example from a link
++Add `?example=` and an example's key to the web app link, and CAD Studio opens with that example: `YOUR_CAD_STUDIO_URL?example=microbit-robot`. The keys are `microbit-robot`, `gear-train`, `tower` and `drive-base`. A student who already has a model in the browser is asked before it is replaced. micro:bit Maker Lab's robot build links to the micro:bit robot this way.
++
+ ## How students use it
+ | Do this | How |
+ |---|---|
+@@ -66,10 +72,10 @@ The full list is under **More → Help & shortcuts** in the app.
+ 
+ ## For developers
+ ```
+-src/            the editor: index.html, style.css, app.js, electronics.js, examples.js
++src/            the editor: index.html, style.css, app.js, electronics.js (stand-in shapes), examples.js
+ gas/            CadStudio.gs, plus Code.gs and appsscript.json for a stand-alone project
+ parts/          library.json, the converted part shapes (source for the build)
+-tools/          convert-parts.js (STEP → shapes), build-gas.js, preview.js, categories.js
++tools/          convert-parts.js (STEP → shapes), add-printed-parts.js (STL → shapes), build-gas.js, preview.js, categories.js
+ apps-script/    built files to copy into Apps Script (generated); separate-project/ is only for a stand-alone project
+ ```
+ 
+@@ -91,6 +97,14 @@ npm run parts -- /path/to/step-folder
+ 
+ It tessellates each STEP file with OpenCascade, simplifies and compresses it, and writes `parts/library.json`. Parts it has already converted are skipped. Then run `npm run build`. Category rules are in [`tools/categories.js`](tools/categories.js).
+ 
++The 3D-printed micro:bit mounts come from STL files instead (`hardware/vexiq/` in the Microbit-Lessons repository). To add them again after they change:
++
++```bash
++npm run printed -- /path/to/Microbit-Lessons/hardware/vexiq
++```
++
++It centres each mount like a VEX plate, so its holes snap to the 1-pitch grid, and marks it `"printed": true`. Printed parts are packed into part files of their own (`CadParts10`), so adding or changing them never changes the VEX part files. Their stand-in partners (motor, wheel, micro:bit and so on) are drawn in [`src/electronics.js`](src/electronics.js).
++
+ Saved files are JSON: `{ "format": "vex-iq-cad", "version": 1, "name", "parts": [{ "p": part id, "t": [x, y, z] mm, "q": quaternion, "c": color }] }`. Y is up and part ids are the last digits of the VEX part number (`228-2500-005` → `"005"`).
+ 
+ The 3D view uses [three.js](https://threejs.org) r147 and [meshoptimizer](https://github.com/zeux/meshoptimizer), both MIT licensed and bundled into `CadStudioPage.html`. Part shapes come from VEX Robotics' public VEX IQ CAD files.
+diff --git a/vex-cad-studio/gas/CadStudio.gs b/vex-cad-studio/gas/CadStudio.gs
+index 62178c6..ceabb87 100644
+--- a/vex-cad-studio/gas/CadStudio.gs
++++ b/vex-cad-studio/gas/CadStudio.gs
+@@ -18,5 +18,10 @@ function cadStudioPage_() {
+ /** Returns one part-shape file. Called by the page with google.script.run. */
+ function cadPartsChunk(name) {
+   if (!/^CadParts\d{2}$/.test(String(name))) throw new Error('Unknown parts file: ' + name);
+-  return HtmlService.createTemplateFromFile(name).getRawContent();
++  try {
++    return HtmlService.createTemplateFromFile(name).getRawContent();
++  } catch (e) {
++    // An older copy of this project has the same files named Parts01, Parts02, ... Use those.
++    return HtmlService.createTemplateFromFile(name.replace(/^Cad/, '')).getRawContent();
++  }
+ }
+diff --git a/vex-cad-studio/package.json b/vex-cad-studio/package.json
+index 0a28ada..6c2e99c 100644
+--- a/vex-cad-studio/package.json
++++ b/vex-cad-studio/package.json
+@@ -5,6 +5,7 @@
+   "description": "A 3D editor for building VEX IQ models from the official CAD parts. Runs on Google Apps Script.",
+   "scripts": {
+     "parts": "node tools/convert-parts.js",
++    "printed": "node tools/add-printed-parts.js",
+     "build": "node tools/build-gas.js",
+     "start": "node tools/build-gas.js && node tools/preview.js"
+   },
+diff --git a/vex-cad-studio/src/app.js b/vex-cad-studio/src/app.js
+index a0f9552..00b892d 100644
+--- a/vex-cad-studio/src/app.js
++++ b/vex-cad-studio/src/app.js
+@@ -16,9 +16,9 @@
+   const CAT_COLOR = {
+     'Beams': '#1e63c6', 'Plates': '#2e9d4a', 'Connectors': '#f57c00', 'Panels': '#fbc02d', 'Pins': '#7b3fb5', 'Standoffs': '#4f5660',
+     'Shafts & Collars': '#4f5660', 'Gears & Sprockets': '#d32f2f', 'Wheels & Tires': '#00897b', 'Motion': '#e05a9a',
+-    'Electronics': '#4f5660', 'Special & Themed': '#f57c00'
++    'Electronics': '#4f5660', 'Special & Themed': '#f57c00', 'micro:bit Robot': '#f57c00'
+   };
+-  const partColorDefault = p => /tire|rubber|belt|band|tread/i.test(p.name) ? '#22252a' : (CAT_COLOR[p.cat] || '#b9bec6');
++  const partColorDefault = p => p.color ? p.color : /tire|rubber|belt|band|tread/i.test(p.name) ? '#22252a' : (CAT_COLOR[p.cat] || '#b9bec6');
+ 
+   // ---------- catalog ----------
+   const parts = CATALOG.parts.concat(ELEC.list);
+@@ -28,6 +28,9 @@
+     p.min = g.boundingBox.min.toArray(); p.max = g.boundingBox.max.toArray(); p.tris = g.attributes.position.count / 3;
+   }
+ 
++  // What a part is, in a few words: a VEX part number, a 3D-printed part, or a simplified stand-in.
++  const partKind = p => p.pn || (p.printed ? '3D printed' : 'stand-in');
++
+   // ---------- small helpers ----------
+   const $ = s => document.querySelector(s);
+   const el = (tag, attrs = {}, ...kids) => {
+@@ -704,7 +707,7 @@
+         const img = el('img', { class: 'ph', alt: '', 'data-id': p.id, width: 64, height: 64, draggable: 'false' });
+         const tile = el('button', {
+           class: 'tile' + (placing && placing.pid === p.id ? ' active' : ''), 'data-id': p.id, draggable: 'true',
+-          title: p.name + (p.pn ? ' (' + p.pn + ')' : '') + (p.stand ? ' — simplified shape, size is approximate' : ''),
++          title: p.name + (p.pn ? ' (' + p.pn + ')' : '') + (p.stand ? ' — simplified shape, size is approximate' : '') + (p.printed ? ' — a part you 3D print' : ''),
+           onclick: () => { if (placing && placing.pid === p.id) cancelPlacing(); else startPlacing(p.id); },
+           ondragstart: e => { startPlacing(p.id); e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'copy'; }
+         }, img, el('span', {}, p.name));
+@@ -737,7 +740,7 @@
+     const one = selection.length === 1 ? selection[0] : null;
+     if (one) {
+       const p = byId.get(one.userData.pid);
+-      box.append(el('h3', {}, p.name), el('p', { class: 'sub' }, p.stand ? 'Simplified stand-in · size is approximate' : `Part ${p.pn} · ${p.cat}`));
++      box.append(el('h3', {}, p.name), el('p', { class: 'sub' }, p.stand ? 'Simplified stand-in · size is approximate' : p.printed ? '3D-printed part · pins onto VEX IQ' : `Part ${p.pn} · ${p.cat}`));
+       const mk = (label, key, axis, step) => {
+         const inp = el('input', { type: 'number', step, 'aria-label': label + ' ' + axis });
+         inp.addEventListener('change', () => applyPropInputs());
+@@ -800,7 +803,7 @@
+     const t = el('table', { class: 'bom' });
+     for (const r of rows) {
+       t.append(el('tr', { onclick: () => setSelection(model.children.filter(m => m.userData.pid === r.p.id && m.visible)) },
+-        el('td', {}, r.p.name, el('br'), el('small', {}, r.p.pn || 'stand-in')), el('td', {}, '×' + r.n)));
++        el('td', {}, r.p.name, el('br'), el('small', {}, partKind(r.p))), el('td', {}, '×' + r.n)));
+     }
+     box.append(t, el('div', { class: 'btn-row' }, el('button', { onclick: exportCsv }, 'Download as CSV')));
+   }
+@@ -878,7 +881,7 @@
+     selBox.visible = was; gizmo.visible = wasG; render();
+   }
+   function exportCsv() {
+-    const rows = [['Part', 'Part number', 'Category', 'Quantity']].concat(bomRows().map(r => [r.p.name, r.p.pn || 'stand-in', r.p.cat, r.n]));
++    const rows = [['Part', 'Part number', 'Category', 'Quantity']].concat(bomRows().map(r => [r.p.name, partKind(r.p), r.p.cat, r.n]));
+     const csv = rows.map(r => r.map(x => /[",\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : x).join(',')).join('\n');
+     download(new Blob([csv], { type: 'text/csv' }), safeName() + '-parts.csv');
+   }
+@@ -894,6 +897,30 @@
+     const v = await dialog(box, [['Cancel', '']]);
+     if (v && v.startsWith('ex')) loadProject(EXAMPLES[+v.slice(2)].data);
+   }
++  // A link can ask for an example: .../exec?example=microbit-robot (another site's "open the starter model" button).
++  function linkParams() {
++    return new Promise(res => {
++      const done = o => res(o || {});
++      try {
++        if (window.google && google.script && google.script.url && google.script.url.getLocation) {
++          google.script.url.getLocation(loc => done(loc && loc.parameter));
++          setTimeout(() => done({}), 2500);
++        } else done(Object.fromEntries(new URLSearchParams(location.search)));
++      } catch (e) { done({}); }
++    });
++  }
++  async function openLinkedExample(hasModel) {
++    const want = String((await linkParams()).example || '').toLowerCase();
++    const ex = want && EXAMPLES.find(x => x.key === want);
++    if (!ex) return;
++    if (hasModel) {
++      const v = await dialog(el('div', {}, el('h2', {}, 'Open “' + ex.name + '”?'),
++        el('p', {}, 'Your last model is still here. Opening the example replaces it on screen, so save your model first if you want to keep it.')),
++        [['Keep my model', ''], ['Open the example', 'yes', true]]);
++      if (v !== 'yes') return;
++    }
++    loadProject(ex.data);
++  }
+ 
+   function showHelp() {
+     const rows = [
+@@ -982,6 +1009,7 @@
+     if (!restored) { resetHistory(); frame(null, VIEWS.iso.clone().normalize()); }
+     renderProps();
+     $('#loading').classList.add('done');
++    openLinkedExample(restored);
+     cache.prune();
+     updateLoadStatus();
+     // Fetch every part file in the background, a couple at a time, so the library fills in.
+diff --git a/vex-cad-studio/src/electronics.js b/vex-cad-studio/src/electronics.js
+index 92fc661..0a9b268 100644
+--- a/vex-cad-studio/src/electronics.js
++++ b/vex-cad-studio/src/electronics.js
+@@ -20,6 +20,8 @@
+     parts.forEach(g => { g.deleteAttribute('uv'); });
+     return THREE.BufferGeometryUtils.mergeBufferGeometries(parts, false);
+   }
++  // The driver board's micro:bit slot: two rails with a gap between them, so a micro:bit standing in it shows.
++  function difference_slot() { return merge([box(58, 9, 3, 0, 5.3, -10.5), box(58, 9, 3, 0, 5.3, -5.5)]); }
+   const BUILD = {
+     'e-brain': () => merge([
+       box(8 * P, 3 * P, 11 * P),
+@@ -39,6 +41,60 @@
+     'e-optical': () => merge([box(2 * P, 1.2 * P, 2 * P), cyl(0.45 * P, 0.4 * P, 0, 0, 1.15 * P, 'z')]),
+     'e-gyro': () => merge([box(2 * P, 1 * P, 2 * P), box(0.8 * P, 0.2 * P, 0.8 * P, 0, 0.6 * P, 0)])
+   };
++  // Stand-ins for the micro:bit robot parts that the 3D-printed mounts hold (the "micro:bit Robot" category).
++  // Sizes are the ones the mounts were designed around; they are typical values, not measured from every part.
++  Object.assign(BUILD, {
++    // The micro:bit lying flat, face up, gold edge towards +z.
++    'mb-microbit': () => merge([
++      box(51.6, 1.6, 42),
++      box(17, 0.5, 17, 0, 1.05, -3),                                   // the LED display
++      box(6, 1.6, 6, -20, 1.6, -3), box(6, 1.6, 6, 20, 1.6, -3),       // buttons A and B
++      box(50, 0.3, 7, 0, 0.95, 17.3)                                   // the gold edge
++    ]),
++    // A yellow "TT" geared motor. The origin is the middle of the wheel shaft; the shaft lies along z, the motor points to -x.
++    'mb-ttmotor': () => merge([
++      box(37, 22.5, 18.8, -7.3, 0, 0),
++      cyl(10, 27, -39.3, 0, 0, 'x'),
++      cyl(2.7, 36.6, 0, 0, 0, 'z', 16)
++    ]),
++    // The wheel that pushes onto the geared motor's shaft. The axle lies along z.
++    'mb-wheel': () => merge([cyl(32.5, 26, 0, 0, 0, 'z', 40), cyl(9, 28, 0, 0, 0, 'z', 20)]),
++    // A micro servo standing up, shaft on top.
++    'mb-servo': () => merge([
++      box(22.8, 22.7, 12.4),
++      box(32.4, 2.5, 12.4, 0, 5.8, 0),                                 // the two mounting ears
++      cyl(5.9, 4, 5.5, 13.3, 0), cyl(2.4, 3.5, 5.5, 17, 0, 'y', 16)    // the gear housing and the shaft
++    ]),
++    // A small DC motor with no gearbox (130 size). The shaft lies along x.
++    'mb-dcmotor': () => merge([box(27, 15.2, 20.2), cyl(3.1, 2, 14.5, 0, 0, 'x', 16), cyl(1, 10, 20.5, 0, 0, 'x', 12)]),
++    'mb-battery': () => merge([box(62.5, 15.5, 58), box(8, 3, 4, 20, 0, 31)]),
++    // The motor driver board. The micro:bit stands in the slot (add the micro:bit stand-in, tilted up).
++    'mb-driver': () => merge([
++      box(68, 1.6, 56),
++      difference_slot(),                                               // the slot the micro:bit plugs into
++      box(10, 9, 8, -27, 5.3, 20), box(10, 9, 8, 27, 5.3, 20),         // the two motor terminals
++      box(30, 8, 5, 0, 4.8, 22)                                        // the pin headers
++    ]),
++    'mb-breadboard': () => merge([box(82.5, 9.5, 55), box(80, 0.4, 6, 0, 4.95, 0)]),
++    // The ultrasonic sensor standing up. Its two round "eyes" point to +z.
++    'mb-sonar': () => merge([
++      box(45, 20, 1.6),
++      cyl(8, 12, -13, 0, 6.8, 'z'), cyl(8, 12, 13, 0, 6.8, 'z'),
++      box(10, 2.5, 6, 0, -8.5, -3.8)                                   // the four pins
++    ])
++  });
++  const MB = 'micro:bit Robot';
++  const MB_LIST = [
++    ['mb-microbit', 'micro:bit (stand-in)', '#00897b'],
++    ['mb-driver', 'Motor Driver Board (stand-in)', '#d32f2f'],
++    ['mb-ttmotor', 'Yellow Geared Motor (stand-in)', '#fbc02d'],
++    ['mb-wheel', 'Geared Motor Wheel, 65 mm (stand-in)', '#22252a'],
++    ['mb-servo', 'Micro Servo (stand-in)', '#1e63c6'],
++    ['mb-dcmotor', 'Small DC Motor (stand-in)', '#b9bec6'],
++    ['mb-battery', '4xAA Battery Pack (stand-in)', '#22252a'],
++    ['mb-breadboard', 'Half Breadboard (stand-in)', '#f2f2f2'],
++    ['mb-sonar', 'Ultrasonic Sensor (stand-in)', '#1e63c6']
++  ];
+   const LIST = [
+     ['e-brain', 'Robot Brain (stand-in)'],
+     ['e-battery', 'Battery (stand-in)'],
+@@ -50,7 +106,8 @@
+     ['e-gyro', 'Gyro Sensor (stand-in)']
+   ];
+   window.VIQ_ELECTRONICS = {
+-    list: LIST.map(([id, name]) => ({ id, name, pn: '', cat: 'Electronics', stand: true })),
++    list: LIST.map(([id, name]) => ({ id, name, pn: '', cat: 'Electronics', stand: true }))
++      .concat(MB_LIST.map(([id, name, color]) => ({ id, name, pn: '', cat: MB, stand: true, color }))),
+     build(id) {
+       const g = BUILD[id]();
+       g.computeVertexNormals();
+diff --git a/vex-cad-studio/src/examples.js b/vex-cad-studio/src/examples.js
+index 65568cc..b36b9a7 100644
+--- a/vex-cad-studio/src/examples.js
++++ b/vex-cad-studio/src/examples.js
+@@ -63,9 +63,55 @@
+     return model('Simple Drive Base', list, { position: [270, 230, 330], target: [0, 30, 0] });
+   }
+ 
++  // A micro:bit robot on VEX IQ: one 6x12 plate as the deck, with the 3D-printed mounts (the "micro:bit Robot"
++  // parts) pinned to it. Two geared motors and the battery hang underneath; the motor driver board (with the
++  // micro:bit) and the ultrasonic sensor sit on top.
++  function microbitRobot() {
++    const list = [];
++    const orange = '#f57c00';
++    const axleY = 32.5;                    // a 65 mm wheel touches the grid
++    const face = axleY + 19.3;             // the flat face of a motor mount: the shaft is 19.3 mm from it
++    const deckBottom = face + 6.1, deckTop = deckBottom + 6.1;
++    const under = [['x', 180], ['y', -90]]; // a mount hanging upside down under the deck
++    // The deck, and a 3x6 plate under its front that the two motor mounts pin to.
++    list.push(part('051', [0, deckBottom + 3.05, 0], C.gray));
++    list.push(part('034', [4.5 * P, face + 3.05, 0], C.green, ['y', 90]));
++    // Motors and wheels.
++    for (const sz of [-1, 1]) {
++      list.push(part(sz > 0 ? 'mb-gear-mount' : 'mb-gear-mount-m', [4.5 * P, face - 3.15, sz * 1.5 * P], orange, ...under));
++      list.push(part('mb-ttmotor', [5 * P, axleY, sz * 25.7], C.yellow));
++      list.push(part('mb-wheel', [5 * P, axleY, sz * 52.6], C.black));
++      for (const x of [3.5 * P, 5.5 * P]) for (const z of [0.5 * P, 2.5 * P]) list.push(part('061', [x, face, sz * z], C.teal, ['x', 180]));   // 1x2 pins: mount + plate + deck
++    }
++    // Two standoffs at the back are the robot's skids.
++    for (const sz of [-1, 1]) list.push(part('070', [-5.5 * P, deckBottom, sz * 1.5 * P], C.dark));
++    // The battery pack, under the deck behind the motors.
++    list.push(part('mb-battery-mount', [-2.5 * P, deckBottom - 3.15, 0], orange, ...under));
++    list.push(part('mb-battery', [-2.5 * P, deckBottom - 6.3 - 0.15 - 7.75, 0], C.black, ['y', 90]));
++    for (const x of [-1.5 * P, -3.5 * P]) for (const sz of [-1, 1]) list.push(part('060', [x, deckBottom, sz * 1.5 * P], C.teal));
++    // On top: the motor driver board with the micro:bit, and the ultrasonic sensor at the front.
++    list.push(part('mb-board-mount', [-0.5 * P, deckTop + 3.15, 0], orange));
++    const boardY = deckTop + 6.3 + 4 + 0.8;
++    list.push(part('mb-driver', [-0.5 * P, boardY, 0], C.red));
++    list.push(part('mb-microbit', [-0.5 * P, boardY + 24.8, -8], C.teal, ['x', 90]));        // standing in the board's slot, gold edge down
++    for (const x of [-1.5 * P, 0.5 * P]) for (const sz of [-1, 1]) list.push(part('060', [x, deckTop, sz * 2.5 * P], C.teal));
++    list.push(part('mb-eyes-mount', [5.5 * P, deckTop + 3.15, 0], orange, ['y', -90]));
++    list.push(part('mb-sonar', [5.5 * P + 6.35 - 3.5 - 0.8, deckTop + 3.15 + 16.75, 0], C.blue, ['z', 180], ['y', 90]));
++    for (const sz of [-1, 1]) list.push(part('060', [5.5 * P, deckTop, sz * 1.5 * P], C.teal));
++    // Everything above was laid out with the front at +x. Turn the whole robot so its front faces the Front view (+z).
++    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
++    const r6 = x => Math.round(x * 1e6) / 1e6, r3 = x => Math.round(x * 1000) / 1000;
++    for (const o of list) {
++      o.t = new THREE.Vector3().fromArray(o.t).applyQuaternion(turn).toArray().map(r3);
++      o.q = new THREE.Quaternion().fromArray(o.q).premultiply(turn).toArray().map(r6);
++    }
++    return model('micro:bit Robot Starter', list, { position: [250, 220, 330], target: [0, 45, 0] });
++  }
++
+   window.VIQ_EXAMPLES = [
+-    { name: 'Gear Train', about: 'A 12, 36, 60 and 12 tooth gear meshing on a 4x12 plate. Change the gears to see how the ratio changes.', data: gearTrain() },
+-    { name: 'Criss-Cross Tower', about: 'Beams stacked in alternating directions and joined with connector pins.', data: tower() },
+-    { name: 'Simple Drive Base', about: 'A plate chassis with four wheels on shafts, plus stand-in motors, battery and Brain.', data: driveBase() }
++    { key: 'microbit-robot', name: 'micro:bit Robot Starter', about: 'A VEX IQ plate with the 3D-printed mounts pinned on: two geared motors and wheels, the battery pack, the motor driver board with the micro:bit, and the ultrasonic sensor. Change it to design your own robot.', data: microbitRobot() },
++    { key: 'gear-train', name: 'Gear Train', about: 'A 12, 36, 60 and 12 tooth gear meshing on a 4x12 plate. Change the gears to see how the ratio changes.', data: gearTrain() },
++    { key: 'tower', name: 'Criss-Cross Tower', about: 'Beams stacked in alternating directions and joined with connector pins.', data: tower() },
++    { key: 'drive-base', name: 'Simple Drive Base', about: 'A plate chassis with four wheels on shafts, plus stand-in motors, battery and Brain.', data: driveBase() }
+   ];
+ })();
+diff --git a/vex-cad-studio/src/index.html b/vex-cad-studio/src/index.html
+index 7d71fc6..c15dcf8 100644
+--- a/vex-cad-studio/src/index.html
++++ b/vex-cad-studio/src/index.html
+@@ -31,7 +31,7 @@
+ 
+   <aside class="library" aria-label="Parts library">
+     <div class="lib-head">
+-      <input id="search" type="search" placeholder="Search 450+ parts…" aria-label="Search parts" autocomplete="off">
++      <input id="search" type="search" placeholder="Search 460+ parts…" aria-label="Search parts" autocomplete="off">
+       <select id="catFilter" aria-label="Category"></select>
+     </div>
+     <div id="libList" class="lib-list"></div>
+diff --git a/vex-cad-studio/tools/add-printed-parts.js b/vex-cad-studio/tools/add-printed-parts.js
+new file mode 100644
+index 0000000..ee115d7
+--- /dev/null
++++ b/vex-cad-studio/tools/add-printed-parts.js
+@@ -0,0 +1,110 @@
++// Adds 3D-printed parts (STL files) to the part library, next to the official VEX IQ parts.
++//
++//   node tools/add-printed-parts.js <folder of .stl files>
++//
++// The STL files are the micro:bit Maker Lab's VEX IQ mounts (Microbit-Lessons/hardware/vexiq): printed plates
++// with VEX IQ pin holes that hold a micro:bit, motors, a battery pack and circuit boards. Each one is turned
++// Y-up and centred like a VEX plate (the origin is the middle of the plate, so holes snap to the 1-pitch grid),
++// then simplified, quantized and compressed exactly as convert-parts.js does for the STEP files.
++// Parts are written to parts/library.json with "printed": true. Run `npm run build` afterwards.
++const fs = require('fs');
++const path = require('path');
++const { MeshoptSimplifier: Simplifier, MeshoptEncoder: Encoder } = require('meshoptimizer');
++
++const PLATE_T = 6.3;          // thickness of every printed plate
++const ERROR_MM = 0.05;
++const CAT = 'micro:bit Robot';
++const ORANGE = '#f57c00';
++// file, id, name, how it sits: 'plate' = flat plate on the bed, 'eyes' = the sensor bracket (stood up on its foot)
++const PARTS = [
++  ['vexiq_gear_mount.stl', 'mb-gear-mount', 'Geared Motor Mount (3D printed)', 'plate'],
++  ['vexiq_gear_mount_mirror.stl', 'mb-gear-mount-m', 'Geared Motor Mount, mirror (3D printed)', 'plate'],
++  ['vexiq_servo_mount.stl', 'mb-servo-mount', 'Servo Mount (3D printed)', 'plate'],
++  ['vexiq_servo_mount_mirror.stl', 'mb-servo-mount-m', 'Servo Mount, mirror (3D printed)', 'plate'],
++  ['vexiq_dc_mount.stl', 'mb-dc-mount', 'Small DC Motor Mount (3D printed)', 'plate'],
++  ['vexiq_microbit_mount.stl', 'mb-microbit-mount', 'micro:bit Mount (3D printed)', 'plate'],
++  ['vexiq_board_mount.stl', 'mb-board-mount', 'Motor Driver Board Mount (3D printed)', 'plate'],
++  ['vexiq_breadboard_mount.stl', 'mb-breadboard-mount', 'Breadboard Mount (3D printed)', 'plate'],
++  ['vexiq_battery_mount.stl', 'mb-battery-mount', 'Battery Pack Mount (3D printed)', 'plate'],
++  ['vexiq_eyes_mount.stl', 'mb-eyes-mount', 'Ultrasonic Sensor Mount (3D printed)', 'eyes']
++];
++
++function readStl(file) {
++  const buf = fs.readFileSync(file);
++  const pos = [];
++  if (buf.slice(0, 5).toString() === 'solid' && buf.includes('facet normal')) {
++    const re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g; let m; const text = buf.toString('latin1');
++    while ((m = re.exec(text))) pos.push(+m[1], +m[2], +m[3]);
++  } else {
++    const n = buf.readUInt32LE(80);
++    for (let t = 0; t < n; t++) for (let v = 0; v < 3; v++) for (let a = 0; a < 3; a++) pos.push(buf.readFloatLE(84 + t * 50 + 12 + v * 12 + a * 4));
++  }
++  if (!pos.length || pos.length % 9) throw new Error('could not read ' + file);
++  return pos;
++}
++
++function convert(file, id, name, kind) {
++  const src = readStl(file);
++  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
++  for (let i = 0; i < src.length; i++) { const a = i % 3; mn[a] = Math.min(mn[a], src[i]); mx[a] = Math.max(mx[a], src[i]); }
++  const cx = (mn[0] + mx[0]) / 2, cy = (mn[1] + mx[1]) / 2;
++  // Printed (x, y, z up) -> the editor's (x, y up, z). Both maps are pure rotations plus a shift.
++  const map = kind === 'eyes'
++    ? (x, y, z) => [x - cx, y - PLATE_T / 2, z - (2.4 + 12.7 / 2)]        // the foot lies flat, the face stands up; origin on the row of holes
++    : (x, y, z) => [x - cx, z - PLATE_T / 2, -(y - cy)];
++  // Weld.
++  const key = x => Math.round(x * 2000), seen = new Map(), wpos = [], idx = [];
++  for (let v = 0; v < src.length / 3; v++) {
++    const p = map(src[v * 3], src[v * 3 + 1], src[v * 3 + 2]);
++    const k = key(p[0]) + ',' + key(p[1]) + ',' + key(p[2]);
++    let n = seen.get(k);
++    if (n === undefined) { n = wpos.length / 3; seen.set(k, n); wpos.push(p[0], p[1], p[2]); }
++    idx.push(n);
++  }
++  const tri = [];
++  for (let t = 0; t < idx.length; t += 3) if (idx[t] !== idx[t + 1] && idx[t + 1] !== idx[t + 2] && idx[t] !== idx[t + 2]) tri.push(idx[t], idx[t + 1], idx[t + 2]);
++  const positions = new Float32Array(wpos);
++  let indices = new Uint32Array(tri);
++  const trisIn = indices.length / 3;
++  const scale = Simplifier.getScale(positions, 3);
++  const [simple] = Simplifier.simplify(indices, positions, 3, 0, ERROR_MM / scale, ['LockBorder']);
++  if (simple.length >= 3) indices = simple;
++  const [vremap, vcount] = Encoder.reorderMesh(indices, true, false);
++  const out = new Float32Array(vcount * 3);
++  for (let v = 0; v < vremap.length; v++) { const n = vremap[v]; if (n !== 0xffffffff) for (let a = 0; a < 3; a++) out[n * 3 + a] = positions[v * 3 + a]; }
++  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
++  for (let i = 0; i < out.length; i++) { const a = i % 3; min[a] = Math.min(min[a], out[i]); max[a] = Math.max(max[a], out[i]); }
++  const span = max.map((m, a) => Math.max(m - min[a], 1e-6));
++  const q = new Uint16Array(vcount * 4);
++  for (let v = 0; v < vcount; v++) for (let a = 0; a < 3; a++) q[v * 4 + a] = Math.round((out[v * 3 + a] - min[a]) / span[a] * 65535);
++  const vbuf = Encoder.encodeVertexBuffer(new Uint8Array(q.buffer), vcount, 8);
++  const ibuf = Encoder.encodeIndexBuffer(new Uint8Array(indices.buffer, indices.byteOffset, indices.byteLength), indices.length, 4);
++  const round = x => Math.round(x * 1000) / 1000;
++  return {
++    id, name, pn: '', cat: CAT, printed: true, color: ORANGE,
++    file: path.basename(file), bytes: fs.statSync(file).size,
++    min: min.map(round), max: max.map(round),
++    vc: vcount, ic: indices.length, tris: indices.length / 3, trisIn,
++    v: Buffer.from(vbuf).toString('base64'), i: Buffer.from(ibuf).toString('base64')
++  };
++}
++
++(async () => {
++  const dir = process.argv[2];
++  if (!dir || !fs.existsSync(dir)) { console.error('Usage: node tools/add-printed-parts.js <folder of .stl files>'); process.exit(1); }
++  await Promise.all([Simplifier.ready, Encoder.ready]);
++  const outFile = path.join(__dirname, '..', 'parts', 'library.json');
++  const lib = JSON.parse(fs.readFileSync(outFile, 'utf8'));
++  const ids = new Set(PARTS.map(p => p[1]));
++  const added = [];
++  for (const [file, id, name, kind] of PARTS) {
++    const f = path.join(dir, file);
++    if (!fs.existsSync(f)) { console.log('  missing, skipped: ' + file); continue; }
++    const p = convert(f, id, name, kind);
++    added.push(p);
++    console.log(`  ${name}: ${p.trisIn} -> ${p.tris} triangles, ${p.max.map((m, a) => (m - p.min[a]).toFixed(1)).join(' x ')} mm`);
++  }
++  lib.parts = lib.parts.filter(p => !ids.has(p.id)).concat(added);   // "generated" is left alone, so the VEX parts' date stays true
++  fs.writeFileSync(outFile, JSON.stringify(lib));
++  console.log(`Added ${added.length} printed parts to parts/library.json`);
++})();
+diff --git a/vex-cad-studio/tools/build-gas.js b/vex-cad-studio/tools/build-gas.js
+index 6775bb3..e365ff4 100644
+--- a/vex-cad-studio/tools/build-gas.js
++++ b/vex-cad-studio/tools/build-gas.js
+@@ -23,7 +23,8 @@ const chunks = [];
+ let cur = null;
+ for (const p of parts) {
+   const size = p.v.length + p.i.length + 60;
+-  if (!cur || cur.size + size > CHUNK_BYTES) { cur = { name: 'CadParts' + String(chunks.length + 1).padStart(2, '0'), size: 0, list: [] }; chunks.push(cur); }
++  // 3D-printed parts start a file of their own, so adding them never changes the VEX part files.
++  if (!cur || cur.size + size > CHUNK_BYTES || !!p.printed !== cur.printed) { cur = { name: 'CadParts' + String(chunks.length + 1).padStart(2, '0'), size: 0, list: [], printed: !!p.printed }; chunks.push(cur); }
+   cur.list.push({ id: p.id, vc: p.vc, ic: p.ic, v: p.v, i: p.i });
+   cur.size += size;
+   p.chunk = cur.name;
+@@ -32,7 +33,8 @@ if (chunks.length > 99) throw new Error('Too many parts files');
+ 
+ const catalog = {
+   version, categories: ORDER, chunks: chunks.map(c => c.name),
+-  parts: parts.map(p => ({ id: p.id, name: p.name, pn: p.pn, cat: p.cat, min: p.min, max: p.max, tris: p.tris, chunk: p.chunk }))
++  parts: parts.map(p => Object.assign({ id: p.id, name: p.name, pn: p.pn, cat: p.cat, min: p.min, max: p.max, tris: p.tris, chunk: p.chunk },
++    p.printed ? { printed: true, color: p.color } : {}))
+ };
+ 
+ const vendor = [
+diff --git a/vex-cad-studio/tools/categories.js b/vex-cad-studio/tools/categories.js
+index de7b6e3..a83d0f1 100644
+--- a/vex-cad-studio/tools/categories.js
++++ b/vex-cad-studio/tools/categories.js
+@@ -16,5 +16,5 @@ function categorize(name) {
+   for (const [cat, re] of RULES) if (re.test(name)) return cat;
+   return 'Special & Themed';
+ }
+-const ORDER = ['Beams', 'Plates', 'Connectors', 'Pins', 'Standoffs', 'Shafts & Collars', 'Gears & Sprockets', 'Wheels & Tires', 'Motion', 'Panels', 'Electronics', 'Special & Themed'];
++const ORDER = ['Beams', 'Plates', 'Connectors', 'Pins', 'Standoffs', 'Shafts & Collars', 'Gears & Sprockets', 'Wheels & Tires', 'Motion', 'Panels', 'Electronics', 'Special & Themed', 'micro:bit Robot'];
+ module.exports = { categorize, ORDER };
+diff --git a/vex-cad-studio/tools/convert-parts.js b/vex-cad-studio/tools/convert-parts.js
+index c8482b6..2361ff0 100644
+--- a/vex-cad-studio/tools/convert-parts.js
++++ b/vex-cad-studio/tools/convert-parts.js
+@@ -30,7 +30,7 @@ function main() {
+   // Reuse parts already converted from an unchanged file, so a rerun only does new ones.
+   const old = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : { parts: [] };
+   const done = new Map(old.parts.map(p => [p.file + '|' + p.bytes, p]));
+-  const results = [];
++  const results = old.parts.filter(p => p.printed);   // 3D-printed parts come from add-printed-parts.js, not from STEP files
+   const queue = [];
+   for (const f of files) {
+     const bytes = fs.statSync(path.join(dir, f)).size;

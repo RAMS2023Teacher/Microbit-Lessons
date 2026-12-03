@@ -77,6 +77,34 @@ ROBOT = {
     "final": {"lesson": "invent-it", "needs": ["move"], "more": 2},
 }
 
+# The robot's body: a VEX IQ robot with 3D-printed mounts that hold the micro:bit parts (hardware/vexiq/). The page
+# /robot-body shows a starter model and every mount. Its button opens that model in the teacher's VEX IQ CAD Studio, a
+# separate Apps Script project (RAMS2023Teacher/cpp-platform, vex-cad-studio/). "" hides the button.
+CAD_STUDIO_URL = "https://script.google.com/a/macros/holliston.k12.ma.us/s/AKfycbwBgf4p4ZOCFAMai8HSgooMJF6lEl5Q1HkMNtp7_zfF8ZxqQruKpXK23X_z-u8CeOeo/exec"
+#   id: the picture hardware/vexiq/pictures/web/<id>.webp     size: the plate, in VEX IQ holes
+ROBOT_BODY = {
+    "course": "g7",
+    "cad_url": CAD_STUDIO_URL, "cad_example": "microbit-robot", "picture": "starter-robot",
+    "mounts": [
+        {"id": "gear-mount", "name": "Geared motor mount", "holds": "A yellow geared motor", "size": "3 × 3",
+         "how": "Push the motor straight down. Four fingers click over it. The wheel shaft sticks out past the edge."},
+        {"id": "servo-mount", "name": "Servo mount", "holds": "A micro servo", "size": "3 × 4",
+         "how": "The servo lies on its side. Its two ears drop into the grooves and a hook clicks over the end."},
+        {"id": "board-mount", "name": "Motor driver board mount", "holds": "The motor driver board, with the micro:bit plugged in", "size": "7 × 6",
+         "how": "The board sits between four corner fences. Stretch a rubber band over it, from post to post."},
+        {"id": "breadboard-mount", "name": "Breadboard mount", "holds": "A breadboard, with the breakout board and micro:bit", "size": "8 × 6",
+         "how": "The breadboard sits between four corner fences. A rubber band over the posts keeps it in."},
+        {"id": "battery-mount", "name": "Battery pack mount", "holds": "The 4×AA battery pack", "size": "6 × 5",
+         "how": "Push the pack down between the corners until both hooks click."},
+        {"id": "eyes-mount", "name": "Ultrasonic sensor mount", "holds": "The ultrasonic sensor (the robot's eyes)", "size": "1 × 4",
+         "how": "Push the two round eyes through the holes from behind. The sensor's four pins point up."},
+        {"id": "microbit-mount", "name": "micro:bit mount", "holds": "A micro:bit on its own", "size": "5 × 4",
+         "how": "Tuck the gold edge under the two front lips. Push the top edge down until the hook clicks."},
+        {"id": "dc-mount", "name": "Small motor mount", "holds": "A small motor with no gearbox", "size": "5 × 2",
+         "how": "Push the motor down between the two curved arms. This motor is good for a fan or a spinner."},
+    ],
+}
+
 # ---------------------------------------------------------------- 6th grade: 10 projects in MakeCode Blocks
 COURSE_6 = [
     ("hello-microbit",      1, "Hello, micro:bit!",    "👋", "blue",   "Events: on start, on button pressed",  "Just the micro:bit",          (1, 0)),

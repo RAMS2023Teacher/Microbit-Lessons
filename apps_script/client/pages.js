@@ -53,6 +53,7 @@
       return '<span class="ability-chip' + (a.earned ? ' earned' : a.waiting ? ' waiting' : '') + '" title="' + E(a.blurb) + '"><span class="ability-icon">' + E(a.icon) + '</span>' +
         E(a.name) + (a.earned ? ' ✓' : a.waiting ? ' ⏳' : '') + '</span>';
     }).join('') + '</div>');
+    if (R.body) h.push('<p class="robot-body-link"><a href="/robot-body">🛠️ <b>Build the body:</b> see the starter robot and the parts that hold everything →</a></p>');
     if (!R.basics_done) {
       h.push('<p class="muted">' + (R.basics_left === 1 ? 'Finish the last basics lesson.' : 'Finish the ' + R.basics_left + ' basics lessons left.') + ' Then <b>you choose</b> what your robot learns, in any order.</p></section>');
       return h.join('');
@@ -174,6 +175,45 @@
   pages.lesson = function () {
     main.className = 'lesson-main';
     window.__lessonPage();
+  };
+
+  // 🛠️ The robot's body: a VEX IQ robot with 3D-printed mounts for the micro:bit parts (server: robotBody_, course/rules.py
+  // ROBOT_BODY; the mounts are in hardware/vexiq/). The big button opens the starter model in the teacher's VEX IQ CAD Studio.
+  pages['robot-body'] = function () {
+    var B = d.body, h = [];
+    h.push('<div class="page-head"><div><h1>🛠️ Build your robot\'s body</h1><p class="muted">Your robot\'s body is built from VEX IQ. 3D-printed mounts hold the micro:bit parts on it.</p></div>' +
+      '<a class="btn ghost" href="/">← Home</a></div>');
+    h.push('<section class="card body-hero"><img src="' + E(B.picture) + '" alt="The starter robot: a gray VEX IQ plate with orange mounts, two black wheels, a red board with a micro:bit, and a sensor at the front.">' +
+      '<div class="body-hero-text"><h2>The starter robot</h2><p>This model is here to learn from. Every <b class="mount-word">orange</b> part is a 3D-printed mount. ' +
+      'Copy the robot, or change it to fit your own idea.</p>' +
+      (B.cad ? '<p><a class="btn go big" id="body-cad" href="' + E(B.cad) + '" target="_blank" rel="noopener">Open it in CAD Studio ↗</a></p>' +
+        '<p class="muted small">It opens in a new tab. Drag to spin the robot. Click a part to move it or delete it. Press <b>Save</b> to keep your own version.</p>' : '') +
+      '</div></section>');
+    h.push('<section class="card"><h2>How it goes together</h2><ol class="body-steps">' +
+      '<li><b>The deck</b> is one VEX IQ plate. Every other part pins to it.</li>' +
+      '<li><b>Two geared motors</b> hang under the front. A wheel pushes onto each shaft.</li>' +
+      '<li><b>Two standoffs</b> at the back are skids. They keep the robot level.</li>' +
+      '<li><b>The battery pack</b> clicks into its mount under the deck.</li>' +
+      '<li><b>The motor driver board</b> sits on top, with the micro:bit plugged in.</li>' +
+      '<li><b>The ultrasonic sensor</b> looks out of the front.</li></ol>' +
+      '<div class="body-kits"><div class="panel-soft"><h3>🏎️ For a DC motor robot</h3><p>Two geared motor mounts, the motor driver board mount and the battery pack mount. This is the starter robot.</p></div>' +
+      '<div class="panel-soft"><h3>🤖 For a servo robot</h3><p>Two servo mounts, the breadboard mount and the battery pack mount.</p></div></div></section>');
+    h.push('<section class="card"><h2>The mounts</h2><p class="muted">Each mount is a small plate with VEX IQ pin holes. One part clicks into each mount.</p><div class="mount-grid">' +
+      B.mounts.map(function (m) {
+        return '<div class="mount-card"><img src="' + E(m.picture) + '" alt=""><h3>' + E(m.name) + '</h3>' +
+          '<p><b>Holds:</b> ' + E(m.holds) + '</p><p><b>Size:</b> ' + E(m.size) + ' VEX holes</p><p class="small">' + E(m.how) + '</p></div>';
+      }).join('') + '</div></section>');
+    h.push('<section class="card body-two"><div><h2>📌 Pin a mount on</h2><ol class="body-steps">' +
+      '<li>Lay the mount flat on a VEX plate or beam. Line up the holes.</li>' +
+      '<li>Push VEX pins through from the VEX side. Use at least two pins for each mount.</li>' +
+      '<li>Some holes are under the part. Pin the mount on first, then click the part in.</li></ol></div>' +
+      '<div><h2>✅ Check your design</h2><ul class="body-checks">' +
+      '<li>Does every part your robot needs have a place?</li>' +
+      '<li>Do both wheels and the skids touch the ground?</li>' +
+      '<li>Can the USB cable still reach the micro:bit?</li>' +
+      '<li>Can you take the battery pack out to change the batteries?</li>' +
+      '<li>Can the sensor see past the wheels and the wires?</li></ul></div></section>');
+    main.innerHTML = h.join('');
   };
 
   pages.help = function () {
@@ -552,7 +592,8 @@
       '</select> <small class="muted">Students in this class see only this course\'s lessons.</small></p>' +
       (d.robot_course ? '<p class="robot-open"><label class="check"><input type="checkbox" id="robot-open"' + (c.robot_open ? ' checked' : '') + '> <b>🤖 Start the robot build now.</b> ' +
         'Students choose robot abilities straight away, without finishing lessons 1-4 first.</label> <small class="muted" id="robot-open-msg" role="status">' +
-        (c.robot_open ? 'On: every ability is open for this class.' : 'Off: lessons 1-4 come first.') + '</small></p>' : ''));
+        (c.robot_open ? 'On: every ability is open for this class.' : 'Off: lessons 1-4 come first.') + '</small>' +
+        (d.robot_body ? ' <a class="small" href="/robot-body">🛠️ The robot\'s body: starter model and mounts →</a>' : '') + '</p>' : ''));
     if (c.classroom) {
       h.push('<section class="card tip gc-link"><b>🔗 Linked to Google Classroom:</b> ' + E(c.classroom.name) + (c.classroom.section ? ' (' + E(c.classroom.section) + ')' : '') +
         ' <small class="muted">roster updated ' + E(shortDate(c.classroom.synced_at)) + '</small> ' +

@@ -117,7 +117,28 @@ def build_data() -> dict:
         "avatar_parts": rules.AVATAR_PARTS, "card_styles": rules.CARD_STYLES, "arcade": rules.ARCADE,
         "games": [dict(g, unlock=list(g["unlock"]) if g["unlock"] else None) for g in rules.GAMES],
         "powerups": [{"id": u[0], "icon": u[1], "name": u[2], "desc": u[3], "costs": u[4]} for u in rules.POWERUPS], "default_avatar": rules.DEFAULT_AVATAR, "makecode_url": rules.MAKECODE_URL,
+        "robot_body": robot_body(),
     }
+
+
+def robot_body():
+    """The robot's body page (rules.ROBOT_BODY), with its pictures packed in as data: links."""
+    B = getattr(rules, "ROBOT_BODY", None)
+    if not B:
+        return None
+    folder = ROOT / "hardware" / "vexiq" / "pictures" / "web"
+
+    def picture(name):
+        f = folder / f"{name}.webp"
+        if not f.exists():
+            raise SystemExit(f"ROBOT_BODY: the picture {f.relative_to(ROOT)} is missing")
+        return "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode("ascii")
+    if B["course"] not in rules.COURSES:
+        raise SystemExit(f"ROBOT_BODY: {B['course']!r} isn't a course")
+    url = B.get("cad_url") or ""
+    cad = (url + ("&" if "?" in url else "?") + "example=" + B["cad_example"]) if url else ""
+    return {"course": B["course"], "cad": cad, "picture": picture(B["picture"]),
+            "mounts": [dict(m, picture=picture(m["id"])) for m in B["mounts"]]}
 
 
 def robot_plan(cid, ids):

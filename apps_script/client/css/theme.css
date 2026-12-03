@@ -902,3 +902,23 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .robot-work ul { margin: 6px 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .robot-work li span { font-weight: 700; }
 .robot-work p { margin: 0; }
+
+/* 🛠️ Build the body (pages.js 'robot-body'): the starter robot, how it goes together, and the printed mounts */
+.robot-body-link { margin: 10px 0 4px; }
+.robot-body-link a { display: inline-block; padding: 8px 12px; border-radius: 10px; background: var(--soft, #f3f5f9); text-decoration: none; }
+.robot-body-link a:hover, .robot-body-link a:focus-visible { text-decoration: underline; }
+.body-hero { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
+.body-hero img { flex: 1 1 380px; min-width: 0; max-width: 560px; width: 100%; height: auto; border-radius: 12px; background: #e4e9f0; }
+.body-hero-text { flex: 1 1 260px; }
+.mount-word { color: #c25e00; }
+.body-steps { padding-left: 22px; }
+.body-steps li, .body-checks li { margin: 6px 0; }
+.body-kits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+.body-kits h3 { margin-top: 0; }
+.mount-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+.mount-card { border: 1px solid var(--line, #dfe3ea); border-radius: 12px; padding: 10px 12px 12px; background: var(--card, #fff); }
+.mount-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 8px; background: #f8f8f8; }
+.mount-card h3 { margin: 10px 0 4px; font-size: 1.02rem; }
+.mount-card p { margin: 3px 0; }
+.body-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 28px; }
+.body-two h2 { margin-top: 0; }

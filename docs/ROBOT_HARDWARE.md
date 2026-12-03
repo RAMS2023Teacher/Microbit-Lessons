@@ -99,3 +99,18 @@ run at 3.3 V and need no extension: button, tilt, photo interrupter, touch, hall
 motion, crash, reed switch, vibration, knock; photocell, TEMT6000, sound, rotation knob, water, steam, pressure,
 UV, LM35. Leave out the flame sensor (needs a flame), the gas and alcohol sensors (heaters, 5 V), the relay, and
 everything that needs an extension.
+
+## The robot's body (VEX IQ + printed mounts)
+
+The chassis is built from VEX IQ. 3D-printed plates with VEX IQ pin holes hold each micro:bit part; the files, the
+print settings and what is still unchecked are in `hardware/vexiq/README.md`. The student page `/robot-body` shows
+them (`ROBOT_BODY` in `course/rules.py`).
+
+* **What is known:** each mount's size in VEX holes (it is the size of the plate in the design file), and that the
+  teacher printed the mounts and reports they work (December 2026).
+* **The starter robot in CAD Studio is a picture of an idea, not a tested build.** Nobody has built that exact
+  robot. The motors, wheels, battery pack, driver board and sensor in it are simple stand-in shapes. The wheel is
+  drawn at 65 mm, the usual size sold with yellow geared motors; the school's wheels were not measured.
+* **Do not write lesson steps that depend on a hole count or a position from the starter model** (for example
+  "pin the motor mount to the third hole") until someone has built it.
+
