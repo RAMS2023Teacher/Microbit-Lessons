@@ -3,8 +3,8 @@
 A simpler robot for the Maker Lab robot build. One flat plate, **no screws**: the servos and the battery pack click
 in underneath, and the top is a flat pegboard deck for the breadboard and sensors.
 
-There are three versions: one for **micro servos** with wheels, and two for **small DC motors** (further down):
-motors lying flat with small wheels, or motors tilted so the robot drives on the shaft tips.
+There are four versions: **micro servos** with wheels, **yellow geared motors** with wheels, and two for **small DC
+motors with no gearbox** (lying flat with small wheels, or tilted so the robot drives on the shaft tips).
 
 **This design has not been test-printed yet.** Print the small fit test first (about 15 minutes) and adjust before
 printing a class set.
@@ -13,6 +13,8 @@ printing a class set.
 |---|---|
 | `snapbot_fit_test.stl` | **Print this first.** One servo cradle, three peg holes and one slot (6 g) |
 | `snapbot_chassis.stl` | The servo robot (100 × 132 mm, about 44 g of PLA if printed solid; less with infill) |
+| `snapbot_gear_fit_test.stl` | **Print this first for geared motors.** One gearbox cradle on a small plate |
+| `snapbot_gear_chassis.stl` | The geared motor robot (120 × 132 mm deck, about 55 g if printed solid; less with infill) |
 | `snapbot_dc_wheels_fit_test.stl` | **Print this first for DC motors with wheels.** One flat motor cradle on a small plate |
 | `snapbot_dc_wheels_chassis.stl` | The DC motor robot with the motors lying flat, for 30 mm wheels |
 | `snapbot_dc_wheel.stl` | A 30 mm wheel that pushes onto a 2 mm shaft. Print 2 per robot |
@@ -71,7 +73,41 @@ Other numbers you might change: `wheel_d` (sets the skid's height so the deck si
 The deck's holes are LEGO Technic size (4.9 mm on an 8 mm grid), so other sensors can be held with Technic pins,
 zip ties or rubber bands.
 
-## The DC motor version
+## The geared motor version (`drive = "gear"`)
+
+For the yellow gearbox motors sold as "TT motors" (the kind on many classroom robots), with the wheels that push
+onto them. These have a gearbox, so they drive a normal wheel well. This is the DC version to use if you have them.
+
+The deck is 120 mm wide instead of 100, so the two motors fit beside the battery pack. Everything else is the same.
+
+1. Turn the chassis upside down.
+2. Hold a motor along the robot with its **shaft over the edge of the deck** and the motor's round metal end pointing
+   to the front of the robot. Lower it so the shaft goes between the two pairs of fingers, and push until all four
+   fingers click over the gearbox. If the motor has a shaft on both sides, the inner one just sits between the
+   inner fingers.
+3. Feed the motor's wires up through the slot near its metal end.
+4. Battery, skid and eyes bracket are the same as the servo version. Push the wheels on last.
+
+| If | Change in `snapbot.scad` |
+|---|---|
+| The gearbox won't go between the fingers | make `gear_t` bigger, or `gear_gap` bigger (0.8) |
+| The fingers don't catch | make `gear_barb` bigger (1.6), or `gear_h` smaller |
+| The fingers catch too early, the motor stays loose | make `gear_h` bigger |
+| A finger snaps | make `gear_hook_w` bigger (6), or print in PETG |
+| A bump on the side of the gearbox pushes a finger out | make `gear_hook_w` smaller (3.5) so the fingers stay closer to the shaft |
+| The wheel won't push all the way on | it stops at the outer fingers, about 2.5 mm out. That is expected |
+| Your wheels aren't 65 mm | set `gear_wheel_d`, so the skid is the right height and the deck sits level |
+
+Make new files: `openscad -o snapbot_gear_chassis.stl -D 'drive="gear"' -D 'part="chassis"' snapbot.scad`
+
+Not checked without the motors in hand:
+
+* The gearbox sizes (18.8 mm thick, 22.5 mm tall, 5.4 mm shaft) are the usual ones for these motors, from memory
+  of the common part, not measured from yours. Measure one with a ruler before printing a class set.
+* The wheels are assumed to be 65 mm across.
+* The four fingers are tall and thin. The fit test shows whether they click and survive.
+
+## The DC motor version (no gearbox)
 
 For small DC motors with no gearbox: the common "130" size, about 20 × 15 mm across, 25 mm of metal can, 27 mm with
 the plastic end cap, and a 2 mm shaft that sticks out 10 mm. Each motor clicks into a cradle with two springy arms.
