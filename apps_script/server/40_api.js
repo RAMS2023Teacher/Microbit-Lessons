@@ -86,6 +86,9 @@ var RUN_ = {
   reviewWork: function (a) { return reviewWork(a[0], a[1], a[2]); },
   gradeWork: function (a) { return gradeWork(a[0], a[1], a[2]); },
   linkPartners: function (a) { return linkPartners(a[0], a[1], a[2]); },
+  postRobotBuild: function (a) { return postRobotBuild(a[0], a[1]); },
+  gradeRobotBuild: function (a) { return gradeRobotBuild(a[0], a[1], a[2]); },
+  setRobotDue: function (a) { return setRobotDue(a[0], a[1], a[2]); },
   updateAssignment: function (a) { return updateAssignment(a[0], a[1], a[2], a[3]); },
   removeStudent: function (a) { return removeStudent(a[0], a[1]); },
   saveFeedback: function (a) { return saveFeedback(a[0], a[1], a[2]); },
@@ -120,7 +123,7 @@ var RUN_ = {
 };
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
-var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, updateAssignment: 1, removeStudent: 1,
+var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, postRobotBuild: 1, setRobotDue: 1, updateAssignment: 1, removeStudent: 1,
                     saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
@@ -183,6 +186,7 @@ var API_ = {
     if (d.submit) {
       if (missing.length) return finish_(ctx, L, p, { ok: false, missing: missing });
       var old = p.review || {}, again = status === 'returned' || status === 'draft';
+      if (!p.first_shipped_at) p.first_shipped_at = p.shipped_at || old.submitted_at || now_();     // never changes: the order of a robot's abilities
       p.shipped_at = now_();
       p.shipped_by = ctx.rec.email;  // with a partner, one link counts for both: the other one sees who shipped it
       // shipping sends it to the teacher; shipping again after "sent back" is a new round
@@ -251,7 +255,7 @@ function mergeProgress_(a, b) {
   if (!b) return a;
   // They turned the project in and I didn't (two partners, one Chromebook): their submission is ours, link and review too
   if (b.shipped_at && b.share && !(a.shipped_at && a.share)) {
-    ['share', 'reflect', 'shipped_at', 'shipped_by', 'completed_at'].forEach(function (k) { if (b[k] !== undefined) a[k] = JSON.parse(JSON.stringify(b[k])); });
+    ['share', 'reflect', 'shipped_at', 'first_shipped_at', 'shipped_by', 'completed_at'].forEach(function (k) { if (b[k] !== undefined) a[k] = JSON.parse(JSON.stringify(b[k])); });
     a.ext = JSON.parse(JSON.stringify(b.ext || {}));
     if (b.review) a.review = JSON.parse(JSON.stringify(b.review)); else delete a.review;
   }
@@ -273,7 +277,7 @@ function mergeProgress_(a, b) {
   if (!a.share && b.share) a.share = b.share;
   if (!a.review && b.review) a.review = JSON.parse(JSON.stringify(b.review));
   if (!(a.reflect || []).join('') && (b.reflect || []).join('')) a.reflect = b.reflect;
-  ['shipped_at', 'completed_at', 'started_at'].forEach(function (f) {
+  ['shipped_at', 'first_shipped_at', 'completed_at', 'started_at'].forEach(function (f) {
     if (b[f] && (!a[f] || b[f] < a[f])) a[f] = b[f];
   });
   return a;

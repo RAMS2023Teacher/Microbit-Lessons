@@ -631,6 +631,27 @@ function robotState_(cid, prog, skipBasics) {
                     needs: R.final.needs.map(function (n) { return nameOf[n]; }) } };
 }
 
+/** The abilities a student has turned in, in the order they first shipped them: [{ id, icon, name, at, lessons: [ids] }].
+ *  The order never changes once a project is shipped, so "their 2nd ability" stays the same project (48_classroom_push.js).
+ *  skip: lesson ids that are graded on their own and so don't count here. */
+function robotTurnedIn_(R, prog, skip) {
+  var out = [];
+  prog = prog || {}; skip = skip || {};
+  R.abilities.forEach(function (a, order) {
+    var at = '', ids = [];
+    a.lessons.forEach(function (id) {
+      var L = DATA.lessons[id], p = prog[id];
+      if (!L || !p || skip[id]) return;
+      var t = p.first_shipped_at || p.shipped_at || p.completed_at || '';
+      if (!t) return;
+      ids.push(id);
+      if (!at || t < at) at = t;
+    });
+    if (ids.length) out.push({ id: a.id, icon: a.icon, name: a.name, at: at, lessons: ids, order: order });
+  });
+  return out.sort(function (x, y) { return x.at < y.at ? -1 : x.at > y.at ? 1 : x.order - y.order; });
+}
+
 /** Is this lesson a basic of a robot course? (Basics keep their fixed order.) */
 function robotBasic_(cid, lid) { var R = robotPlan_(cid); return !!R && R.basics.indexOf(lid) >= 0; }
 
@@ -1060,6 +1081,9 @@ var RUN_ = {
   reviewWork: function (a) { return reviewWork(a[0], a[1], a[2]); },
   gradeWork: function (a) { return gradeWork(a[0], a[1], a[2]); },
   linkPartners: function (a) { return linkPartners(a[0], a[1], a[2]); },
+  postRobotBuild: function (a) { return postRobotBuild(a[0], a[1]); },
+  gradeRobotBuild: function (a) { return gradeRobotBuild(a[0], a[1], a[2]); },
+  setRobotDue: function (a) { return setRobotDue(a[0], a[1], a[2]); },
   updateAssignment: function (a) { return updateAssignment(a[0], a[1], a[2], a[3]); },
   removeStudent: function (a) { return removeStudent(a[0], a[1]); },
   saveFeedback: function (a) { return saveFeedback(a[0], a[1], a[2]); },
@@ -1094,7 +1118,7 @@ var RUN_ = {
 };
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
-var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, updateAssignment: 1, removeStudent: 1,
+var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, postRobotBuild: 1, setRobotDue: 1, updateAssignment: 1, removeStudent: 1,
                     saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
@@ -1157,6 +1181,7 @@ var API_ = {
     if (d.submit) {
       if (missing.length) return finish_(ctx, L, p, { ok: false, missing: missing });
       var old = p.review || {}, again = status === 'returned' || status === 'draft';
+      if (!p.first_shipped_at) p.first_shipped_at = p.shipped_at || old.submitted_at || now_();     // never changes: the order of a robot's abilities
       p.shipped_at = now_();
       p.shipped_by = ctx.rec.email;  // with a partner, one link counts for both: the other one sees who shipped it
       // shipping sends it to the teacher; shipping again after "sent back" is a new round
@@ -1225,7 +1250,7 @@ function mergeProgress_(a, b) {
   if (!b) return a;
   // They turned the project in and I didn't (two partners, one Chromebook): their submission is ours, link and review too
   if (b.shipped_at && b.share && !(a.shipped_at && a.share)) {
-    ['share', 'reflect', 'shipped_at', 'shipped_by', 'completed_at'].forEach(function (k) { if (b[k] !== undefined) a[k] = JSON.parse(JSON.stringify(b[k])); });
+    ['share', 'reflect', 'shipped_at', 'first_shipped_at', 'shipped_by', 'completed_at'].forEach(function (k) { if (b[k] !== undefined) a[k] = JSON.parse(JSON.stringify(b[k])); });
     a.ext = JSON.parse(JSON.stringify(b.ext || {}));
     if (b.review) a.review = JSON.parse(JSON.stringify(b.review)); else delete a.review;
   }
@@ -1247,7 +1272,7 @@ function mergeProgress_(a, b) {
   if (!a.share && b.share) a.share = b.share;
   if (!a.review && b.review) a.review = JSON.parse(JSON.stringify(b.review));
   if (!(a.reflect || []).join('') && (b.reflect || []).join('')) a.reflect = b.reflect;
-  ['shipped_at', 'completed_at', 'started_at'].forEach(function (f) {
+  ['shipped_at', 'first_shipped_at', 'completed_at', 'started_at'].forEach(function (f) {
     if (b[f] && (!a[f] || b[f] < a[f])) a[f] = b[f];
   });
   return a;
@@ -2019,7 +2044,8 @@ function classroomPush(cid) {
              var L = DATA.lessons[a.lesson_id], g = a.classroom || null;
              return { id: a.id, lesson_id: L.id, title: L.number + '. ' + L.title, due: a.due || '',
                       posted: g ? { link: g.link || '', points: g.points, at: g.posted_at } : null };
-           }) };
+           }),
+           robot: robotWork_(cfg, cid) };
 }
 
 /** Posts Maker Lab assignments (by assignment id) to the linked Classroom course, worth `points` each. */
@@ -2076,6 +2102,18 @@ function gradeToClassroom(cid, aid, how) {
   if (!a.classroom || a.classroom.course_id !== courseId) throw new Error('Post this assignment to Google Classroom first.');
   var L = DATA.lessons[a.lesson_id], points = a.classroom.points || 100, title = L.number + '. ' + L.title;
   var out = { id: a.id, title: title, sent: 0, same: 0, none: 0, unmatched: 0, errors: [] };
+  classroomDraft_(api, courseId, a.classroom.work_id, points, function (email) {
+    var rec = loadStudentFresh_(email);
+    if (!rec) return { score: null, name: email };
+    applyGrades_(rec);                                                  // a review that hasn't reached their file yet still counts
+    return { score: classroomScore_(L, rec.progress[L.id], how), name: rec.name || email };
+  }, out);
+  return out;
+}
+
+/** Saves draft grades for one piece of Classroom coursework. scoreOf(email) gives { score: 0-100 or null, name }.
+ *  Counts what happened in out: sent, same (already that grade), none (nothing to grade), unmatched, errors. */
+function classroomDraft_(api, courseId, workId, points, scoreOf, out) {
   try {
     var byUser = {}, token = null;                                      // Classroom's id for each student -> their email
     do {
@@ -2089,23 +2127,204 @@ function gradeToClassroom(cid, aid, how) {
     var subs = [];
     token = null;
     do {
-      var r = api.Courses.CourseWork.StudentSubmissions.list(courseId, a.classroom.work_id, { pageSize: 100, pageToken: token || undefined });
+      var r = api.Courses.CourseWork.StudentSubmissions.list(courseId, workId, { pageSize: 100, pageToken: token || undefined });
       (r.studentSubmissions || []).forEach(function (s) { subs.push(s); });
       token = r.nextPageToken;
     } while (token);
     subs.forEach(function (sub) {
       var email = byUser[sub.userId];
       if (!email) { out.unmatched++; return; }
-      var rec = loadStudentFresh_(email), score = rec ? classroomScore_(L, rec.progress[L.id], how) : null;
-      if (score === null) { out.none++; return; }
-      var grade = Math.round(score * points) / 100;
+      var got = scoreOf(email);
+      if (got.score === null) { out.none++; return; }
+      var grade = Math.round(got.score * points) / 100;
       if (sub.draftGrade === grade) { out.same++; return; }
       try {
-        api.Courses.CourseWork.StudentSubmissions.patch({ draftGrade: grade }, courseId, a.classroom.work_id, sub.id, { updateMask: 'draftGrade' });
+        api.Courses.CourseWork.StudentSubmissions.patch({ draftGrade: grade }, courseId, workId, sub.id, { updateMask: 'draftGrade' });
         out.sent++;
-      } catch (e) { out.errors.push((rec.name || email) + ': ' + classroomError_(e)); }
+      } catch (e) { out.errors.push(got.name + ': ' + classroomError_(e)); }
     });
   } catch (e) { out.errors.push(classroomError_(e)); }
+  return out;
+}
+
+// ---------------------------------------------------------------- 🤖 the robot build in Classroom
+// In the robot build every student chooses different lessons, so one assignment per lesson would leave most of them
+// empty for most students. Instead Maker Lab posts SLOTS: "Ability 1", "Ability 2", ... and the final lesson, all
+// under one Classroom topic. Each slot is its own assignment with its own grade:
+//   a student's grade for Ability k is the k-th ability project they shipped (robotTurnedIn_, 32_robot.js),
+//   and the final slot is the course's final lesson.
+// An ability lesson that already has its own Classroom assignment in this class doesn't fill a slot (no double grade).
+// Kept on the class:  cls.robot_work = { course_id, topic_id, topic, slots: [{ key: '1'|'2'|...|'final', due, classroom }] }
+var ROBOT_TOPIC_ = '🤖 Robot Build';
+
+function robotSlotLabel_(R, key) {
+  if (key === 'final') { var FL = DATA.lessons[R.final.lesson]; return FL ? FL.title : 'Final project'; }
+  return 'Ability ' + key;
+}
+function robotSlotTitle_(R, key) { return '🤖 Robot Build: ' + robotSlotLabel_(R, key); }
+
+/** Ability lessons that have their own assignment in Classroom for this class: { lessonId: 1 }. */
+function robotOwnWork_(cfg, cid, R) {
+  var mine = {}, own = {};
+  R.abilities.forEach(function (a) { a.lessons.forEach(function (id) { mine[id] = 1; }); });
+  cfg.assignments.forEach(function (a) { if (a.class_id === cid && a.classroom && mine[a.lesson_id]) own[a.lesson_id] = 1; });
+  return own;
+}
+
+/** A student's score (0-100 or null) for one slot. */
+function robotSlotScore_(R, prog, key, how, skip) {
+  prog = prog || {};
+  if (key === 'final') { var FL = DATA.lessons[R.final.lesson]; return FL ? classroomScore_(FL, prog[R.final.lesson], how) : null; }
+  var t = robotTurnedIn_(R, prog, skip)[Number(key) - 1], best = null;
+  if (!t) return null;
+  t.lessons.forEach(function (id) {                                     // an ability with two lessons: the better one counts
+    var sc = classroomScore_(DATA.lessons[id], prog[id], how);
+    if (sc !== null && (best === null || sc > best)) best = sc;
+  });
+  return best;
+}
+
+/** The robot build on the Google Classroom page: null when this class's course has no robot build. */
+function robotWork_(cfg, cid) {
+  var R = robotPlan_(courseOfClass_(cfg, cid));
+  if (!R) return null;
+  var rw = cfg.classes[cid].robot_work || {}, own = robotOwnWork_(cfg, cid, R);
+  return { max: R.abilities.length, suggest: R.final.needs.length + R.final.more, final_label: robotSlotLabel_(R, 'final'),
+           topic_name: ROBOT_TOPIC_, topic: !!rw.topic_id, topic_note: rw.topic_note || '',
+           own: Object.keys(own).map(function (id) { return DATA.lessons[id].title; }),
+           slots: (rw.slots || []).map(function (sl) {
+             return { key: sl.key, label: robotSlotLabel_(R, sl.key), title: robotSlotTitle_(R, sl.key), due: sl.due || '',
+                      posted: { link: sl.classroom.link || '', points: sl.classroom.points, at: sl.classroom.posted_at } };
+           }) };
+}
+
+/** The Classroom topic that keeps the robot build together: makes it, or finds it when it is already there. */
+function robotTopic_(api, courseId) {
+  if (!api.Courses.Topics) throw new Error('The Google Classroom service has no topic tools here.');
+  try { return api.Courses.Topics.create({ name: ROBOT_TOPIC_ }, courseId).topicId; }
+  catch (e) {
+    if (!/already ?exists|ALREADY_EXISTS|409/i.test(String((e && e.message) || e))) throw e;
+    var token = null;
+    do {
+      var r = api.Courses.Topics.list(courseId, { pageSize: 100, pageToken: token || undefined });
+      var hit = (r.topic || r.topics || []).filter(function (t) { return t.name === ROBOT_TOPIC_; })[0];
+      if (hit) return hit.topicId;
+      token = r.nextPageToken;
+    } while (token);
+    throw e;
+  }
+}
+
+/** Posts the robot build: o = { abilities: how many ability slots, final: true/false, points, dues: { key: 'YYYY-MM-DD' } }.
+ *  Slots already in Classroom are left alone, so this also adds a slot later or tries the topic again. */
+function postRobotBuild(cid, o) {
+  var cfg = teacher_(), courseId = linkedCourse_(cfg, cid), api = classroomWork_(), cls = cfg.classes[cid];
+  var R = robotPlan_(courseOfClass_(cfg, cid));
+  if (!R) throw new Error('This class\'s course has no robot build.');
+  o = o || {};
+  var rw = cls.robot_work && cls.robot_work.course_id === courseId ? cls.robot_work : { course_id: courseId, slots: [] };   // linked to another course since: start again
+  cls.robot_work = rw;
+  var n = Math.min(R.abilities.length, Math.max(0, Math.round(Number(o.abilities) || 0)));
+  var max = Math.min(1000, Math.max(1, Math.round(Number(o.points) || cfg.classroom_points || 100)));
+  var keys = [], have = {}, posted = 0, errors = [], base = ScriptApp.getService().getUrl(), dues = o.dues || {};
+  for (var i = 1; i <= n; i++) keys.push(String(i));
+  if (o.final !== false) keys.push('final');
+  rw.slots.forEach(function (sl) { have[sl.key] = 1; });
+  if (!rw.topic_id) {
+    try { rw.topic_id = robotTopic_(api, courseId); rw.topic_note = ''; }
+    catch (e) {
+      var msg = String((e && e.message) || e);
+      rw.topic_note = /insufficient|scope|permission|PERMISSION_DENIED|topic tools/i.test(msg)
+        ? 'Maker Lab isn\'t allowed to make Classroom topics yet. Replace appsscript.json with the one in INSTALL.md, run checkInstall once and allow access, make a new deployment version, then press "Try the topic again".'
+        : 'Google Classroom didn\'t make the topic (' + msg.slice(0, 140) + ').';
+    }
+  }
+  var ORD = ['', '1st', '2nd', '3rd'];
+  keys.forEach(function (key) {
+    if (have[key]) return;
+    var title = robotSlotTitle_(R, key), FL = DATA.lessons[R.final.lesson], nth = ORD[Number(key)] || key + 'th';
+    var body = { title: title, workType: 'ASSIGNMENT', state: 'PUBLISHED', maxPoints: max,
+                 description: key === 'final'
+                   ? 'Finish your robot in micro:bit Maker Lab: ' + (FL && FL.tagline ? FL.tagline.charAt(0).toLowerCase() + FL.tagline.slice(1) : 'put its abilities together') + '. ' +
+                     'It opens on your Home page when your robot has enough abilities.\n\nOpen the link, signed in to your school account. Your teacher grades it in Maker Lab, and the grade shows up here.'
+                   : 'Give your robot a new ability in micro:bit Maker Lab. On your Home page, choose any ability your robot doesn\'t have yet, build it and ship it.\n\n' +
+                     'This assignment is your ' + nth + ' robot ability: the ' + nth + ' ability project you ship is graded here, whichever ability you choose. ' +
+                     'Open the link, signed in to your school account. Your teacher grades it in Maker Lab, and the grade shows up here.',
+                 materials: [{ link: { url: key === 'final' ? base + '?p=' + encodeURIComponent('/lessons/' + R.final.lesson) : base } }] };
+    if (rw.topic_id) body.topicId = rw.topic_id;
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(dues[key] || '')) ? String(dues[key]) : '', due = classroomDue_(date);
+    if (due) { body.dueDate = due.dueDate; body.dueTime = due.dueTime; }
+    try {
+      var w = api.Courses.CourseWork.create(body, courseId);
+      rw.slots.push({ key: key, due: date, classroom: { course_id: courseId, work_id: w.id, link: w.alternateLink || '', points: max, posted_at: now_(), topic: !!rw.topic_id } });
+      posted++;
+    } catch (e) { errors.push(title + ': ' + classroomError_(e)); }
+  });
+  if (rw.topic_id) rw.slots.forEach(function (sl) {                     // posted before the topic could be made: move them under it
+    if (sl.classroom.topic) return;
+    try { api.Courses.CourseWork.patch({ topicId: rw.topic_id }, courseId, sl.classroom.work_id, { updateMask: 'topicId' }); sl.classroom.topic = true; }
+    catch (e) { errors.push(robotSlotTitle_(R, sl.key) + ' (topic): ' + classroomError_(e)); }
+  });
+  var rank = function (k) { return k === 'final' ? 999 : Number(k); };
+  rw.slots.sort(function (a, b) { return rank(a.key) - rank(b.key); });
+  cfg.classroom_points = max;
+  saveConfig_(cfg);
+  var out = classroomPush(cid);
+  out.posted = posted; out.errors = errors;
+  return out;
+}
+
+/** Changes one slot's due date, in Maker Lab and in Classroom. */
+function setRobotDue(cid, key, due) {
+  var cfg = teacher_(), cls = cfg.classes[cid];
+  if (!cls) throw new Error('No such class.');
+  var sl = ((cls.robot_work || {}).slots || []).filter(function (x) { return x.key === String(key); })[0];
+  if (!sl) throw new Error('Post the robot build to Google Classroom first.');
+  due = String(due || '');
+  if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) throw new Error('That isn\'t a date.');
+  sl.due = due;
+  var problem = classroomSetDue_(sl);
+  saveConfig_(cfg);
+  var out = classroomPush(cid);
+  out.problem = problem;
+  return out;
+}
+
+/** Saves draft grades for one robot slot ('1', '2', ... or 'final'). */
+function gradeRobotBuild(cid, key, how) {
+  if (['rubric', 'complete', 'quiz', 'both'].indexOf(how) < 0) throw new Error('Pick how to score.');
+  var cfg = teacher_(), courseId = linkedCourse_(cfg, cid), api = classroomWork_();
+  var R = robotPlan_(courseOfClass_(cfg, cid));
+  if (!R) throw new Error('This class\'s course has no robot build.');
+  key = String(key);
+  var sl = ((cfg.classes[cid].robot_work || {}).slots || []).filter(function (x) { return x.key === key; })[0];
+  if (!sl || sl.classroom.course_id !== courseId) throw new Error('Post the robot build to Google Classroom first.');
+  var skip = robotOwnWork_(cfg, cid, R);
+  var out = { id: 'robot:' + key, title: robotSlotTitle_(R, key), sent: 0, same: 0, none: 0, unmatched: 0, errors: [] };
+  classroomDraft_(api, courseId, sl.classroom.work_id, sl.classroom.points || 100, function (email) {
+    var rec = loadStudentFresh_(email);
+    if (!rec) return { score: null, name: email };
+    applyGrades_(rec);
+    return { score: robotSlotScore_(R, rec.progress, key, how, skip), name: rec.name || email };
+  }, out);
+  return out;
+}
+
+/** For a student's robot card: the class's robot assignments and which of their abilities fills each one. */
+function robotWorkFor_(rec, cfg, cid) {
+  var R = robotPlan_(cid), out = null;
+  if (!R || !rec) return null;
+  studentClassIds_(rec, cfg).forEach(function (c) {
+    var rw = cfg.classes[c].robot_work;
+    if (out || !rw || !(rw.slots || []).length || courseOfClass_(cfg, c) !== cid) return;
+    var mine = robotTurnedIn_(R, rec.progress, robotOwnWork_(cfg, c, R));
+    out = rw.slots.map(function (sl) {
+      var got = sl.key === 'final' ? null : mine[Number(sl.key) - 1], fp = rec.progress[R.final.lesson];
+      return { label: robotSlotLabel_(R, sl.key), due: sl.due || '',
+               got: sl.key === 'final' ? !!(fp && (fp.first_shipped_at || fp.shipped_at || fp.completed_at)) : !!got,
+               what: got ? got.icon + ' ' + got.name : '' };
+    });
+  });
   return out;
 }
 
@@ -2277,6 +2496,7 @@ function dashboardData_(rec, cfg) {
   var reviews = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l] && ['submitted', 'returned'].indexOf(reviewStatus_(rec.progress[l])) >= 0; })
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
   var robot = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg));
+  if (robot) robot.work = robotWorkFor_(rec, cfg, cid);            // the robot build's assignments in Google Classroom, if the teacher posted them
   return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
@@ -3042,6 +3262,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "8f9c9cd33b";
-var BUILD_EXPECT = {"Assets": "560b5f5a92", "Data": "5bea5444e5"};
+var BUILD_ID = "2290333eef";
+var BUILD_EXPECT = {"Assets": "0cc982b5fb", "Data": "5bea5444e5"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];

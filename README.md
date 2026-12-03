@@ -32,13 +32,16 @@ in the teacher's school Google account, and student work stays in the teacher's 
 - The student sees a **pop-up** the next time they open Maker Lab: sent back shows your feedback and *Fix it now*
   (they fix it in MakeCode, Share again for a new link, and ship again: round 2); approved shows the score, feedback
   and the XP and badges they earned. While they wait they can start the next lesson. Approved work is locked.
-- **Partners on one Chromebook share one link.** Ship it has an "I worked with a partner on one Chromebook" box: the
-  partner who didn't ship picks the one who did, and gets the same project, share link and review. No second link needed.
+- **Partners on one Chromebook share one link.** Ship it asks every student "Did you work with a partner on this
+  project?" and won't send until they answer "No, just me" or pick their partner. Whichever partner ships, the other
+  gets the same project, share link, review and grade without shipping anything. If a pair forgot, **👥 add a partner**
+  on the review page links them afterwards.
 - Work shipped before reviews existed stays complete. The code: `apps_script/server/62_review.js`, `lib/review.js`.
 
 Around that: XP, levels, badges and a robot avatar; a skill tree; partners on one Chromebook (work saves to both);
 a teacher gradebook with each student's stage, quiz score and project link; a projector **Class display**;
 Google Classroom roster import, and posting assignments and draft grades to Classroom (docs/GOOGLE_CLASSROOM.md).
+The robot build goes to Classroom as "Ability 1, 2, 3" and "Final Assembly" under one topic, each with its own grade.
 
 ## The courses
 

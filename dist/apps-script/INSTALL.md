@@ -13,8 +13,8 @@ These files are **generated** by `python tools/build.py`. Don't edit them here: 
 
 | File | Add it as | Size |
 |---|---|---|
-| `Assets.gs` | Script (+ → Script), name it `Assets` | 214 KB |
-| `Code.gs` | Script (+ → Script), name it `Code` | 177 KB |
+| `Assets.gs` | Script (+ → Script), name it `Assets` | 217 KB |
+| `Code.gs` | Script (+ → Script), name it `Code` | 190 KB |
 | `Data.gs` | Script (+ → Script), name it `Data` | 578 KB |
 
    **Updating from the earlier version?** Delete the old `Pages1` file (and any `Styles`, `App` or `Editor` HTML files).
@@ -42,7 +42,8 @@ These files are **generated** by `python tools/build.py`. Don't edit them here: 
     "https://www.googleapis.com/auth/classroom.courses.readonly",
     "https://www.googleapis.com/auth/classroom.rosters.readonly",
     "https://www.googleapis.com/auth/classroom.profile.emails",
-    "https://www.googleapis.com/auth/classroom.coursework.students"
+    "https://www.googleapis.com/auth/classroom.coursework.students",
+    "https://www.googleapis.com/auth/classroom.topics"
   ]
 }
 ```

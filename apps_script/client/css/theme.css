@@ -891,3 +891,14 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 @media (max-width: 1000px) { .assign-plan { grid-template-columns: 1fr; } }
 .assign-plan .assign-picker { columns: 1; }
 .cal-day .cal-chip { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+
+/* ---- the robot build in Google Classroom (teacher page) and on the student's robot card ---- */
+.gc-robot .gc-work li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
+.gc-robot .gc-due input { margin-left: 6px; }
+.gc-robot-form { align-items: flex-end; }
+.gc-robot-dues { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; margin: 6px 0 12px; }
+.gc-robot-dues p { flex-basis: 100%; margin: 0; }
+.robot-work { margin: 12px 0; padding: 12px 16px; border: 2px solid var(--line); border-radius: 14px; background: #fff; }
+.robot-work ul { margin: 6px 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.robot-work li span { font-weight: 700; }
+.robot-work p { margin: 0; }

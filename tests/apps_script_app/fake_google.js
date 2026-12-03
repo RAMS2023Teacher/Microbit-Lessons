@@ -162,6 +162,21 @@ function makeWorld(dist, opts) {
             return start + size < all.length ? { students: page, nextPageToken: String(start + size) } : { students: page };
           },
         },
+        // topics: state.classroom.topics = { courseId: [{ topicId, name }] }. opts.noTopicsScope: the script isn't allowed topics yet
+        Topics: opts.noTopicsTool ? undefined : {
+          create: (body, courseId) => {
+            if (opts.noTopicsScope) throw new Error('Request had insufficient authentication scopes.');
+            const all = (state.classroom.topics = state.classroom.topics || {}), list = (all[courseId] = all[courseId] || []);
+            if (list.some((t) => t.name === body.name)) throw new Error('API call to classroom.courses.topics.create failed with error: Requested entity already exists');
+            const t = { courseId, topicId: 'topic' + (list.length + 1), name: body.name };
+            list.push(t);
+            return Object.assign({}, t);
+          },
+          list: (courseId) => {
+            if (opts.noTopicsScope) throw new Error('Request had insufficient authentication scopes.');
+            return { topic: ((state.classroom.topics || {})[courseId] || []).map((t) => Object.assign({}, t)) };
+          },
+        },
         // coursework and grades: state.classroom.work = { courseId: [{ id, ...body, subs: [{ id, userId, draftGrade }] }] }
         // opts.noCourseworkScope: like a script that hasn't been allowed the coursework scope yet
         CourseWork: {
@@ -174,6 +189,7 @@ function makeWorld(dist, opts) {
               const t = Date.UTC(body.dueDate.year, body.dueDate.month - 1, body.dueDate.day, body.dueTime.hours || 0, body.dueTime.minutes || 0);
               if (t <= state.clock) throw new Error('Due date must be in the future.');
             }
+            if (body.topicId && !((state.classroom.topics || {})[courseId] || []).some((t) => t.topicId === body.topicId)) throw new Error('Topic not found.');
             const all = (state.classroom.work = state.classroom.work || {}), list = (all[courseId] = all[courseId] || []);
             const w = Object.assign({}, body, { id: 'cw' + (list.length + 1), alternateLink: 'https://classroom.google.com/c/' + courseId + '/a/cw' + (list.length + 1),
               subs: state.classroom.students[courseId].map((st, i) => ({ id: 'sub' + (i + 1), userId: st.userId, state: 'CREATED' })) });
@@ -184,6 +200,11 @@ function makeWorld(dist, opts) {
             if (opts.noCourseworkScope) throw new Error('Request had insufficient authentication scopes.');
             const w = ((state.classroom.work || {})[courseId] || []).find((x) => x.id === workId);
             if (!w || w.deleted) throw new Error('Requested entity was not found.');
+            if (o && o.updateMask === 'topicId') {
+              if (!((state.classroom.topics || {})[courseId] || []).some((t) => t.topicId === body.topicId)) throw new Error('Topic not found.');
+              w.topicId = body.topicId;
+              return { id: w.id, title: w.title };
+            }
             if (!o || o.updateMask !== 'dueDate,dueTime') throw new Error('updateMask must be dueDate,dueTime');
             if (body.dueDate && !body.dueTime) throw new Error('dueTime is required with dueDate.');
             if (body.dueDate) {

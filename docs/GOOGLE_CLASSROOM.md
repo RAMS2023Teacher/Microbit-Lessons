@@ -27,9 +27,33 @@ There's no Google Cloud project to manage and no secret keys.
   assignment to a past day saves the date in Maker Lab and tells you Classroom kept its old one.
 * Removing an assignment in Maker Lab doesn't delete it from Classroom.
 
+## The robot build: one set of assignments for a build where everyone chooses
+
+In the robot build every student picks different abilities, so one assignment per lesson would sit empty for
+most of them. On the **🎓 Google Classroom** page, **2. 🤖 The robot build** posts one assignment per ability
+*slot* instead, all under one Classroom topic called **🤖 Robot Build**:
+
+* **🤖 Robot Build: Ability 1**, **Ability 2**, **Ability 3** (you choose how many) and
+  **🤖 Robot Build: Final Assembly**. Each is its own assignment with its own points, due date and grade.
+* A student's **Ability 1** grade is the first ability project they shipped, **Ability 2** the second, and so on,
+  whichever abilities they chose. The order is fixed by the first time each project was shipped, so shipping a
+  project again after you send it back doesn't move it to another slot.
+* An ability with two lessons (Make it move: servos or DC motors) counts once, with the better score.
+* A lesson that already has its own Classroom assignment in that class (for example Dodge the Drop, if you
+  assigned it to everyone) doesn't fill a slot too, so nothing is graded twice. It still counts toward the
+  Final Assembly in Maker Lab, so you may want one slot fewer.
+* **3. Send grades** lists the slots next to the lesson assignments. A student with nothing shipped for a slot
+  gets no grade (not a zero).
+* Change a slot's due date on the same page; it changes in Classroom too. **＋ Add Ability 4** adds a slot later.
+* Students see the list on their robot card (Home): ✅ Ability 1 📡 Remote control, ⬜ Ability 2, and the due dates.
+
+The topic needs one more permission (`classroom.topics`). Without it the assignments are still posted, the page
+says they aren't under a topic yet, and **Try the topic again** moves them once you have done the steps below.
+
 ## Turning it on (one time)
 
-Posting needs one more permission than importing rosters did (`classroom.coursework.students`):
+Posting needs more permission than importing rosters did (`classroom.coursework.students`, and
+`classroom.topics` for the robot build's topic):
 
 1. In the Apps Script editor, replace `appsscript.json` with the one in `INSTALL.md` and save.
 2. Run **checkInstall** and allow access when Google asks. It should say

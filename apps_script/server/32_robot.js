@@ -64,6 +64,27 @@ function robotState_(cid, prog, skipBasics) {
                     needs: R.final.needs.map(function (n) { return nameOf[n]; }) } };
 }
 
+/** The abilities a student has turned in, in the order they first shipped them: [{ id, icon, name, at, lessons: [ids] }].
+ *  The order never changes once a project is shipped, so "their 2nd ability" stays the same project (48_classroom_push.js).
+ *  skip: lesson ids that are graded on their own and so don't count here. */
+function robotTurnedIn_(R, prog, skip) {
+  var out = [];
+  prog = prog || {}; skip = skip || {};
+  R.abilities.forEach(function (a, order) {
+    var at = '', ids = [];
+    a.lessons.forEach(function (id) {
+      var L = DATA.lessons[id], p = prog[id];
+      if (!L || !p || skip[id]) return;
+      var t = p.first_shipped_at || p.shipped_at || p.completed_at || '';
+      if (!t) return;
+      ids.push(id);
+      if (!at || t < at) at = t;
+    });
+    if (ids.length) out.push({ id: a.id, icon: a.icon, name: a.name, at: at, lessons: ids, order: order });
+  });
+  return out.sort(function (x, y) { return x.at < y.at ? -1 : x.at > y.at ? 1 : x.order - y.order; });
+}
+
 /** Is this lesson a basic of a robot course? (Basics keep their fixed order.) */
 function robotBasic_(cid, lid) { var R = robotPlan_(cid); return !!R && R.basics.indexOf(lid) >= 0; }
 

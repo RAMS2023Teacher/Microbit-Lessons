@@ -58,6 +58,10 @@
       return h.join('');
     }
     var F = R.final;
+    if (R.work && R.work.length) h.push('<div class="robot-work"><b>📋 Your robot assignments</b><ul class="plain">' + R.work.map(function (x) {
+      return '<li class="' + (x.got ? 'got' : '') + '">' + (x.got ? '✅' : '⬜') + ' <b>' + E(x.label) + '</b>' + (x.what ? ' <span>' + E(x.what) + '</span>' : '') +
+        (x.due ? ' <small class="muted">due ' + E(due(x.due)) + '</small>' : '') + '</li>';
+    }).join('') + '</ul><p class="muted small">Each ability you ship fills the next one, whichever ability you choose.</p></div>');
     if (F.done) h.push('<p class="ok"><b>' + E(F.icon) + ' ' + E(F.title) + ' is done: your robot is assembled!</b> You can still teach it more abilities.</p>');
     else if (F.open) h.push('<a class="banner mission-banner purple robot-final-banner" href="/lessons/' + E(F.lesson) + '"><div class="banner-icon">' + E(F.icon) + '</div><div class="grow"><small>Unlocked!</small><h1>' + E(F.title) + '</h1>' +
       '<p>Put every ability into one robot with one program.</p></div><span class="btn go big">' + (F.pct ? 'Keep going' : 'GO') + ' ▶</span></a>');
@@ -1109,11 +1113,41 @@
           else h.push('<p class="muted small">Every assignment is in Classroom.</p>');
         }
         h.push('<p class="save-status small" id="gc-post-msg" role="status"></p></section>');
-        h.push('<section class="card"><h2>2. Send grades</h2>');
-        if (!posted.length) h.push('<p class="muted">Post an assignment first. Google only lets Maker Lab grade assignments that Maker Lab posted.</p>');
+        var rb = gc.robot, rbSlots = rb ? rb.slots : [];
+        if (rb) {
+          h.push('<section class="card gc-robot" id="gc-robot"><h2>2. 🤖 The robot build</h2>' +
+            '<p>In the robot build every student chooses different abilities, so a lesson-by-lesson assignment would sit empty for most of them. ' +
+            'Maker Lab posts <b>one assignment per ability instead</b>: Ability 1, Ability 2 and so on, plus the ' + E(rb.final_label) + ', all together under the Classroom topic <b>' + E(rb.topic_name) + '</b>. ' +
+            'Each one has its own grade.</p><p class="muted small">A student\'s <b>Ability 1</b> grade is the first ability project they ship, <b>Ability 2</b> the second, and so on, whichever abilities they choose.</p>');
+          if (rb.own.length) h.push('<p class="tip small">' + E(rb.own.join(', ')) + (rb.own.length === 1 ? ' already has its' : ' already have their') + ' own Classroom assignment, so ' +
+            (rb.own.length === 1 ? 'it doesn\'t' : 'they don\'t') + ' fill an ability here too (no double grade). ' + (rb.own.length === 1 ? 'It still counts' : 'They still count') + ' toward the ' + E(rb.final_label) + ' in Maker Lab.</p>');
+          if (rbSlots.length) {
+            h.push('<ul class="plain gc-work">' + rbSlots.map(function (sl) {
+              return '<li><span>✅ <b>' + E(sl.title) + '</b> <small class="muted">in Classroom · ' + E(sl.posted.points) + ' points</small>' +
+                (sl.posted.link ? ' <a class="small" href="' + E(sl.posted.link) + '" target="_blank" rel="noopener">open ↗</a>' : '') + '</span>' +
+                '<label class="gc-due small">due <input type="date" class="gc-robot-due" data-key="' + E(sl.key) + '" value="' + E(sl.due) + '" aria-label="Due date for ' + E(sl.label) + '"></label></li>';
+            }).join('') + '</ul>');
+            h.push('<p class="small ' + (rb.topic ? 'muted' : 'bad') + '">' + (rb.topic ? 'They are together under the topic ' + E(rb.topic_name) + ' in Classroom.'
+              : 'Not under a topic yet. ' + E(rb.topic_note) + ' <button type="button" class="btn small ghost" id="gc-robot-topic">Try the topic again</button>') + '</p>');
+            var abil = rbSlots.filter(function (sl) { return sl.key !== 'final'; }).length, hasFinal = rbSlots.length > abil;
+            if (abil < rb.max || !hasFinal) h.push('<div class="row">' + (abil < rb.max ? '<button type="button" class="btn small ghost" id="gc-robot-more">＋ Add Ability ' + (abil + 1) + '</button>' : '') +
+              (!hasFinal ? '<button type="button" class="btn small ghost" id="gc-robot-final-add">＋ Add the ' + E(rb.final_label) + '</button>' : '') + '</div>');
+          } else {
+            h.push('<div class="row gc-robot-form"><label class="field"><span>How many abilities to grade</span><select id="gc-robot-n">' +
+              [1, 2, 3, 4, 5, 6].filter(function (n) { return n <= rb.max; }).map(function (n) { return '<option value="' + n + '"' + (n === rb.suggest ? ' selected' : '') + '>' + n + (n === rb.suggest ? ' (what the ' + E(rb.final_label) + ' needs)' : '') + '</option>'; }).join('') +
+              '</select></label><label class="field"><span>Points for each</span><input id="gc-robot-points" type="number" min="1" max="1000" value="' + E(gc.points) + '" style="width:110px"></label>' +
+              '<label class="check"><input type="checkbox" id="gc-robot-final" checked> and the <b>' + E(rb.final_label) + '</b></label></div>' +
+              '<div class="gc-robot-dues" id="gc-robot-dues"></div>' +
+              '<div class="row"><button class="btn" id="gc-robot-go" type="button">Post the robot build</button></div>');
+          }
+          h.push('<p class="save-status small" id="gc-robot-msg" role="status"></p></section>');
+        }
+        h.push('<section class="card"><h2>' + (rb ? '3' : '2') + '. Send grades</h2>');
+        if (!posted.length && !rbSlots.length) h.push('<p class="muted">Post an assignment first. Google only lets Maker Lab grade assignments that Maker Lab posted.</p>');
         else {
           h.push('<label class="field"><span>How to score</span><select id="gc-how">' + HOWS.map(function (x) { return '<option value="' + x[0] + '">' + E(x[1]) + '</option>'; }).join('') + '</select></label>');
           posted.forEach(function (w) { h.push('<label class="check"><input type="checkbox" class="gc-grade" value="' + E(w.id) + '" checked> ' + E(w.title) + ' <small class="muted">' + E(w.posted.points) + ' points</small></label>'); });
+          rbSlots.forEach(function (sl) { h.push('<label class="check"><input type="checkbox" class="gc-grade" value="robot:' + E(sl.key) + '" checked> ' + E(sl.title) + ' <small class="muted">' + E(sl.posted.points) + ' points</small></label>'); });
           h.push('<div class="row"><button class="btn" id="gc-grade-go" type="button">Send draft grades</button></div>' +
             '<p class="muted small">Grades are saved as <b>drafts</b>. Students see them when you press <b>Return</b> in Classroom. Sending again updates the drafts.</p>' +
             '<ul class="plain gc-results" id="gc-results" role="status"></ul>');
@@ -1147,15 +1181,63 @@
           if (!id) { btn.disabled = false; btn.textContent = 'Send draft grades'; return; }
           btn.textContent = 'Sending… (' + (ids.length + 1) + ' left)';
           var li = out.appendChild(document.createElement('li'));
-          li.textContent = '⏳ ' + gc.work.filter(function (w) { return w.id === id; })[0].title;
-          ML.run('gradeToClassroom', c.id, id, how).then(function (r) {
+          var slot = /^robot:/.test(id) ? id.slice(6) : '';              // a robot build slot, or a lesson's assignment
+          li.textContent = '⏳ ' + (slot ? gc.robot.slots.filter(function (sl) { return sl.key === slot; })[0] : gc.work.filter(function (w) { return w.id === id; })[0]).title;
+          (slot ? ML.run('gradeRobotBuild', c.id, slot, how) : ML.run('gradeToClassroom', c.id, id, how)).then(function (r) {
             li.textContent = (r.errors.length ? '⚠️ ' : '✅ ') + r.title + ': ' + r.sent + ' sent' + (r.same ? ', ' + r.same + ' already up to date' : '') +
-              (r.none ? ', ' + r.none + (how === 'rubric' ? ' not approved yet' : ' not started') : '') +
+              (r.none ? ', ' + r.none + (slot ? ' with nothing to grade yet' : how === 'rubric' ? ' not approved yet' : ' not started') : '') +
               (r.unmatched ? ', ' + r.unmatched + ' not matched (Classroom didn\'t share their email)' : '') + (r.errors.length ? '. ' + r.errors.slice(0, 3).join(' | ') : '');
             if (r.errors.length) li.className = 'bad';
           }).catch(function (e) { li.textContent = '⚠️ ' + e.message; li.className = 'bad'; }).then(next);
         };
         next();
+      });
+      // 🤖 the robot build: post the slots, add one later, change a due date
+      var robotSay = function (text, bad) { var m = document.getElementById('gc-robot-msg'); if (m) { m.textContent = text; m.className = 'save-status small ' + (bad ? 'bad' : 'ok'); } };
+      var robotPost = function (btn, o) {
+        var words = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Posting…';
+        ML.run('postRobotBuild', c.id, o).then(function (r) {
+          gc = r; draw();
+          robotSay((r.posted ? 'Posted ' + r.posted + ' assignment' + (r.posted === 1 ? '' : 's') + ' to Classroom. ' : r.robot.topic ? 'They are under the topic now. ' : '') +
+            (r.errors.length ? 'Problems: ' + r.errors.join(' | ') : ''), r.errors.length || (!r.posted && !r.robot.topic));
+        }).catch(function (e) { btn.disabled = false; btn.textContent = words; robotSay(e.message, true); });
+      };
+      var robotNow = function (more, addFinal) {                           // what is posted already, plus what was asked for
+        var abil = gc.robot.slots.filter(function (sl) { return sl.key !== 'final'; }).length;
+        return { abilities: abil + (more || 0), final: addFinal || gc.robot.slots.length > abil, points: 0 };
+      };
+      if ($('gc-robot-n')) {
+        var drawDues = function () {
+          var n = Number($('gc-robot-n').value), keys = [], old = {};
+          Array.prototype.forEach.call(document.querySelectorAll('.gc-robot-new-due'), function (x) { old[x.getAttribute('data-key')] = x.value; });
+          for (var i = 1; i <= n; i++) keys.push([String(i), 'Ability ' + i]);
+          if ($('gc-robot-final').checked) keys.push(['final', gc.robot.final_label]);
+          $('gc-robot-dues').innerHTML = '<p class="muted small">Due dates (optional). You can change them later.</p>' + keys.map(function (k) {
+            return '<label class="field"><span>' + E(k[1]) + '</span><input type="date" class="gc-robot-new-due" data-key="' + E(k[0]) + '" value="' + E(old[k[0]] || '') + '"></label>';
+          }).join('');
+        };
+        $('gc-robot-n').addEventListener('change', drawDues);
+        $('gc-robot-final').addEventListener('change', drawDues);
+        drawDues();
+        $('gc-robot-go').addEventListener('click', function () {
+          var dues = {};
+          Array.prototype.forEach.call(document.querySelectorAll('.gc-robot-new-due'), function (x) { if (x.value) dues[x.getAttribute('data-key')] = x.value; });
+          robotPost(this, { abilities: Number($('gc-robot-n').value), final: $('gc-robot-final').checked, points: $('gc-robot-points').value, dues: dues });
+        });
+      }
+      if ($('gc-robot-more')) $('gc-robot-more').addEventListener('click', function () { robotPost(this, robotNow(1, false)); });
+      if ($('gc-robot-final-add')) $('gc-robot-final-add').addEventListener('click', function () { robotPost(this, robotNow(0, true)); });
+      if ($('gc-robot-topic')) $('gc-robot-topic').addEventListener('click', function () { robotPost(this, robotNow(0, false)); });
+      Array.prototype.forEach.call(document.querySelectorAll('.gc-robot-due'), function (box) {
+        box.addEventListener('change', function () {
+          var key = box.getAttribute('data-key');
+          box.disabled = true; robotSay('Saving…');
+          ML.run('setRobotDue', c.id, key, box.value).then(function (r) {
+            gc = r; draw();
+            robotSay(r.problem ? 'The due date is ' + r.problem : 'Due date saved, here and in Classroom.', !!r.problem);
+          }).catch(function (e) { box.disabled = false; robotSay(e.message, true); });
+        });
       });
       $('gc-go').addEventListener('click', function () {
         var ids = Array.prototype.map.call(document.querySelectorAll('.gc-l:checked'), function (x) { return x.value; });

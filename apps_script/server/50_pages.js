@@ -158,6 +158,7 @@ function dashboardData_(rec, cfg) {
   var reviews = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l] && ['submitted', 'returned'].indexOf(reviewStatus_(rec.progress[l])) >= 0; })
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
   var robot = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg));
+  if (robot) robot.work = robotWorkFor_(rec, cfg, cid);            // the robot build's assignments in Google Classroom, if the teacher posted them
   return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
