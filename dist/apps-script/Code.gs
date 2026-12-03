@@ -1059,6 +1059,7 @@ var RUN_ = {
   reviewQueue: function (a) { return reviewQueue(a[0]); },
   reviewWork: function (a) { return reviewWork(a[0], a[1], a[2]); },
   gradeWork: function (a) { return gradeWork(a[0], a[1], a[2]); },
+  linkPartners: function (a) { return linkPartners(a[0], a[1], a[2]); },
   updateAssignment: function (a) { return updateAssignment(a[0], a[1], a[2], a[3]); },
   removeStudent: function (a) { return removeStudent(a[0], a[1]); },
   saveFeedback: function (a) { return saveFeedback(a[0], a[1], a[2]); },
@@ -1093,7 +1094,7 @@ var RUN_ = {
 };
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
-var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, updateAssignment: 1, removeStudent: 1,
+var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, updateAssignment: 1, removeStudent: 1,
                     saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
@@ -2694,6 +2695,7 @@ function reviewWork(email, lid, light) {     // light: the page already has the 
     share: p.share || '', project: makecodeId_(p.share), status: reviewStatus_(p), review: r, round: r.round || (p.shipped_at ? 1 : 0),
     submitted_at: r.submitted_at || p.shipped_at || '', history: r.history || [],
     partner: p.partner ? partnerName_(cfg, p.partner) : null,
+    classmates: p.partner ? [] : reviewClassmates_(cfg, rec),      // so the teacher can link a partner the pair forgot to
     checks: { steps_done: stepsDone_(L, p), steps_total: L.build.length, quiz_best: p.quiz_best == null ? null : p.quiz_best, quiz_total: L.quiz.length,
               quiz_first: p.quiz_first ? gradeQuiz_(L, p.quiz_first).score : null },
     extensions: (ship.extensions || []).map(function (e, i) { return { title: e.title, level: e.level, done: !!(p.ext || {})[i] }; }),
@@ -2702,6 +2704,53 @@ function reviewWork(email, lid, light) {     // light: the page already has the 
     next: rest.length ? { email: rest[0].email, lesson_id: rest[0].lesson_id, left: rest.length } : null,
     rest: rest.map(function (x) { return { email: x.email, lesson_id: x.lesson_id }; }),
   };
+}
+
+/** Classmates of a student, for the review page's "worked with a partner" picker. */
+function reviewClassmates_(cfg, rec) {
+  var sum = summary_(), seen = {}, out = [];
+  studentClassIds_(rec, cfg).forEach(function (cid) {
+    classStudents_(cfg, sum, cid).forEach(function (s) {
+      if (s.email === rec.email || seen[s.email]) return;
+      seen[s.email] = 1;
+      out.push({ id: s.email, name: s.name });
+    });
+  });
+  return out.sort(function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase()); });
+}
+
+/** The teacher links two students as partners for a lesson (they shared a Chromebook and only one of them shipped).
+ *  The same as a student picking a partner: the work, the share link and any review count for both. */
+function linkPartners(email, lid, partnerEmail) {
+  var cfg = teacher_(), L = DATA.lessons[lid];
+  if (!L) throw new Error('No such lesson.');
+  email = String(email || '').toLowerCase(); partnerEmail = String(partnerEmail || '').toLowerCase();
+  var rec = loadStudentFresh_(email);
+  if (!rec || !rec.progress[lid]) throw new Error('No work saved for that lesson yet.');
+  applyGrades_(rec);
+  var p = rec.progress[lid];
+  if (p.partner) throw new Error(rec.name + ' already has a partner for this lesson.');
+  if (!reviewClassmates_(cfg, rec).some(function (m) { return m.id === partnerEmail; })) throw new Error('Pick a classmate from the same class.');
+  var mate = loadStudentFresh_(partnerEmail) || partnerRecord_(cfg, partnerEmail);
+  applyGrades_(mate);
+  var theirs = mate.progress[lid];
+  if (theirs && theirs.partner && theirs.partner !== email) throw new Error(mate.name + ' already has a partner for this lesson.');
+  mergeProgress_(p, theirs);
+  p.partner = partnerEmail;
+  p.partner_by = email;
+  p.updated_at = now_();
+  var copy = JSON.parse(JSON.stringify(p));                 // the partner gets the same work (as mirrorToPartner_ does)
+  copy.partner = email;
+  if (theirs && theirs.quiz_first) copy.quiz_first = theirs.quiz_first;
+  if (copy.review && copy.review.graded_at) copy.review.seen = '';      // the partner hasn't seen the result yet
+  mate.progress[lid] = copy;
+  [rec, mate].forEach(function (r) {
+    syncRewards_(r, cfg);
+    saveStudent_(r);
+    var g = r.progress[lid].review;
+    if (g && g.graded_at) { var box = pendingGrades_(r.email); box[lid] = g; setPendingGrades_(r.email, box); }    // a review already given reaches them both
+  });
+  return { ok: true, partner: mate.name };
 }
 
 /** The teacher's decision. d = {status: 'approved' | 'returned', scores: {rowId: 1-4}, feedback}. */
@@ -2993,6 +3042,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "6894453893";
-var BUILD_EXPECT = {"Assets": "a0706fd29e", "Data": "5bea5444e5"};
+var BUILD_ID = "8f9c9cd33b";
+var BUILD_EXPECT = {"Assets": "560b5f5a92", "Data": "5bea5444e5"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];

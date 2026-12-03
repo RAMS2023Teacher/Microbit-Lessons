@@ -763,7 +763,12 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .ship-partner:empty { display: none; }
 .ship-partner.paired { border-style: solid; border-color: var(--good); background: var(--good-soft); }
 .ship-partner p { margin: 4px 0; }
-.ship-partner .sp-check { font-weight: 800; cursor: pointer; }
+.ship-partner .sp-ask { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+.ship-partner .sp-ask legend { font-weight: 800; padding: 0; margin-bottom: 6px; }
+.ship-partner .sp-ask label { font-weight: 700; cursor: pointer; }
+.ship-partner.sp-need { border-style: solid; border-color: var(--warn, #d97706); box-shadow: 0 0 0 4px rgba(217, 119, 6, .18); }
+.rv-partner { margin: 10px 0; }
+.rv-partner .inline-form { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: 6px; }
 .ship-partner .inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
 /* the review page's save bar: reviews save behind you while the next project shows */
 .rv-status { position: fixed; left: 16px; bottom: 16px; z-index: 120; max-width: min(560px, calc(100vw - 32px)); padding: 10px 16px; border: 3px solid var(--outline); border-radius: 14px;

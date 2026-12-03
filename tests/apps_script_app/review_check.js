@@ -181,6 +181,46 @@ r = w.call(T, 'gradeWork', [q[0].email, LID, { status: 'approved', scores: ALL4,
 assert.strictEqual(r.students.length, 2);
 assert.ok([MAX, ZOE].every((e) => w.g.loadStudent_(e).progress[LID].completed_at), 'both finish the lesson');
 
+// the pair forgot to link up: Ben shipped, Cat (same Chromebook) never opened Ship it. The teacher links them on the
+// review page, and the project, the share link and the review are Cat's too. Nobody has to ship anything again.
+const BEN = 'ben@students.school.org', CAT = 'cat@students.school.org', DEE = 'dee@students.school.org';
+w.call(BEN, 'joinClass', [cls.code, 'Ben K.']);
+w.call(CAT, 'joinClass', [cls.code, 'Cat L.']);
+w.call(DEE, 'joinClass', [cls.code, 'Dee M.']);
+upToShip(BEN);
+assert.ok(api(BEN, 'ship', shipBody('https://makecode.microbit.org/_BenCat12345')).shipped);
+w.advance(61000);
+let pw = w.call(T, 'reviewWork', [BEN, LID]);
+assert.strictEqual(pw.partner, null);
+assert.ok(pw.classmates.some((m) => m.id === CAT && m.name === 'Cat L.') && !pw.classmates.some((m) => m.id === BEN), 'the teacher can pick a classmate');
+assert.throws(() => w.call(T, 'linkPartners', [BEN, LID, 'stranger@students.school.org']), /same class/);
+assert.throws(() => w.call(BEN, 'linkPartners', [BEN, LID, CAT]), /teacher/i);
+assert.strictEqual(w.call(T, 'linkPartners', [BEN, LID, CAT]).partner, 'Cat L.');
+const cat = w.g.loadStudent_(CAT).progress[LID];
+assert.ok(cat.share === 'https://makecode.microbit.org/_BenCat12345' && cat.partner === BEN && cat.shipped_by === BEN && cat.review.status === 'submitted', JSON.stringify(cat));
+assert.strictEqual(w.g.loadStudent_(BEN).progress[LID].partner, CAT);
+assert.strictEqual(pageData(CAT, '/lessons/' + LID).data.shipped_by, 'Ben K.');
+pw = w.call(T, 'reviewWork', [BEN, LID]);
+assert.ok(pw.partner === 'Cat L.' && !pw.classmates.length);
+assert.throws(() => w.call(T, 'linkPartners', [BEN, LID, DEE]), /already has a partner/);
+w.advance(61000);
+assert.strictEqual(w.call(T, 'reviewQueue', ['']).queue.filter((x) => [BEN, CAT].includes(x.email)).length, 1, 'still one project to review');
+r = w.call(T, 'gradeWork', [BEN, LID, { status: 'approved', scores: ALL4, feedback: 'Nice' }]);
+assert.strictEqual(r.students.length, 2);
+assert.ok(w.g.loadStudent_(CAT).progress[LID].completed_at, 'Cat finishes the lesson too');
+// linked after the review: the result reaches the new partner, and it's news to her
+upToShip(DEE);
+assert.ok(api(DEE, 'ship', shipBody('https://makecode.microbit.org/_DeeEve12345')).shipped);
+w.call(T, 'gradeWork', [DEE, LID, { status: 'approved', scores: ALL4, feedback: 'Lovely' }]);
+api(DEE, 'mission', {});                                             // Dee's file picks the result up
+const EVE = 'eve@students.school.org';
+w.call(EVE, 'joinClass', [cls.code, 'Eve N.']);
+w.advance(61000);
+w.call(T, 'linkPartners', [DEE, LID, EVE]);
+const eve = w.g.loadStudent_(EVE).progress[LID];
+assert.ok(eve.review.status === 'approved' && eve.completed_at && !eve.review.seen && eve.share === 'https://makecode.microbit.org/_DeeEve12345', JSON.stringify(eve));
+assert.ok(w.g.reviewNews_(w.g.loadStudent_(EVE)).length === 1, 'Eve gets the pop-up');
+
 // a teacher previewing a lesson can't ship or review anything by accident
 assert.ok(w.call(T, 'api', ['/api/review', JSON.stringify({ action: 'seen', lesson: LID })]).body.teacher);
 

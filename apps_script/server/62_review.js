@@ -146,6 +146,7 @@ function reviewWork(email, lid, light) {     // light: the page already has the 
     share: p.share || '', project: makecodeId_(p.share), status: reviewStatus_(p), review: r, round: r.round || (p.shipped_at ? 1 : 0),
     submitted_at: r.submitted_at || p.shipped_at || '', history: r.history || [],
     partner: p.partner ? partnerName_(cfg, p.partner) : null,
+    classmates: p.partner ? [] : reviewClassmates_(cfg, rec),      // so the teacher can link a partner the pair forgot to
     checks: { steps_done: stepsDone_(L, p), steps_total: L.build.length, quiz_best: p.quiz_best == null ? null : p.quiz_best, quiz_total: L.quiz.length,
               quiz_first: p.quiz_first ? gradeQuiz_(L, p.quiz_first).score : null },
     extensions: (ship.extensions || []).map(function (e, i) { return { title: e.title, level: e.level, done: !!(p.ext || {})[i] }; }),
@@ -154,6 +155,53 @@ function reviewWork(email, lid, light) {     // light: the page already has the 
     next: rest.length ? { email: rest[0].email, lesson_id: rest[0].lesson_id, left: rest.length } : null,
     rest: rest.map(function (x) { return { email: x.email, lesson_id: x.lesson_id }; }),
   };
+}
+
+/** Classmates of a student, for the review page's "worked with a partner" picker. */
+function reviewClassmates_(cfg, rec) {
+  var sum = summary_(), seen = {}, out = [];
+  studentClassIds_(rec, cfg).forEach(function (cid) {
+    classStudents_(cfg, sum, cid).forEach(function (s) {
+      if (s.email === rec.email || seen[s.email]) return;
+      seen[s.email] = 1;
+      out.push({ id: s.email, name: s.name });
+    });
+  });
+  return out.sort(function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase()); });
+}
+
+/** The teacher links two students as partners for a lesson (they shared a Chromebook and only one of them shipped).
+ *  The same as a student picking a partner: the work, the share link and any review count for both. */
+function linkPartners(email, lid, partnerEmail) {
+  var cfg = teacher_(), L = DATA.lessons[lid];
+  if (!L) throw new Error('No such lesson.');
+  email = String(email || '').toLowerCase(); partnerEmail = String(partnerEmail || '').toLowerCase();
+  var rec = loadStudentFresh_(email);
+  if (!rec || !rec.progress[lid]) throw new Error('No work saved for that lesson yet.');
+  applyGrades_(rec);
+  var p = rec.progress[lid];
+  if (p.partner) throw new Error(rec.name + ' already has a partner for this lesson.');
+  if (!reviewClassmates_(cfg, rec).some(function (m) { return m.id === partnerEmail; })) throw new Error('Pick a classmate from the same class.');
+  var mate = loadStudentFresh_(partnerEmail) || partnerRecord_(cfg, partnerEmail);
+  applyGrades_(mate);
+  var theirs = mate.progress[lid];
+  if (theirs && theirs.partner && theirs.partner !== email) throw new Error(mate.name + ' already has a partner for this lesson.');
+  mergeProgress_(p, theirs);
+  p.partner = partnerEmail;
+  p.partner_by = email;
+  p.updated_at = now_();
+  var copy = JSON.parse(JSON.stringify(p));                 // the partner gets the same work (as mirrorToPartner_ does)
+  copy.partner = email;
+  if (theirs && theirs.quiz_first) copy.quiz_first = theirs.quiz_first;
+  if (copy.review && copy.review.graded_at) copy.review.seen = '';      // the partner hasn't seen the result yet
+  mate.progress[lid] = copy;
+  [rec, mate].forEach(function (r) {
+    syncRewards_(r, cfg);
+    saveStudent_(r);
+    var g = r.progress[lid].review;
+    if (g && g.graded_at) { var box = pendingGrades_(r.email); box[lid] = g; setPendingGrades_(r.email, box); }    // a review already given reaches them both
+  });
+  return { ok: true, partner: mate.name };
 }
 
 /** The teacher's decision. d = {status: 'approved' | 'returned', scores: {rowId: 1-4}, feedback}. */

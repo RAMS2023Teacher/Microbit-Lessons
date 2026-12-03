@@ -924,10 +924,15 @@
       '<h1>' + E(L.icon) + ' ' + E(L.number) + '. ' + E(L.title) + ' <span class="chip ' + chip[0] + '">' + chip[1] + '</span></h1>' +
       '<p class="review-who"><span data-avatar="' + A(s.avatar || {}) + '" data-size="34"></span><b>' + E(s.name) + '</b>' +
       (d.partner ? ' <span>with 👥 ' + E(d.partner) + '</span>' : '') +
+      (!d.partner && (d.classmates || []).length ? ' <button type="button" class="linklike small" id="rv-partner-open">👥 add a partner</button>' : '') +
       (d.classes.length ? ' <span class="muted">· ' + d.classes.map(function (c) { return '<a href="/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(s.email) + '#' + E(L.id) + '">' + E(c.name) + '</a>'; }).join(', ') + '</span>' : '') +
       (d.submitted_at ? ' <span class="muted">· shipped ' + E(whenSent(d.submitted_at)) + '</span>' : '') +
       (d.round > 1 ? ' <span class="chip returned">try ' + d.round + '</span>' : '') + '</p></div>' +
       (rest.length ? '<button type="button" class="btn ghost" id="rv-skip">Skip to next (' + rest.length + ' left) ▶</button>' : '') + '</div>');
+    if (!d.partner && (d.classmates || []).length) h.push('<div class="card tip rv-partner" id="rv-partner" hidden><b>👥 Did ' + E(s.name.split(' ')[0]) + ' work with a partner on one Chromebook?</b> ' +
+      'Link them and this project, its share link and your review count for both students. <span class="inline-form"><select id="rv-partner-pick" aria-label="Partner"><option value="">Pick the partner…</option>' +
+      d.classmates.map(function (m) { return '<option value="' + E(m.id) + '">' + E(m.name) + '</option>'; }).join('') + '</select> ' +
+      '<button type="button" class="btn small" id="rv-partner-go">Link as partners</button></span> <span class="small bad" id="rv-partner-msg" role="status"></span></div>');
     h.push('<div class="review-grid"><div class="review-main">');
     // the project, running in MakeCode
     h.push('<section class="card mc-card">');
@@ -989,6 +994,20 @@
     if (window.RobotAvatar) window.RobotAvatar.renderAll(main);
     var $ = function (id) { return document.getElementById(id); };
     if ($('rv-skip')) $('rv-skip').addEventListener('click', advance);
+    if ($('rv-partner-open')) {
+      $('rv-partner-open').addEventListener('click', function () { $('rv-partner').hidden = !$('rv-partner').hidden; if (!$('rv-partner').hidden) $('rv-partner-pick').focus(); });
+      $('rv-partner-pick').addEventListener('change', function () { $('rv-partner-msg').textContent = ''; });
+      $('rv-partner-go').addEventListener('click', function () {
+        var btn = this, who = $('rv-partner-pick').value;
+        if (!who) { $('rv-partner-msg').textContent = 'Pick the partner first.'; return; }
+        btn.disabled = true; btn.textContent = 'Linking…';
+        ML.run('linkPartners', s.email, L.id, who).then(function () {
+          delete cache[keyOf({ email: s.email, lesson_id: L.id })];
+          return fetchWork({ email: s.email, lesson_id: L.id });
+        }).then(function (fresh) { rest = rest.filter(function (x) { return !(x.lesson_id === L.id && x.email === who); }); drawReview(fresh); })
+          .catch(function (e) { btn.disabled = false; btn.textContent = 'Link as partners'; $('rv-partner-msg').textContent = (e && e.message) || 'Could not link them.'; });
+      });
+    }
     if (rest.length) fetchWork(rest[0]).catch(function () { delete cache[keyOf(rest[0] || {})]; });      // get the next one ready while you read this one
     $('rb-feedback').value = r.feedback || '';
     drawQuick();

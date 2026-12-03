@@ -482,12 +482,20 @@
         // MakeCode share links are snapshots: after fixing, Share again for a new link, or the teacher sees the old code
         if (st === 'returned' && b.share && b.share === sentLink &&
             !confirm('This is the same share link you sent before. MakeCode links don\'t change when you edit, so your teacher would see your old code.\n\nIn MakeCode, click Share again and paste the new link.\n\nShip it with the old link anyway?')) return;
+        // not linked to a partner yet: they say "just me" or pick their partner first
+        if (!ML.teacher && partnerNow && partnerNow.status !== 'paired' && $('sp-solo') && !$('sp-solo').checked) {
+          $('ship-missing').textContent = $('sp-check').checked ? 'Pick your partner at the top and press "Link us as partners" first.'
+            : 'First answer the question at the top: did you work with a partner?';
+          $('ship-partner').scrollIntoView({ block: 'center' });
+          $('ship-partner').classList.add('sp-need');
+          C.nope($('ship-go'), $('ship-missing')); return;
+        }
         $('ship-go').disabled = true;
         const r = await api('ship', b);
         $('ship-go').disabled = false;
         if (r.teacher) { $('ship-missing').textContent = '(Teacher preview: nothing is saved.)'; return; }
         if (r.missing && r.missing.length && !r.shipped) {
-          $('ship-missing').textContent = 'Not yet: ' + r.missing.join(' ') + (partnerNow && partnerNow.status !== 'paired' && !b.share ? ' (Did your partner ship it from their Chromebook? Tick "I worked with a partner" above.)' : '');
+          $('ship-missing').textContent = 'Not yet: ' + r.missing.join(' ') + (partnerNow && partnerNow.status !== 'paired' && !b.share ? ' (Did your partner ship it from their Chromebook? Choose "Yes, with a partner" at the top.)' : '');
           C.nope($('ship-go'), $('ship-missing')); return;
         }
         shippedBy = null;
@@ -544,6 +552,14 @@
     // ------------------------------------------------------------ partners (two classmates, one Chromebook)
     // On Ship it: one share link counts for both partners. The one who didn't ship links up with the one who did, and
     // gets the same project, link and review (server: mergeProgress_ prefers a project that was turned in).
+    /** "Just me" is remembered on this Chromebook, so shipping again doesn't ask again. */
+    function soloSaid(set) {
+      try {
+        if (set === true) localStorage.setItem('ml-solo:' + L.id, '1');
+        else if (set === false) localStorage.removeItem('ml-solo:' + L.id);
+        return localStorage.getItem('ml-solo:' + L.id) === '1';
+      } catch (e) { return !!(document.getElementById('sp-solo') || {}).checked; }
+    }
     function drawShipPartner() {
       const box = $('ship-partner');
       if (!box || ML.teacher || !partnerNow) return;
@@ -559,9 +575,18 @@
       const mates = partnerNow.classmates || [];
       if (!mates.length) { box.hidden = true; return; }
       box.className = 'ship-partner';
-      const lab = box.appendChild(el('label', 'check sp-check'));
-      const cb = lab.appendChild(el('input')); cb.type = 'checkbox'; cb.id = 'sp-check';
-      lab.append(' I worked with a partner on one Chromebook');
+      // Everyone answers this once before shipping, so a partner on a shared Chromebook is never left without the project
+      const ask = box.appendChild(el('fieldset', 'sp-ask'));
+      ask.appendChild(el('legend', '', '👥 Did you work with a partner on this project?'));
+      const choice = (id, words) => {
+        const lab = ask.appendChild(el('label', 'check'));
+        const rb = lab.appendChild(el('input')); rb.type = 'radio'; rb.name = 'sp-who'; rb.id = id;
+        lab.append(' ' + words);
+        return rb;
+      };
+      const solo = choice('sp-solo', 'No, just me'), cb = choice('sp-check', 'Yes, with a partner (we shared a Chromebook)');
+      solo.checked = soloSaid();
+      solo.addEventListener('change', () => { more.hidden = true; soloSaid(true); box.classList.remove('sp-need'); put('ship-missing', ''); });
       const more = box.appendChild(el('div', 'sp-more')); more.hidden = true;
       more.appendChild(el('p', 'small', 'Pick your partner. Your project, its share link and your teacher\'s review will count for both of you. ' +
         'If your partner already shipped it from their Chromebook, that\'s all you need to do.'));
@@ -571,7 +596,7 @@
       mates.forEach((m) => { const o = pick.appendChild(el('option')); o.value = m.id; o.textContent = m.name + (m.shipped ? ' (shipped ✓)' : ''); });
       const go = row.appendChild(el('button', 'btn small', 'Link us as partners')); go.type = 'button'; go.id = 'sp-go';
       const msg = more.appendChild(el('p', 'missing small')); msg.setAttribute('role', 'status');
-      cb.addEventListener('change', () => { more.hidden = !cb.checked; if (cb.checked) pick.focus(); });
+      cb.addEventListener('change', () => { more.hidden = !cb.checked; soloSaid(false); if (cb.checked) pick.focus(); });
       go.addEventListener('click', async () => {
         if (!pick.value) { msg.textContent = 'Pick your partner first.'; C.nope(go, msg); return; }
         const name = mates.find((m) => m.id === pick.value).name;

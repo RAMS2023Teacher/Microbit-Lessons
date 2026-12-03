@@ -85,6 +85,7 @@ var RUN_ = {
   reviewQueue: function (a) { return reviewQueue(a[0]); },
   reviewWork: function (a) { return reviewWork(a[0], a[1], a[2]); },
   gradeWork: function (a) { return gradeWork(a[0], a[1], a[2]); },
+  linkPartners: function (a) { return linkPartners(a[0], a[1], a[2]); },
   updateAssignment: function (a) { return updateAssignment(a[0], a[1], a[2], a[3]); },
   removeStudent: function (a) { return removeStudent(a[0], a[1]); },
   saveFeedback: function (a) { return saveFeedback(a[0], a[1], a[2]); },
@@ -119,7 +120,7 @@ var RUN_ = {
 };
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
-var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, updateAssignment: 1, removeStudent: 1,
+var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, updateAssignment: 1, removeStudent: 1,
                     saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
