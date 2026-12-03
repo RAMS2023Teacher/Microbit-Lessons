@@ -6,6 +6,9 @@ in underneath, and the top is a flat pegboard deck for the breadboard and sensor
 There are four versions: **micro servos** with wheels, **yellow geared motors** with wheels, and two for **small DC
 motors with no gearbox** (lying flat with small wheels, or tilted so the robot drives on the shaft tips).
 
+Already have VEX IQ robots? The same clips also come as separate plates that pin onto VEX IQ: see
+[`../vexiq/`](../vexiq/README.md).
+
 **This design has not been test-printed yet.** Print the small fit test first (about 15 minutes) and adjust before
 printing a class set.
 

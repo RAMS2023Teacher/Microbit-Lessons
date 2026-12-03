@@ -1,0 +1,387 @@
+// VEX IQ mounts for the Maker Lab robot parts: every piece is a small plate with VEX IQ pin holes, so the micro:bit,
+// the motors, the boards and the battery pin onto a VEX IQ robot instead of needing their own chassis.
+//
+//   fit_test         PRINT THIS FIRST: a 1 x 4 strip with four hole sizes, to find the one your VEX pins click into
+//   gear_mount       a yellow geared ("TT") motor                      (print 2)
+//   servo_mount      a micro servo (SG90 / FS90R)                      (print 2)
+//   dc_mount         a small DC motor with no gearbox (130 size)       (print 2)
+//   microbit_mount   a micro:bit on its own: tuck the gold edge in, push the top down, click
+//   board_mount      any circuit board (set board_w and board_l): a tray with corner fences and posts for a rubber band
+//   breadboard_mount a half-size breadboard
+//   battery_mount    a flat 4xAA battery pack
+//   eyes_mount       the ultrasonic sensor, on a foot that pins down
+//
+// Make an STL:  openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
+//
+// VEX IQ sizes are from VEX's own "3D Print Dimensions" sheet: holes 12.70 mm apart, 4.20 mm across, with 4.57 mm of
+// plastic for a pin to snap through and a wider (5.0 mm) recess each side. NOT yet test-printed.
+
+part = "gear_mount";       // see the list above, or: all (a picture of everything, not for printing)
+mirror_part = false;       // true makes the mirror image (a left-hand and a right-hand motor mount)
+
+/* [VEX IQ] */
+pitch = 12.70;             // hole spacing
+pin_hole = 4.4;            // hole size. Printed holes come out small: use the fit test to pick this (VEX's own size is 4.2)
+web_t = 4.57;              // thickness a pin snaps through
+plate_t = 6.3;             // thickness of every plate (a VEX IQ beam is 6.35)
+cbore_d = 5.2;             // the recess around each hole, both sides (VEX: 5.0)
+edge_gap = 0.15;           // plates are this much smaller all round, so two fit side by side
+
+/* [Your printer] */
+fit = 0.30;                // extra room around every part, in mm
+
+/* [Geared motor: yellow "TT" gearbox motor] */
+gear_t = 18.8;             // thickness of the gearbox, the way the shaft points
+gear_h = 22.5;             // height of the gearbox
+gear_shaft_d = 5.4;        // the output shaft
+gear_lift = 1.6;           // a rail holds the gearbox this far off the plate
+gear_hook_t = 2.0;         // the four fingers: thickness
+gear_hook_w = 4.5;         // ...width
+gear_barb = 1.2;           // ...how far each catch reaches over the gearbox
+gear_gap = 0.5;            // ...room between a finger and the side of the gearbox
+
+/* [Servo: SG90 / FS90R] */
+servo_len = 22.8;          // the long side of the case
+servo_thick = 12.4;        // the thin side of the case
+servo_below_ears = 15.9;   // from the bottom of the case to the underside of the mounting ears
+ear_t = 2.5;               // thickness of the ears
+ear_len = 4.8;             // how far each ear sticks out past the case
+
+/* [DC motor: 130 size] */
+motor_w = 20.2;            // across the two ROUND sides of the motor
+motor_flat = 15.2;         // across the two FLAT sides
+motor_len = 27.0;          // the metal can plus the plastic end cap (not the shaft)
+boss_d = 6.2;              // the round bump the shaft comes out of
+clip_t = 1.6;              // thickness of the two springy clip arms
+clip_len = 12;             // their length along the motor
+clip_wrap = 22;            // degrees they reach over the motor's widest point
+clip_gap = 0.10;           // room between the clip arms and the motor
+
+/* [micro:bit] */
+mb_w = 51.6;               // across the micro:bit
+mb_h = 42.0;               // top to bottom
+mb_t = 1.6;                // thickness of the board itself
+mb_up = 10;                // how far the board sits above the plate (room for the battery plug, and for clips on the pins)
+
+/* [Any circuit board] */
+board_w = 68;              // across     (68 x 56 is the size a manual gives for the Keyestudio KS4033 motor driver:
+board_l = 56;              // front-back  measure yours)
+board_t = 1.6;             // thickness of the board itself
+board_up = 4;              // how far the board sits above the plate (room for the solder points underneath)
+
+/* [Breadboard: half size] */
+bb_w = 82.5;
+bb_l = 55.0;
+bb_h = 9.5;
+
+/* [Battery pack: 4xAA, flat] */
+bat_l = 62.5;
+bat_w = 58.0;
+bat_h = 15.5;
+
+/* [Ultrasonic sensor HC-SR04] */
+eye_d = 16.2;              // the two round "eyes"
+eye_gap = 26;              // between their centres
+
+/* [Snap hooks] */
+hook_t = 1.6;
+hook_w = 8;
+hook_barb = 0.9;
+
+$fn = 48;
+wall = 2.0;
+sink = 0.4;                // parts that stand on a plate start this far inside it
+
+// ------------------------------------------------------------------ helpers
+module rounded_plate(w, l, t, r) {
+  hull() for (x = [r, w - r], y = [r, l - r]) translate([x, y, 0]) cylinder(r = r, h = t);
+}
+
+// A springy arm with a catch at the top. It stands at the origin, is `w` wide in y, and the catch points to +x.
+module hook(h, w = hook_w, t = hook_t, barb = hook_barb) {
+  translate([0, -w / 2, 0]) {
+    translate([0, 0, -sink]) cube([t, w, h + 2.4 + sink]);
+    translate([t, 0, h]) hull() {
+      cube([0.01, w, 2.4]);
+      translate([0, 0, 0.3]) cube([barb, w, 0.5]);
+    }
+  }
+}
+
+// One VEX IQ pin hole through a plate lying on z = 0: the hole, and a shallow recess on each face.
+function cb() = (plate_t - web_t) / 2;
+module vex_hole(d = pin_hole) {
+  translate([0, 0, -1]) cylinder(d = d, h = plate_t + 2);
+  translate([0, 0, -1]) cylinder(d = cbore_d + (d - pin_hole), h = cb() + 1);
+  translate([0, 0, plate_t - cb()]) cylinder(d = cbore_d + (d - pin_hole), h = cb() + 1);
+}
+
+// keep: rectangles [x0, x1, y0, y1] where something stands on the plate. A hole too close to one is left out.
+function hit(x, y, r) = x > r[0] - 3 && x < r[1] + 3 && y > r[2] - 3 && y < r[3] + 3;
+function blocked(x, y, rs, i = 0) = i >= len(rs) ? false : hit(x, y, rs[i]) || blocked(x, y, rs, i + 1);
+module vex_plate(nx, ny, keep = []) {
+  difference() {
+    translate([edge_gap, edge_gap, 0]) rounded_plate(nx * pitch - 2 * edge_gap, ny * pitch - 2 * edge_gap, plate_t, 3);
+    for (i = [0 : nx - 1], j = [0 : ny - 1]) {
+      x = (i + 0.5) * pitch; y = (j + 0.5) * pitch;
+      if (!blocked(x, y, keep)) translate([x, y, 0]) vex_hole();
+    }
+  }
+}
+module on_plate() { translate([0, 0, plate_t]) children(); }      // things that stand on a plate
+
+// ------------------------------------------------------------------ the fit test
+module fit_test() {
+  sizes = [4.2, 4.3, 4.4, 4.5];
+  difference() {
+    translate([edge_gap, edge_gap, 0]) rounded_plate(4 * pitch - 2 * edge_gap, pitch - 2 * edge_gap, plate_t, 3);
+    for (i = [0 : 3]) {
+      translate([(i + 0.5) * pitch, pitch / 2, 0]) vex_hole(sizes[i]);
+      for (k = [0 : i]) translate([(i + 0.5) * pitch - i * 1.1 + k * 2.2 - 0.5, -1, -1]) cube([1, 2, plate_t + 2]);   // 1 to 4 notches
+    }
+  }
+}
+
+// ------------------------------------------------------------------ geared motor (3 x 3 holes)
+// The gearbox lies on a rail with its shaft over the edge of the plate. Two springy fingers each side of the shaft hold
+// the shaft front-to-back and click over the gearbox; two low posts steady the back. The column of holes beside the
+// motor stays free for pins; the ones under the motor work too (pin the plate on before the motor goes in).
+function g_W() = 3 * pitch;
+function g_ay() = pitch;                                             // the axle, from the plate's front edge
+function g_xo() = g_W() - 0.5 - gear_hook_t - gear_gap;
+function g_xi() = g_xo() - gear_t;
+function g_fy() = gear_shaft_d / 2 + 0.3 + gear_hook_w / 2;
+module gear_mount() {
+  xo = g_xo(); xi = g_xi(); xc = (xo + xi) / 2; ay = g_ay(); fy = g_fy(); top = gear_lift + gear_h + fit;
+  keep = concat([[xc - 2, xc + 2, ay - 8, ay + 17]],
+    [for (sy = [-1, 1]) [xi - gear_gap - gear_hook_t, xi - gear_gap, ay + sy * fy - gear_hook_w / 2, ay + sy * fy + gear_hook_w / 2]],
+    [for (sy = [-1, 1]) [xo + gear_gap, xo + gear_gap + gear_hook_t, ay + sy * fy - gear_hook_w / 2, ay + sy * fy + gear_hook_w / 2]],
+    [[xi - fit / 2 - 2, xi - fit / 2, ay + 15, ay + 19], [xo + fit / 2, xo + fit / 2 + 2, ay + 15, ay + 19]]);
+  vex_plate(3, 3, keep);
+  on_plate() {
+    translate([xc - 2, ay - 8, -sink]) cube([4, 25, gear_lift + sink]);                                             // the rail
+    for (sy = [-1, 1]) {
+      translate([xi - gear_gap - gear_hook_t, ay + sy * fy, 0]) hook(top, gear_hook_w, gear_hook_t, gear_barb + gear_gap);
+      translate([xo + gear_gap + gear_hook_t, ay + sy * fy, 0]) mirror([1, 0, 0]) hook(top, gear_hook_w, gear_hook_t, gear_barb + gear_gap);
+    }
+    for (x = [xi - fit / 2 - 2, xo + fit / 2]) translate([x, ay + 15, -sink]) cube([2, 4, gear_lift + 8 + sink]);   // the posts
+  }
+}
+module gear_ghost() {
+  translate([g_xi(), g_ay(), plate_t + gear_lift + fit / 2]) {
+    color("gold", 0.85) translate([0, -11.2, 0]) cube([gear_t, 37, gear_h]);
+    color("silver", 0.85) translate([gear_t / 2, 25.8, gear_h / 2]) rotate([-90, 0, 0]) cylinder(d = 20, h = 27);
+    color("white") translate([-8.9, 0, gear_h / 2]) rotate([0, 90, 0]) cylinder(d = gear_shaft_d, h = gear_t + 17.8);
+  }
+}
+
+// ------------------------------------------------------------------ servo (3 x 4 holes)
+// The servo lies on its side with its shaft pointing out over the edge. Its two ears drop into the grooves of two
+// blocks; a hook at the inner end clicks over the case.
+function s_W() = 3 * pitch;
+function s_y() = 2 * pitch;
+function s_gx1() = s_W() - 2.0;
+function s_gx0() = s_gx1() - (ear_t + fit + 0.1);
+function s_end() = s_gx0() - servo_below_ears - fit;
+module servo_mount() {
+  half = servo_len / 2 + fit / 2; bx0 = s_gx0() - wall; bl = ear_len + fit + wall; sy = s_y();
+  keep = [[bx0, s_W(), sy + half, sy + half + bl], [bx0, s_W(), sy - half - bl, sy - half],
+          [s_end() - hook_t, s_end(), sy - hook_w / 2, sy + hook_w / 2],
+          [s_end() + 2, s_end() + 10, sy - half - 1.6, sy - half], [s_end() + 2, s_end() + 10, sy + half, sy + half + 1.6]];
+  vex_plate(3, 4, keep);
+  on_plate() {
+    for (dir = [-1, 1]) {
+      by = dir > 0 ? sy + half : sy - half - bl;
+      difference() {
+        translate([bx0, by, -sink]) cube([s_W() - edge_gap - bx0, bl, servo_thick + fit + sink]);
+        translate([s_gx0(), dir > 0 ? by - 0.01 : by + wall, -0.01]) cube([ear_t + fit + 0.1, ear_len + fit + 0.01, servo_thick + fit + 1]);
+      }
+    }
+    translate([s_end() - hook_t, sy, 0]) hook(servo_thick + fit);
+    for (dy = [-half - 1.6, half]) translate([s_end() + 2, sy + dy, -sink]) cube([8, 1.6, 4 + sink]);
+  }
+}
+module servo_ghost() {
+  color("dodgerblue", 0.6) translate([0, s_y() - servo_len / 2, plate_t + fit / 2]) {
+    translate([s_end() + fit, 0, 0]) cube([servo_below_ears + ear_t + 4.2, servo_len, servo_thick]);
+    translate([s_gx0() + 0.2, -ear_len, 0]) cube([ear_t, servo_len + 2 * ear_len, servo_thick]);
+    translate([s_gx1() + 4, servo_len - 6, servo_thick / 2]) rotate([0, 90, 0]) cylinder(d = 5, h = 8);
+  }
+}
+
+// ------------------------------------------------------------------ small DC motor, no gearbox (5 x 2 holes)
+// The motor lies flat-side down with its shaft over the edge. The front of the can rests against a notched wall, a low
+// stop sits behind the end cap, and two springy arms click round the motor's sides.
+function d_W() = 5 * pitch;
+function d_y() = pitch;
+function d_hf() = motor_flat / 2 + 0.1;
+function d_rc() = motor_w / 2 + clip_gap;
+function d_back() = motor_len + 0.5 + 2.5;
+module clip_arm_2d() {
+  rc = d_rc(); t0 = -asin(d_hf() / rc) - 6; t1 = clip_wrap; n = 24;
+  polygon(concat([for (i = [0 : n]) let (t = t0 + (t1 - t0) * i / n) rc * [cos(t), sin(t)]],
+                 [for (i = [n : -1 : 0]) let (t = t0 + (t1 - t0) * i / n) (rc + clip_t) * [cos(t), sin(t)]]));
+  hull() {
+    rotate(t1) translate([rc + clip_t / 2, 0]) circle(d = clip_t, $fn = 20);
+    rotate(t1 + 13) translate([rc + clip_t / 2 + 1.4, 0]) circle(d = clip_t, $fn = 20);
+  }
+}
+module dc_mount() {
+  ox = d_W() - edge_gap - 2.0; hw = d_rc() + clip_t; hf = d_hf(); back = d_back(); base = 0.8;
+  vex_plate(5, 2, [[ox - back, d_W(), d_y() - hw, d_y() + hw]]);
+  on_plate() translate([ox, d_y(), base + hf]) {
+    translate([-back, -hw, -hf - base - sink]) cube([back + 2, 2 * hw, base + sink]);                         // the floor
+    difference() {                                                                                             // the front wall and its notch
+      translate([0, -hw, -hf - 0.01]) cube([2, 2 * hw, hf + boss_d / 2 + 1.5]);
+      hull() for (z = [0, 20]) translate([-1, 0, z]) rotate([0, 90, 0]) cylinder(d = boss_d + 0.6, h = 4);
+    }
+    translate([-back, -5, -hf - 0.01]) cube([2.5, 10, 3.2]);                                                   // the stop
+    for (s = [0, 1]) mirror([0, s, 0]) translate([-motor_len / 2 - clip_len / 2 + 1, 0, 0]) intersection() {
+      rotate([90, 0, 90]) linear_extrude(clip_len) clip_arm_2d();
+      translate([-1, 0, -hf - 0.5]) cube([clip_len + 2, 40, 40]);
+    }
+  }
+}
+module dc_ghost() {
+  translate([d_W() - edge_gap - 2.0, d_y(), plate_t + 0.8 + d_hf()]) {
+    color("silver", 0.8) intersection() {
+      translate([-motor_len, 0, 0]) rotate([0, 90, 0]) cylinder(d = motor_w, h = motor_len);
+      translate([-motor_len, -motor_w, -motor_flat / 2]) cube([motor_len, 2 * motor_w, motor_flat]);
+    }
+    color("silver") rotate([0, 90, 0]) cylinder(d = 2, h = 10);
+  }
+}
+
+// ------------------------------------------------------------------ micro:bit (5 x 4 holes)
+// The micro:bit lies face up. Tuck its gold edge under the two lips at the front corners, then push the top edge down
+// until the hook clicks over it. Pull the hook back to lift it out. The top edge is left open for the USB and battery
+// plugs, and the gold edge is open between the corners for alligator clips (an edge connector does not fit).
+function mb_bx() = (5 * pitch - mb_w) / 2;
+function mb_by() = 3;
+mb_c = 0.25;                 // room around the micro:bit
+mb_hook_x = mb_w - 11;       // the hook, measured from the micro:bit's left edge (clear of the plugs)
+module mb_corner() {         // the front left corner: the board's corner is at the origin and the board lies to +x, +y
+  c = mb_c; top = mb_up + mb_t;
+  translate([-c - 2, -c - 2, -sink]) cube([2 + c + 4.5, 2, top + 2.5 + sink]);          // the wall in front of the gold edge
+  hull() {                                                                               // the lip over the corner
+    translate([-c, -c - 0.01, top + 0.3]) cube([c + 4.5, 0.01, 2.2]);
+    translate([-c, -c + 1.4, top + 1.7]) cube([c + 4.5, 0.01, 0.8]);
+  }
+  translate([-c - 2, -c - 2, -sink]) cube([2, 2 + c + 24, top + 1 + sink]);              // the side wall
+  translate([-c - 0.01, -c - 0.01, -sink]) cube([c + 1.5, c + 24, mb_up + sink]);        // the ledge the board rests on
+}
+module microbit_mount() {
+  bx = mb_bx(); by = mb_by(); c = mb_c; top = mb_up + mb_t; x1 = bx + mb_w; y1 = by + mb_h; hx = bx + mb_hook_x;
+  vex_plate(5, 4, [[bx - c - 2, bx + 1.5, by - c - 2, by + 24], [x1 - 1.5, x1 + c + 2, by - c - 2, by + 24],
+                   [bx - c - 2, bx + 4.5, by - c - 2, by - c], [x1 - 4.5, x1 + c + 2, by - c - 2, by - c],
+                   [bx - c - 2, bx - c, y1 - 8, y1], [x1 - 6, x1 + c + 2, y1 - 8, y1 + c],
+                   [hx - 3, hx + 3, y1 + c, y1 + c + 1.3]]);
+  on_plate() {
+    translate([bx, by, 0]) mb_corner();
+    translate([x1, by, 0]) mirror([1, 0, 0]) mb_corner();
+    translate([bx - c - 2, y1 - 8, -sink]) cube([2, 8, top + 1 + sink]);                 // top left: a side wall only (the battery plug is here)
+    translate([x1 + c, y1 - 8, -sink]) cube([2, 8 + c, top + 1 + sink]);                 // top right: a side wall...
+    translate([x1 - 6, y1 - 6, -sink]) cube([6 + c + 0.01, 6, mb_up + sink]);            // ...and a post under the corner
+    translate([hx, y1 + c + 1.3, 0]) rotate([0, 0, -90]) hook(top + 0.2, 6, 1.3, 0.8);
+  }
+}
+module microbit_ghost() {
+  color("teal", 0.7) translate([mb_bx(), mb_by(), plate_t + mb_up + 0.1]) cube([mb_w, mb_h, mb_t]);
+}
+
+// ------------------------------------------------------------------ a tray for any board, or a breadboard
+// Four corner fences keep the board from sliding. Nothing clips onto the board itself (boards differ too much): four
+// posts with a lip take a rubber band across the top, and a zip tie fits through any free hole.
+module tray(bw, bl, bt, up) {
+  nx = ceil((bw + 13) / pitch); ny = ceil((bl + 13) / pitch);
+  W = nx * pitch; L = ny * pitch; x0 = (W - bw) / 2 - fit; x1 = (W + bw) / 2 + fit; y0 = (L - bl) / 2 - fit; y1 = (L + bl) / 2 + fit;
+  leg = 8; h = up + min(bt, 6) + 2; ch = up + bt + 3;
+  cy = [for (j = [1 : ny - 1]) if (j == 1 || j == ny - 1) j * pitch];           // band posts sit between two rows of holes
+  keep = concat(
+    [for (cx = [0, 1], cyy = [0, 1]) [cx ? x1 - leg : x0 - wall, cx ? x1 + wall : x0 + leg, cyy ? y1 - leg : y0 - wall, cyy ? y1 + wall : y0 + leg]],
+    [for (y = cy, sx = [0, 1]) [sx ? W - 4.8 : 1.6, sx ? W - 1.6 : 4.8, y - 2.5, y + 2.5]]);
+  vex_plate(nx, ny, keep);
+  on_plate() {
+    for (cx = [0, 1], cyy = [0, 1]) {
+      translate([cx ? x1 - leg : x0 - wall, cyy ? y1 : y0 - wall, -sink]) cube([leg + wall, wall, h + sink]);
+      translate([cx ? x1 : x0 - wall, cyy ? y1 - leg : y0 - wall, -sink]) cube([wall, leg + wall, h + sink]);
+      if (up > 0) translate([cx ? x1 - 5 : x0, cyy ? y1 - 5 : y0, -sink]) cube([5, 5, up + sink]);                  // the board's corner rests here
+    }
+    for (y = cy, sx = [0, 1]) translate([sx ? W - 1.6 : 1.6, y, 0]) mirror([sx, 0, 0]) {                            // a post with a lip that points outwards
+      translate([0, -2.5, -sink]) cube([3.2, 5, ch + sink]);
+      hull() { translate([0, -2.5, ch - 2.6]) cube([0.01, 5, 2.6]); translate([-1.3, -2.5, ch - 1.2]) cube([0.01, 5, 1.2]); }
+    }
+  }
+}
+module board_mount() { tray(board_w, board_l, board_t, board_up); }
+module breadboard_mount() { tray(bb_w, bb_l, bb_h, 0); }
+
+// ------------------------------------------------------------------ battery pack (6 x 5 holes)
+module battery_mount() {
+  W = 6 * pitch; L = 5 * pitch; c = 12;
+  x0 = (W - bat_l) / 2 - fit; x1 = (W + bat_l) / 2 + fit; y0 = (L - bat_w) / 2 - fit; y1 = (L + bat_w) / 2 + fit;
+  keep = concat(
+    [for (cx = [0, 1], cy = [0, 1]) [cx ? x1 - c + wall : x0 - wall, cx ? x1 + wall : x0 + c - wall, cy ? y1 : y0 - wall, cy ? y1 + wall : y0]],
+    [for (cx = [0, 1], cy = [0, 1]) [cx ? x1 : x0 - wall, cx ? x1 + wall : x0, cy ? y1 - c + wall : y0 - wall, cy ? y1 + wall : y0 + c - wall]],
+    [[x0 - hook_t, x0, L / 2 - hook_w / 2, L / 2 + hook_w / 2], [x1, x1 + hook_t, L / 2 - hook_w / 2, L / 2 + hook_w / 2]]);
+  vex_plate(6, 5, keep);
+  on_plate() {
+    for (cx = [0, 1], cy = [0, 1]) {
+      translate([cx ? x1 - c + wall : x0 - wall, cy ? y1 : y0 - wall, -sink]) cube([c, wall, bat_h * 0.6 + sink]);
+      translate([cx ? x1 : x0 - wall, cy ? y1 - c + wall : y0 - wall, -sink]) cube([wall, c, bat_h * 0.6 + sink]);
+    }
+    translate([x0 - hook_t, L / 2, 0]) hook(bat_h + fit);
+    translate([x1 + hook_t, L / 2, 0]) mirror([1, 0, 0]) hook(bat_h + fit);
+  }
+}
+
+// ------------------------------------------------------------------ ultrasonic sensor (a face on a 1 x 4 foot)
+// Printed with the face flat on the bed and the foot standing up. In use the foot lies on a VEX beam and the face
+// stands up; the sensor's two round eyes push through the face.
+module eyes_mount() {
+  W = 4 * pitch; fh = eye_d + 9; t = 2.4;
+  difference() {
+    translate([edge_gap, 0, 0]) rounded_plate(W - 2 * edge_gap, fh + plate_t, t, 2);
+    for (s = [-1, 1]) translate([W / 2 + s * eye_gap / 2, plate_t + fh / 2 + 1, -1]) cylinder(d = eye_d + fit / 2, h = t + 2);
+  }
+  // the foot: a 1 x 4 beam standing on its long edge
+  translate([0, plate_t, 0]) rotate([90, 0, 0]) difference() {
+    translate([edge_gap, 0, 0]) rounded_plate(W - 2 * edge_gap, pitch + t, plate_t, 2);
+    for (i = [0 : 3]) translate([(i + 0.5) * pitch, t + pitch / 2, 0]) vex_hole();
+  }
+}
+
+// ------------------------------------------------------------------ what to make
+module one(p) {
+  if (p == "fit_test") fit_test();
+  else if (p == "gear_mount") gear_mount();
+  else if (p == "servo_mount") servo_mount();
+  else if (p == "dc_mount") dc_mount();
+  else if (p == "microbit_mount") microbit_mount();
+  else if (p == "board_mount") board_mount();
+  else if (p == "breadboard_mount") breadboard_mount();
+  else if (p == "battery_mount") battery_mount();
+  else if (p == "eyes_mount") eyes_mount();
+  else assert(false, str("no part called ", p));
+}
+module ghost(p) {
+  if (p == "gear_mount") gear_ghost();
+  else if (p == "servo_mount") servo_ghost();
+  else if (p == "dc_mount") dc_ghost();
+  else if (p == "microbit_mount") microbit_ghost();
+}
+show = "";                   // for pictures only: one part, with a pretend motor or micro:bit in it
+if (show != "") { color("gold") one(show); ghost(show); }
+else if (part == "all") {    // a picture of everything, with pretend parts
+  color("gold") gear_mount(); gear_ghost();
+  translate([50, 0, 0]) { color("gold") servo_mount(); servo_ghost(); }
+  translate([100, 0, 0]) { color("gold") dc_mount(); dc_ghost(); }
+  translate([100, 35, 0]) color("gold") fit_test();
+  translate([175, 0, 0]) color("gold") eyes_mount();
+  translate([0, 75, 0]) { color("gold") microbit_mount(); microbit_ghost(); }
+  translate([75, 75, 0]) color("gold") battery_mount();
+  translate([165, 75, 0]) color("gold") board_mount();
+  translate([75, 150, 0]) color("gold") breadboard_mount();
+}
+else if (mirror_part) mirror([1, 0, 0]) one(part);
+else one(part);

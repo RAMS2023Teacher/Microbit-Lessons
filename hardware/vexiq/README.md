@@ -1,0 +1,159 @@
+# VEX IQ mounts for the Maker Lab robot parts
+
+Small printed plates with **VEX IQ pin holes**. Each one holds one Maker Lab part (a motor, the micro:bit, a circuit
+board, the battery pack), so the parts pin onto a VEX IQ robot. You build the robot out of VEX IQ, and these are the
+adapters.
+
+![All the mounts](pictures/all.png)
+
+**None of this has been test-printed yet.** Print the fit test first (about 10 minutes) to find the hole size that
+your VEX pins click into, then print one of each mount you need before making a class set.
+
+| File | What it holds | Size in VEX holes | Solid PLA |
+|---|---|---|---|
+| `vexiq_fit_test.stl` | **Print this first.** A 1 × 4 strip with four hole sizes | 1 × 4 | 4 g |
+| `vexiq_gear_mount.stl` | A yellow geared ("TT") motor. Print 1, plus 1 of the mirror file | 3 × 3 | 12 g |
+| `vexiq_gear_mount_mirror.stl` | The mirror image, for the other side of the robot | 3 × 3 | 12 g |
+| `vexiq_servo_mount.stl` | A micro servo (SG90 / FS90R) | 3 × 4 | 15 g |
+| `vexiq_servo_mount_mirror.stl` | The mirror image, for the other side of the robot | 3 × 4 | 15 g |
+| `vexiq_dc_mount.stl` | A small DC motor with no gearbox (130 size). Print 2 | 5 × 2 | 14 g |
+| `vexiq_microbit_mount.stl` | A micro:bit on its own | 5 × 4 | 27 g |
+| `vexiq_board_mount.stl` | A circuit board 68 × 56 mm (the motor driver board). Any other size: see below | 7 × 6 | 52 g |
+| `vexiq_breadboard_mount.stl` | A half-size breadboard (with the micro:bit breakout on it) | 8 × 6 | 58 g |
+| `vexiq_battery_mount.stl` | A flat 4×AA battery pack | 6 × 5 | 37 g |
+| `vexiq_eyes_mount.stl` | The ultrasonic sensor (HC-SR04) | 1 × 4 foot | 8 g |
+| `vexiq_mounts.scad` | The design, in OpenSCAD. Every size is a number at the top of the file | | |
+
+The weights are for a solid print. With 15-20% infill they are lower.
+
+## Printing
+
+* Print every piece **as it is in the file: the flat plate on the bed, the clips pointing up.** No supports.
+* PLA or PETG, 0.2 mm layers, 3 walls, 15-20% infill. PETG's clips are tougher than PLA's.
+* Do not print the VEX pins themselves. Use real VEX IQ pins: printed ones snap off inside the holes.
+
+## Step 1: find your hole size
+
+Print `vexiq_fit_test.stl`. It has four holes, and notches on one edge tell you which is which:
+
+| Notches beside the hole | Hole size |
+|---|---|
+| 1 | 4.2 mm (VEX's own size) |
+| 2 | 4.3 mm |
+| 3 | 4.4 mm (what the STL files use) |
+| 4 | 4.5 mm |
+
+Push a VEX IQ pin into each hole. The right hole is the one where the pin **clicks in and stays, but you can still
+pull it out with your fingers.** Printed holes come out smaller than drawn, which is why the files use 4.4 mm.
+
+* If the 3-notch hole is right, print the STL files as they are.
+* If a different hole is right, open `vexiq_mounts.scad`, change `pin_hole` to that size, and export again.
+* A hole that is slightly too tight can also be cleaned out with a 4.2 mm (or 11/64 inch) drill bit, by hand.
+
+## Step 2: pin the mount to the robot
+
+Each plate is as thick as a VEX IQ beam (6.3 mm) and its holes are 12.7 mm apart, the same as VEX IQ. Lay it flat on a
+beam or plate and push ordinary 1 × 1 pins through from the VEX side. Two pins hold a motor mount; use four or more,
+spread out, for the big trays.
+
+Some holes are under the part the mount holds. Pin the plate on **before** you click the part in.
+
+## The mounts
+
+### Geared motor (yellow "TT" motor)
+
+![Geared motor mount](pictures/gear-mount.png)
+
+The gearbox lies on its side with the wheel shaft sticking out over the edge of the plate. Push it straight down: four
+springy fingers, two each side of the shaft, click over the top. To take it out, pull one pair of fingers back.
+
+The motor's metal can hangs off the back of the plate. The shaft comes out of both sides of the gearbox, so the wheel
+can go on either side. Use the mirror file for the second motor if you want both motors to point the same way.
+
+### Micro servo
+
+![Servo mount](pictures/servo-mount.png)
+
+The servo lies on its side. Its two mounting ears drop into the grooves of the two blocks, and the hook clicks over
+the end of the case. The shaft points out over the edge of the plate.
+
+### Small DC motor (no gearbox)
+
+![DC motor mount](pictures/dc-mount.png)
+
+The motor lies with a flat side down and its shaft over the edge of the plate. Push it down between the two curved
+arms until they click round it. Remember that these motors spin very fast with very little push: on a VEX robot they
+are better for a fan or a spinner than for driving wheels.
+
+### micro:bit
+
+![micro:bit mount](pictures/microbit-mount.png)
+
+The micro:bit lies face up, 9 mm above the plate. Tuck the gold edge under the two small lips at the front corners,
+then push the top edge down until the hook clicks over it. Pull the hook back to lift the micro:bit out.
+
+The top edge is open, so the USB cable and the battery plug still fit. Alligator clips fit on the gold edge between
+the two corners. An edge connector (the breakout board) does **not** fit this mount: use the breadboard mount for that.
+
+### Circuit boards and the breadboard
+
+![Board mount](pictures/board-mount.png)
+
+A tray with a fence at each corner so the board cannot slide. Nothing clips onto the board itself, because boards put
+their parts in different places. Instead, four posts at the sides have a lip: stretch a rubber band over the board
+from post to post. A zip tie through any free pin hole works too.
+
+`vexiq_board_mount.stl` is sized for a board 68 × 56 mm. That is the size one manual gives for the Keyestudio KS4033
+motor driver board. **Measure your board before printing.** For any other board:
+
+```bash
+openscad -o my_board_mount.stl -D 'part="board_mount"' -D 'board_w=70' -D 'board_l=50' vexiq_mounts.scad
+```
+
+`board_up` is how far the board sits above the plate (4 mm, room for the solder points underneath).
+
+The breadboard mount is the same tray, sized for a half-size breadboard (82.5 × 55 mm). The micro:bit breakout and
+the micro:bit stand on the breadboard as usual.
+
+### Battery pack
+
+Four corner fences and two hooks. Push the flat 4×AA pack (about 62 × 58 × 15 mm) down until both hooks click.
+
+### Ultrasonic sensor ("eyes")
+
+A face with two round holes, on a foot with four pin holes. It prints with the face flat on the bed. On the robot the
+foot lies on a beam and the face stands up. Push the sensor's two round eyes through the face from behind, **with
+the sensor's four pins pointing up** (pointing down, they hit the foot).
+
+## Changing a size
+
+Open `vexiq_mounts.scad` in OpenSCAD (free). Every size is a named number at the top. The ones you are most likely
+to change:
+
+| Number | What it is | Now |
+|---|---|---|
+| `pin_hole` | The pin hole size (from the fit test) | 4.4 |
+| `fit` | Extra room around every part. Raise it if parts are too tight | 0.30 |
+| `gear_t`, `gear_h` | The geared motor's gearbox: thickness and height | 18.8, 22.5 |
+| `board_w`, `board_l` | The circuit board the tray holds | 68, 56 |
+| `bat_l`, `bat_w`, `bat_h` | The battery pack | 62.5, 58, 15.5 |
+| `mirror_part` | `true` makes the mirror image of a part | false |
+
+Then make a new file:
+
+```bash
+openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
+```
+
+## What has not been checked
+
+* **Nothing here has been printed.** Every piece exports as a clean solid, and that is all that has been tested.
+* **The VEX IQ sizes** (holes 12.7 mm apart and 4.2 mm across, 4.57 mm of plastic for the pin to snap through, a
+  5.0 mm recess on each face) come from VEX's published "3D Print Dimensions" sheet as quoted in search results. The
+  sheet itself could not be opened from where this was designed. The fit test is there to catch any error.
+* **The geared motor** sizes are the usual ones for a yellow TT motor, from memory. The GiggleBot's own motors were not
+  measured. Check `gear_t` and `gear_h` against yours with a ruler.
+* **The motor driver board**: only its outline (68 × 56 mm) is known, from a third-party manual. Its mounting holes
+  are not known, which is why the tray uses fences and a rubber band, not screws.
+* **The micro:bit mount** assumes the corners of the gold edge are free of anything you need to reach, and that
+  the battery plug is at the top left. Check with a real micro:bit before printing more than one.
