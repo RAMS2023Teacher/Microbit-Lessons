@@ -74,6 +74,10 @@ board_key = 1.6;           // with board_plug: the KS4033 is not a full rectangl
                            // terminal end) is cut back about 2.6 mm. The fence at that corner steps in this far, so the
                            // board only goes in the right way round. 0 = a plain corner there
 board_key_len = 7;         // how far along the end the step runs (the cut is about 9.6 mm long before it slopes back out)
+board_post_in = 6;         // with board_plug: how far each pair of rubber band posts sits in from the board's end, towards
+                           // the middle. 0 = right at the ends, beside the corner fences. Up to 13 costs no pin holes
+board_lip = 2.2;           // with board_plug: how far a post's lip sticks out to catch the rubber band (other trays: 1.3)
+board_post_w = 6;          // with board_plug: how wide those posts and lips are (other trays: 5)
 
 /* [Breadboard: half size] */
 bb_w = 82.5;
@@ -301,21 +305,24 @@ module microbit_ghost() {
 // plug = true is for a board with a micro:bit socket across its left end (x = 0), where the micro:bit sticks straight
 // out. The two fences at that end stop level with the top of the board, so they cannot touch the socket or the
 // micro:bit, and the posts move to the long sides: one band goes over the socket and one over the far end.
-module band_post(ch) {       // a post with a lip that points to -x
-  translate([0, -2.5, -sink]) cube([3.2, 5, ch + sink]);
-  hull() { translate([0, -2.5, ch - 2.6]) cube([0.01, 5, 2.6]); translate([-1.3, -2.5, ch - 1.2]) cube([0.01, 5, 1.2]); }
+module band_post(ch, lip = 1.3, w = 5) {       // a post with a lip that points to -x. The lip's underside slopes at about 45 degrees: no supports
+  translate([0, -w / 2, -sink]) cube([3.2, w, ch + sink]);
+  hull() { translate([0, -w / 2, ch - lip - 1.3]) cube([0.01, w, lip + 1.3]); translate([-lip, -w / 2, ch - 1.2]) cube([0.01, w, 1.2]); }
 }
 module tray(bw, bl, bt, up, plug = false) {
   nx = ceil((bw + 13) / pitch); ny = ceil((bl + 13) / pitch);
   W = nx * pitch; L = ny * pitch; x0 = (W - bw) / 2 - fit; x1 = (W + bw) / 2 + fit; y0 = (L - bl) / 2 - fit; y1 = (L + bl) / 2 + fit;
   leg = 8; h = up + min(bt, 6) + 2; ch = up + bt + 3;
   cy = [for (j = [1 : ny - 1]) if (j == 1 || j == ny - 1) j * pitch];           // band posts sit between two rows of holes
-  px = [pitch, (nx - 1) * pitch];                                              // with a plug: the posts on the long sides
+  px = [pitch + board_post_in, (nx - 1) * pitch - board_post_in];              // with a plug: the posts on the long sides, in from each end
+  lip = plug ? board_lip : 1.3; pw = plug ? board_post_w : 5;
+  py = 1.6 + lip - 1.3;                                                        // a bigger lip moves its post in, so the lip stays over the plate
+  pch = ch + lip - 1.3;                                                        // and makes the post taller: the same room under the lip for the band
   key = plug && board_key > 0;                                                 // the far right corner follows the board's cut corner
   keep = concat(
     [for (cx = [0, 1], cyy = [0, 1]) [cx ? x1 - leg : x0 - wall, cx ? x1 + wall : x0 + leg, cyy ? y1 - leg : y0 - wall, cyy ? y1 + wall : y0 + leg]],
     key ? [[x1 - 2 * leg, x1 - leg, y1, y1 + wall]] : [],
-    plug ? [for (x = px, sy = [0, 1]) [x - 2.5, x + 2.5, sy ? L - 4.8 : 1.6, sy ? L - 1.6 : 4.8]]
+    plug ? [for (x = px, sy = [0, 1]) [x - pw / 2, x + pw / 2, sy ? L - py - 3.2 : py, sy ? L - py : py + 3.2]]
          : [for (y = cy, sx = [0, 1]) [sx ? W - 4.8 : 1.6, sx ? W - 1.6 : 4.8, y - 2.5, y + 2.5]]);
   vex_plate(nx, ny, keep);
   on_plate() {
@@ -328,7 +335,7 @@ module tray(bw, bl, bt, up, plug = false) {
       if (kc) translate([x1 - board_key, y1 - board_key_len, -sink]) cube([board_key + 0.01, board_key_len + 0.01, fh + sink]);   // the step that fills the cut
       if (up > 0) translate(kc ? [x1 - 8, y1 - 5, -sink] : [cx ? x1 - 5 : x0, cyy ? y1 - 5 : y0, -sink]) cube([kc ? 6 : 5, 5, up + sink]);   // the board's corner rests here
     }
-    if (plug) for (x = px, sy = [0, 1]) translate([x, sy ? L - 1.6 : 1.6, 0]) mirror([0, sy, 0]) rotate([0, 0, 90]) band_post(ch);
+    if (plug) for (x = px, sy = [0, 1]) translate([x, sy ? L - py : py, 0]) mirror([0, sy, 0]) rotate([0, 0, 90]) band_post(pch, lip, pw);
     else for (y = cy, sx = [0, 1]) translate([sx ? W - 1.6 : 1.6, y, 0]) mirror([sx, 0, 0]) band_post(ch);          // the lips point outwards
   }
 }

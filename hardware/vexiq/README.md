@@ -123,8 +123,10 @@ post. A zip tie through any free pin hole works too.
   of the board, so they cannot touch the socket or the micro:bit.
 * **The board is not a full rectangle.** The corner beside the **B2** screw terminal is cut back. The fence at that
   corner steps in to fill the cut, so the board only goes in the right way round.
-* **The rubber bands go across the board, one at each end**: one over the black micro:bit socket and one over the
-  blue screw terminals. Wire the terminals before the band goes on.
+* **The rubber bands go across the board, one near each end.** Each pair of posts sits 6 mm in from the end of the
+  board, towards the middle (`board_post_in`), and has a lip that sticks out 2.2 mm to catch the band (`board_lip`).
+  Wire the screw terminals before the band goes on. On the first KS4033 version (3 December 2026) the posts were
+  right at the ends and the lips were 1.3 mm: that file is replaced by this one.
 
 The first version of this file (before 3 December 2026) was for a 68 × 56 mm board and had four full-height fences.
 The KS4033 does not fit it: print this one.

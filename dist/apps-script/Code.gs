@@ -3307,5 +3307,5 @@ function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
 var BUILD_ID = "ff309f3d0c";
-var BUILD_EXPECT = {"Assets": "39eca6be7f", "Data": "526d7330ab"};
+var BUILD_EXPECT = {"Assets": "39eca6be7f", "Data": "fa499da50a"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
