@@ -150,10 +150,10 @@ function studentFileId_(email) {
 /** A student's record. null ONLY when they have never had one (not joined). A read error throws BUSY. */
 function loadStudent_(email) {
   var cached = CacheService.getScriptCache().get('s:' + email);
-  if (cached) return JSON.parse(cached);
+  if (cached) return fixLayouts_(JSON.parse(cached));
   var id = studentFileId_(email);
   if (!id) return null;
-  return readJsonFile_(id);
+  return fixLayouts_(readJsonFile_(id));             // answers follow steps that have moved since they were saved
 }
 function saveStudent_(rec) {
   rec.updated_at = now_();
@@ -257,9 +257,30 @@ function recentWins_(rec) {
 //   quiz_answers, quiz_score, quiz_best, quiz_total, quiz_attempts
 //   ext: { "0": true }, reflect: [...], share, shipped_at (sent to the teacher), review (62_review.js)
 //   partner, started_at, updated_at, completed_at
+//   layout: which layout of the build the steps are numbered for (fixLayout_), when the lesson's steps have moved
 
 var STAGES_ = [['mission', 'Mission', '🎯'], ['build', 'Build', '🛠️'], ['quiz', 'Quiz', '🧠'], ['ship', 'Ship it', '🚀']];
 var SHARE_RE_ = /^https:\/\/(makecode\.microbit\.org|makecode\.com)\/[\w\-#?=&%.\/]+$/i;
+
+/** A lesson whose build steps moved (L.layout, from `steps_moved:` in the lesson file): a student's saved answers
+ *  follow their steps to the new numbers. A build that was finished stays finished: the added steps count as done. */
+function fixLayout_(L, p) {
+  if (!L || !p || !L.layout || (p.layout || 1) >= L.layout.v) return p;
+  for (var v = p.layout || 1; v < L.layout.v; v++) {
+    var map = L.layout.moves[v - 1], old = p.steps || {}, steps = {}, finished = true;
+    var count = v + 1 < L.layout.v ? Math.max.apply(null, L.layout.moves[v]) + 1 : L.build.length;      // steps in the next layout
+    map.forEach(function (to, i) { if (old[i]) steps[to] = old[i]; if (!old[i] || !old[i].done) finished = false; });
+    if (finished) for (var k = 0; k < count; k++) if (!steps[k]) steps[k] = { done: true, carried: true };
+    p.steps = steps;
+    if (typeof p.step_at === 'number') p.step_at = map[Math.max(0, Math.min(p.step_at, map.length - 1))];
+  }
+  p.layout = L.layout.v;
+  return p;
+}
+function fixLayouts_(rec) {
+  if (rec && rec.progress) Object.keys(rec.progress).forEach(function (lid) { fixLayout_(DATA.lessons[lid], rec.progress[lid]); });
+  return rec;
+}
 
 function stepDone_(L, p, i) { return !!(p && p.steps && p.steps[i] && p.steps[i].done); }
 function stepsDone_(L, p) { var n = 0; for (var i = 0; i < L.build.length; i++) if (stepDone_(L, p, i)) n++; return n; }
@@ -1336,8 +1357,10 @@ function text_(v, max) {
   return v.slice(0, max || MAX_TEXT);
 }
 
-function newProgress_() {
-  return { steps: {}, started_at: now_(), updated_at: now_() };
+function newProgress_(L) {
+  var p = { steps: {}, started_at: now_(), updated_at: now_() };
+  if (L && L.layout) p.layout = L.layout.v;          // numbered for today's steps: nothing to move later
+  return p;
 }
 
 /** Every student request: who they are, their record, the teacher's settings. */
@@ -1388,7 +1411,7 @@ function api(path, bodyJson) {
     if (whoIs_().teacher) return { status: 200, body: { ok: true, quiz: gradeQuiz_(L, (body.answers || []).slice(0, L.quiz.length)) } };
     var ctx = student_();
     diagHold_(ctx.rec, ctx.cfg);                 // an open unit check comes first: no lesson work until it is handed in
-    var p = ctx.rec.progress[L.id] || (ctx.rec.progress[L.id] = newProgress_());
+    var p = ctx.rec.progress[L.id] || (ctx.rec.progress[L.id] = newProgress_(L));
     return { status: 200, body: API_[m[2]](ctx, L, p, body) };
   } catch (e) {
     if (e && e.check_due) return { status: e.status, body: { ok: false, error: e.message, check_due: true } };
@@ -1920,7 +1943,7 @@ function studentDetail(cid, email) {
 function loadStudentFresh_(email) {
   var id = studentFileId_(email);
   if (!id) return null;
-  try { return readJsonFile_(id); } catch (e) { return null; }
+  try { return fixLayouts_(readJsonFile_(id)); } catch (e) { return null; }
 }
 
 // ---------------------------------------------------------------- Google Classroom grades package
@@ -2929,6 +2952,15 @@ function publicLesson_(L) {
   return v;
 }
 
+/** The printed robot mounts a lesson's pictures show (picture type "mounts"), by id, with their photos. */
+function lessonMounts_(L) {
+  var out = {}, B = DATA.robot_body;
+  if (B) (L.build || []).forEach(function (s) {
+    if (s.picture && s.picture.type === 'mounts') B.mounts.forEach(function (m) { if ((s.picture.show || []).indexOf(m.id) >= 0) out[m.id] = m; });
+  });
+  return out;
+}
+
 function lessonPage_(lid, rec, cfg, base, teacher) {
   var L = DATA.lessons[lid];
   var c = DATA.course_by_id[lid];
@@ -2936,10 +2968,10 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
     return { name: 'error', title: 'Another grade', data: merge_(base, { message: '"' + L.title + '" is a lesson for another grade. Find your lessons on the Lessons page.' }) };
   if (!L) return { name: 'error', title: 'Coming soon', data: merge_(base, { message: c ? '"' + c.title + '" is coming soon.' : "We couldn't find that lesson." }) };
   var p = rec ? rec.progress[lid] || null : null;
-  var state = p ? JSON.parse(JSON.stringify(p)) : newProgress_();
+  var state = p ? JSON.parse(JSON.stringify(p)) : newProgress_(L);
   if (p && p.quiz_answers) state.quiz_results = gradeQuiz_(L, p.quiz_answers);
   return { name: 'lesson', title: L.title, mainClass: 'lesson-main',
-           data: merge_(base, { lesson: publicLesson_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
+           data: merge_(base, { lesson: publicLesson_(L), mounts: lessonMounts_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
                                 lesson_xp: rec ? lessonXp_(rec, lid) : 0, xp_possible: possibleXp_(L), stars: lessonStars_(L, p),
                                 pct: percent_(p, L), feedback: rec ? ((cfg.feedback[rec.email] || {})[lid] || '') : '',
                                 ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),
@@ -3663,6 +3695,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "3e38f0c109";
-var BUILD_EXPECT = {"Assets": "3f35c9dc88", "Data": "17ea5bdb83"};
+var BUILD_ID = "e93c8c21b0";
+var BUILD_EXPECT = {"Assets": "bce2866d66", "Data": "2f7bd98dbb"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];

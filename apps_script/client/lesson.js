@@ -342,10 +342,18 @@
         bb.steps.forEach((x) => (x.add || []).forEach((q) => { if (q.type === 'wire') [q.from, q.to].forEach((e) => { if (/^mb\./.test(e || '')) pins.add(e.slice(3)); }); }));
         // Two kits: the breakout board plugged into the breadboard, or alligator clips on the big pins (0, 1, 2, 3V, GND only).
         const clipsOk = [...pins].every((x) => ['P0', 'P1', 'P2', '3V', 'GND'].includes(x)), both = bb.board !== false && clipsOk && pins.size > 0;
+        const onDriver = bb.board === 'driver';             // the micro:bit is in the motor driver board: one view, no kits to pick
         let kit = 'breakout';
         try { kit = localStorage.getItem('ml-kit') || 'breakout'; } catch (e) { /* default */ }
         const can = { breakout: bb.board !== false, clips: clipsOk && (pins.size > 0 || bb.board === false), diagram: pins.size > 0 && !!window.Schematic };
         const drawWire = () => {
+          if (onDriver) {
+            window.Breadboard.render($('wire-bb'), bb, bb.steps.length - 1, { plain: bb.steps.length < 2 });
+            $('wire-bb').classList.remove('is-diagram');
+            $('wire-bb').querySelector('svg').setAttribute('aria-label', 'Wiring picture: ' + St.wiring.map((w) => String(w.text || w).replace(/<[^>]+>/g, '')).join(' '));
+            $('kit-note').textContent = '🔌 The micro:bit is plugged into the motor driver board, so its pins need no wires. Your board may look a little different. Go by the labels printed on it.';
+            return;
+          }
           const mode = can[kit] ? kit : can.breakout ? 'breakout' : 'clips';
           if (mode === 'diagram') window.Schematic.render($('wire-bb'), bb);
           else window.Breadboard.render($('wire-bb'), Object.assign({}, bb, { mb: mode }), bb.steps.length - 1, { crop: true, plain: bb.steps.length < 2 });
@@ -359,7 +367,7 @@
               (clipsOk ? '' : ' (This step uses pins that alligator clips can\'t reach.)');
           $('kit-pick').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.kit === mode));
         };
-        $('kit-pick').hidden = Object.keys(can).filter((k) => can[k]).length < 2;
+        $('kit-pick').hidden = onDriver || Object.keys(can).filter((k) => can[k]).length < 2;
         $('kit-pick').querySelectorAll('button').forEach((x) => { x.hidden = !can[x.dataset.kit]; });
         $('kit-pick').querySelectorAll('button').forEach((x) => x.addEventListener('click', () => { kit = x.dataset.kit; try { localStorage.setItem('ml-kit', kit); } catch (e) { /* fine */ } drawWire(); }));
         drawWire();

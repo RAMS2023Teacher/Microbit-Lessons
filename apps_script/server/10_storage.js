@@ -128,10 +128,10 @@ function studentFileId_(email) {
 /** A student's record. null ONLY when they have never had one (not joined). A read error throws BUSY. */
 function loadStudent_(email) {
   var cached = CacheService.getScriptCache().get('s:' + email);
-  if (cached) return JSON.parse(cached);
+  if (cached) return fixLayouts_(JSON.parse(cached));
   var id = studentFileId_(email);
   if (!id) return null;
-  return readJsonFile_(id);
+  return fixLayouts_(readJsonFile_(id));             // answers follow steps that have moved since they were saved
 }
 function saveStudent_(rec) {
   rec.updated_at = now_();

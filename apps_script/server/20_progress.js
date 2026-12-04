@@ -6,9 +6,30 @@
 //   quiz_answers, quiz_score, quiz_best, quiz_total, quiz_attempts
 //   ext: { "0": true }, reflect: [...], share, shipped_at (sent to the teacher), review (62_review.js)
 //   partner, started_at, updated_at, completed_at
+//   layout: which layout of the build the steps are numbered for (fixLayout_), when the lesson's steps have moved
 
 var STAGES_ = [['mission', 'Mission', '🎯'], ['build', 'Build', '🛠️'], ['quiz', 'Quiz', '🧠'], ['ship', 'Ship it', '🚀']];
 var SHARE_RE_ = /^https:\/\/(makecode\.microbit\.org|makecode\.com)\/[\w\-#?=&%.\/]+$/i;
+
+/** A lesson whose build steps moved (L.layout, from `steps_moved:` in the lesson file): a student's saved answers
+ *  follow their steps to the new numbers. A build that was finished stays finished: the added steps count as done. */
+function fixLayout_(L, p) {
+  if (!L || !p || !L.layout || (p.layout || 1) >= L.layout.v) return p;
+  for (var v = p.layout || 1; v < L.layout.v; v++) {
+    var map = L.layout.moves[v - 1], old = p.steps || {}, steps = {}, finished = true;
+    var count = v + 1 < L.layout.v ? Math.max.apply(null, L.layout.moves[v]) + 1 : L.build.length;      // steps in the next layout
+    map.forEach(function (to, i) { if (old[i]) steps[to] = old[i]; if (!old[i] || !old[i].done) finished = false; });
+    if (finished) for (var k = 0; k < count; k++) if (!steps[k]) steps[k] = { done: true, carried: true };
+    p.steps = steps;
+    if (typeof p.step_at === 'number') p.step_at = map[Math.max(0, Math.min(p.step_at, map.length - 1))];
+  }
+  p.layout = L.layout.v;
+  return p;
+}
+function fixLayouts_(rec) {
+  if (rec && rec.progress) Object.keys(rec.progress).forEach(function (lid) { fixLayout_(DATA.lessons[lid], rec.progress[lid]); });
+  return rec;
+}
 
 function stepDone_(L, p, i) { return !!(p && p.steps && p.steps[i] && p.steps[i].done); }
 function stepsDone_(L, p) { var n = 0; for (var i = 0; i < L.build.length; i++) if (stepDone_(L, p, i)) n++; return n; }

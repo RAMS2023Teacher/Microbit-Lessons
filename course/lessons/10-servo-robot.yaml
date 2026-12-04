@@ -1,44 +1,139 @@
 id: servo-robot
 title: Build a Robot
-tagline: Two wheels, one micro:bit, and your own move commands
-minutes: 135          # about three class periods
+tagline: Build the body, plug in two servos, and write your own move commands
+minutes: 180          # about four class periods
+steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
+  - [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 mission:
   big_question: "How do simple moves add up to complex behavior?"
   goal: |
-    Wire two **continuous servos** to the micro:bit and make the robot drive. You'll write your own
-    move commands (`forward()`, `turn_left()` and more) so a whole dance or route takes just a few lines.
-    Then program the robot to **drive a square**.
+    Build your robot's body from VEX IQ and **3D printed mounts**, and make your own design choices. Plug two
+    **continuous servos** into the motor driver board and make the robot drive. You'll write your own move commands
+    (`forward()`, `turn_left()` and more), then program the robot to **drive a square**.
   picture:
     type: flow
     steps:
-      - {icon: "🔌", label: Wire the servos}
-      - {icon: "🎯", label: Find the stop}
+      - {icon: "🛠️", label: Build the body}
+      - {icon: "🔌", label: Plug in the servos}
       - {icon: "🧩", label: Make move functions}
       - {icon: "🟦", label: Drive a square}
     caption: Your plan for this project.
   you_need:
     - A partner
-    - The robot chassis with two servos (wheels) and a breadboard on the front
-    - "No chassis yet? [Design the body](/robot-body) and build it from VEX IQ and the printed mounts first"
-    - A micro:bit in a breakout board, plus a USB cable
-    - The battery pack (charged or fresh batteries)
+    - VEX IQ beams, plates and pins, and two wheels that fit your servos
+    - "Printed mounts: two servo mounts (one is a mirror image), the motor driver board mount and the battery pack mount"
+    - Two continuous servos
+    - The motor driver board (Keyestudio KS4033), a micro:bit and a USB cable
+    - The battery pack (charged or fresh batteries), two rubber bands and a small screwdriver
+    - "Want ideas first? [Design the body](/robot-body) has a starter robot and every mount"
     - Some floor space or a big table, and a tape mark to start from
   learn:
+    - "**design choices**: you decide the robot's shape, then test it"
     - "**continuous servos** spin like motors; the number sets speed and direction"
     - "**functions** (`def`) give a name to a group of moves"
     - "**variables** let you tune your robot in one place"
   talk: Robots in factories and warehouses repeat the same moves all day. Name one move a robot (or a person) does again and again. What smaller steps is it made of?
 
 build:
-  - part: "Part 1: Meet the robot"
+  - part: "Part 1: Build the body"
+    title: Make your design choices
+    say: |
+      Your robot starts as a pile of parts, and **you** decide its shape. Engineers call each decision a **design choice**.
+
+      Three choices come first. Which end is the **front**? Do the two **wheels** go at the front, the middle or the back? What **third point** touches the floor, so the robot can't tip over?
+
+      Talk over each choice with your partner. Sketch your robot from above, then write your choices below.
+    picture:
+      type: compare
+      items:
+        - {icon: "⬆️", title: "Wheels at the front", text: "The back end slides on a skid."}
+        - {icon: "↔️", title: "Wheels in the middle", text: "It spins in a small space. It needs a skid at each end."}
+        - {icon: "⬇️", title: "Wheels at the back", text: "The front end slides on a skid."}
+      caption: A skid is a smooth VEX part that slides along the floor, like a third leg.
+    tip: "[Design the body](/robot-body) has a starter robot you can open and spin. It is one idea, not the answer."
+    test:
+      - We sketched our robot from above
+      - We agree on the front, the wheels and the third point
+    fields: ["Our robot's front is", "Our wheels go at the (front, middle or back)", "Our third point is"]
+    ask: A robot with only two wheels would tip over. Why does a third point touching the floor fix that?
+
+  - part: "Part 1: Build the body"
+    title: Pin on the servo mounts
+    say: |
+      A **mount** is a 3D printed plate with VEX IQ pin holes. It lets a part that isn't VEX, like a servo, pin onto your robot.
+
+      The **servo mount** holds one servo on its side. It comes in two mirror-image shapes, one for each side of the robot.
+
+      Build a frame from VEX parts. Pin a servo mount to each side with two or more pins. Click the servos in and fit the wheels.
+    picture:
+      type: mounts
+      show: [servo-mount]
+    tip: "**Pin the mount on first.** Some pin holes end up under the servo, so you can't reach them once it is clicked in."
+    stuck:
+      - "**The servo won't click in?** It lies on its side. Its two ears drop into the grooves, then the hook clicks over the end."
+      - "**One wheel ends up inside the frame?** That side needs the mirror-image mount."
+      - "**A pin is very tight, or falls out?** Tell your teacher. Printed holes can come out a little different."
+    test:
+      - Each servo mount is held by two pins or more and does not wiggle
+      - Both servos are clicked in, with a wheel on each
+      - Nothing touches either wheel
+    fields: ["How many holes apart are our two wheels?"]
+    ask: You chose how far apart the wheels are. What do you think would change if they were closer together?
+
+  - part: "Part 1: Build the body"
+    title: Mount the board and the battery
+    say: |
+      Two more mounts hold the robot's brain and its power. The **board mount** holds the motor driver board, and the **battery mount** holds the battery pack.
+
+      Where they go is your choice. The battery pack is the heaviest part, and weight near the wheels helps them grip. You must still reach the buttons and the battery switch.
+
+      Pin both mounts on with four or more pins each. Then fit the board and the battery pack.
+    picture:
+      type: mounts
+      show: [board-mount, battery-mount]
+    tip: "**Leave room for the micro:bit.** It plugs into one end of the board and lies flat, sticking out past the mount."
+    stuck:
+      - "**Which way does the board go?** Its cut corner fits the mount's stepped corner. Then stretch a rubber band over each end, from post to post."
+      - "**The battery pack won't stay in?** Push it down between the corners until both hooks click."
+      - "**No room for both?** One mount can go under the frame, or you can make the frame longer."
+    test:
+      - Each mount is held by four pins or more
+      - The board is under its rubber bands, and the battery pack has clicked in
+      - I can reach the battery switch, and the micro:bit has room to stick out
+    fields: ["Where we put the battery pack, and why"]
+    ask: What might go wrong if the heavy battery pack sat high up, or far from the wheels?
+
+  - part: "Part 1: Build the body"
+    title: Test the body
+    say: |
+      Engineers test a build before they trust it. A part that is loose now will fall off in the middle of a drive.
+
+      Three quick tests find most problems: a **shake test**, a **wheel test** and a **level test**. When one fails, change the body and test again.
+
+      Shake your robot gently. Look closely at each wheel. Then set it on the table and look from the side. Fix whatever fails.
+    picture:
+      type: compare
+      items:
+        - {icon: "🫨", title: "Shake test", text: "Nothing wiggles or falls off."}
+        - {icon: "🛞", title: "Wheel test", text: "Nothing touches or rubs on a wheel."}
+        - {icon: "📏", title: "Level test", text: "Both wheels and the third point touch the table."}
+    tip: "Changing your design after a test is not a mistake. It is what engineers do, and it is called **iteration**."
+    test:
+      - Nothing wiggled or fell off in the shake test
+      - Nothing touches or rubs on either wheel
+      - The robot sits on its two wheels and its third point, and does not rock
+    fields: ["One thing we changed after testing"]
+    ask: Which test found a problem, and what did you change to fix it?
+
+  - part: "Part 2: Power it up"
     title: How a continuous servo works
     say: |
       A **servo** is a small motor that the micro:bit controls with a number. Your robot has two, one for each wheel.
 
       A normal servo turns to an **angle** and stops. Yours are **continuous** servos, which spin all the way around like wheels. The number sets **speed and direction**.
 
-      Find the two servos, the wheels and the breadboard on the front of your robot. Then find the three wires coming out of each servo.
+      Find the plug on the end of each servo's cable. Count its wires and look at their colors.
     picture:
       type: dial
       marks:
@@ -46,55 +141,57 @@ build:
         - {angle: 90, label: "90 = stop", pointer: true}
         - {angle: 180, label: "180 = full speed ↺"}
     test:
-      - I found both servos and their three wires
+      - I found each servo's plug and its three wires
     ask: If 90 means stop, what do you think 120 means? What about 60?
 
-  - part: "Part 1: Meet the robot"
-    title: Wire the servos
+  - part: "Part 2: Power it up"
+    title: Plug in the servos
     say: |
-      Each servo has three wires. Two bring **power**, and one carries the **signal** from the micro:bit that says how to spin.
+      A servo's plug has three wires. Two bring **power**, and one carries the **signal** from the micro:bit that says how to spin.
 
-      Servos need more power than the micro:bit can give, so they use the **battery pack**. It holds the batteries and has its own on/off switch.
+      Servos need more power than a micro:bit pin can give. The **motor driver board** passes battery power to them. Its pins come in threes: signal (**S**), power (**5V**) and ground (**G**).
 
-      Switch the battery pack off and unplug the USB. Wire it as the list and picture below show, then write your servo pins in the boxes.
+      Switch the battery pack off and unplug the USB. Then connect everything as the list and picture show.
     picture:
       type: part
       part: servo
-      labels: {gnd: "brown or black = battery –", vcc: "red = battery +", sig: "orange or yellow = signal pin"}
+      labels: {gnd: "brown or black = G", vcc: "red = 5V", sig: "orange or yellow = S"}
     wiring:
-      - "**Unplug the USB and switch the battery pack off** before you move any wires."
-      - "**Left** servo signal wire (orange/yellow) → **P1** on the breakout board."
-      - "**Right** servo signal wire (orange/yellow) → **P2** on the breakout board."
-      - "Both servos' **red** wires → the battery pack **+** row on the breadboard."
-      - "Both servos' **brown/black** wires → the battery pack **–** row."
-      - "One wire from the battery **–** row → **GND** on the breakout board. This joins the grounds so the signal works."
+      - "**Switch the battery pack off and unplug the USB** before you connect anything."
+      - "Push the **micro:bit** all the way into the slot on the driver board. Ask your teacher which way it faces."
+      - "Find the block of pins with rows labelled **S**, **5V** and **G**. A pin number is printed beside each column of three."
+      - "**Left** servo's plug → the three pins of column **2**. Brown or black goes on **G**, orange or yellow on **S**."
+      - "**Right** servo's plug → the three pins of column **8**, the same way round."
+      - "**Battery pack** → the blue screw terminals: **red to VM, black to G**. Loosen the screw, push the wire in, tighten it."
+      - "Ask your teacher to check the plugs and the battery wires **before** you switch anything on."
     breadboard:
+      board: driver
       add:
-        - {type: battery, id: batt, label: "Battery pack"}
         - {type: servo, id: left, label: "Left servo"}
         - {type: servo, id: right, label: "Right servo"}
-        - {type: wire, color: red, from: batt.plus, to: a26}
-        - {type: wire, color: black, from: batt.minus, to: a29}
-        - {type: wire, color: red, from: left.vcc, to: c26}
-        - {type: wire, color: red, from: right.vcc, to: d26}
-        - {type: wire, color: brown, from: left.gnd, to: c29}
-        - {type: wire, color: brown, from: right.gnd, to: d29}
-        - {type: wire, color: orange, from: left.sig, to: mb.P1}
-        - {type: wire, color: orange, from: right.sig, to: mb.P2}
-        - {type: wire, color: black, from: e29, to: mb.GND}
-      check: [[left.sig, mb.P1], [right.sig, mb.P2], [batt.plus, left.vcc, right.vcc], [batt.minus, left.gnd, right.gnd, mb.GND]]
-      caption: "Red wires share the battery + row. Brown wires share the battery – row, which also joins GND."
-    tip: "**Check with your teacher** that these pins match your robot. If your robot is wired differently, write your pins below and use them everywhere this lesson says P1 or P2."
+        - {type: battery, id: batt, label: "Battery pack"}
+        - {type: wire, color: brown, from: left.gnd, to: kb.G2}
+        - {type: wire, color: red, from: left.vcc, to: kb.V2}
+        - {type: wire, color: orange, from: left.sig, to: kb.S2}
+        - {type: wire, color: brown, from: right.gnd, to: kb.G8}
+        - {type: wire, color: red, from: right.vcc, to: kb.V8}
+        - {type: wire, color: orange, from: right.sig, to: kb.S8}
+        - {type: wire, color: red, from: batt.plus, to: kb.VM}
+        - {type: wire, color: black, from: batt.minus, to: kb.G}
+      check: [[left.sig, mb.P2], [right.sig, mb.P8], [left.vcc, right.vcc, kb.5V], [left.gnd, right.gnd, batt.minus, mb.GND], [batt.plus, kb.VM]]
+      caption: "Each servo plug covers one column of three pins. Left servo on column 2, right servo on column 8, battery on VM and G."
+    tip: "**A plug put on backward** sends power down the wrong wire. Check that brown or black is on **G** before you switch on."
     stuck:
       - "**Left and right** are as if you were sitting on the robot, facing forward."
-      - Never connect the battery **+** to the micro:bit's 3V pin.
+      - "**The plug won't reach the board?** Turn the board mount around or move it closer. Changing the body is allowed!"
+      - "**There are two blocks of pins.** Servos go on the block with a **5V** row, not the one with a 3V row."
     test:
-      - The left servo signal goes to P1 and the right one to P2
-      - Red wires go to battery +, brown/black wires go to battery –
-      - Battery – is joined to the micro:bit GND
+      - The left servo's plug is on column 2 and the right servo's is on column 8
+      - On both plugs, brown or black is on G and orange or yellow is on S
+      - Battery red goes to VM and black to G, and my teacher checked it
     fields: ["Left servo pin", "Right servo pin"]
 
-  - part: "Part 1: Meet the robot"
+  - part: "Part 2: Power it up"
     title: Spin one wheel
     say: |
       `pins.servo_write_pin` sends a number to a servo. It needs the servo's pin and the number. This test tries 180, 0 and 90.
@@ -105,21 +202,24 @@ build:
     code: |
       while True:
           if input.button_is_pressed(Button.A):
-              pins.servo_write_pin(AnalogPin.P1, 180)
+              pins.servo_write_pin(AnalogPin.P2, 180)
           elif input.button_is_pressed(Button.B):
-              pins.servo_write_pin(AnalogPin.P1, 0)
+              pins.servo_write_pin(AnalogPin.P2, 0)
           else:
-              pins.servo_write_pin(AnalogPin.P1, 90)
+              pins.servo_write_pin(AnalogPin.P2, 90)
           basic.pause(20)
     what: Holding A sends 180, holding B sends 0, and letting go sends 90.
     tip: "**Safety:** test with the wheels off the table, or your robot may drive off the edge!"
+    stuck:
+      - "**Nothing spins?** Is the battery pack switched on? Is the left servo's plug on column 2, with brown or black on G?"
+      - "**The right wheel spins instead?** The two plugs are swapped. Switch off, then swap them."
     test:
       - A spins the left wheel one way
       - B spins it the other way
       - Letting go (almost) stops it
     ask: Which number made the left wheel roll the robot forward, 180 or 0?
 
-  - part: "Part 1: Meet the robot"
+  - part: "Part 2: Power it up"
     title: Find your stop numbers
     say: |
       Real servos aren't perfect. Yours might creep at 90 and really stop at 88 or 93. Each servo has its own **stop number**.
@@ -131,19 +231,19 @@ build:
     code: |
       left_stop = 90
       right_stop = 90
-      pins.servo_write_pin(AnalogPin.P1, left_stop)
-      pins.servo_write_pin(AnalogPin.P2, right_stop)
+      pins.servo_write_pin(AnalogPin.P2, left_stop)
+      pins.servo_write_pin(AnalogPin.P8, right_stop)
     new: "1-2"
     what: "`left_stop` and `right_stop` are **variables**: names that hold a number. Change the number in one place and every line that uses the name changes too."
     stuck:
-      - Wheels spin fast? Check that the signal wires are on P1 and P2, not on GND or 3V.
+      - Wheels spin fast or twitch? Check that the plugs are on columns 2 and 8, with brown or black on G.
       - Nothing moves at all? Is the battery pack switched on?
     test:
       - Both wheels are completely still
     fields: ["Left stop number", "Right stop number"]
     ask: Why is it useful to keep the stop numbers in variables instead of typing them everywhere?
 
-  - part: "Part 2: Make your own moves"
+  - part: "Part 3: Make your own moves"
     title: Your first function, forward()
     say: |
       The two servos face **opposite ways**, one on each side. So to roll forward, the two wheels must spin opposite ways too.
@@ -157,12 +257,12 @@ build:
       speed = 90
 
       def forward():
-          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop - speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
 
       def stop():
-          pins.servo_write_pin(AnalogPin.P1, left_stop)
-          pins.servo_write_pin(AnalogPin.P2, right_stop)
+          pins.servo_write_pin(AnalogPin.P2, left_stop)
+          pins.servo_write_pin(AnalogPin.P8, right_stop)
 
       stop()
       while True:
@@ -179,7 +279,7 @@ build:
       - On the floor, the robot rolls forward (not backward or in a circle)
     ask: What is the difference between defining a function and calling it?
 
-  - part: "Part 2: Make your own moves"
+  - part: "Part 3: Make your own moves"
     title: Backward and turns
     say: |
       To go **backward**, spin both wheels the other way. To **turn in place**, spin both servos the same way, so one side rolls forward and the other rolls back.
@@ -196,16 +296,16 @@ build:
         - {icon: "↩️", title: turn_left, text: "left –, right –"}
     code: |
       def backward():
-          pins.servo_write_pin(AnalogPin.P1, left_stop - speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop - speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
 
       def turn_left():
-          pins.servo_write_pin(AnalogPin.P1, left_stop - speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop - speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop - speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
 
       def turn_right():
-          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
 
       stop()
       while True:
@@ -225,7 +325,7 @@ build:
       - B makes the robot spin to the right in place
     ask: Look at turn_left and turn_right. What is the only thing that changes between them?
 
-  - part: "Part 2: Make your own moves"
+  - part: "Part 3: Make your own moves"
     title: Time a 90° turn
     say: |
       Your robot can't measure angles. It can only turn for an amount of **time**, so a quarter turn means finding the right number of milliseconds.
@@ -261,7 +361,7 @@ build:
     fields: ["My turn_time"]
     ask: Why might your turn_time be different from your neighbor's, even with the same code?
 
-  - part: "Part 3: Drive a square"
+  - part: "Part 4: Drive a square"
     title: Plan the square
     say: |
       Big problems are easier when you **break them into steps**. Programmers call this **decomposition**. A square is just four sides that are all the same.
@@ -284,7 +384,7 @@ build:
     fields: ["Move 1", "Move 2", "Move 3", "Move 4"]
     ask: Why do we stop between moves instead of going straight from forward into a turn?
 
-  - part: "Part 3: Drive a square"
+  - part: "Part 4: Drive a square"
     title: Code the square
     say: |
       Now `square()` turns your plan into code. A function can call other functions, so `square()` is built from `forward()`, `stop()` and `turn_right()`.
@@ -316,7 +416,7 @@ build:
       - The robot ends close to where it started
     ask: How close to the start did your robot finish? What would you change to make it closer?
 
-  - part: "Part 3: Drive a square"
+  - part: "Part 4: Drive a square"
     title: "Checkpoint: the whole program"
     say: |
       Your robot program is finished. Check it against this one, which shows every function in one place. Your stop numbers and turn time will be your own.
@@ -332,24 +432,24 @@ build:
       turn_time = 500
 
       def forward():
-          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop - speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
 
       def backward():
-          pins.servo_write_pin(AnalogPin.P1, left_stop - speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop - speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
 
       def turn_left():
-          pins.servo_write_pin(AnalogPin.P1, left_stop - speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop - speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop - speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
 
       def turn_right():
-          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
 
       def stop():
-          pins.servo_write_pin(AnalogPin.P1, left_stop)
-          pins.servo_write_pin(AnalogPin.P2, right_stop)
+          pins.servo_write_pin(AnalogPin.P2, left_stop)
+          pins.servo_write_pin(AnalogPin.P8, right_stop)
 
       def square():
           for i in range(4):
@@ -370,7 +470,7 @@ build:
     stuck:
       - "**Functions must come before the code that calls them.** Keep every `def` above the `while True` loop."
       - "**Robot drives in a curve:** one servo is faster. Try a smaller speed (like 60), or re-check your stop numbers."
-      - "**Robot twitches or the micro:bit restarts:** the batteries are weak, or battery – isn't joined to GND."
+      - "**Robot twitches or the micro:bit restarts:** the batteries are weak, or a battery wire is loose in its screw terminal."
     test:
       - My program matches, and the robot drives a square
       - I shared my project in MakeCode and copied the link
@@ -422,8 +522,8 @@ ship:
       code: |
         def forward():
             basic.show_arrow(ArrowNames.NORTH)
-            pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-            pins.servo_write_pin(AnalogPin.P2, right_stop - speed)
+            pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+            pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
       new: "2"
       hints: ["Use ArrowNames.SOUTH for backward, EAST and WEST for the turns.", "For stop(), try basic.show_icon(IconNames.SQUARE)."]
     - title: Drive a triangle
@@ -471,18 +571,35 @@ ship:
     - What was the hardest thing to get right on the real robot, and how did you fix it?
 
 teacher_notes: |
-  * **Check the wiring matches your robot.** This lesson assumes: micro:bit in a breakout board, **left servo
-    signal → P1, right servo signal → P2**, servo red → battery pack +, servo brown/black → battery pack –, and the
-    battery pack – joined to micro:bit **GND**. If your robots are wired differently, tell students to use their
-    pins in place of P1/P2 (Step 2 has blanks for this).
+  * **Wiring this lesson assumes.** The micro:bit is plugged into the Keyestudio KS4033 motor driver board. Each servo's
+    plug goes straight onto the board's 5 V pins: **left servo on column 2, right servo on column 8** (rows S, 5V, G).
+    The battery pack goes on the screw terminals, **red to VM and black to G**. There is no breadboard, breakout board
+    or jumper wire. If your robots use other pins, students write them in Step 6 and use them in the code.
+  * **Why pins 2 and 8:** the 5 V block has pins 2 to 10. Pins 3, 4, 6, 7, 9 and 10 are shared with the LED display
+    and pin 5 is button A, so 2 and 8 are the only two that are free on every micro:bit.
+  * **NOT confirmed. Please check these on one robot before class:**
+    * **Where the pins are.** The layout in the picture was read from Keyestudio's drawing of the board, not from a
+      real board: a block of nine columns (2-10) with rows S, 5V and G, and G nearest the board's edge. If your board
+      is labelled differently, go by its labels and tell students which way round the plug goes.
+    * **Whether the 5 V pins can run two servos.** Keyestudio does not say how much current they give. If the
+      micro:bit restarts or a servo twitches when both wheels start, try fresh batteries and a smaller `speed` (60).
+      If it still happens, the servos need their own power and this wiring step has to change.
+    * **Whether the micro:bit stays on** from the battery pack once the USB is unplugged. If it doesn't, give the
+      micro:bit its own battery pack.
+  * **Part 1 is the body.** Students build it from VEX IQ and the printed mounts (`hardware/vexiq/`): two servo
+    mounts (one of them the mirror file), the board mount and the battery mount per robot. The front, where the
+    wheels go, the third point, the wheel spacing and where the board and battery sit are **their choices**; there
+    is no one right robot. No step depends on a hole position, because the starter model on the Design the body page
+    has never been built. Robots already built? Students do Part 1 as a check and write down the choices that were made.
   * **Continuous servos:** 90 stops, 0 and 180 are full speed in opposite directions. Most stop somewhere from
-    88 to 93; Step 4 has students find each servo's own stop number.
-  * **Direction:** if a robot drives backward in Step 5, its servos are mounted the other way; swapping `+` and `-`
+    88 to 93; Step 8 has students find each servo's own stop number.
+  * **Direction:** if a robot drives backward in Step 9, its servos are mounted the other way; swapping `+` and `-`
     in the move functions fixes it.
-  * **Timing:** about three periods. Day 1: Part 1 (wiring, stop numbers). Day 2: Part 2 (functions, turn timing).
-    Day 3: the square and an extension.
+  * **Timing:** about four periods. Day 1: Part 1 (the body). Day 2: Part 2 (plugging in, stop numbers). Day 3:
+    Part 3 (functions, turn timing). Day 4: the square and an extension.
   * **Batteries** are the #1 cause of weird behavior (restarts, slow turns). Keep spares.
-  * **Safety:** test with wheels in the air first; keep robots away from table edges.
+  * **Safety:** battery pack off while plugging things in; test with wheels in the air first; keep robots away from
+    table edges.
   * The simulator can't drive the robot. Students must download to a real micro:bit.
 
 standards:
@@ -491,4 +608,4 @@ standards:
   - code: 6-8.CT.b.3
     how: Students break driving a square into sides and moves, and code a sub-solution (function) for each part.
   - code: 6-8.CS.a.5
-    how: Students wire and program a two-servo robot to accomplish a task (driving a square route).
+    how: Students build a two-servo robot from VEX IQ and printed mounts, connect it to a motor driver board and program it to drive a square route.

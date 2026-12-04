@@ -536,7 +536,16 @@
     return null;
   }
 
-  const R = { leds, coords, tilt, part, circuit, flow, wave, scale, compare, bits, dial, graph, board, try: tryIt };
+  // Printed robot mounts (hardware/vexiq): a photo of each with what it holds and how the part goes in.
+  // `show` lists mount ids; the lesson page brings the mounts themselves (ML.data.mounts).
+  function mounts(v) {
+    const all = (window.ML && window.ML.data && window.ML.data.mounts) || {};
+    return '<div class="vz-mounts">' + (v.show || []).map((id) => all[id]).filter(Boolean).map((m) =>
+      `<div class="mount-card"><img src="${esc(m.picture)}" alt=""><h3>${esc(m.name)}</h3><p><b>Holds:</b> ${esc(m.holds)}</p>` +
+      `<p><b>Size:</b> ${esc(m.size)} VEX holes</p><p class="small">${esc(m.how)}</p></div>`).join('') + '</div>';
+  }
+
+  const R = { leds, coords, tilt, part, circuit, flow, wave, scale, compare, bits, dial, graph, board, mounts, try: tryIt };
 
   function render(el, v) {
     const fn = R[v.type];

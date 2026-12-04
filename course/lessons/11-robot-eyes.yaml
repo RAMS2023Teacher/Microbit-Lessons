@@ -2,11 +2,13 @@ id: robot-eyes
 title: Robot with Eyes
 tagline: Give your robot a sensor so it can dodge walls on its own
 minutes: 135          # about three class periods
+steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
+  - [1, 3, 4, 5, 6, 7, 8, 9]
 
 mission:
   big_question: "How can a robot sense, decide and act on its own?"
   goal: |
-    Your robot can drive, but it's blind. Mount the **ultrasonic sensor** on the front breadboard so the robot
+    Your robot can drive, but it's blind. Mount the **ultrasonic sensor** on the front of your robot so it
     can "see" how far away things are. Then program it to **sense → decide → act**: drive until something is close,
     back up, turn, and keep exploring on its own.
   picture:
@@ -21,7 +23,8 @@ mission:
   you_need:
     - A partner
     - Your robot from Build a Robot (with your move functions saved in MakeCode)
-    - The ultrasonic sensor and 4 jumper wires
+    - The ultrasonic sensor and its printed mount
+    - 4 jumper wires with a socket on each end
     - Your Distance Detector code (for the distance() function)
     - Fresh batteries and some open floor with a few boxes or books as walls
   learn:
@@ -32,75 +35,99 @@ mission:
 
 build:
   - part: "Part 1: Give it eyes"
-    title: Where will the sensor go?
+    title: Which pins are free?
     say: |
       Your robot gets the **ultrasonic sensor** from the Distance Detector. It sends out a click of sound and times the echo to measure distance.
 
-      Back then, Trig and Echo used **P1** and **P2**. But on the robot, P1 and P2 already drive the servos! So the sensor moves to two other pins: **P8** and **P12**.
+      Back then, Trig and Echo used **P1** and **P2**. On the robot, P2 already drives a servo! So the sensor moves to two free pins: **P15** and **P14**.
 
-      Find P8 and P12 on your breakout board. Then write all four pins your robot uses in the boxes below.
+      Find the columns numbered 15 and 14 on the driver board. Then write all four pins your robot uses in the boxes below.
     picture:
       type: compare
       items:
-        - {icon: "⬅️", title: P1, text: left servo}
-        - {icon: "➡️", title: P2, text: right servo}
-        - {icon: "📣", title: P8, text: sensor Trig}
-        - {icon: "👂", title: P12, text: sensor Echo}
-    tip: "**Check with your teacher** that P8 and P12 are free on your robot. If not, pick two other free pins and use them everywhere this lesson says P8 and P12."
+        - {icon: "⬅️", title: P2, text: left servo}
+        - {icon: "➡️", title: P8, text: right servo}
+        - {icon: "📣", title: P15, text: sensor Trig}
+        - {icon: "👂", title: P14, text: sensor Echo}
+    tip: "**DC motor robot?** Its motors already use pins 12, 13, 15 and 16. Put Trig on **P14** and Echo on **P2**, and use those two pins everywhere this lesson says P15 and P14."
     test:
-      - I found P8 and P12 on the breakout board
-    fields: ["Left servo pin", "Right servo pin", "Trig pin", "Echo pin"]
+      - I found columns 15 and 14 on the driver board
+    fields: ["Left wheel pin(s)", "Right wheel pin(s)", "Trig pin", "Echo pin"]
     ask: Why can't two parts share the same pin?
 
   - part: "Part 1: Give it eyes"
-    title: Mount and wire the sensor
+    title: Mount the eyes
     say: |
-      The sensor's two round eyes send out the click and listen for its echo. They must look **straight ahead**, over the front of the robot.
+      The sensor's two round eyes send out the click and listen for its echo. They must look **straight ahead**, with nothing in front of them.
 
-      If they point at the floor, the robot will think the floor is a wall!
+      The printed **sensor mount** holds the eyes. Where it goes is your choice: high or low, in the middle or to one side.
 
-      Switch the battery pack off and unplug the USB. Then wire it as the list and picture below show, keeping the wires away from the wheels.
+      Pin the mount to the front of your robot. Push the two eyes through its holes from behind, so the four pins point up.
+    picture:
+      type: mounts
+      show: [eyes-mount]
+    tip: "If the eyes point at the floor, the robot will think the floor is a wall!"
+    stuck:
+      - "**A wheel or a wire is in front of the eyes?** Move the mount. The sensor sees anything in its way."
+      - "**The mount wiggles?** Add a second pin, or pin it to a stiffer part of the body."
+    test:
+      - The eyes look straight ahead, not at the floor
+      - Nothing on the robot is in front of the eyes
+      - The mount does not wiggle
+    fields: ["How high are the eyes above the floor? (cm)"]
+    ask: Why did you choose that spot for the eyes? What might a lower or a higher spot change?
+
+  - part: "Part 1: Give it eyes"
+    title: Wire the sensor
+    say: |
+      Four wires join the sensor to the driver board. Two bring power, **Trig** tells the sensor to send a click, and **Echo** carries the answer back.
+
+      The board's second block of pins has rows **G**, **3V** and **S**. The sensor runs on 3V, so it goes on this block.
+
+      Switch the battery pack off and unplug the USB. Wire it as the list and picture show, with the wires clear of the wheels.
     wiring:
       - "**Switch off the battery pack and unplug the USB** before you move any wires."
-      - Push the sensor's 4 pins into the **front breadboard**, eyes facing forward, each pin in its own row.
-      - "**VCC** row → **3V** on the breakout board."
-      - "**Trig** row → **P8**."
-      - "**Echo** row → **P12**."
-      - "**GND** row → **GND** on the breakout board."
+      - "Use four jumper wires with a **socket on each end**. One end pushes onto a sensor pin, the other onto a board pin."
+      - "**VCC** → any pin in the **3V** row."
+      - "**Trig** → the **S** pin of column **15**."
+      - "**Echo** → the **S** pin of column **14**."
+      - "**GND** → any pin in the **G** row."
     breadboard:
+      board: driver
       add:
-        - {type: hcsr04, id: sonar, vcc: j26, trig: j27, echo: j28, gnd: j29}
-        - {type: wire, color: red, from: f26, to: mb.3V}
-        - {type: wire, color: yellow, from: f27, to: mb.P8}
-        - {type: wire, color: blue, from: f28, to: mb.P12}
-        - {type: wire, color: black, from: f29, to: mb.GND}
-      check: [[mb.3V, sonar.vcc], [mb.P8, sonar.trig], [mb.P12, sonar.echo], [mb.GND, sonar.gnd]]
-      caption: "Trig on P8 and Echo on P12 this time, so the servos keep P1 and P2. Your sensor may sit the other way round. Always go by the labels printed on it."
+        - {type: module, id: sonar, label: "Distance sensor", terminals: [VCC, Trig, Echo, GND]}
+        - {type: wire, color: red, from: sonar.VCC, to: kb.V16}
+        - {type: wire, color: yellow, from: sonar.Trig, to: kb.S15}
+        - {type: wire, color: blue, from: sonar.Echo, to: kb.S14}
+        - {type: wire, color: black, from: sonar.GND, to: kb.G13}
+      check: [[mb.3V, sonar.VCC], [mb.P15, sonar.Trig], [mb.P14, sonar.Echo], [mb.GND, sonar.GND]]
+      caption: "Trig on 15 and Echo on 14. Any 3V pin works for VCC, and any G pin for GND. Always go by the labels printed on your sensor."
+    tip: "**Never use the 5V row for this sensor.** It would send 5 volts back along Echo, and a micro:bit pin can take only 3."
     stuck:
       - Keep the sensor wires away from the wheels so they can't get caught.
-      - Each sensor pin needs its own row. Two pins in one row are connected to each other.
+      - "**A wire won't push on?** It needs a socket on both ends. A wire with a pin on the end is for breadboards."
     test:
-      - The sensor faces straight ahead, not down
-      - VCC → 3V, Trig → P8, Echo → P12, GND → GND
+      - VCC is on the 3V row and GND is on the G row
+      - Trig is on S of column 15, and Echo is on S of column 14
       - No wires touch the wheels
     ask: Which wire tells the sensor "send a ping now"? Which wire carries the answer back?
 
   - part: "Part 1: Give it eyes"
     title: Test the eyes
     say: |
-      Your `distance()` function from the Distance Detector pings the sensor and returns the distance in centimeters. It's the same function here, but Trig is now **P8** and Echo is **P12**.
+      Your `distance()` function from the Distance Detector pings the sensor and returns the distance in centimeters. It's the same function here, but Trig is now **P15** and Echo is **P14**.
 
       Test the eyes before the robot moves. This loop only shows the distance, and `stop()` keeps the wheels still.
 
       Add `distance()` to your **Robot** project, under your other functions. Replace your loop with this, download, switch the batteries on, and move your hand in front.
     code: |
       def distance():
-          pins.digital_write_pin(DigitalPin.P8, 0)
+          pins.digital_write_pin(DigitalPin.P15, 0)
           control.wait_micros(2)
-          pins.digital_write_pin(DigitalPin.P8, 1)
+          pins.digital_write_pin(DigitalPin.P15, 1)
           control.wait_micros(10)
-          pins.digital_write_pin(DigitalPin.P8, 0)
-          echo = pins.pulse_in(DigitalPin.P12, PulseValue.HIGH)
+          pins.digital_write_pin(DigitalPin.P15, 0)
+          echo = pins.pulse_in(DigitalPin.P14, PulseValue.HIGH)
           return Math.round(echo / 58)
 
       stop()
@@ -108,9 +135,9 @@ build:
           basic.show_number(distance())
           basic.pause(200)
     new: "1-8, 10-13"
-    what: This is the same distance() as before, but Trig is now P8 and Echo is P12. The loop just shows the distance, and stop() keeps the wheels still.
+    what: This is the same distance() as before, but Trig is now P15 and Echo is P14. The loop just shows the distance, and stop() keeps the wheels still.
     stuck:
-      - "**Always 0:** a wire is loose, or Trig and Echo are swapped (P8 → Trig, P12 → Echo)."
+      - "**Always 0:** a wire is loose, or Trig and Echo are swapped (P15 → Trig, P14 → Echo)."
       - "**Wheels spin:** check your stop numbers are still in the variables at the top."
     test:
       - The number gets smaller when my hand gets closer
@@ -239,28 +266,28 @@ build:
       turn_time = 500
 
       def forward():
-          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop - speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
 
       def backward():
-          pins.servo_write_pin(AnalogPin.P1, left_stop - speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop - speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
 
       def turn_right():
-          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
 
       def stop():
-          pins.servo_write_pin(AnalogPin.P1, left_stop)
-          pins.servo_write_pin(AnalogPin.P2, right_stop)
+          pins.servo_write_pin(AnalogPin.P2, left_stop)
+          pins.servo_write_pin(AnalogPin.P8, right_stop)
 
       def distance():
-          pins.digital_write_pin(DigitalPin.P8, 0)
+          pins.digital_write_pin(DigitalPin.P15, 0)
           control.wait_micros(2)
-          pins.digital_write_pin(DigitalPin.P8, 1)
+          pins.digital_write_pin(DigitalPin.P15, 1)
           control.wait_micros(10)
-          pins.digital_write_pin(DigitalPin.P8, 0)
-          echo = pins.pulse_in(DigitalPin.P12, PulseValue.HIGH)
+          pins.digital_write_pin(DigitalPin.P15, 0)
+          echo = pins.pulse_in(DigitalPin.P14, PulseValue.HIGH)
           return Math.round(echo / 58)
 
       def avoid():
@@ -297,10 +324,10 @@ quiz:
     choices: ["Start, middle, end", "Sense, decide, act", "Forward, back, turn", "Input, output, battery"]
     answer: 1
     why: The robot senses (reads the distance), decides (if it's close), and acts (drives or turns), over and over.
-  - question: Why did we move the sensor to P8 and P12 on the robot?
-    choices: ["P8 and P12 are faster", "P1 and P2 are already used by the servos", "The sensor only works on P8", "To save battery"]
+  - question: In the Distance Detector the sensor used P1 and P2. Why did it move to P15 and P14 on the robot?
+    choices: ["P15 and P14 are faster", "P2 is already used by a servo", "The sensor only works on P15", "To save battery"]
     answer: 1
-    why: Each pin can only do one job. The servos already use P1 and P2.
+    why: Each pin can only do one job. A servo already uses P2, so the sensor moved to two free pins.
   - question: "The sensor reads 0. What does that most likely mean?"
     choices: ["Something is touching the sensor", "No echo came back", "The robot is going too fast", "The wall is 0 cm away"]
     answer: 1
@@ -396,13 +423,24 @@ ship:
     - Name a real machine that uses a sensor to avoid bumping into things. How is it like your robot?
 
 teacher_notes: |
-  * **Check the wiring matches your robots.** This lesson assumes servos on **P1 (left) and P2 (right)** from Build a
-    Robot, and the ultrasonic sensor on the front breadboard with **VCC → 3V, Trig → P8, Echo → P12, GND → GND**
-    through the breakout board. If your breakout board or sensor is different, have students write their pins in
-    Step 1 and use them in distance().
+  * **Wiring this lesson assumes.** The robot from Build a Robot: micro:bit in the Keyestudio KS4033 motor driver
+    board, servos on **P2 (left) and P8 (right)**. The sensor sits in its printed mount and four jumper wires with a
+    socket on each end (female to female) go straight to the board's 3 V block: **VCC → a 3V pin, Trig → S of
+    column 15, Echo → S of column 14, GND → a G pin**. No breadboard. Students with other pins write them in Step 1
+    and use them in distance().
+  * **DC motor robots** use pins 12, 13, 15 and 16 for their motors, so their sensor goes on **Trig P14, Echo P2**
+    (Step 1's tip). Pin 2 is in the 5 V block: use only its S pin. Their move functions take a speed, so they write
+    `forward(600)` where this lesson writes `forward()`.
+  * **NOT confirmed. Please check on one robot before class:** the layout of the board's pins was read from
+    Keyestudio's drawing, not from a real board (a 3 V block with columns 20, 19, 16, 15, 14, 13, 12, 11 and rows G,
+    3V, S). If your board is labelled differently, go by its labels. Also check that your jumper wires fit both the
+    sensor's pins and the board's pins.
+  * **Where the eyes go is the students' choice** (Step 2). Too low and the sensor sees the floor; behind a wheel or
+    a wire and it sees that instead. Let them find out in Step 4 and move the mount.
   * **3V vs 5V sensors:** the Distance Detector lesson powers the sensor from 3V. If your sensors are 5V-only
-    (classic HC-SR04), they may give 0 or jumpy readings at 3V.
-  * **The 0 reading:** students who skip Step 5 will see the robot stop randomly in open space. Point them back to it.
+    (classic HC-SR04), they may give 0 or jumpy readings at 3V. Do not move VCC to the 5V row to fix that: Echo
+    would then send 5 V into a micro:bit pin.
+  * **The 0 reading:** students who skip Step 6 will see the robot stop randomly in open space. Point them back to it.
   * **Battery voltage** affects both driving and the sensor. Weak batteries cause restarts mid-run.
   * **Timing:** about three periods. Day 1: mount, wire and test the sensor. Day 2: stop-before-wall and avoid().
     Day 3: obstacle course and an extension. A class "maze challenge" with fewest bumps works well on day 3.

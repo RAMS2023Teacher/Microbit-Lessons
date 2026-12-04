@@ -2,6 +2,8 @@ id: invent-it        # keep this id: students' saved progress is keyed on it. Th
 title: Final Assembly
 tagline: Put every ability into one robot that does a real job
 minutes: 135         # about three class periods
+steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
+  - [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13]
 
 mission:
   big_question: "How do separate abilities become one robot that does a job?"
@@ -22,7 +24,8 @@ mission:
     - A partner
     - Your robot, able to move, with fresh or charged batteries
     - The parts for the other abilities your robot has earned (sensors, wires, headphones)
-    - "A place on the robot for each part. [Design the body](/robot-body) shows the mounts that hold them"
+    - "Printed mounts and VEX IQ parts to hold each new part. [Design the body](/robot-body) shows every mount"
+    - Jumper wires with a socket on each end
     - Your old MakeCode projects. They hold the code for each ability
     - Floor space, and props for your robot's job (a box, a plant, a flashlight)
   learn:
@@ -153,14 +156,37 @@ build:
       items:
         - {icon: "🔌", title: "Needs pins", text: "Wheels, the ultrasonic sensor (2 pins), the pulse sensor, the soil sensor, a kit sensor, an LED, headphones"}
         - {icon: "🆓", title: "Built in: no pins", text: "The light sensor, tilt, radio, the buttons and the LED display"}
-        - {icon: "⚠️", title: "A clash", text: "Build a Robot put the servos on P1 and P2. Distance Detector put Trig and Echo on P1 and P2 too."}
+        - {icon: "⚠️", title: "A clash", text: "Build a Robot put a servo on P2. Distance Detector put Echo on P2 too."}
         - {icon: "✅", title: "The fix", text: "Move one part to a free pin. Then change that pin in the part's function."}
-    tip: "**Ask your teacher which pins are free** on your robot before you move a part. A sensor read with `pins.analog_read_pin` only works on P0, P1 or P2, so move a different part and leave that sensor where it is. Write **built in** for an ability that needs no pin."
+    tip: "**Ask your teacher which pins are free** on your robot before you move a part. A sensor read with `pins.analog_read_pin` only works on P0, P1 or P2, so give that sensor its pin first. Sensors take power from the driver board's **3V** row, never its 5V row. Write **built in** for an ability that needs no pin."
     test:
       - Every part that needs a pin has one on my map
       - No pin is used twice
     fields: ["Left wheel pin(s)", "Right wheel pin(s)", "Ability 2 pin(s)", "Ability 3 pin(s)"]
     ask: Did two of your parts want the same pin? Which part did you move, and what will you change in its code?
+
+  - part: "Part 1: Plan"
+    title: Give every part a place
+    say: |
+      Each new part also needs a **place** on the body. A sensor must point at what it senses, and its wires must stay clear of the wheels.
+
+      A printed mount holds some parts. Others can sit on a small breadboard in its mount, or be held by VEX parts. That choice is yours.
+
+      Sketch your robot from above and mark each new part. Build those places now, then run the shake test again.
+    picture:
+      type: mounts
+      show: [eyes-mount, breadboard-mount]
+      caption: Two of the mounts. Design the body shows them all.
+    tip: "**Only build the places today.** The parts get wired one at a time, in Part 2."
+    stuck:
+      - "**No mount for your part?** Build a holder from VEX beams and pins, or use a rubber band. Engineers invent holders all the time."
+      - "**A wire won't reach?** Move the part closer to the board, or turn the board around."
+    test:
+      - Every new part has a place on our sketch
+      - Each sensor points at what it senses
+      - Nothing is in the way of the wheels, and nothing falls off in the shake test
+    fields: ["First new part, and where it goes", "Second new part, and where it goes"]
+    ask: Which part was hardest to place? Why did you put it where you did?
 
   - part: "Part 2: Assemble"
     title: "Stage 1: make it move"
@@ -222,7 +248,7 @@ build:
           basic.pause(50)
     new: "3-4"
     what: "`distance()` is the function from Distance Detector, pasted into section 2 with its pins changed to match the pin map. `cm > 0` skips a reading of 0, which means no echo came back. **A function that answers True or False** needs no comparing: write `if is_dry():` or `if sensed():`. **Light:** read `input.light_level()` and compare it with your threshold. **Tilt:** read `input.acceleration(Dimension.X)`. **A voice:** put `music.play_tone(Note.C5, 200)` inside `react()`. **Remote control** fits best as your second ability, in stage 3."
-    tip: "**Power off first.** Switch the battery pack off and unplug the USB before you move any wire. Sensors get their power from **3V** and **GND**."
+    tip: "**Power off first.** Switch the battery pack off and unplug the USB before you move any wire. Sensors get their power from the driver board's **3V** and **G** rows."
     stuck:
       - "**It never reacts, or it always reacts?** Show the reading for a moment with `basic.show_number`, then pick a better number for your `if`."
       - "**The part worked in its own lesson but not here?** The pin in its code must be the pin its wire is on. Check both against your pin map."
@@ -349,25 +375,25 @@ build:
       # 2. FUNCTIONS
       # Ability: move (from Build a Robot)
       def forward():
-          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop - speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
 
       def turn_right():
-          pins.servo_write_pin(AnalogPin.P1, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P2, right_stop + speed)
+          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
+          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
 
       def stop():
-          pins.servo_write_pin(AnalogPin.P1, left_stop)
-          pins.servo_write_pin(AnalogPin.P2, right_stop)
+          pins.servo_write_pin(AnalogPin.P2, left_stop)
+          pins.servo_write_pin(AnalogPin.P8, right_stop)
 
-      # Ability: see (from Distance Detector, moved to P8 and P12)
+      # Ability: see (from Distance Detector, moved to P15 and P14)
       def distance():
-          pins.digital_write_pin(DigitalPin.P8, 0)
+          pins.digital_write_pin(DigitalPin.P15, 0)
           control.wait_micros(2)
-          pins.digital_write_pin(DigitalPin.P8, 1)
+          pins.digital_write_pin(DigitalPin.P15, 1)
           control.wait_micros(10)
-          pins.digital_write_pin(DigitalPin.P8, 0)
-          echo = pins.pulse_in(DigitalPin.P12, PulseValue.HIGH)
+          pins.digital_write_pin(DigitalPin.P15, 0)
+          echo = pins.pulse_in(DigitalPin.P14, PulseValue.HIGH)
           return Math.round(echo / 58)
 
       # The job: react() and carry_on(), renamed to fit a guard
@@ -415,7 +441,7 @@ quiz:
     choices: ["You can't tell which change broke it", "Three changes use too much memory", "The micro:bit allows only one change per download", "Nothing. More changes at once saves time"]
     answer: 0
     why: Change one thing and test. Then, when something breaks, you know the cause is the thing you just changed.
-  - question: Your servos use P1 and P2. The code for your ultrasonic sensor also says P1 and P2. What should you do?
+  - question: One of your servos uses P2. The code for your ultrasonic sensor also says P2. What should you do?
     choices: ["Plug both parts into the same pins", "Take one servo off the robot", "Nothing. The micro:bit shares pins by itself", "Move the sensor to two free pins, and change those pins in distance()"]
     answer: 3
     why: A pin can only do one job. Move one part to free pins, and change the pins in its function to match.
@@ -534,14 +560,22 @@ teacher_notes: |
     that uses moving and two other abilities is a complete robot.
   * **Robots without a sensor part are fine.** Light level, tilt, the buttons and radio messages are all built-in
     senses, and a voice is an action. Voice + Remote control is a valid pair of abilities.
-  * **Pins:** clashes are certain, because the lessons each started from the same pins. Build a Robot: servos on P1
-    and P2. Distance Detector: Trig P1, Echo P2 (Robot with Eyes moves them to P8 and P12). Heartbeat Monitor: P0.
-    Plant Doctor: P1. Night Light's LED: P0. Headphones: P0, and tones come out on P0 even with a V2 speaker. The DC
-    motor driver board uses P12, P13, P15 and P16, so the P8 / P12 move does not work on a DC robot. A DC robot's
-    micro:bit sits in the driver board, not the breakout: check how its sensors will reach free pins before day 2.
-    Sensors read with
-    `pins.analog_read_pin` (pulse, soil, analog kit sensors) only work on P0, P1 or P2; move the servos or the
-    ultrasonic sensor instead. **Post a class chart of the free pins on your robots** before day 1 ends.
+  * **Pins:** clashes are certain, because each lesson started from its own pins. Build a Robot: servos on P2 and P8.
+    DC Motor Robot: the driver board runs the motors from P12, P13, P15 and P16. Distance Detector: Trig P1, Echo P2
+    (Robot with Eyes moves them to P15 and P14, or P14 and P2 on a DC robot). Heartbeat Monitor: P0. Plant Doctor:
+    P1. Night Light's LED: P0. Headphones: P0, and tones come out on P0 even with a V2 speaker. Sensors read with
+    `pins.analog_read_pin` (pulse, soil, analog kit sensors) only work on P0, P1 or P2, so place those first.
+    **Post a class chart of the free pins on your robots** before day 1 ends.
+  * **Every robot's micro:bit is in the motor driver board now**, so the new parts connect to the board's pins with
+    jumper wires that have a socket on each end. From Keyestudio's drawing (**not checked on a real board**): pins
+    2 to 10 each have a column of three pins with a **5V** power row, and pins 11 to 16, 19 and 20 have a column
+    with a **3V** row. A 3-pin kit sensor (G, V, S) fits a 3V column directly. **Never power a sensor from the 5V
+    row**: its signal would be 5 V and a micro:bit pin takes 3 V. Pins 0 and 1 appear only as single pins along the
+    board's edge, so a sensor there takes its signal from that pin and its power from any 3V and G pin. Pins 3, 4,
+    6, 7, 9 and 10 are shared with the LED display, 5 and 11 are the buttons, and 19 and 20 are used inside the
+    micro:bit: leave them alone. Check all of this on one board before day 2.
+  * **A place for every part** (Part 1's last step): the printed mounts hold the ultrasonic sensor, a breadboard, a
+    micro:bit and a small motor. Anything else is held by VEX parts or a rubber band, and that is a fair design choice.
   * **Batteries:** start assembly day with fresh or charged batteries. More parts draw more power, and weak
     batteries look like code bugs: restarts, slow wheels, turns that change. Swap batteries before debugging code.
   * **Blocking code:** `basic.pause`, tunes, icons, `basic.show_string` and Heartbeat Monitor's `measure()` (15

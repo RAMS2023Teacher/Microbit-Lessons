@@ -70,6 +70,53 @@ def test_every_wiring_step_has_a_checked_picture():
     assert any("breakout" in e for e in lessons.check_breadboard(clash))
 
 
+def test_motor_driver_board_pictures_are_checked():
+    """`board: driver`: wires end on the board's screw terminals and 3-pin headers, and unsafe wiring stops the build."""
+    from course import lessons
+    servo = {"board": "driver", "add": [
+        {"type": "servo", "id": "left"}, {"type": "battery", "id": "batt"},
+        {"type": "wire", "color": "orange", "from": "left.sig", "to": "kb.S2"},
+        {"type": "wire", "color": "red", "from": "left.vcc", "to": "kb.V2"},
+        {"type": "wire", "color": "brown", "from": "left.gnd", "to": "kb.G2"},
+        {"type": "wire", "color": "red", "from": "batt.plus", "to": "kb.VM"},
+        {"type": "wire", "color": "black", "from": "batt.minus", "to": "kb.G"}],
+        "check": [["left.sig", "mb.P2"], ["left.vcc", "kb.5V"], ["left.gnd", "batt.minus", "mb.GND"], ["batt.plus", "kb.VM"]]}
+    assert lessons.check_breadboard(servo) == []
+    wrong = dict(servo, check=[["left.sig", "mb.P8"]])
+    assert any("expected" in e for e in lessons.check_breadboard(wrong))
+
+    def with_wire(frm, to):
+        return lessons.check_breadboard({"board": "driver", "add": [
+            {"type": "module", "id": "m", "label": "Sensor", "terminals": ["S", "V"]},
+            {"type": "wire", "color": "red", "from": frm, "to": to}]})
+    assert with_wire("m.S", "kb.S14") == []
+    assert any("not a place on the motor driver board" in e for e in with_wire("m.S", "kb.S1"))     # pins 0 and 1 have no header
+    assert any("not a place on the motor driver board" in e for e in with_wire("m.S", "mb.P2"))     # no wires to the micro:bit itself
+    assert any("not a place on the motor driver board" in e for e in with_wire("m.S", "a5"))        # and no breadboard
+    five = lessons.check_breadboard({"board": "driver", "add": [
+        {"type": "module", "id": "m", "label": "Sensor", "terminals": ["S", "V"]},
+        {"type": "wire", "color": "red", "from": "m.V", "to": "kb.V8"}, {"type": "wire", "color": "blue", "from": "m.V", "to": "kb.S14"}]})
+    assert any("3 V at most" in e for e in five)                                                    # 5 V into a micro:bit pin
+    twice = lessons.check_breadboard({"board": "driver", "add": [
+        {"type": "module", "id": "m", "label": "Sensor", "terminals": ["S", "V"]},
+        {"type": "wire", "color": "red", "from": "m.V", "to": "kb.S14"}, {"type": "wire", "color": "blue", "from": "m.S", "to": "kb.S14"}]})
+    assert any("already has" in e for e in twice)
+    assert any("board:" in e for e in lessons.check_breadboard({"board": "drivr", "add": servo["add"]}))
+
+
+def test_robot_lessons_use_the_driver_board():
+    """Build a Robot, DC Motor Robot and Robot with Eyes wire to the motor driver board, with no breadboard picture."""
+    from course import lessons
+    for lid in ("servo-robot", "dc-robot", "robot-eyes"):
+        boards = [s["breadboard"].get("board") for s in lessons.get(lid)["build"] if s.get("breadboard")]
+        assert boards == ["driver"], (lid, boards)
+    text = str(lessons.get("servo-robot")["build"])
+    assert "AnalogPin.P1," not in text and "AnalogPin.P2" in text and "AnalogPin.P8" in text
+    for lid, old in (("servo-robot", 10), ("dc-robot", 13), ("robot-eyes", 8), ("invent-it", 12)):   # steps were added: saved answers move
+        moved = lessons.get(lid)["steps_moved"]
+        assert len(moved) == 1 and len(moved[0]) == old and max(moved[0]) == len(lessons.get(lid)["build"])
+
+
 def test_led_calls_use_the_led_drawer():
     """basic.plot_bar_graph isn't MakeCode Python (it's led.plot_bar_graph): the lesson checker catches it."""
     assert L.check_calls("s", "basic.plot_bar_graph(input.light_level(), 255)")

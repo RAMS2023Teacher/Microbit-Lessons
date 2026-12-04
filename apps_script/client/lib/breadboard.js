@@ -67,6 +67,7 @@
 
   function render(container, circuit, stepIndex, opts) {
     opts = opts || {};
+    if (circuit.board === 'driver' && window.DriverBoard) return window.DriverBoard.render(container, circuit, stepIndex, opts);   // the motor driver board, not a breadboard
     const steps = circuit.steps || [], noBoard = circuit.board === false;
     OFF_X = noBoard ? 250 : BX + BW + 50;
     const { boxes, height } = layoutOffboard(steps);

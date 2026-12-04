@@ -13,9 +13,9 @@ These files are **generated** by `python tools/build.py`. Don't edit them here: 
 
 | File | Add it as | Size |
 |---|---|---|
-| `Assets.gs` | Script (+ → Script), name it `Assets` | 239 KB |
-| `Code.gs` | Script (+ → Script), name it `Code` | 219 KB |
-| `Data.gs` | Script (+ → Script), name it `Data` | 739 KB |
+| `Assets.gs` | Script (+ → Script), name it `Assets` | 245 KB |
+| `Code.gs` | Script (+ → Script), name it `Code` | 221 KB |
+| `Data.gs` | Script (+ → Script), name it `Data` | 760 KB |
 
    **Updating from the earlier version?** Delete the old `Pages1` file (and any `Styles`, `App` or `Editor` HTML files).
 

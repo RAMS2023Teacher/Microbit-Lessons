@@ -201,6 +201,13 @@ def validate(lesson: dict) -> list[str]:
     steps = lesson.get("build") or []
     if not 3 <= len(steps) <= 16:
         errs.append("build: use 3-16 steps")
+    moves = lesson.get("steps_moved") or []      # earlier layouts of the build: where each of their steps is now (docs/LESSONS.md)
+    if not isinstance(moves, list) or any(not isinstance(m, list) or not m or any(not isinstance(t, int) or t < 1 for t in m) or len(set(m)) != len(m) for m in moves):
+        errs.append("steps_moved: a list of lists of step numbers (1 = the first step), none repeated")
+    elif moves and max(moves[-1]) > len(steps):
+        errs.append(f"steps_moved: the last list names step {max(moves[-1])}, but the build has {len(steps)} steps")
+    elif any(max(a) > len(b) for a, b in zip(moves, moves[1:])):
+        errs.append("steps_moved: a list names a step the next layout did not have")
     for i, s in enumerate(steps, 1):
         where = f"build step {i} ({s.get('title', '?')})"
         extra = set(s) - STEP_KEYS
@@ -295,6 +302,10 @@ def check_breadboard(b: dict) -> list[str]:
     if not isinstance(b, dict) or not b.get("add"):
         return ["give an 'add' list of parts and wires"]
     errs = [f"unknown keys {sorted(set(b) - BREADBOARD_KEYS)}"] if set(b) - BREADBOARD_KEYS else []
+    if b.get("board") not in (None, True, False, "driver"):
+        errs.append("board: must be false (no breadboard) or driver (the motor driver board)")
+    if b.get("board") == "driver":                # the micro:bit sits in the motor driver board: no breadboard, no breakout
+        return errs + circuits.check_circuit({"steps": breadboard_steps(b), "board": "driver", "verify": {"connected": b.get("check") or []}})
     if b.get("board") is not False:               # the breakout board is plugged into holes j1-j22, so f-j of rows 1-22 belong to its pins
         for part in (b.get("before") or []) + (b.get("add") or []):
             for key, val in part.items():

@@ -17,6 +17,24 @@ every wiring step has a picture (`breadboard:`). Keyestudio sensor modules have 
 (ground, power, signal). With the breakout: **G → GND, V → 3V, S → the pin the code reads**. The micro:bit's pins are
 3 V only, so modules are powered from **3V**, never 5 V.
 
+**The robot lessons are the exception (December 2026).** Build a Robot, DC Motor Robot, Robot with Eyes and Final
+Assembly put the micro:bit in the **KS4033 motor driver board** and wire nothing to a breadboard: servos plug onto
+the board's 5 V pins, DC motors and the battery go in its screw terminals, and sensors reach its 3 V pins with
+jumper wires that have a socket on each end. Their pictures use `board: driver` (see `docs/LESSONS.md`).
+
+| Part | Where it goes on the driver board | In code |
+|---|---|---|
+| Left servo (Build a Robot) | 3-wire plug on column **2** of the 5 V block (S, 5V, G) | `AnalogPin.P2` |
+| Right servo | 3-wire plug on column **8** of the 5 V block | `AnalogPin.P8` |
+| Left DC motor (DC Motor Robot) | screw terminals **A1, A2** | P13 + P12 |
+| Right DC motor | screw terminals **B1, B2** | P15 + P16 |
+| Battery pack | screw terminals **VM** (red) and **G** (black) | |
+| Ultrasonic sensor on a servo robot | VCC → a 3V pin, Trig → S of **15**, Echo → S of **14**, GND → a G pin | `DigitalPin.P15`, `P14` |
+| Ultrasonic sensor on a DC robot | Trig → S of **14**, Echo → S of **2** (S pin only) | `DigitalPin.P14`, `P2` |
+
+Servos use 2 and 8 because, of the pins in the 5 V block (2-10), those are the only two free on every micro:bit:
+3, 4, 6, 7, 9 and 10 are shared with the LED display (9 only on a V1) and 5 is button A.
+
 ## KS4033 motor driver board (DC Motor Robot)
 
 * A DRV8833 board the micro:bit **plugs straight into**. Motor supply VM: DC 5-10.8 V. Up to 700 mA per motor.
@@ -29,7 +47,23 @@ every wiring step has a picture (`breadboard:`). Keyestudio sensor modules have 
   `pins.analog_write_pin` and 0 to the other to spin one way; swap them to reverse; 0 on both to stop. Lessons must
   have students **test which way their wheel turns** and fix it in code (or by swapping the motor's two wires),
   never assume it.
-* It is a separate board from the breakout: a DC robot's micro:bit sits in the KS4033, not on the breadboard.
+* It is a separate board from the breakout: a robot's micro:bit sits in the KS4033, not on the breadboard.
+* **3-pin headers.** Keyestudio: "This board also has 3-pin interfaces which can be connected to other sensors."
+  **(read from Keyestudio's drawing of the board, which is low resolution; not checked on a real board)**
+  * A **5 V block**: nine columns labelled **2, 3, 4, 5, 6, 7, 8, 9, 10**, each with three pins in rows **S, 5V, G**.
+    G is the row nearest the board's edge.
+  * A **3 V block** on the opposite edge: eight columns labelled **20, 19, 16, 15, 14, 13, 12, 11**, rows **G, 3V,
+    S**, again with G nearest the edge.
+  * A single row of pins along each long edge: 0 to 10 on the 5 V side, and GND, 3V, 20 ... 11 on the 3 V side.
+    **Pins 0 and 1 have no 3-pin column**, only their place in that single row.
+  * A 4-pin serial header: G, 3V, TX1, RX0.
+  * `course/circuits.py` (`DRIVER_5V`, `DRIVER_3V`) and `apps_script/client/lib/driverboard.js` hold this layout.
+    If a real board differs, change it in those two places and in the table above.
+* **(not confirmed) How much current the 5 V pins give.** Keyestudio publishes no number for the board's 5 V
+  regulator. Build a Robot powers two continuous servos from it. Test that on one robot before a class does it: a
+  micro:bit that restarts when both wheels start means the regulator is not enough.
+* **Never join a 5V pin to a micro:bit pin**, and never power a sensor from the 5V row: its signal would be 5 V.
+  The build stops if a wiring picture does either.
 * **Shape.** Keyestudio: "Size: 70mm*58mm". The micro:bit socket runs across one 58 mm end, and the micro:bit plugs
   in **flat**, face up, sticking straight out of that end. It does not stand up. The blue screw terminals are across
   the other end, in the order **G, VM, A1, A2, B1, B2**.

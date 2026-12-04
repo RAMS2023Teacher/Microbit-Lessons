@@ -244,7 +244,7 @@ function studentDetail(cid, email) {
 function loadStudentFresh_(email) {
   var id = studentFileId_(email);
   if (!id) return null;
-  try { return readJsonFile_(id); } catch (e) { return null; }
+  try { return fixLayouts_(readJsonFile_(id)); } catch (e) { return null; }
 }
 
 // ---------------------------------------------------------------- Google Classroom grades package

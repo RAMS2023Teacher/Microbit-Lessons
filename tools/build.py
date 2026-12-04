@@ -61,6 +61,8 @@ def lesson_data(lesson: dict) -> dict:
         "editor": rules.COURSES[lesson["course"]]["editor"], "idea_label": rules.COURSES[lesson["course"]]["idea_label"],
         "icon": lesson["icon"], "color": lesson["color"], "python": lesson["python"], "hardware": lesson["hardware"],
         "minutes": lesson.get("minutes", 45), "wired": L.wired(lesson),
+        # the build's steps have moved since students started: saved answers follow them (server: fixLayout_)
+        **({"layout": {"v": len(lesson["steps_moved"]) + 1, "moves": [[t - 1 for t in m] for m in lesson["steps_moved"]]}} if lesson.get("steps_moved") else {}),
         "mission": {"goal": md(m["goal"]), "picture": m.get("picture"), "you_need": [md_inline(x) for x in m["you_need"]],
                     "learn": [md_inline(x) for x in m.get("learn") or []], "talk": md_inline(m["talk"]), "talk_text": plain(m["talk"]), "big_question": plain(m["big_question"])},
         "build": [],
@@ -80,7 +82,7 @@ def lesson_data(lesson: dict) -> dict:
             "code_is": L.code_mode(s),
             "what": md(s.get("what")), "tip": md(s.get("tip")), "stuck": [md_inline(x) for x in s.get("stuck") or []],
             "test": [md_inline(x) for x in s.get("test") or []], "ask": plain(s.get("ask")), "fields": s.get("fields") or [], "fields_prompt": md_inline(s.get("fields_prompt", "")) if s.get("fields_prompt") and s.get("picture") else "",
-            "picture": s.get("picture"), "breadboard": breadboard_data(s.get("breadboard")), "wiring": [md_inline(w.get("text", "") if isinstance(w, dict) else w) for w in s.get("wiring") or []],
+            "picture": step_picture(s.get("picture"), f"{lesson['id']}: {s['title']}"), "breadboard": breadboard_data(s.get("breadboard")), "wiring": [md_inline(w.get("text", "") if isinstance(w, dict) else w) for w in s.get("wiring") or []],
         })
     for e in (lesson.get("ship") or {}).get("extensions") or []:
         code = (e.get("code") or "").rstrip("\n")
@@ -220,13 +222,25 @@ def robot_plan(cid, ids):
                            for c in R.get("challenges") or []]}
 
 
+def step_picture(pic, where):
+    """A step's picture. `type: mounts` shows printed robot mounts by id; the ids must be in rules.ROBOT_BODY."""
+    if not isinstance(pic, dict) or pic.get("type") != "mounts":
+        return pic
+    body = robot_body() or {"mounts": []}
+    known = {m["id"]: m for m in body["mounts"]}
+    missing = [i for i in pic.get("show") or [] if i not in known]
+    if missing or not pic.get("show"):
+        raise SystemExit(f"{where}: picture type mounts needs 'show:' with mount ids from rules.ROBOT_BODY (unknown: {missing})")
+    return {"type": "mounts", "caption": pic.get("caption", ""), "show": list(pic["show"])}       # the lesson page adds the mounts themselves
+
+
 def breadboard_data(b):
     """A step's wiring picture, ready for client/lib/breadboard.js (the checks stay behind)."""
     if not b:
         return None
     out = {"steps": L.breadboard_steps(b), "caption": md_inline(b.get("caption", ""))}
-    if b.get("board") is False:
-        out["board"] = False
+    if b.get("board") is False or b.get("board") == "driver":
+        out["board"] = b["board"]
     if b.get("mb_title"):
         out["mb_title"] = b["mb_title"]
     return out
@@ -240,7 +254,7 @@ def read(path) -> str:
 def build_assets() -> dict:
     styles = read("css/base.css") + "\n" + read("css/theme.css")
     app = "\n".join([
-        read("lib/sfx.js"), read("lib/prefs.js"), read("lib/bugs.js"), read("shim.js"), read("lib/avatar.js"), read("lib/rewards.js"), read("lib/breadboard.js"), read("lib/schematic.js"), read("lib/visuals.js"), read("lib/lab.js"), read("lib/duecal.js"), read("lib/screen.js"), read("lib/game.js"), read("lib/circuit.js"), read("lib/blocks.js"), read("lib/translate.js"), read("lib/pixel.js"), read("lib/nudge.js"), read("lib/review.js"),
+        read("lib/sfx.js"), read("lib/prefs.js"), read("lib/bugs.js"), read("shim.js"), read("lib/avatar.js"), read("lib/rewards.js"), read("lib/breadboard.js"), read("lib/driverboard.js"), read("lib/schematic.js"), read("lib/visuals.js"), read("lib/lab.js"), read("lib/duecal.js"), read("lib/screen.js"), read("lib/game.js"), read("lib/circuit.js"), read("lib/blocks.js"), read("lib/translate.js"), read("lib/pixel.js"), read("lib/nudge.js"), read("lib/review.js"),
         "window.__runMap = function () {\n" + read("lib/map.js") + "\n};",
         "window.__runProfile = function () {\n" + read("lib/profile.js") + "\n};",
         read("pages.js"), read("lesson.js"),

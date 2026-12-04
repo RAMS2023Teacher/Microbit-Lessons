@@ -28,7 +28,7 @@ COURSE = [
     ("night-light",         7, "Night Light",         "🌙", "teal",   "Sensor readings and thresholds",       "Light sensor + LED",               (4, 4)),
     ("distance-detector",   8, "Distance Detector",   "🦇", "orange", "Functions that return a value",        "Ultrasonic sensor",                (0, 4)),
     ("heartbeat-monitor",   9, "Heartbeat Monitor",   "❤️", "red",    "Signals, thresholds and counting",     "Pulse sensor",                     (1, 5)),
-    ("servo-robot",        10, "Build a Robot",       "🤖", "green",  "Functions for moves",                  "2 servos + the robot chassis",     (1, 4)),
+    ("servo-robot",        10, "Build a Robot",       "🤖", "green",  "Functions for moves",                  "2 servos + the motor driver board", (1, 4)),
     ("robot-eyes",         11, "Robot with Eyes",     "👀", "teal",   "Sense → decide → act",                 "Robot + ultrasonic sensor",        (0, 5)),
     ("radio-messenger",    12, "Radio Messenger",     "📡", "pink",   "Events: on radio received",            "Two micro:bits",                   (3, 6)),
     ("dc-robot",           13, "DC Motor Robot",      "🏎️", "orange", "Functions with a speed input",         "2 DC motors + the motor driver board", (3, 4)),

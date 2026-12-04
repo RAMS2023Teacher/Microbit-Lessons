@@ -360,7 +360,7 @@
     h.push(step(2, 'Choose your mounts',
       '<p>Each mount is a small plate with VEX IQ pin holes. One part clicks into each mount. Pick the mounts for the parts <b>your</b> robot uses.</p>' +
       '<div class="body-kits"><div class="panel-soft"><h3>🏎️ For a DC motor robot</h3><p>Two geared motor mounts, the motor driver board mount and the battery pack mount. This is the starter robot.</p></div>' +
-      '<div class="panel-soft"><h3>🤖 For a servo robot</h3><p>Two servo mounts, the breadboard mount and the battery pack mount.</p></div></div>' +
+      '<div class="panel-soft"><h3>🤖 For a servo robot</h3><p>Two servo mounts, the motor driver board mount and the battery pack mount. The servos plug straight into the board.</p></div></div>' +
       '<div class="mount-grid">' + B.mounts.map(function (m) {
         return '<div class="mount-card"><img src="' + E(m.picture) + '" alt=""><h3>' + E(m.name) + '</h3>' +
           '<p><b>Holds:</b> ' + E(m.holds) + '</p><p><b>Size:</b> ' + E(m.size) + ' VEX holes</p><p class="small">' + E(m.how) + '</p></div>';

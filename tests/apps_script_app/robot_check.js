@@ -187,4 +187,37 @@ assert.strictEqual(pageData(SIX, '/map').map.robot, null);
 const cat = pageData(SAM, '/lessons');
 assert.strictEqual(cat.course.find((c) => c.id === 'making-music').ability.name, 'Give it a voice');
 
+// The robot lessons use the motor driver board and the printed mounts: the pictures reach the lesson page.
+const sv = pageData(T, '/lessons/servo-robot');
+assert.strictEqual(sv.lesson.build[5].breadboard.board, 'driver');
+assert.ok(sv.lesson.build[5].breadboard.steps[0].add.some((x) => x.to === 'kb.S2') && !JSON.stringify(sv.lesson.build).includes('mb.P1'));
+assert.deepStrictEqual(sv.lesson.build[1].picture.show, ['servo-mount']);
+assert.deepStrictEqual(Object.keys(sv.mounts).sort(), ['battery-mount', 'board-mount', 'servo-mount']);
+assert.ok(sv.mounts['servo-mount'].picture.startsWith('data:image/webp') && sv.mounts['servo-mount'].how);
+assert.strictEqual(pageData(T, '/lessons/dc-robot').lesson.build[5].breadboard.board, 'driver');
+assert.deepStrictEqual(Object.keys(pageData(T, '/lessons/name-badge').mounts), []);
+
+// Steps were added to those lessons. Answers saved before follow their steps, and a finished build stays finished.
+const SV = D.lessons['servo-robot'];
+assert.strictEqual(JSON.stringify(SV.layout), JSON.stringify({ v: 2, moves: [[4, 5, 6, 7, 8, 9, 10, 11, 12, 13]] }));
+const mid = { steps: { 0: { done: true, answer: 'a0' }, 1: { done: true, fields: ['P1', 'P2'] }, 2: { done: false, answer: 'half' } }, step_at: 2 };
+w.g.fixLayout_(SV, mid);
+assert.ok(mid.layout === 2 && mid.steps[4].answer === 'a0' && mid.steps[5].fields[0] === 'P1' && mid.steps[6].answer === 'half' && !mid.steps[0] && mid.step_at === 6);
+assert.strictEqual(w.g.stepsDone_(SV, mid), 2);
+const old = { steps: {}, step_at: 9 };
+for (let i = 0; i < 10; i++) old.steps[i] = { done: true, answer: 'x' + i };
+w.g.fixLayout_(SV, old);
+assert.ok(w.g.stepsDone_(SV, old) === SV.build.length && old.steps[0].carried && old.steps[13].answer === 'x9' && old.step_at === 13);
+const once = JSON.stringify(old);
+w.g.fixLayout_(SV, old);
+assert.strictEqual(JSON.stringify(old), once);                                   // nothing moves twice
+assert.ok(w.g.newProgress_(SV).layout === 2 && w.g.newProgress_(D.lessons['name-badge']).layout === undefined);
+const before = w.g.loadStudent_(SIX);                                            // through storage: a record saved before the change
+before.progress['dc-robot'] = { steps: { 0: { done: true, answer: 'spins' } }, step_at: 0, started_at: 'then', updated_at: 'then' };
+w.g.saveStudent_(before);
+const after = w.g.loadStudent_(SIX).progress['dc-robot'];
+assert.ok(after.layout === 2 && after.steps[3].answer === 'spins' && !after.steps[0] && after.step_at === 3);
+const fresh = w.g.loadStudentFresh_(SIX).progress['dc-robot'];
+assert.ok(fresh.layout === 2 && fresh.steps[3].answer === 'spins');
+
 console.log('robot course checks passed');

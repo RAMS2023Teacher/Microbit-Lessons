@@ -173,6 +173,7 @@ shorted, and each group in `check` must really be connected. A wrong picture sto
       check: [[mb.P0, r1.a], [r1.b, led1.anode], [led1.cathode, mb.GND]]   # groups that must be connected
       caption: "A sentence under the picture."
       board: false                 # optional: no breadboard (clips or wires straight to the pins)
+                                   #           or `driver`: the motor driver board (see below)
       mb_title: "micro:bit pins"   # optional: the label on the pin block
 ```
 
@@ -185,6 +186,56 @@ Parts on the board: `led` (anode, cathode, color), `resistor` (a, b, ohms), `but
 gnd: the distance sensor). Parts beside the board: `servo` (sig, vcc, gnd), `dcmotor`, `battery` (plus, minus) and
 `module` (give a `label` and a `terminals` list). Wire colors: red, black, blue, green, yellow, orange, white, purple,
 brown, gray.
+
+### The motor driver board (`board: driver`)
+
+The robot lessons put the micro:bit in the Keyestudio KS4033 motor driver board, so their pictures show that board
+instead of a breadboard (`apps_script/client/lib/driverboard.js`). Nothing is wired to the micro:bit and there are no
+holes: every wire ends on the board or on a part.
+
+```yaml
+    breadboard:
+      board: driver
+      add:
+        - {type: servo, id: left, label: "Left servo"}
+        - {type: battery, id: batt, label: "Battery pack"}
+        - {type: wire, color: brown, from: left.gnd, to: kb.G2}       # the three wires of one plug: drawn as a plug
+        - {type: wire, color: red, from: left.vcc, to: kb.V2}
+        - {type: wire, color: orange, from: left.sig, to: kb.S2}
+        - {type: wire, color: red, from: batt.plus, to: kb.VM}
+        - {type: wire, color: black, from: batt.minus, to: kb.G}
+      check: [[left.sig, mb.P2], [left.vcc, kb.5V], [left.gnd, batt.minus, mb.GND], [batt.plus, kb.VM]]
+```
+
+Places on the board: the screw terminals `kb.G`, `kb.VM`, `kb.A1`, `kb.A2`, `kb.B1`, `kb.B2`, and the three header
+pins of a pin, `kb.S8` (signal: the micro:bit pin itself), `kb.V8` (power) and `kb.G8` (ground). Pins 2-10 are in the
+5 V block and pins 11-16, 19 and 20 in the 3 V block; pins 0 and 1 have no header. In `check`, write `mb.P8` for the
+pin `kb.S8` joins, `kb.5V` for the 5 V row, `mb.3V` for the 3 V row and `mb.GND` for ground. Parts are `servo`,
+`dcmotor`, `battery` and `module`; a part sits beside the place most of its wires go. The build stops if a picture
+joins 5 V or the battery to a micro:bit pin or to 3 V, or puts two wires on one pin. The layout comes from
+Keyestudio's drawing (see `docs/ROBOT_HARDWARE.md`), so every such step tells students to go by the labels printed
+on their own board.
+
+### Printed mounts (`picture: {type: mounts}`)
+
+`picture: {type: mounts, show: [servo-mount, board-mount]}` shows the photo of each printed robot mount with what it
+holds, its size and how the part goes in. The ids and the words come from `ROBOT_BODY` in `course/rules.py`; the
+build stops on an id that isn't there.
+
+### When steps move (`steps_moved:`)
+
+A student's answers are saved by step number. If you add, remove or reorder build steps in a lesson that students
+have already started, add a line to `steps_moved:` at the top of the lesson. Each line lists, for every step of the
+build as it was, the number that step has now:
+
+```yaml
+steps_moved:
+  - [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]     # the old build had 10 steps; four new ones went in front
+```
+
+Saved answers then follow their steps the next time each student's work is opened. A student who had finished every
+old step keeps a finished build (the new steps count as done). Add another line for each later change; never edit an
+old line.
 
 `fields_prompt: "Look at the picture. Write…"` on a step with a `picture` and `fields` puts the blanks in a box right under the picture, with that sentence as its heading (otherwise blanks go after the tests).
 

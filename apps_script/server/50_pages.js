@@ -202,6 +202,15 @@ function publicLesson_(L) {
   return v;
 }
 
+/** The printed robot mounts a lesson's pictures show (picture type "mounts"), by id, with their photos. */
+function lessonMounts_(L) {
+  var out = {}, B = DATA.robot_body;
+  if (B) (L.build || []).forEach(function (s) {
+    if (s.picture && s.picture.type === 'mounts') B.mounts.forEach(function (m) { if ((s.picture.show || []).indexOf(m.id) >= 0) out[m.id] = m; });
+  });
+  return out;
+}
+
 function lessonPage_(lid, rec, cfg, base, teacher) {
   var L = DATA.lessons[lid];
   var c = DATA.course_by_id[lid];
@@ -209,10 +218,10 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
     return { name: 'error', title: 'Another grade', data: merge_(base, { message: '"' + L.title + '" is a lesson for another grade. Find your lessons on the Lessons page.' }) };
   if (!L) return { name: 'error', title: 'Coming soon', data: merge_(base, { message: c ? '"' + c.title + '" is coming soon.' : "We couldn't find that lesson." }) };
   var p = rec ? rec.progress[lid] || null : null;
-  var state = p ? JSON.parse(JSON.stringify(p)) : newProgress_();
+  var state = p ? JSON.parse(JSON.stringify(p)) : newProgress_(L);
   if (p && p.quiz_answers) state.quiz_results = gradeQuiz_(L, p.quiz_answers);
   return { name: 'lesson', title: L.title, mainClass: 'lesson-main',
-           data: merge_(base, { lesson: publicLesson_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
+           data: merge_(base, { lesson: publicLesson_(L), mounts: lessonMounts_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
                                 lesson_xp: rec ? lessonXp_(rec, lid) : 0, xp_possible: possibleXp_(L), stars: lessonStars_(L, p),
                                 pct: percent_(p, L), feedback: rec ? ((cfg.feedback[rec.email] || {})[lid] || '') : '',
                                 ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),

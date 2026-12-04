@@ -16,8 +16,10 @@ function text_(v, max) {
   return v.slice(0, max || MAX_TEXT);
 }
 
-function newProgress_() {
-  return { steps: {}, started_at: now_(), updated_at: now_() };
+function newProgress_(L) {
+  var p = { steps: {}, started_at: now_(), updated_at: now_() };
+  if (L && L.layout) p.layout = L.layout.v;          // numbered for today's steps: nothing to move later
+  return p;
 }
 
 /** Every student request: who they are, their record, the teacher's settings. */
@@ -68,7 +70,7 @@ function api(path, bodyJson) {
     if (whoIs_().teacher) return { status: 200, body: { ok: true, quiz: gradeQuiz_(L, (body.answers || []).slice(0, L.quiz.length)) } };
     var ctx = student_();
     diagHold_(ctx.rec, ctx.cfg);                 // an open unit check comes first: no lesson work until it is handed in
-    var p = ctx.rec.progress[L.id] || (ctx.rec.progress[L.id] = newProgress_());
+    var p = ctx.rec.progress[L.id] || (ctx.rec.progress[L.id] = newProgress_(L));
     return { status: 200, body: API_[m[2]](ctx, L, p, body) };
   } catch (e) {
     if (e && e.check_due) return { status: e.status, body: { ok: false, error: e.message, check_due: true } };
