@@ -61,8 +61,11 @@ function studentPage_(me, path, preview) {
   var level = levelInfo_(rec.xp || 0), base = { level: level, avatar: avatarOf_(rec), rewards: rewards, name: rec.name,
                                                 arcade_state: arcadeState_(rec, cfg), spendable: spendable_(rec),
                                                 course: courseOf_(rec, cfg), editor: DATA.courses[courseOf_(rec, cfg)].editor,
-                                                review_news: preview ? [] : reviewNews_(rec) };
-  var m;
+                                                review_news: preview ? [] : reviewNews_(rec),
+                                                check_watch: !preview && !!diagPlan_(courseOf_(rec, cfg)) };   // ask now and then whether a unit check opened
+  var m, due = preview ? '' : diagDue_(rec, cfg);
+  // 📊 an open unit check comes before everything else: whatever page was asked for, the student gets the check
+  if (due) return { name: 'check', title: 'Unit check', hold: true, data: merge_(base, { check: merge_(diagPage_(rec, cfg, due, false), { hold: true }) }) };
   if (path === '/' || path === '/dashboard') return { name: 'dashboard', title: 'Home', data: merge_(base, dashboardData_(rec, cfg)) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, catalogData_(rec, courseOf_(rec, cfg))) };
   if (path === '/map') return { name: 'map', title: 'Skill tree', data: merge_(base, { map: mapData_(rec, assignedIds_(rec, cfg), courseOf_(rec, cfg), robotOpenFor_(rec, cfg)) }) };
@@ -324,7 +327,8 @@ function render_(me, page) {
     ? [['/', 'My classes'], ['/teacher/review', reviewNavLabel_()], ['/lessons', 'Lessons'], ['/map', 'Skill trees'], ['/teacher/standards', 'Standards'], ['/teacher/feedback', 'Feedback'], ['/teacher/reports', 'Reports'], ['/teacher/videos', 'Videos'], ['/arcade', '🎮 Arcade']]
     : [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.preview) nav = [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
-  var ml = { base: ScriptApp.getService().getUrl(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav,
+  if (page.hold) nav = [];                       // a required unit check: nothing else to go to until it is handed in
+  var ml = { base: ScriptApp.getService().getUrl(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav, hold: !!page.hold,
              preview: page.preview || null, data: page.data || {} };
   var globals = page.globals || {}, setup = 'window.ML=' + json_(ml) + ';';
   Object.keys(globals).forEach(function (k) { setup += 'window.' + k + '=' + json_(globals[k]) + ';'; });

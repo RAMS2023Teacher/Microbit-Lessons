@@ -45,7 +45,8 @@
     queue = p.then(done, done);
     return p;
   }
-  function callApi(path, body) { return inLine(function () { return attempt(path, body, 0); }); }
+  function seeHold(r) { if (r && r.body && r.body.check_due && ML.holdCheck) ML.holdCheck(); return r; }   // the server refused: a unit check comes first
+  function callApi(path, body) { return inLine(function () { return attempt(path, body, 0); }).then(seeHold); }
   function run(name) {
     var args = Array.prototype.slice.call(arguments, 1);
     if (name === 'api') return callApi(args[0], args[1]);
@@ -73,7 +74,7 @@
     job.promise = inLine(function () {
       job.started = true;
       if (pending === job) pending = null;
-      return attempt(path, JSON.stringify(job.body), 0);
+      return attempt(path, JSON.stringify(job.body), 0).then(seeHold);
     });
     pending = job;
     return job.promise;
@@ -157,7 +158,7 @@
       var here = n[0] === ML.path || (n[0] !== '/' && ML.path.indexOf(n[0]) === 0);
       h.push('<a href="' + n[0] + '"' + (here ? ' class="here"' : '') + '>' + ML.esc(n[1]) + '</a>');
     });
-    if (!ML.teacher && d.level) {
+    if (!ML.teacher && d.level && !ML.hold) {
       h.push('<a class="usermenu-lite" href="/me" title="My robot &amp; badges"><span class="nav-avatar" data-avatar="' + ML.avatarAttr(d.avatar) +
         '" data-size="30"></span><span class="nav-xp"><b id="nav-level">Lv ' + d.level.level + '</b><span class="nav-xp-bar"><i id="nav-xp-fill" style="width:' +
         d.level.pct + '%"></i></span></span> <span translate="no">' + ML.esc(d.name || '') + '</span></a>');
@@ -199,6 +200,35 @@
       '<a class="btn small" href="/exit-student-view">Exit student view</a>';
     document.body.insertBefore(bar, document.body.firstChild);
   }
+  // ------------------------------------------------------------ 📊 a required unit check (server: 33_diagnostic.js)
+  // While a check is open and not handed in, the server sends the check for every page and refuses lesson work. A
+  // student who was already on a page when the teacher opened it finds out here: from a refused save, or from asking
+  // the server now and then. The box can't be closed. Its button is a real click, so the tab is allowed to load.
+  ML.holdCheck = function () {
+    if (ML.hold || ML.teacher || ML.preview || document.getElementById('check-hold')) return;
+    var box = document.createElement('div');
+    box.id = 'check-hold'; box.className = 'go-box check-hold'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'check-hold-title');
+    box.innerHTML = '<div class="go-card"><div class="big-icon" aria-hidden="true">📊</div><h2 id="check-hold-title">Time for the unit check</h2>' +
+      '<p>Your teacher opened it for the whole class. It comes first, and it is not graded. You come back to this page when you hand it in.</p>' +
+      '<a class="btn go big" target="_top">Start the check ▶</a></div>';
+    box.querySelector('a').setAttribute('href', ML.href(ML.path || '/'));
+    document.body.appendChild(box);
+    box.querySelector('a').focus();
+    document.addEventListener('keydown', function (e) {                // keep the keyboard on the one button
+      if (e.key === 'Tab' || e.key === 'Escape') { e.preventDefault(); box.querySelector('a').focus(); }
+    }, true);
+  };
+  if (!ML.teacher && !ML.preview && !ML.hold && ML.data && ML.data.check_watch) {
+    var askedAt = Date.now();                                           // the page itself was just checked by the server
+    var askCheck = function () {
+      if (document.hidden || document.getElementById('check-hold') || Date.now() - askedAt < 40000) return;
+      askedAt = Date.now();
+      ML.api('/api/check', {}).then(function (r) { if (r && r.due) ML.holdCheck(); }).catch(function () {});
+    };
+    setInterval(askCheck, 45000 + Math.floor(Math.random() * 15000));   // spread out, so a class doesn't all ask at once
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) askCheck(); });
+  }
+
   var fb = document.getElementById('footer-bug');
   if (fb) { if (window.MLBugs) fb.addEventListener('click', function () { window.MLBugs.open(); }); else fb.remove(); }
   if (ML.data && ML.data.arcade_state && ML.path !== '/arcade') ML.arcadePill(ML.data.arcade_state);

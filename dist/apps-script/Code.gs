@@ -652,6 +652,7 @@ function pickRobotChallenge(id) {
   if (whoIs_().teacher) return { ok: true, teacher: true };
   var ctx = student_(), cid = courseOf_(ctx.rec, ctx.cfg), R = robotPlan_(cid);
   if (!R) throw new Error('This course has no robot build.');
+  diagHold_(ctx.rec, ctx.cfg);
   id = String(id || '');
   var st = robotState_(cid, ctx.rec.progress, robotOpenFor_(ctx.rec, ctx.cfg));
   if (id && !st.challenges.some(function (c) { return c.id === id; })) throw new Error('That challenge isn\'t on the list. Reload the page and pick again.');
@@ -710,15 +711,47 @@ function robotIcons_(cid, lessons) {
 function diagPlan_(cid) { return (DATA.diagnostics || {})[cid || DATA.default_course] || null; }
 var DIAG_NAMES_ = { pre: 'Before the unit', post: 'After the unit' };
 
-/** Which checks are open for this student: open in any class they are in. */
+/** Which checks are open for one class. Until the teacher changes it, "before" is open: every student is taken to
+ *  it at their first sign-in, with nothing for the teacher to switch on (the way it first went wrong in Scratch Quest). */
+var DIAG_AUTO_OPEN_ = true;      // the tests about other things turn this off (tests/apps_script_app/fake_google.js)
+function diagClassOpen_(c) {
+  var d = c.diag || (DIAG_AUTO_OPEN_ ? { pre: true } : {});
+  return { pre: !!d.pre, post: !!d.post };
+}
+
+/** Which checks are open for this student: open in any class they are in (whose course has a unit check). */
 function diagOpen_(rec, cfg) {
   var open = { pre: false, post: false };
   studentClassIds_(rec, cfg).forEach(function (c) {
-    var d = cfg.classes[c].diag || {};
+    if (!diagPlan_(courseOfClass_(cfg, c))) return;
+    var d = diagClassOpen_(cfg.classes[c]);
     if (d.pre) open.pre = true;
     if (d.post) open.post = true;
   });
   return open;
+}
+
+/** The check this student has to take now: 'pre', 'post' or ''. While there is one, it is REQUIRED: every page is the
+ *  check (studentPage_), the menu is gone, and lesson work is refused (diagHold_) until it is handed in. */
+function diagDue_(rec, cfg) {
+  if (!diagPlan_(courseOf_(rec, cfg))) return '';
+  var open = diagOpen_(rec, cfg), mine = rec.diag || {};
+  return open.post && !mine.post ? 'post' : open.pre && !mine.pre && !mine.post ? 'pre' : '';
+}
+var DIAG_HOLD_MSG_ = 'Do the unit check first. Your lessons open again when you hand it in.';
+function diagHold_(rec, cfg) {
+  if (!diagDue_(rec, cfg)) return;
+  var e = new Error(DIAG_HOLD_MSG_);
+  e.status = 423; e.check_due = true;
+  throw e;
+}
+/** Asked by every student page now and then (client/shim.js), so a student who is already on a page when the teacher
+ *  opens a check is taken to it within a minute. Reads only the two cached records. */
+function checkApi_() {
+  var me = whoIs_();
+  if (me.teacher || !me.email) return { ok: true, due: '' };
+  var rec = loadStudent_(me.email);
+  return { ok: true, due: rec && rec.name ? diagDue_(rec, config_()) : '' };
 }
 
 function diagScore_(D, a) {
@@ -745,8 +778,7 @@ function diagResult_(D, diag) {
 function diagHome_(rec, cfg, cid) {
   var D = diagPlan_(cid);
   if (!D) return null;
-  var open = diagOpen_(rec, cfg), mine = rec.diag || {};
-  var todo = open.post && !mine.post ? 'post' : open.pre && !mine.pre && !mine.post ? 'pre' : '';
+  var mine = rec.diag || {}, todo = diagDue_(rec, cfg);
   if (!todo && !mine.post) return null;
   return { title: D.title, minutes: D.minutes, count: D.questions.length, todo: todo, todo_name: DIAG_NAMES_[todo] || '', result: diagResult_(D, mine) };
 }
@@ -801,7 +833,7 @@ function setDiagnostic(cid, which, on) {
   if (!c) throw new Error('No such class.');
   if (!DIAG_NAMES_[which]) throw new Error('No such check.');
   if (!diagPlan_(courseOfClass_(cfg, cid))) throw new Error('This class\'s course has no unit check yet.');
-  var d = c.diag || (c.diag = {});
+  var d = c.diag = diagClassOpen_(c);                  // from now on the teacher's own choice, not the starting one
   if (on) d[which] = true; else delete d[which];
   saveConfig_(cfg);
   return { ok: true, open: { pre: !!d.pre, post: !!d.post } };
@@ -914,7 +946,7 @@ function diagnosticReport(cid) {
     if (!byTopic[s.topic]) { byTopic[s.topic] = { topic: s.topic, standards: [] }; topics.push(byTopic[s.topic]); }
     byTopic[s.topic].standards.push({ code: s.code, text: s.text });
   });
-  return { cls: { id: c.id, name: c.name }, title: D.title, minutes: D.minutes, open: { pre: !!(c.diag || {}).pre, post: !!(c.diag || {}).post },
+  return { cls: { id: c.id, name: c.name }, title: D.title, minutes: D.minutes, open: diagClassOpen_(c),
            course_name: DATA.courses[course].name, totals: totals, questions: questions, standards: standards,
            students: students.map(function (s) { return { email: s.email, name: s.name, pre: s.pre, post: s.post, gain: s.gain, met: meets(s), pre_at: s.pre_at, post_at: s.post_at }; }),
            findings: diagFindings_(totals, standards, questions, both.length, B.length, A.length),
@@ -1341,8 +1373,12 @@ function api(path, bodyJson) {
     if (path === '/api/help') return { status: 200, body: helpApi_(body) };
     if (path === '/api/idle') return { status: 200, body: idleApi_(body) };
     if (path === '/api/review') return { status: 200, body: reviewApi_(body) };
+    if (path === '/api/check') return { status: 200, body: checkApi_() };
     if (path === '/api/avatar') return apiAvatar_(body);
-    if (/^\/api\/(shop\/buy|arcade\/start|arcade\/finish)$/.test(path)) return { status: 200, body: shopApi_(path, body) };
+    if (/^\/api\/(shop\/buy|arcade\/start|arcade\/finish)$/.test(path)) {
+      if (!whoIs_().teacher) { var held = student_(); diagHold_(held.rec, held.cfg); }
+      return { status: 200, body: shopApi_(path, body) };
+    }
     var m = /^\/api\/lessons\/([\w-]+)\/(mission|step|quiz|ship|partner|feedback)$/.exec(path);
     if (!m) return { status: 404, body: { error: 'Not found' } };
     var L = DATA.lessons[m[1]];
@@ -1351,9 +1387,11 @@ function api(path, bodyJson) {
     if (whoIs_().teacher && m[2] !== 'quiz') return { status: 200, body: { ok: true, teacher: true } };   // previews don't save
     if (whoIs_().teacher) return { status: 200, body: { ok: true, quiz: gradeQuiz_(L, (body.answers || []).slice(0, L.quiz.length)) } };
     var ctx = student_();
+    diagHold_(ctx.rec, ctx.cfg);                 // an open unit check comes first: no lesson work until it is handed in
     var p = ctx.rec.progress[L.id] || (ctx.rec.progress[L.id] = newProgress_());
     return { status: 200, body: API_[m[2]](ctx, L, p, body) };
   } catch (e) {
+    if (e && e.check_due) return { status: e.status, body: { ok: false, error: e.message, check_due: true } };
     if (e && e.status) return { status: e.status, body: { ok: false, error: e.message } };
     return { status: 400, body: { ok: false, error: (e && e.message) || 'Something went wrong.' } };
   }
@@ -2701,8 +2739,11 @@ function studentPage_(me, path, preview) {
   var level = levelInfo_(rec.xp || 0), base = { level: level, avatar: avatarOf_(rec), rewards: rewards, name: rec.name,
                                                 arcade_state: arcadeState_(rec, cfg), spendable: spendable_(rec),
                                                 course: courseOf_(rec, cfg), editor: DATA.courses[courseOf_(rec, cfg)].editor,
-                                                review_news: preview ? [] : reviewNews_(rec) };
-  var m;
+                                                review_news: preview ? [] : reviewNews_(rec),
+                                                check_watch: !preview && !!diagPlan_(courseOf_(rec, cfg)) };   // ask now and then whether a unit check opened
+  var m, due = preview ? '' : diagDue_(rec, cfg);
+  // 📊 an open unit check comes before everything else: whatever page was asked for, the student gets the check
+  if (due) return { name: 'check', title: 'Unit check', hold: true, data: merge_(base, { check: merge_(diagPage_(rec, cfg, due, false), { hold: true }) }) };
   if (path === '/' || path === '/dashboard') return { name: 'dashboard', title: 'Home', data: merge_(base, dashboardData_(rec, cfg)) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, catalogData_(rec, courseOf_(rec, cfg))) };
   if (path === '/map') return { name: 'map', title: 'Skill tree', data: merge_(base, { map: mapData_(rec, assignedIds_(rec, cfg), courseOf_(rec, cfg), robotOpenFor_(rec, cfg)) }) };
@@ -2964,7 +3005,8 @@ function render_(me, page) {
     ? [['/', 'My classes'], ['/teacher/review', reviewNavLabel_()], ['/lessons', 'Lessons'], ['/map', 'Skill trees'], ['/teacher/standards', 'Standards'], ['/teacher/feedback', 'Feedback'], ['/teacher/reports', 'Reports'], ['/teacher/videos', 'Videos'], ['/arcade', '🎮 Arcade']]
     : [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.preview) nav = [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
-  var ml = { base: ScriptApp.getService().getUrl(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav,
+  if (page.hold) nav = [];                       // a required unit check: nothing else to go to until it is handed in
+  var ml = { base: ScriptApp.getService().getUrl(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav, hold: !!page.hold,
              preview: page.preview || null, data: page.data || {} };
   var globals = page.globals || {}, setup = 'window.ML=' + json_(ml) + ';';
   Object.keys(globals).forEach(function (k) { setup += 'window.' + k + '=' + json_(globals[k]) + ';'; });
@@ -3572,6 +3614,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "6f4c595bbe";
-var BUILD_EXPECT = {"Assets": "3f1ed486df", "Data": "17ea5bdb83"};
+var BUILD_ID = "d56a005289";
+var BUILD_EXPECT = {"Assets": "346405a281", "Data": "17ea5bdb83"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];

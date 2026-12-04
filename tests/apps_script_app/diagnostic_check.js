@@ -2,13 +2,15 @@
 // before and after. Called by tests/test_apps_script_app.py. The pages are checked in tests/browser/unit_check.js.
 const assert = require('assert');
 const { makeWorld } = require('./fake_google');
-const w = makeWorld(process.argv[2]);
+const w = makeWorld(process.argv[2], { unitCheck: true });
 const D = w.g.DATA, T = w.owner, SAM = 'sam@students.school.org', AVA = 'ava@students.school.org', SIX = 'six@students.school.org';
-const pageData = (who, p) => {
+const pageML = (who, p) => {
   const html = w.page(who, p).getContent();
   const setup = Buffer.from(/<div id="ml-code" hidden>([^<]*)<\/div>/.exec(html)[1].split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
-  return JSON.parse(setup.slice('window.ML='.length, setup.lastIndexOf(';'))).data;
+  return JSON.parse(setup.slice('window.ML='.length, setup.lastIndexOf(';')));
 };
+const pageData = (who, p) => pageML(who, p).data;
+const api = (who, p, body) => w.call(who, 'api', [p, JSON.stringify(body || {})]);
 const plain = (x) => JSON.parse(JSON.stringify(x));
 w.call(T, 'setup', []);
 const cls = w.call(T, 'createClass', ['Period 3', 'g7']), cls6 = w.call(T, 'createClass', ['Period 1', 'g6']);
@@ -25,28 +27,52 @@ Q.forEach((q) => {
 assert.strictEqual(new Set(Q.map((q) => q.id)).size, Q.length);
 
 const all = (pick) => Object.fromEntries(Q.map((q, i) => [q.id, pick(q, i)]));
-// closed until the teacher opens it; a course without a check has nothing
-assert.strictEqual(pageData(SAM, '/').check, null);
-assert.throws(() => w.call(SAM, 'submitDiagnostic', ['pre', all((q) => q.answer)]), /closed/);
-assert.throws(() => w.call(T, 'setDiagnostic', [cls6.id, 'pre', true]), /no unit check/);
+// "Before the unit" is open from the start, and an open check is REQUIRED: whatever page a student asks for, they
+// get the check, with no menu, and the server refuses lesson work. A course without a check is not held.
+const LID = D.courses.g7.order[0];
+['/', '/lessons', '/lessons/' + LID, '/arcade', '/me', '/check/post'].forEach((p) => {
+  const ml = pageML(SAM, p);
+  assert.ok(ml.page === 'check' && ml.hold && ml.nav.length === 0 && ml.data.check.hold && ml.data.check.which === 'pre' && ml.data.check.questions.length === Q.length, p);
+});
+let refused = api(SAM, '/api/lessons/' + LID + '/mission', { talk: 'We will make a badge' });
+assert.ok(refused.status === 423 && refused.body.check_due && /unit check first/.test(refused.body.error));
+assert.ok(!w.g.loadStudent_(SAM).progress[LID], 'nothing was saved');
+assert.strictEqual(api(SAM, '/api/shop/buy', { item: 'power:turbo' }).body.check_due, true);
+assert.strictEqual(api(SAM, '/api/run', { fn: 'pickRobotChallenge', args: ['own'] }).body.check_due, true);
+assert.strictEqual(api(SAM, '/api/check').body.due, 'pre');                                      // what a page already open asks now and then
+assert.strictEqual(api(T, '/api/check').body.due, '');
+assert.ok(pageML(SIX, '/').page === 'dashboard' && api(SIX, '/api/check').body.due === '', 'no unit check in 6th grade: nobody is held');
 assert.strictEqual(pageData(SIX, '/check/pre').message, "We couldn't find that page.");
-assert.throws(() => w.call(SAM, 'setDiagnostic', [cls.id, 'pre', true]));                       // students can't open it
+assert.throws(() => w.call(T, 'setDiagnostic', [cls6.id, 'pre', true]), /no unit check/);
+assert.throws(() => w.call(SAM, 'setDiagnostic', [cls.id, 'pre', false]));                      // students can't close it
+assert.deepStrictEqual(plain(w.call(T, 'diagnosticReport', [cls.id]).open), { pre: true, post: false });
+// the teacher's student view is never held: the check is a banner on its Home
+w.page(T, '/student-view/' + cls.id);
+assert.ok(pageML(T, '/').page === 'dashboard' && pageData(T, '/').check.todo === 'pre');
+w.page(T, '/exit-student-view');
+// the teacher closes it: students carry on, and the check can't be handed in
+assert.deepStrictEqual(plain(w.call(T, 'setDiagnostic', [cls.id, 'pre', false]).open), { pre: false, post: false });
+assert.ok(pageML(SAM, '/').page === 'dashboard' && pageML(SAM, '/').nav.length > 0 && pageData(SAM, '/').check === null);
+assert.strictEqual(api(SAM, '/api/check').body.due, '');
+assert.strictEqual(api(SAM, '/api/lessons/' + LID + '/mission', { talk: 'We will make a badge' }).status, 200);
+assert.throws(() => w.call(SAM, 'submitDiagnostic', ['pre', all((q) => q.answer)]), /closed/);
 assert.deepStrictEqual(plain(w.call(T, 'setDiagnostic', [cls.id, 'pre', true]).open), { pre: true, post: false });
 
 // the student's page: every question, no answers in it, one try
-let home = pageData(SAM, '/');
-assert.ok(home.check.todo === 'pre' && home.check.count === Q.length && home.check.result === null);
-const pg = pageData(SAM, '/check/pre').check;
+let home;
+const pg = pageData(SAM, '/lessons').check;
 assert.ok(pg.open && !pg.taken && pg.questions.length === Q.length && !/"answer"/.test(JSON.stringify(pg)));
 pg.questions.forEach((q) => assert.strictEqual(q.choices.map((c) => c.i).sort().join(''), '0123'));
 w.call(SAM, 'submitDiagnostic', ['pre', all((q, i) => (i % 3 === 0 ? q.answer : -1))]);
 assert.throws(() => w.call(SAM, 'submitDiagnostic', ['pre', all((q) => q.answer)]), /already did/);
-assert.strictEqual(pageData(SAM, '/').check, null, 'done, and no score shown yet');
+assert.ok(pageML(SAM, '/').page === 'dashboard' && pageData(SAM, '/').check === null, 'done: free again, and no score shown yet');
+assert.strictEqual(api(SAM, '/api/lessons/' + LID + '/mission', { talk: 'We will make a badge' }).status, 200);
 assert.ok(pageData(SAM, '/check/pre').check.taken);
 
 // after the unit: the growth card, and the report compares only students who did both
 w.call(T, 'setDiagnostic', [cls.id, 'pre', false]); w.call(T, 'setDiagnostic', [cls.id, 'post', true]);
-assert.strictEqual(pageData(AVA, '/').check.todo, 'post', 'a student who missed "before" can still do "after"');
+assert.ok(pageML(AVA, '/').hold && pageData(AVA, '/').check.which === 'post', 'a student who missed "before" does "after"');
+assert.ok(pageML(SAM, '/map').hold && pageData(SAM, '/map').check.which === 'post', '"after" holds students again');
 const r = w.call(SAM, 'submitDiagnostic', ['post', all((q) => q.answer)]).result;
 const preRight = Q.filter((q, i) => i % 3 === 0).length;
 assert.ok(r.pre === preRight && r.post === Q.length && r.total === Q.length && r.areas.reduce((t, x) => t + x.total, 0) === Q.length);

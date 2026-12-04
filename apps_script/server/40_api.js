@@ -53,8 +53,12 @@ function api(path, bodyJson) {
     if (path === '/api/help') return { status: 200, body: helpApi_(body) };
     if (path === '/api/idle') return { status: 200, body: idleApi_(body) };
     if (path === '/api/review') return { status: 200, body: reviewApi_(body) };
+    if (path === '/api/check') return { status: 200, body: checkApi_() };
     if (path === '/api/avatar') return apiAvatar_(body);
-    if (/^\/api\/(shop\/buy|arcade\/start|arcade\/finish)$/.test(path)) return { status: 200, body: shopApi_(path, body) };
+    if (/^\/api\/(shop\/buy|arcade\/start|arcade\/finish)$/.test(path)) {
+      if (!whoIs_().teacher) { var held = student_(); diagHold_(held.rec, held.cfg); }
+      return { status: 200, body: shopApi_(path, body) };
+    }
     var m = /^\/api\/lessons\/([\w-]+)\/(mission|step|quiz|ship|partner|feedback)$/.exec(path);
     if (!m) return { status: 404, body: { error: 'Not found' } };
     var L = DATA.lessons[m[1]];
@@ -63,9 +67,11 @@ function api(path, bodyJson) {
     if (whoIs_().teacher && m[2] !== 'quiz') return { status: 200, body: { ok: true, teacher: true } };   // previews don't save
     if (whoIs_().teacher) return { status: 200, body: { ok: true, quiz: gradeQuiz_(L, (body.answers || []).slice(0, L.quiz.length)) } };
     var ctx = student_();
+    diagHold_(ctx.rec, ctx.cfg);                 // an open unit check comes first: no lesson work until it is handed in
     var p = ctx.rec.progress[L.id] || (ctx.rec.progress[L.id] = newProgress_());
     return { status: 200, body: API_[m[2]](ctx, L, p, body) };
   } catch (e) {
+    if (e && e.check_due) return { status: e.status, body: { ok: false, error: e.message, check_due: true } };
     if (e && e.status) return { status: e.status, body: { ok: false, error: e.message } };
     return { status: 400, body: { ok: false, error: (e && e.message) || 'Something went wrong.' } };
   }

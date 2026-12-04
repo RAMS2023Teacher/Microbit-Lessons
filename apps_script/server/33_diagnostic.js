@@ -9,15 +9,47 @@
 function diagPlan_(cid) { return (DATA.diagnostics || {})[cid || DATA.default_course] || null; }
 var DIAG_NAMES_ = { pre: 'Before the unit', post: 'After the unit' };
 
-/** Which checks are open for this student: open in any class they are in. */
+/** Which checks are open for one class. Until the teacher changes it, "before" is open: every student is taken to
+ *  it at their first sign-in, with nothing for the teacher to switch on (the way it first went wrong in Scratch Quest). */
+var DIAG_AUTO_OPEN_ = true;      // the tests about other things turn this off (tests/apps_script_app/fake_google.js)
+function diagClassOpen_(c) {
+  var d = c.diag || (DIAG_AUTO_OPEN_ ? { pre: true } : {});
+  return { pre: !!d.pre, post: !!d.post };
+}
+
+/** Which checks are open for this student: open in any class they are in (whose course has a unit check). */
 function diagOpen_(rec, cfg) {
   var open = { pre: false, post: false };
   studentClassIds_(rec, cfg).forEach(function (c) {
-    var d = cfg.classes[c].diag || {};
+    if (!diagPlan_(courseOfClass_(cfg, c))) return;
+    var d = diagClassOpen_(cfg.classes[c]);
     if (d.pre) open.pre = true;
     if (d.post) open.post = true;
   });
   return open;
+}
+
+/** The check this student has to take now: 'pre', 'post' or ''. While there is one, it is REQUIRED: every page is the
+ *  check (studentPage_), the menu is gone, and lesson work is refused (diagHold_) until it is handed in. */
+function diagDue_(rec, cfg) {
+  if (!diagPlan_(courseOf_(rec, cfg))) return '';
+  var open = diagOpen_(rec, cfg), mine = rec.diag || {};
+  return open.post && !mine.post ? 'post' : open.pre && !mine.pre && !mine.post ? 'pre' : '';
+}
+var DIAG_HOLD_MSG_ = 'Do the unit check first. Your lessons open again when you hand it in.';
+function diagHold_(rec, cfg) {
+  if (!diagDue_(rec, cfg)) return;
+  var e = new Error(DIAG_HOLD_MSG_);
+  e.status = 423; e.check_due = true;
+  throw e;
+}
+/** Asked by every student page now and then (client/shim.js), so a student who is already on a page when the teacher
+ *  opens a check is taken to it within a minute. Reads only the two cached records. */
+function checkApi_() {
+  var me = whoIs_();
+  if (me.teacher || !me.email) return { ok: true, due: '' };
+  var rec = loadStudent_(me.email);
+  return { ok: true, due: rec && rec.name ? diagDue_(rec, config_()) : '' };
 }
 
 function diagScore_(D, a) {
@@ -44,8 +76,7 @@ function diagResult_(D, diag) {
 function diagHome_(rec, cfg, cid) {
   var D = diagPlan_(cid);
   if (!D) return null;
-  var open = diagOpen_(rec, cfg), mine = rec.diag || {};
-  var todo = open.post && !mine.post ? 'post' : open.pre && !mine.pre && !mine.post ? 'pre' : '';
+  var mine = rec.diag || {}, todo = diagDue_(rec, cfg);
   if (!todo && !mine.post) return null;
   return { title: D.title, minutes: D.minutes, count: D.questions.length, todo: todo, todo_name: DIAG_NAMES_[todo] || '', result: diagResult_(D, mine) };
 }
@@ -100,7 +131,7 @@ function setDiagnostic(cid, which, on) {
   if (!c) throw new Error('No such class.');
   if (!DIAG_NAMES_[which]) throw new Error('No such check.');
   if (!diagPlan_(courseOfClass_(cfg, cid))) throw new Error('This class\'s course has no unit check yet.');
-  var d = c.diag || (c.diag = {});
+  var d = c.diag = diagClassOpen_(c);                  // from now on the teacher's own choice, not the starting one
   if (on) d[which] = true; else delete d[which];
   saveConfig_(cfg);
   return { ok: true, open: { pre: !!d.pre, post: !!d.post } };
@@ -213,7 +244,7 @@ function diagnosticReport(cid) {
     if (!byTopic[s.topic]) { byTopic[s.topic] = { topic: s.topic, standards: [] }; topics.push(byTopic[s.topic]); }
     byTopic[s.topic].standards.push({ code: s.code, text: s.text });
   });
-  return { cls: { id: c.id, name: c.name }, title: D.title, minutes: D.minutes, open: { pre: !!(c.diag || {}).pre, post: !!(c.diag || {}).post },
+  return { cls: { id: c.id, name: c.name }, title: D.title, minutes: D.minutes, open: diagClassOpen_(c),
            course_name: DATA.courses[course].name, totals: totals, questions: questions, standards: standards,
            students: students.map(function (s) { return { email: s.email, name: s.name, pre: s.pre, post: s.post, gain: s.gain, met: meets(s), pre_at: s.pre_at, post_at: s.post_at }; }),
            findings: diagFindings_(totals, standards, questions, both.length, B.length, A.length),

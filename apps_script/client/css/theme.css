@@ -1031,6 +1031,13 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .check-q .choice.dont-know { border-style: dashed; color: var(--ink-2); }
 .check-foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: #fff; border: 3px solid var(--outline); border-radius: 16px; }
 .check-foot #check-count { font-weight: 800; }
+.check-first { font-weight: 800; margin: 8px 0 0; }
+.check-required { background: #fff8e1; border: 2px solid #f0c33c; border-radius: 12px; padding: 8px 12px; font-size: .92rem; }
+.check-hold { z-index: 400; background: rgba(13, 20, 51, .72); }
+.check-hold .go-card { max-width: 460px; }
+.check-hold .big-icon { font-size: 3rem; line-height: 1; }
+.check-hold h2 { margin: 6px 0 8px; }
+.check-hold p { font-weight: 600; }
 .check-done { text-align: center; }
 .check-done .check-areas, .check-done .check-scores { text-align: left; }
 .check-growth-card { padding: 18px; margin: 18px 0; }

@@ -85,6 +85,7 @@ function pickRobotChallenge(id) {
   if (whoIs_().teacher) return { ok: true, teacher: true };
   var ctx = student_(), cid = courseOf_(ctx.rec, ctx.cfg), R = robotPlan_(cid);
   if (!R) throw new Error('This course has no robot build.');
+  diagHold_(ctx.rec, ctx.cfg);
   id = String(id || '');
   var st = robotState_(cid, ctx.rec.progress, robotOpenFor_(ctx.rec, ctx.cfg));
   if (id && !st.challenges.some(function (c) { return c.id === id; })) throw new Error('That challenge isn\'t on the list. Reload the page and pick again.');

@@ -1,6 +1,6 @@
-// 📊 The unit check: the teacher opens "before the unit", students answer, later "after the unit", and the report
-// compares the two by student, question and standard.
-// Run: IFRAME=1 node tests/apps_script_app/serve.js dist/apps-script  then  node tests/browser/unit_check.js [screenshot folder]
+// 📊 The unit check: "before the unit" is open from the start and REQUIRED (it takes over every student page until
+// it is handed in), later "after the unit", and the report compares the two by student, question and standard.
+// Run: UNIT_CHECK=1 IFRAME=1 node tests/apps_script_app/serve.js dist/apps-script  then  node tests/browser/unit_check.js [screenshot folder]
 const assert = require('assert');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -37,29 +37,74 @@ const shots = process.argv[2] || '';
   await run(SIX, 'joinClass', [cls6.code, 'Six G.']);
   for (const s of kids) await run(s.email, 'joinClass', [cls.code, s.name]);
 
-  // ---- closed: nothing on Home, and nothing can be handed in
+  // ---- open from the start, and required: every page a student asks for is the check, with no menu and no way round
+  const LID = D.courses.g7.order[0];
   let f = await go(SAM);
-  assert.strictEqual(await f.locator('.check-banner').count(), 0);
-  f = await go(SAM, '/check/pre');
-  assert.match(await f.textContent('.check-card'), /closed right now/);
-  await assert.rejects(run(SAM, 'submitDiagnostic', ['pre', pre(0)]), /closed/);
-  assert.strictEqual((await go(SIX, '/check/pre')) && await fr().locator('.check-card').count(), 0, 'no check in a course without one');
+  assert.match(await f.textContent('.check-card h1'), /before the unit/);
+  assert.match(await f.textContent('.check-first'), /Everyone does this first/);
+  assert.strictEqual(await f.locator('#topbar nav a').count(), 0, 'no menu while the check is due');
+  assert.strictEqual(await f.locator('main a[href]').count(), 0, 'no link out of the check');
+  for (const pg of ['/lessons', '/lessons/' + LID, '/arcade', '/me']) assert.strictEqual(await (await go(SAM, pg)).locator('.check-q').count(), N, pg);
+  if (shots) await shot('check-0-required');
+  f = await go(SIX);
+  assert.ok(await f.locator('.player-card').count() === 1 && await f.locator('.check-card').count() === 0, 'a course without a check is not held');
+  assert.strictEqual((await go(SIX, '/check/pre')) && await fr().locator('.check-card').count(), 0);
 
-  // ---- the teacher opens "before the unit" from the class page
+  // ---- the teacher's side: the link on the class page, and the switches
   f = await go(TEACH, '/teacher/classes/' + cls.id);
   assert.match(await f.textContent('.unit-check-link'), /Unit check: before and after/);
   f = await go(TEACH, '/teacher/classes/' + cls6.id);
   assert.strictEqual(await f.locator('.unit-check-link').count(), 0);
   f = await go(TEACH, '/teacher/classes/' + cls.id + '/check');
-  assert.match(await f.textContent('.check-report-head'), new RegExp(N + ' questions[\\s\\S]*Before the unit\\s*⚪ Closed'));
+  assert.match(await f.textContent('.check-report-head'), new RegExp(N + ' questions[\\s\\S]*An open check is required[\\s\\S]*Before the unit\\s*🟢 Open: students must do it[\\s\\S]*0 of 6 students[\\s\\S]*After the unit\\s*⚪ Closed'));
   assert.match(await f.textContent('main'), /No answers yet/);
+  // the teacher's student view is not held: the check is a banner there
+  f = await go(TEACH, '/student-view/' + cls.id);
+  assert.match(await f.textContent('.check-banner'), /Before the unit · not graded[\s\S]*Show what you know/);
+  await go(TEACH, '/exit-student-view');
+  // closed: students carry on, and nothing can be handed in
+  f = await go(TEACH, '/teacher/classes/' + cls.id + '/check');
   await f.click('[data-open="pre"]'); await p.waitForTimeout(1500);
-  assert.match(await fr().textContent('.check-switch.on'), /Before the unit[\s\S]*Open[\s\S]*0 of 6 students/);
+  assert.match(await fr().textContent('.check-report-head'), /Before the unit\s*⚪ Closed/);
+  f = await go(SAM);
+  assert.ok(await f.locator('.player-card').count() === 1 && await f.locator('.check-banner').count() === 0 && await f.locator('#topbar nav a').count() > 3);
+  f = await go(SAM, '/check/pre');
+  assert.match(await f.textContent('.check-card'), /closed right now/);
+  await assert.rejects(run(SAM, 'submitDiagnostic', ['pre', pre(0)]), /closed/);
+
+  // ---- a student is in the middle of a lesson when the teacher opens the check: the next save is refused and a box
+  //      that can't be closed takes them to it. Handing it in brings them back to the lesson.
+  f = await go(kids[0].email, '/lessons/' + LID);
+  assert.strictEqual(await f.locator('#check-hold').count(), 0);
+  await run(TEACH, 'setDiagnostic', [cls.id, 'pre', true]);
+  const saved = await f.evaluate((id) => window.ML.api('/api/lessons/' + id + '/mission', { talk: 'We will make a badge' }), LID);
+  assert.ok(saved.check_due && !saved.ok, JSON.stringify(saved));
+  await f.waitForSelector('#check-hold');
+  assert.match(await f.textContent('#check-hold'), /Time for the unit check[\s\S]*not graded[\s\S]*Start the check/);
+  await p.keyboard.press('Escape'); await p.keyboard.press('Tab');
+  assert.strictEqual(await f.locator('#check-hold').count(), 1, 'the box stays');
+  if (shots) await p.screenshot({ path: `${shots}/check-0-interrupt.png`, clip: { x: 0, y: 1700, width: 1366, height: 800 } });   // the box sits in the middle of this test's tall window
+  await f.click('#check-hold a'); await p.waitForTimeout(1500); f = fr();
+  assert.strictEqual(await f.locator('.check-q').count(), N);
+  const k0 = pre(0);
+  for (const q of Q) await f.check(`input[name="q-${q.id}"][value="${k0[q.id]}"]`);
+  await f.click('#check-send'); await p.waitForTimeout(1200);
+  assert.match(await f.textContent('#check-onward'), /Continue/);
+  await f.click('#check-onward'); await p.waitForTimeout(1500); f = fr();
+  assert.ok(await f.locator('.lesson-main, #lesson').count() >= 1 && await f.locator('.check-card').count() === 0, 'back in the lesson they were doing');
+  // a student who is only reading (no save) finds out when the page asks the server, about once a minute
+  await run(TEACH, 'setDiagnostic', [cls.id, 'pre', false]);
+  await p.clock.install();
+  f = await go(kids[1].email, '/lessons/' + LID);
+  await run(TEACH, 'setDiagnostic', [cls.id, 'pre', true]);
+  await p.clock.fastForward(30000); await p.waitForTimeout(300);
+  assert.strictEqual(await f.locator('#check-hold').count(), 0, 'not asked yet');
+  await p.clock.fastForward(40000);
+  await f.waitForSelector('#check-hold', { timeout: 8000 });
+  await p.clock.resume();
 
   // ---- a student does it: every question, "I don't know yet" on each, and the answers are not in the page
-  f = await go(SAM);
-  assert.match(await f.textContent('.check-banner'), /Before the unit · not graded[\s\S]*Show what you know/);
-  await f.click('.check-banner'); await p.waitForTimeout(1500); f = fr();
+  f = await go(SAM, '/lessons');
   assert.strictEqual(await f.locator('.check-q').count(), N);
   assert.strictEqual(await f.locator('.check-q .choice').count(), N * 5);
   assert.strictEqual(await f.locator('.check-q .choice.dont-know').count(), N);
@@ -77,14 +122,17 @@ const shots = process.argv[2] || '';
   assert.match(await f.textContent('.check-done'), /Saved\. Thank you![\s\S]*same questions after the unit/);
   assert.ok(!/ of \d+ before/.test(await f.textContent('.check-card')), 'no score after the first check');
   await assert.rejects(run(SAM, 'submitDiagnostic', ['pre', pre(0)]), /already did/);
+  await f.click('#check-onward'); await p.waitForTimeout(1500); f = fr();
+  assert.match(await f.textContent('main h1'), /Lessons/, 'Continue goes to the page they asked for');
+  assert.ok(await f.locator('#topbar nav a').count() > 3, 'the menu is back');
   f = await go(SAM);
-  assert.strictEqual(await f.locator('.check-banner').count(), 0);
+  assert.ok(await f.locator('.player-card').count() === 1 && await f.locator('.check-banner').count() === 0);
   // another student gets the choices in another order
-  f = await go(kids[0].email, '/check/pre');
+  f = await go(kids[2].email);
   assert.notStrictEqual(await order(f), samOrder);
-  await assert.rejects(run(kids[0].email, 'submitDiagnostic', ['pre', { order: 1 }]), /Answer every question first/);
-  await assert.rejects(run(kids[0].email, 'submitDiagnostic', ['pre', Object.assign(pre(0), { order: 7 })]), /Answer every question first/);
-  for (const s of kids) await run(s.email, 'submitDiagnostic', ['pre', pre(s.k)]);
+  await assert.rejects(run(kids[2].email, 'submitDiagnostic', ['pre', { order: 1 }]), /Answer every question first/);
+  await assert.rejects(run(kids[2].email, 'submitDiagnostic', ['pre', Object.assign(pre(0), { order: 7 })]), /Answer every question first/);
+  for (const s of kids.slice(1)) await run(s.email, 'submitDiagnostic', ['pre', pre(s.k)]);
   // the teacher's student view shows the check and saves nothing
   assert.deepStrictEqual(await run(TEACH, 'submitDiagnostic', ['pre', pre(0)]), { ok: true, teacher: true });
 
@@ -101,9 +149,9 @@ const shots = process.argv[2] || '';
   await fr().click('[data-open="post"]'); await p.waitForTimeout(1200);
   await assert.rejects(run(kids[4].email, 'submitDiagnostic', ['pre', pre(0)]), /closed|already/);
   for (const s of kids.slice(0, 4)) await run(s.email, 'submitDiagnostic', ['post', post(s.k)]);      // Eli is absent
-  f = await go(SAM);
-  assert.match(await f.textContent('.check-banner'), /After the unit[\s\S]*Show how much you learned/);
-  f = await go(SAM, '/check/post');
+  f = await go(SAM);                                                    // "after" holds the class again
+  assert.match(await f.textContent('.check-card h1'), /after the unit/);
+  assert.strictEqual(await f.locator('#topbar nav a').count(), 0);
   const after = post(9);
   for (const q of Q) await f.check(`input[name="q-${q.id}"][value="${after[q.id]}"]`);
   await f.click('#check-send'); await p.waitForTimeout(1200);

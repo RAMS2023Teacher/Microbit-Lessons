@@ -4,7 +4,7 @@ const http = require('http'), url = require('url');
 const { makeWorld } = require('./fake_google');
 const [dist, port] = [process.argv[2], Number(process.argv[3] || 5055)];
 const base = `http://localhost:${port}/exec`;
-const w = makeWorld(dist, { url: base });
+const w = makeWorld(dist, { url: base, unitCheck: !!process.env.UNIT_CHECK });   // UNIT_CHECK=1: classes start with the required check open
 w.call(w.owner, 'setup');
 // a pretend Google Classroom to import from
 const kid = (email, fullName) => ({ userId: email, profile: { emailAddress: email, name: { fullName } } });

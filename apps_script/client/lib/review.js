@@ -86,7 +86,7 @@
 
   window.MLReview = {
     start() {
-      if (ML.teacher || ML.preview) return;
+      if (ML.teacher || ML.preview || ML.hold) return;        // not on top of a required unit check
       const news = ((ML.data || {}).review_news || []).slice();
       news.sort((a, b) => (a.status === b.status ? 0 : a.status === 'returned' ? -1 : 1));   // things to fix first
       if (news.length) setTimeout(() => show(news), 400);

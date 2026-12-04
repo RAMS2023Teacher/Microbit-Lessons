@@ -263,16 +263,20 @@
 
   // 📊 The unit check a student answers: every question on one page, "I don't know yet" on each, one try
   pages.check = function () {
-    var c = d.check, h = ['<a class="muted small" href="/">← Home</a><section class="card check-card"><h1>📊 ' + E(c.title) + ': ' + E(c.name.toLowerCase()) + '</h1>'];
+    // c.hold: the check is required. The server sent it in place of the page the student asked for (ML.path), the menu
+    // is gone, and there is no way out but handing it in. Then "Continue" loads the page they were going to.
+    var c = d.check, h = [(c.hold ? '' : '<a class="muted small" href="/">← Home</a>') + '<section class="card check-card"><h1>📊 ' + E(c.title) + ': ' + E(c.name.toLowerCase()) + '</h1>'];
+    var onward = c.hold && !/^\/check\//.test(ML.path || '') ? ML.path : '/';
     var done = function (r, which) {
       return '<div class="check-done"><div class="big-icon">✅</div><h2>Saved. Thank you!</h2>' +
         (which === 'pre' || !r ? '<p>You will answer the same questions after the unit. Then you will see how much you grew.</p>' : growthCard(r)) +
-        '<p><a class="btn" href="/">Back to Home</a></p></div>';
+        '<p><a class="btn' + (c.hold ? ' go big' : '') + '" id="check-onward" href="' + E(onward) + '">' + (c.hold ? 'Continue ▶' : 'Back to Home') + '</a></p></div>';
     };
     if (c.taken) h.push(done(c.result, c.which));
     else if (!c.open) h.push('<p>This check is closed right now. Your teacher opens it.</p><p><a class="btn" href="/">Back to Home</a></p>');
     else {
       h.push('<div class="check-intro"><p><b>This is not graded.</b> ' + (c.which === 'pre' ? 'It shows your teacher what you already know, so the unit fits you.' : 'It shows how much you learned in this unit.') + '</p>' +
+        (c.hold ? '<p class="check-first">👉 Everyone does this first. Your lessons open again as soon as you hand it in.</p>' : '') +
         '<ul><li>Work by yourself. No notes, no MakeCode.</li><li>If you do not know, choose <b>I don\'t know yet</b>. Please don\'t guess.</li><li>About ' + c.minutes + ' minutes. You get one try.</li></ul></div>');
       c.questions.forEach(function (q, n) {
         h.push('<fieldset class="check-q" data-q="' + E(q.id) + '"><legend>Question ' + (n + 1) + ' of ' + c.questions.length + '</legend><p class="check-ask">' + q.q + '</p>' +
@@ -1633,14 +1637,16 @@
     var of = function (n) { return n == null ? '–' : n + ' of ' + T.total + ' (' + Math.round(100 * n / T.total) + '%)'; };
     var h = [back + '<section class="card check-report-head"><h1>📊 ' + E(d.title) + ' <small class="muted">' + E(c.name) + '</small></h1>' +
       '<p class="muted">' + T.total + ' questions, about ' + d.minutes + ' minutes. Students answer the same questions before the unit and after it. It is not graded, and students never see the right answers.</p>' +
+      '<p class="check-required"><b>An open check is required.</b> A student who has not done it gets the check in place of every page, with no menu, and lessons are refused until they hand it in. ' +
+      'A student who is already working is stopped within about a minute. “Before the unit” starts out open for every class. Close a check to let absent students carry on without it.</p>' +
       '<div class="check-switches">' + ['pre', 'post'].map(function (w) {
         var on = d.open[w], name = w === 'pre' ? 'Before the unit' : 'After the unit';
-        return '<div class="check-switch' + (on ? ' on' : '') + '"><b>' + name + '</b><span>' + (on ? '🟢 Open: students see it on their Home page' : '⚪ Closed') + '</span>' +
+        return '<div class="check-switch' + (on ? ' on' : '') + '"><b>' + name + '</b><span>' + (on ? '🟢 Open: students must do it before anything else' : '⚪ Closed') + '</span>' +
           '<button class="btn small' + (on ? ' ghost' : ' go') + '" type="button" data-open="' + w + '" data-on="' + (on ? '' : '1') + '">' + (on ? 'Close it' : 'Open it') + '</button>' +
           '<small class="muted">' + (w === 'pre' ? T.pre_n : T.post_n) + ' of ' + T.students + ' students have done it</small></div>';
       }).join('') + '</div><p class="small"><a href="/teacher/classes/' + E(c.id) + '/check/paper">🖨️ The questions on paper, with the answer key and standards</a> <span class="muted">· To try it as a student: 👀 Student view, then the banner on Home. Nothing is saved there.</span></p></section>'];
     if (!T.pre_n && !T.post_n) {
-      h.push('<section class="card tip" style="padding:18px"><b>No answers yet.</b> Open “Before the unit”, then have the class do it at the start of a period. The report fills in here.</section>');
+      h.push('<section class="card tip" style="padding:18px"><b>No answers yet.</b> While “Before the unit” is open, each student gets it the next time they open Maker Lab. Give the class about ' + d.minutes + ' minutes at the start of a period. The report fills in here.</section>');
     } else {
       // the headline numbers
       h.push('<div class="stat-tiles check-tiles"><div class="card stat"><span>📝</span><span class="big">' + T.both_n + '</span><small>did both checks</small></div>' +

@@ -261,6 +261,9 @@ function makeWorld(dist, opts) {
   for (const f of fs.readdirSync(dist).filter((n) => n.endsWith('.gs')).sort()) {
     vm.runInContext(fs.readFileSync(path.join(dist, f), 'utf8'), g, { filename: f });
   }
+  // A new class starts with its "before the unit" check open, and an open check is required: it takes over every
+  // student page. Tests about other things switch that start off. opts.unitCheck keeps the real behavior.
+  if (!opts.unitCheck) vm.runInContext('DIAG_AUTO_OPEN_ = false;', g);
   /** Calls a server function as a given Google account, like google.script.run does (JSON in, JSON out). */
   function call(user, fn, args) {
     state.user = user;

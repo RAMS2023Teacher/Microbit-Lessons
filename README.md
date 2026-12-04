@@ -120,8 +120,13 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
   earns that ability, and each student's character stands at the part they are working on.
 * **📊 Unit check (before and after):** each class page has a **📊 Unit check** button. It is one set of 23
   multiple-choice questions for the robot unit (`course/diagnostic.yaml`), each tied to a Massachusetts DLCS standard
-  and to the lessons that teach it. Open **Before the unit** and students get a banner on Home; later open **After
-  the unit** and they answer the same questions again. Each student gets one try, "I don't know yet" is a choice on
+  and to the lessons that teach it. **An open check is required:** a student who has not done it gets the check in
+  place of every page, with no menu, and the server refuses lesson work until they hand it in. A student who is
+  already on a page is stopped by a box that can't be closed, at their next save or within about a minute. Handing
+  it in takes them back to the page they were on. **Before the unit** starts out open for every 7th grade class, so
+  there is nothing to switch on; close it on the Unit check page to let absent students carry on. Later open
+  **After the unit** and the class answers the same questions again. The teacher and Student view are never held.
+  Each student gets one try, "I don't know yet" is a choice on
   every question, the choices are in a different order for each student, and nothing is graded. Students see no
   score after the first check; after the second they see how many more they got right, by area. The report shows
   growth by student (with a table to paste into a spreadsheet), by standard and by question, the most common wrong
