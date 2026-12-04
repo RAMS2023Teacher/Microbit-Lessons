@@ -19,10 +19,10 @@ const shots = process.argv[2] || '';
   await run(SAM, 'joinClass', [cls.code, 'Sam K.']);
   await run(SIX, 'joinClass', [cls6.code, 'Six G.']);
 
-  // the robot card on the home page has the link
+  // the robot card on the home page has a link (the big banner comes in step 3: tests/browser/robot_phase.js)
   await p.goto(`${T}?as=${SAM}`); await p.waitForTimeout(1500);
-  const link = fr().locator('#robot-card a.robot-body-banner');
-  assert.match(await link.textContent(), /Design your robot's body/);
+  const link = fr().locator('#robot-card a.robot-body-link');
+  assert.match(await fr().textContent('.robot-key'), /Lessons with wheels need a body/);
   assert.match(await link.getAttribute('href'), /robot-body$/);
   if (shots) await fr().locator('#robot-card').screenshot({ path: `${shots}/robot-body-1-card.png` });
 

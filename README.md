@@ -78,7 +78,16 @@ running the model in MakeCode needs a micro:bit V2.
 | 4 | Reaction Game | variables, `if`/`else`, random | a push button |
 
 **Then the student chooses.** Every other lesson gives their robot an ability, in any order. The home page shows
-"🤖 Your robot" with the abilities earned and a card for each one still to choose.
+"🤖 Build your robot" as three steps, with the step the student is on marked "You are here":
+
+1. **Learn the parts.** A picture of the robot (the same one as the class display) with a box for each part beside
+   it. A part is a grey outline until its lesson is done. Each box has the button for its lesson.
+2. **Get your challenge.** Once the robot can move and has two more parts, the student picks the job it will do:
+   Night guard, Plant helper, Rescue bot, Delivery bot, Robot pet, or their own. Only a challenge their robot's
+   parts fit can be picked. The pick shows on the teacher's page for that student. It is not graded.
+3. **Design and build.** A: design the body. B: Final Assembly, where the challenge is the robot's job.
+
+The challenges are `ROBOT["challenges"]` in `course/rules.py`.
 
 | Robot ability | Lesson (finish any one) | Python idea | Hardware |
 |---|---|---|---|
@@ -109,7 +118,7 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
 * **Robot lab on the class display:** ⚙ Set up → *Show progress as* → **🤖 Robot lab** (the default once the robot
   build is open). One big robot is built part by part: a part turns from a grey outline to colour when a student
   earns that ability, and each student's character stands at the part they are working on.
-* **🛠️ Design your robot's body:** the robot card and the Lessons page have a big orange button to `/robot-body`
+* **🛠️ Design your robot's body:** step 3 on the home page and the Lessons page have a big orange button to `/robot-body`
   (each class page links to it too). It is a design mission with no code, in five steps: look at the starter robot
   (a button opens it in **VEX IQ CAD Studio**), choose your mounts (a card for each 3D-printed mount: what it holds,
   its size in VEX holes, how the part clicks in), make it yours, check your design, then save it, show the teacher

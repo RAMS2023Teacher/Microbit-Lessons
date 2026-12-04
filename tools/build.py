@@ -162,11 +162,21 @@ def robot_plan(cid, ids):
             problems.append(f"ability {a['id']!r} needs an ability that doesn't exist")
     if set(R["final"]["needs"]) - set(ability_ids):
         problems.append("final.needs names an ability that doesn't exist")
+    for c in R.get("challenges") or []:
+        uses = (c.get("core") or []) + (c.get("also") or [])
+        if set(uses) - set(ability_ids) or set(uses) & set(R["final"]["needs"]) or len(set(uses)) != len(uses):
+            problems.append(f"challenge {c['id']!r} lists an ability twice, one that doesn't exist, or one every robot has anyway")
+        if uses and len(uses) < R["final"]["more"]:
+            problems.append(f"challenge {c['id']!r} lists fewer abilities than the final lesson asks for, so nobody could pick it")
+    if len({c["id"] for c in R.get("challenges") or []}) != len(R.get("challenges") or []):
+        problems.append("two challenges have the same id")
     if problems:
         raise SystemExit("rules.ROBOT problems:\n" + "\n".join("  " + p for p in problems))
     return {"basics": list(R["basics"]), "final": dict(R["final"]),
             "abilities": [{"id": a["id"], "icon": a["icon"], "name": a["name"], "blurb": a["blurb"], "lessons": list(a["lessons"]),
-                           "needs": list(a.get("needs") or [])} for a in R["abilities"]]}
+                           "needs": list(a.get("needs") or [])} for a in R["abilities"]],
+            "challenges": [{"id": c["id"], "icon": c["icon"], "name": c["name"], "task": c["task"], "core": list(c.get("core") or []), "also": list(c.get("also") or [])}
+                           for c in R.get("challenges") or []]}
 
 
 def breadboard_data(b):

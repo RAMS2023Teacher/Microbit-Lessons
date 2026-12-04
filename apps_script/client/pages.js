@@ -46,42 +46,112 @@
     return t.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   };
 
-  // 🤖 The robot course (server: 32_robot.js): what the robot can do so far, and the student's next choice
-  var robotCard = function (R, choosing) {
-    var h = ['<section class="card robot-card" id="robot-card"><h2>🤖 Your robot</h2>'];
-    h.push('<div class="robot-abilities">' + R.abilities.map(function (a) {
-      return '<span class="ability-chip' + (a.earned ? ' earned' : a.waiting ? ' waiting' : '') + '" title="' + E(a.blurb) + '"><span class="ability-icon">' + E(a.icon) + '</span>' +
-        E(a.name) + (a.earned ? ' ✓' : a.waiting ? ' ⏳' : '') + '</span>';
-    }).join('') + '</div>');
-    if (R.body) h.push(bodyBanner('Design mission · no code'));
-    if (!R.basics_done) {
-      h.push('<p class="muted">' + (R.basics_left === 1 ? 'Finish the last basics lesson.' : 'Finish the ' + R.basics_left + ' basics lessons left.') + ' Then <b>you choose</b> what your robot learns, in any order.</p></section>');
-      return h.join('');
+  // 🤖 The robot build on the student's home (server: 32_robot.js). Three steps, always shown in a strip at the top:
+  //   1 Learn the parts: each lesson adds a part to the robot (the picture fills in, like the class display's robot)
+  //   2 Get your challenge: once the final lesson is open, the student picks the job the robot will do
+  //   3 Design and build: design the body, then the final lesson puts everything into one robot
+  var robotStage = function (R) { return !R.final.open ? 1 : R.challenge || R.final.done ? 3 : 2; };
+  var abilityBox = function (a) {
+    var going = a.lessons.some(function (l) { return l.pct > 0 && !l.done && !l.waiting; });
+    var state = a.earned ? 'earned' : a.waiting ? 'waiting' : !a.open ? 'locked' : going ? 'going' : 'open';
+    var tag = a.earned ? '<span class="ability-tag ok">✓ built</span>' : a.waiting ? '<span class="ability-tag wait">⏳ with your teacher</span>' :
+      a.required ? '<span class="ability-tag must">every robot needs this</span>' : '';
+    var foot;
+    if (a.earned || a.waiting) foot = '<p class="ability-note">' + a.lessons.filter(function (l) { return l.done || l.waiting; }).map(function (l) {
+      return '<a href="/lessons/' + E(l.id) + '">' + E(l.icon) + ' ' + E(l.title) + '</a>';
+    }).join(' · ') + '</p>';
+    else if (!a.open) foot = '<p class="ability-note">🔒 ' + E(a.note) + '</p>';
+    else foot = '<div class="ability-go">' + a.lessons.map(function (l) {
+      return '<a class="btn small' + (l.pct ? '' : ' go') + '" href="/lessons/' + E(l.id) + '" title="' + E('You need: ' + l.hardware) + '">' + E(l.title) + (l.pct ? ' ' + l.pct + '%' : '') + ' ▶</a>';
+    }).join('<span class="ability-or">or</span>') + '</div>';
+    return '<div class="ability-box ' + state + '" data-ability="' + E(a.id) + '"><div class="ability-head"><span class="ability-icon">' + E(a.icon) + '</span><b>' + E(a.name) + '</b>' + tag + '</div>' +
+      '<p class="ability-blurb">' + E(a.blurb) + '</p>' + foot + '</div>';
+  };
+  var challengeCard = function (c, R, canPick) {
+    return '<div class="challenge-card' + (c.fits ? ' fits' : '') + '" data-id="' + E(c.id) + '"><div class="challenge-top"><span class="challenge-icon">' + E(c.icon) + '</span><b>' + E(c.name) + '</b></div>' +
+      '<p>' + E(c.task) + '</p>' +
+      (c.uses.length ? '<p class="challenge-uses"><small>Parts it can use:</small> <span class="use has" title="Make it move">🦿</span>' + c.uses.map(function (u) {
+        return '<span class="use' + (u.has ? ' has' : '') + '" title="' + E(u.name + (u.has ? ': your robot has this' : ': your robot does not have this yet')) + '">' + E(u.icon) + '</span>';
+      }).join('') + '</p>' : '<p class="challenge-uses"><small>Uses any parts your robot has.</small></p>') +
+      (!canPick ? '' : c.fits ? '<button class="btn small go" type="button" data-challenge="' + E(c.id) + '">Pick this challenge</button>' :
+        '<p class="challenge-short">🔒 ' + E(c.why) + '</p>') + '</div>';
+  };
+  var robotCard = function (R) {
+    var F = R.final, stage = robotStage(R), P = R.parts, Lab = window.RobotLab;
+    var picked = R.challenges.filter(function (c) { return c.id === R.challenge; })[0] || null;
+    var h = ['<section class="card robot-card" id="robot-card" data-stage="' + (F.done ? 'done' : stage) + '"><h2>🤖 Build your robot</h2>' +
+      '<p class="robot-lead">You build your robot in three steps.</p>'];
+    // the three steps
+    var step = function (n, icon, title, text, state) {
+      var cls = F.done || n < stage ? 'done' : n === stage ? 'now' : 'later';
+      return '<li class="robot-step ' + cls + '" data-step="' + n + '"' + (cls === 'now' ? ' aria-current="step"' : '') + '><span class="step-num">' + (cls === 'done' ? '✓' : n) + '</span>' +
+        '<div><b>' + icon + ' ' + title + '</b><small>' + text + '</small><span class="step-state">' + (cls === 'now' ? '👉 You are here' + (state ? ' · ' + state : '') : cls === 'done' ? (state || 'Done') : '🔒 ' + state) + '</span></div></li>';
+    };
+    h.push('<ol class="robot-steps">' +
+      step(1, '🧩', 'Learn the parts', 'Each lesson adds one part to your robot and teaches it a new ability.', stage === 1 ? P.have + ' of ' + P.need + ' parts' : R.count + (R.count === 1 ? ' part' : ' parts') + ' built') +
+      step(2, '🎯', 'Get your challenge', 'Pick a job for your robot to do with the parts it has.', picked ? picked.icon + ' ' + E(picked.name) : stage < 2 ? 'after step 1' : '') +
+      step(3, '🛠️', 'Design and build', 'Design a body, then build and code a robot that completes your challenge.', F.done ? 'Robot assembled!' : stage < 3 ? 'after step 2' : '') + '</ol>');
+    // what to do now
+    h.push('<div class="robot-now">');
+    if (F.done) {
+      h.push('<h3>' + E(F.icon) + ' Your robot is assembled!</h3><p>' + (picked ? 'It completed its challenge: <b>' + E(picked.icon) + ' ' + E(picked.name) + '</b>. ' : '') + 'You can still add more parts below.</p>');
+    } else if (stage === 1) {
+      var need = F.needs.join(' and ');
+      h.push('<h3>Step 1: Learn the parts</h3>');
+      if (!R.basics_done) h.push('<p><b>Start with the basics.</b> ' + (R.basics_left === 1 ? 'Finish the last basics lesson.' : 'Finish the ' + R.basics_left + ' basics lessons left.') +
+        ' They teach you the micro:bit. Then you choose which parts your robot learns, in any order.</p>');
+      else h.push('<p><b>Choose a part beside the robot and do its lesson.</b> You choose the order. Your robot needs <b>' + E(need) + '</b> and <b>' + F.more + ' more parts</b> before it gets a challenge.</p>' +
+        '<p class="robot-count">' + meter(Math.round(100 * P.have / P.need)) + ' <b>' + P.have + ' of ' + P.need + '</b> parts so far</p>');
+      if (R.challenges.length) h.push('<details class="challenge-peek"><summary>👀 Peek at the challenges</summary><p class="small muted">You pick one in step 2. Looking now can help you choose which parts to learn.</p>' +
+        '<div class="challenge-grid">' + R.challenges.map(function (c) { return challengeCard(c, R, false); }).join('') + '</div></details>');
+    } else if (stage === 2) {
+      h.push('<h3>Step 2: Get your challenge</h3><p><b>Your robot has learned enough parts. Now pick the job it will do.</b> In step 3 you design and build a robot that completes it. You can change your mind later.</p>' +
+        '<div class="challenge-grid">' + R.challenges.map(function (c) { return challengeCard(c, R, true); }).join('') + '</div>');
+    } else {
+      h.push('<h3>Step 3: Design and build</h3><div class="challenge-picked"><span class="challenge-icon">' + E(picked.icon) + '</span><div class="grow"><small>Your challenge</small><b>' + E(picked.name) + '</b>' +
+        '<p>' + E(picked.task) + '</p></div><button class="linkish" type="button" data-challenge="">Change challenge</button></div>' +
+        (picked.fits ? '' : '<p class="challenge-short">' + E(picked.why) + '</p>') +
+        '<p><b>Now make a robot that completes it.</b> Do these in order.</p><ol class="robot-todo">' +
+        (R.body ? '<li><span class="todo-num">A</span>' + bodyBanner('Design mission · no code') + '</li>' : '') +
+        '<li><span class="todo-num">' + (R.body ? 'B' : 'A') + '</span><a class="banner mission-banner purple robot-final-banner" href="/lessons/' + E(F.lesson) + '"><div class="banner-icon">' + E(F.icon) + '</div><div class="grow"><small>Build and code it</small><h1>' + E(F.title) + '</h1>' +
+        '<p>Put your parts into one robot with one program. Test it on your challenge.</p></div><span class="btn go big">' + (F.pct ? 'Keep going' : 'GO') + ' ▶</span></a></li></ol>');
     }
-    var F = R.final;
+    h.push('</div>');
     if (R.work && R.work.length) h.push('<div class="robot-work"><b>📋 Your robot assignments</b><ul class="plain">' + R.work.map(function (x) {
       return '<li class="' + (x.got ? 'got' : '') + '">' + (x.got ? '✅' : '⬜') + ' <b>' + E(x.label) + '</b>' + (x.what ? ' <span>' + E(x.what) + '</span>' : '') +
         (x.due ? ' <small class="muted">due ' + E(due(x.due)) + '</small>' : '') + '</li>';
-    }).join('') + '</ul><p class="muted small">Each ability you ship fills the next one, whichever ability you choose.</p></div>');
-    if (F.done) h.push('<p class="ok"><b>' + E(F.icon) + ' ' + E(F.title) + ' is done: your robot is assembled!</b> You can still teach it more abilities.</p>');
-    else if (F.open) h.push('<a class="banner mission-banner purple robot-final-banner" href="/lessons/' + E(F.lesson) + '"><div class="banner-icon">' + E(F.icon) + '</div><div class="grow"><small>Unlocked!</small><h1>' + E(F.title) + '</h1>' +
-      '<p>Put every ability into one robot with one program.</p></div><span class="btn go big">' + (F.pct ? 'Keep going' : 'GO') + ' ▶</span></a>');
-    else h.push('<p class="small robot-final">' + E(F.icon) + ' <b>' + E(F.title) + '</b>: ' + E(F.note) + '</p>');
-    var todo = R.abilities.filter(function (a) { return !a.earned && !a.waiting; });
-    if (todo.length) {
-      h.push('<h3 class="choose-head">' + (choosing ? '👉 Your choice: what should your robot learn next?' : 'More abilities to choose from') + '</h3><div class="choice-grid">');
-      todo.forEach(function (a) {
-        h.push('<div class="choice-card' + (a.open ? '' : ' locked') + '"><div class="choice-top"><span class="choice-icon">' + E(a.icon) + '</span><div><b>' + E(a.name) + '</b>' +
-          (a.required ? ' <span class="chip submitted">every robot needs this</span>' : '') + '<br><small>' + E(a.blurb) + '</small></div></div>' +
-          (a.open ? a.lessons.map(function (l) {
-            return '<a class="choice-lesson" href="/lessons/' + E(l.id) + '"><span class="icon-tile ' + E(l.color) + '">' + E(l.icon) + '</span><span class="grow"><b>' + E(l.title) + '</b><br><small class="muted">🔌 ' + E(l.hardware) + '</small></span>' +
-              '<span class="btn small' + (l.pct ? '' : ' go') + '">' + (l.pct ? 'Keep going ' + l.pct + '%' : 'Start') + ' ▶</span></a>';
-          }).join(a.lessons.length > 1 ? '<div class="choice-or">or</div>' : '') : '<p class="small muted">🔒 ' + E(a.note) + '</p>') + '</div>');
-      });
-      h.push('</div>');
-    } else h.push('<p class="muted">Your robot has learned every ability. Wow!</p>');
+    }).join('') + '</ul><p class="muted small">Each part you ship fills the next one, whichever part you choose.</p></div>');
+    // the robot, with a box for each part on either side (the same places as the class display)
+    var by = {}, built = {}, active = {};
+    R.abilities.forEach(function (a) {
+      by[a.id] = a; built[a.id] = a.earned;
+      active[a.id] = !a.earned && (a.waiting || a.lessons.some(function (l) { return l.pct > 0; }));
+    });
+    var col = function (ids, side) {
+      return '<div class="ability-col ' + side + '">' + ids.filter(function (id) { return by[id]; }).map(function (id) { return abilityBox(by[id]); }).join('') + '</div>';
+    };
+    var left = Lab.LEFT.filter(function (id) { return by[id]; }), right = Lab.RIGHT.filter(function (id) { return by[id]; });
+    R.abilities.forEach(function (a) { if (left.indexOf(a.id) < 0 && right.indexOf(a.id) < 0) (left.length <= right.length ? left : right).push(a.id); });
+    h.push('<h3 class="robot-picture-head">' + (stage === 1 && R.basics_done ? '👉 Your robot: pick a part to learn' : stage === 1 ? 'Your robot: these are the parts it can learn' : 'Your robot so far. It can still learn more parts.') + '</h3>' +
+      '<p class="small muted robot-key"><span class="key built"></span> built <span class="key ghost"></span> not built yet' +
+      (R.body && stage < 3 ? ' &nbsp;·&nbsp; 🛠️ Lessons with wheels need a body: <a class="robot-body-link" href="/robot-body">see how to design one</a>' : '') + '</p>' +
+      '<div class="robot-stage">' + col(left, 'left') + '<div class="robot-mid">' + Lab.robotSvg(built, active, F.done, 'Your robot. ' + R.count + ' of ' + R.abilities.length + ' parts built.') + '</div>' + col(right, 'right') + '</div>');
     h.push('</section>');
     return h.join('');
+  };
+  // picking (or changing) the challenge: saved on the server, then the card is drawn again in place
+  var robotCardEvents = function () {
+    main.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('#robot-card [data-challenge]') : null;
+      if (!b || !d.robot) return;
+      var id = b.getAttribute('data-challenge');
+      act(b, 'pickRobotChallenge', [id], function () {
+        d.robot.challenge = id;
+        document.getElementById('robot-card').outerHTML = robotCard(d.robot);
+        var card = document.getElementById('robot-card');
+        if (card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+      });
+    });
   };
 
   var pages = {};
@@ -122,7 +192,7 @@
       '<div class="grow"><small>' + (nu.verb === 'Keep going' ? 'Keep going' : 'Next mission') + '</small><h1>' + E(nu.lesson.title) + '</h1>' +
       '<p>' + (nu.verb === 'Keep going' ? 'Next up: ' + E(nu.stage) : E(nu.lesson.tagline)) + '</p></div><span class="btn go big">GO ▶</span></a>');
     else if (!d.robot) h.push('<div class="card" style="padding:18px;margin:18px 0"><h2>🎉 You\'ve finished every lesson so far!</h2><p>Check the skill tree for what\'s coming next.</p></div>');
-    if (d.robot) h.push(robotCard(d.robot, !nu));
+    if (d.robot) h.push(robotCard(d.robot));
     h.push('<div class="stat-tiles"><div class="card stat"><span>🗺️</span><span class="big">' + d.done + '/' + d.total + '</span><small>Lessons done</small></div>' +
       '<div class="card stat"><span>🏅</span><span class="big">' + earned + '</span><small>Badges</small></div>' +
       '<div class="card stat"><span>⭐</span><span class="big">' + lv.xp + '</span><small>XP</small></div>' +
@@ -146,6 +216,7 @@
     h.push('</div><p class="muted small">Hover a badge to see how to earn it. <a href="/me">My robot &amp; badges →</a></p>' +
       '<div class="inline-form" style="margin-top:12px"><input id="join-code" placeholder="Join another class: code" maxlength="10"><button class="btn small" id="join-go" type="button">Join</button></div></section></div>');
     main.innerHTML = h.join('');
+    if (d.robot) robotCardEvents();
     document.getElementById('join-go').addEventListener('click', function () {
       act(this, 'joinClass', [document.getElementById('join-code').value, '']);
     });
@@ -803,7 +874,8 @@
     h.push('<a class="muted small" href="/teacher/classes/' + E(d.cls.id) + '">← ' + E(d.cls.name) + '</a>' +
       '<section class="card player-card"><span class="avatar-tile"><span data-avatar="' + A(s.avatar) + '" data-size="80"></span></span><div style="flex:1"><h1></h1>' +
       '<p class="muted">' + E(s.email) + ' · Level ' + s.level.level + ' (' + E(s.level.title) + ') · ' + s.xp + ' XP · ' +
-      s.badges.map(function (b) { return E(b.icon); }).join(' ') + '</p></div>' +
+      s.badges.map(function (b) { return E(b.icon); }).join(' ') + '</p>' +
+      (s.challenge ? '<p class="small student-challenge">🎯 Robot challenge: <b>' + E(s.challenge.icon) + ' ' + E(s.challenge.name) + '</b>. ' + E(s.challenge.task) + '</p>' : '') + '</div>' +
       '<div class="inline-form"><input id="bx" type="number" min="0" max="200" placeholder="XP" style="width:80px"><input id="br" placeholder="Reason" maxlength="120">' +
       '<label class="small"><input type="checkbox" id="bp"> 🍎 Teacher\'s Pick</label><button class="btn small" id="bgo" type="button">Give</button></div></section>');
     if (!d.items.length) h.push('<p class="muted">No lessons started or assigned yet.</p>');

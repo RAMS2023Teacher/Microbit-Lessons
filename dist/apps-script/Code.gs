@@ -582,8 +582,9 @@ function robotOpenFor_(rec, cfg) {
   return !!rec && studentClassIds_(rec, cfg).some(function (c) { return !!cfg.classes[c].robot_open; });
 }
 
-/** Where a student's robot stands. prog: their progress by lesson id (or {} for a preview). skipBasics: the class's switch. */
-function robotState_(cid, prog, skipBasics) {
+/** Where a student's robot stands. prog: their progress by lesson id (or {} for a preview). skipBasics: the class's switch.
+ *  pick: the id of the challenge the student chose (rec.robot_challenge), if any. */
+function robotState_(cid, prog, skipBasics, pick) {
   var R = robotPlan_(cid);
   if (!R) return null;
   prog = prog || {};
@@ -624,11 +625,43 @@ function robotState_(cid, prog, skipBasics) {
   open[R.final.lesson] = finalOpen;
   why[R.final.lesson] = finalNote;
   var FL = DATA.lessons[R.final.lesson];
-  return { basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
+  // 🎯 the challenges: one "fits" when the robot has one of its core abilities, and as many of its abilities as the final lesson asks for
+  var iconOf = {};
+  R.abilities.forEach(function (a) { iconOf[a.id] = a.icon; });
+  var challenges = (R.challenges || []).map(function (c) {
+    var uses = c.core.concat(c.also).map(function (u, i) { return { id: u, icon: iconOf[u], name: nameOf[u], has: !!has[u], core: i < c.core.length }; });
+    var core = !c.core.length || uses.some(function (u) { return u.core && u.has; });
+    var short = uses.length ? Math.max(0, R.final.more - uses.filter(function (u) { return u.has; }).length) : 0;
+    return { id: c.id, icon: c.icon, name: c.name, task: c.task, uses: uses, fits: core && !short,
+             why: core && !short ? '' : !core ? 'Your robot needs ' + uses.filter(function (u) { return u.core; }).map(function (u) { return u.name; }).join(' or ') + ' for this one.'
+               : 'Learn ' + short + ' more of its parts to pick this one.' };
+  });
+  var picked = challenges.some(function (c) { return c.id === pick; }) ? pick : '';
+  var needHave = R.final.needs.length - needLeft.length + Math.min(others, R.final.more);
+  return { challenges: challenges, challenge: picked, parts: { have: needHave, need: R.final.needs.length + R.final.more },
+            basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
            count: R.abilities.filter(function (a) { return earned[a.id]; }).length,
            final: { lesson: R.final.lesson, title: FL ? FL.title : '', icon: FL ? FL.icon : '🚀', open: finalOpen, note: finalNote, done: done(R.final.lesson),
                     pct: FL && prog[R.final.lesson] ? percent_(prog[R.final.lesson], FL) : 0, more: R.final.more,
                     needs: R.final.needs.map(function (n) { return nameOf[n]; }) } };
+}
+
+/** 🎯 A student picks the challenge their robot will do in the final lesson ('' takes the pick back). It can change
+ *  until the final lesson is finished. The teacher's student view saves nothing. */
+function pickRobotChallenge(id) {
+  if (whoIs_().teacher) return { ok: true, teacher: true };
+  var ctx = student_(), cid = courseOf_(ctx.rec, ctx.cfg), R = robotPlan_(cid);
+  if (!R) throw new Error('This course has no robot build.');
+  id = String(id || '');
+  var st = robotState_(cid, ctx.rec.progress, robotOpenFor_(ctx.rec, ctx.cfg));
+  if (id && !st.challenges.some(function (c) { return c.id === id; })) throw new Error('That challenge isn\'t on the list. Reload the page and pick again.');
+  if (id && !st.final.open) throw new Error('Your robot needs more abilities before it gets a challenge.');
+  var c = st.challenges.filter(function (x) { return x.id === id; })[0];
+  if (c && !c.fits) throw new Error(c.why);
+  if (st.final.done) throw new Error('Your robot is already assembled, so its challenge can\'t change.');
+  if (id) ctx.rec.robot_challenge = { id: id, at: now_() }; else delete ctx.rec.robot_challenge;
+  saveStudent_(ctx.rec);
+  return { ok: true, challenge: id };
 }
 
 /** The abilities a student has turned in, in the order they first shipped them: [{ id, icon, name, at, lessons: [ids] }].
@@ -1098,6 +1131,7 @@ var RUN_ = {
   classroomPackage: function (a) { return classroomPackage(a[0], a[1], a[2]); },
   classroomPush: function (a) { return classroomPush(a[0]); },
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
+  pickRobotChallenge: function (a) { return pickRobotChallenge(a[0]); },
   postToClassroom: function (a) { return postToClassroom(a[0], a[1], a[2]); },
   gradeToClassroom: function (a) { return gradeToClassroom(a[0], a[1], a[2]); },
   screenData: function (a) { return screenData(a[0]); },
@@ -1574,7 +1608,10 @@ function studentDetail(cid, email) {
              talk_q: L.mission.talk, quiz_total: L.quiz.length,
              extensions: ((L.ship || {}).extensions || []).map(function (e) { return e.title; }), reflect_q: (L.ship || {}).reflect || [] };
   });
+  var plan = robotPlan_(courseOfClass_(cfg, cid)), pick = (rec.robot_challenge || {}).id;
+  var challenge = ((plan && plan.challenges) || []).filter(function (c) { return c.id === pick; })[0] || null;
   return { cls: cfg.classes[cid], student: { email: email, name: rec.name, xp: rec.xp || 0, level: levelInfo_(rec.xp || 0),
+           challenge: challenge ? { icon: challenge.icon, name: challenge.name, task: challenge.task } : null,
            avatar: avatarOf_(rec), badges: badgeList_(rec).filter(function (b) { return b.earned; }) }, items: items };
 }
 
@@ -2501,7 +2538,7 @@ function dashboardData_(rec, cfg) {
   var done = cards.filter(function (c) { return !c.soon && c.pct === 100; }).length;
   var reviews = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l] && ['submitted', 'returned'].indexOf(reviewStatus_(rec.progress[l])) >= 0; })
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
-  var robot = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg));
+  var robot = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg), (rec.robot_challenge || {}).id);
   if (robot) robot.body = !!robotBody_(cid);                       // 🛠️ a "build the body" page to link to
   if (robot) robot.work = robotWorkFor_(rec, cfg, cid);            // the robot build's assignments in Google Classroom, if the teacher posted them
   return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
@@ -3269,6 +3306,6 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "3666d433fa";
-var BUILD_EXPECT = {"Assets": "d9d7bf717d", "Data": "2e5be51420"};
+var BUILD_ID = "ff309f3d0c";
+var BUILD_EXPECT = {"Assets": "39eca6be7f", "Data": "526d7330ab"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];

@@ -7,8 +7,8 @@ mission:
   big_question: "How do separate abilities become one robot that does a job?"
   goal: |
     Your robot learned its abilities **one at a time**, each in its own program. Now you assemble them
-    into **one robot** with **one program** that senses, decides and acts by itself. Give it a **job**:
-    night guard, plant helper, rescue bot, delivery bot, pet, or your own idea. Then test it and present it.
+    into **one robot** with **one program** that senses, decides and acts by itself. Its **job** is the
+    challenge you picked on your Home page. Then test it and present it.
   picture:
     type: flow
     steps:
@@ -57,21 +57,21 @@ build:
   - part: "Part 1: Plan"
     title: Give your robot a job
     say: |
-      Abilities alone don't make a robot useful. A **job** does: one task it does for someone, using the abilities it has.
+      Abilities alone don't make a robot useful. A **job** does: one task it does for someone.
 
-      Engineers start with a **design brief**. It is a short plan that says who the robot helps, what it senses and what it does about it.
+      Your robot's job is the **challenge you picked** on your Home page. If you have not picked one, pick it now.
 
-      Pick a job that fits your robot's abilities, and keep it small. Then fill in the design brief below.
+      Engineers start with a **design brief**. It is a short plan that says who the robot helps, what it senses and what it does about it. Keep the job small, and fill in the brief below.
     picture:
       type: compare
       items:
         - {icon: "🌙", title: "Night guard", text: "Patrols, and sounds an alarm when something comes close or the lights go out."}
         - {icon: "🌱", title: "Plant helper", text: "Tests the soil, and calls for help when a plant is dry."}
-        - {icon: "🚑", title: "Rescue or medical bot", text: "Drives to a person, then checks a pulse or signals for help."}
-        - {icon: "📦", title: "Delivery bot or pet", text: "Carries things and stops for obstacles, or reacts when you tilt it, touch it or call it."}
-      caption: Some ideas. The best job is one your robot's own abilities can do.
+        - {icon: "🚑", title: "Rescue bot", text: "Drives to a person, then checks a pulse or signals for help."}
+        - {icon: "📦", title: "Delivery bot or robot pet", text: "Carries things and stops for obstacles, or reacts when you tilt it, come close or call it."}
+      caption: The challenges. If you picked "Your own challenge", your own idea is the job.
     test:
-      - Our job uses moving and at least two other abilities our robot has
+      - Our job is the challenge we picked, and it uses moving and at least two other abilities our robot has
       - We filled in the design brief
     fields: ["Robot's name", "Who it helps", "What it senses", "What it does about it"]
     ask: What is one thing your robot will **not** do, so the job stays small enough to finish?

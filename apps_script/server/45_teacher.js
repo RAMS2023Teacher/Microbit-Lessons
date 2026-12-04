@@ -232,7 +232,10 @@ function studentDetail(cid, email) {
              talk_q: L.mission.talk, quiz_total: L.quiz.length,
              extensions: ((L.ship || {}).extensions || []).map(function (e) { return e.title; }), reflect_q: (L.ship || {}).reflect || [] };
   });
+  var plan = robotPlan_(courseOfClass_(cfg, cid)), pick = (rec.robot_challenge || {}).id;
+  var challenge = ((plan && plan.challenges) || []).filter(function (c) { return c.id === pick; })[0] || null;
   return { cls: cfg.classes[cid], student: { email: email, name: rec.name, xp: rec.xp || 0, level: levelInfo_(rec.xp || 0),
+           challenge: challenge ? { icon: challenge.icon, name: challenge.name, task: challenge.task } : null,
            avatar: avatarOf_(rec), badges: badgeList_(rec).filter(function (b) { return b.earned; }) }, items: items };
 }
 

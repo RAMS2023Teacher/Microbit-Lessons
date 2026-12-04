@@ -100,6 +100,7 @@ var RUN_ = {
   classroomPackage: function (a) { return classroomPackage(a[0], a[1], a[2]); },
   classroomPush: function (a) { return classroomPush(a[0]); },
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
+  pickRobotChallenge: function (a) { return pickRobotChallenge(a[0]); },
   postToClassroom: function (a) { return postToClassroom(a[0], a[1], a[2]); },
   gradeToClassroom: function (a) { return gradeToClassroom(a[0], a[1], a[2]); },
   screenData: function (a) { return screenData(a[0]); },

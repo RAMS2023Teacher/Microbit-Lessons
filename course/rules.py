@@ -75,6 +75,30 @@ ROBOT = {
          "lessons": ["robot-eyes"], "needs": ["move", "see"]},
     ],
     "final": {"lesson": "invent-it", "needs": ["move"], "more": 2},
+    # The challenges a student picks from once the final lesson is open (the home page's step 2). Their pick is the
+    # robot's job in Final Assembly. A student can pick a challenge when their robot has at least one of its "core"
+    # abilities and, counting core and "also" together, as many as final.more. Neither list = any abilities will do.
+    #   core: the challenge can't be done without one of these     also: other abilities that fit it
+    "challenges": [
+        {"id": "night-guard", "icon": "🌙", "name": "Night guard",
+         "task": "Patrol a room. Sound an alarm when something comes close or the lights go out.",
+         "core": ["see", "night"], "also": ["voice", "avoid"]},
+        {"id": "plant-helper", "icon": "🌱", "name": "Plant helper",
+         "task": "Drive to a plant and test its soil. Call for help when the plant is dry.",
+         "core": ["environment"], "also": ["voice", "remote", "see"]},
+        {"id": "rescue-bot", "icon": "🚑", "name": "Rescue bot",
+         "task": "Drive to a person who needs help. Check their pulse, or signal for help.",
+         "core": ["medic", "see"], "also": ["remote", "voice"]},
+        {"id": "delivery-bot", "icon": "📦", "name": "Delivery bot",
+         "task": "Carry something across the room. Stop before you hit anything, and say when it arrives.",
+         "core": ["see"], "also": ["avoid", "voice", "balance"]},
+        {"id": "robot-pet", "icon": "🐾", "name": "Robot pet",
+         "task": "Act like a pet. React when someone tilts it, comes close or calls it.",
+         "core": ["balance", "see", "remote"], "also": ["voice", "night"]},
+        {"id": "own", "icon": "💡", "name": "Your own challenge",
+         "task": "Invent a job that your robot's abilities can do. Tell your teacher your idea first.",
+         "core": [], "also": []},
+    ],
 }
 
 # The robot's body: a VEX IQ robot with 3D-printed mounts that hold the micro:bit parts (hardware/vexiq/). The page

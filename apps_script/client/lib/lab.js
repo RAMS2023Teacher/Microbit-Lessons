@@ -13,14 +13,15 @@
   const ROW_Y = [56, 168, 280, 392, 504];
   const INK = '#1b2350';
 
-  /** The robot. built: {abilityId: true}; active: {abilityId: true} (someone is working on it now); powered: a robot is finished. */
-  function robotSvg(built, active, powered) {
+  /** The robot. built: {abilityId: true}; active: {abilityId: true} (someone is working on it now); powered: a robot is finished.
+   *  label: what a screen reader says the picture is. */
+  function robotSvg(built, active, powered, label) {
     const cls = (id) => `class="part ${built[id] ? 'built' : 'ghost'}${active[id] ? ' active' : ''}" data-part="${id}"`;
     const lines = LEFT.concat(RIGHT).map((id) => {
       const side = LEFT.indexOf(id) >= 0, row = (side ? LEFT : RIGHT).indexOf(id), a = ANCHOR[id];
       return `<path class="lab-lead${built[id] ? ' built' : ''}" d="M${a[0]} ${a[1]} L${side ? 0 : 400} ${ROW_Y[row]}"/>`;
     }).join('');
-    return `<svg class="lab-robot${powered ? ' powered' : ''}" viewBox="0 0 400 560" role="img" aria-label="The class robot">` +
+    return `<svg class="lab-robot${powered ? ' powered' : ''}" viewBox="0 0 400 560" role="img" aria-label="${esc(label || 'The class robot')}">` +
       lines +
       // move: the two wheels
       `<g ${cls('move')}><circle cx="96" cy="452" r="46" fill="#334155" stroke="${INK}" stroke-width="5"/><circle cx="96" cy="452" r="18" fill="#cbd5e1" stroke="${INK}" stroke-width="4"/>` +
@@ -112,5 +113,5 @@
     return { parts: lab.abilities.filter((a) => a.built > 0).length, of: lab.abilities.length };
   }
 
-  window.RobotLab = { render, robotSvg };
+  window.RobotLab = { render, robotSvg, LEFT, RIGHT };
 })();

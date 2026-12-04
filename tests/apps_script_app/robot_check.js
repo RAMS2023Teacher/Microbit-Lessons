@@ -96,11 +96,38 @@ assert.ok(home.robot.final.open && !home.robot.final.done && home.robot.final.no
 map = pageData(SAM, '/map').map;
 assert.strictEqual(node('invent-it').state, 'open');
 
+// 🎯 the challenge: before the final lesson is open there is nothing to pick. After, only one the robot's abilities fit
+{
+  const ch = (id) => home.robot.challenges.find((c) => c.id === id);
+  assert.strictEqual(home.robot.challenges.length, R.challenges.length);
+  assert.ok(home.robot.parts.have === 3 && home.robot.parts.need === 3 && home.robot.challenge === '');
+  assert.ok(ch('night-guard').fits && ch('own').fits, 'see + night fit these');
+  assert.ok(!ch('delivery-bot').fits && /Learn 1 more of its parts/.test(ch('delivery-bot').why), ch('delivery-bot').why);
+  assert.ok(!ch('plant-helper').fits && /needs Sense the environment/.test(ch('plant-helper').why));
+  assert.ok(ch('night-guard').uses.find((u) => u.id === 'see').has && !ch('night-guard').uses.find((u) => u.id === 'voice').has);
+  assert.throws(() => w.call(AVA, 'pickRobotChallenge', ['night-guard']), /needs more abilities/);
+  assert.throws(() => w.call(SAM, 'pickRobotChallenge', ['plant-helper']), /needs Sense the environment/);
+  assert.throws(() => w.call(SAM, 'pickRobotChallenge', ['no-such']), /isn't on the list/);
+  assert.strictEqual(w.call(SAM, 'pickRobotChallenge', ['night-guard']).challenge, 'night-guard');
+  assert.strictEqual(pageData(SAM, '/').robot.challenge, 'night-guard');
+  assert.strictEqual(w.g.loadStudent_(SAM).robot_challenge.id, 'night-guard');
+  assert.strictEqual(w.call(T, 'studentDetail', [cls.id, SAM]).student.challenge.name, 'Night guard');
+  assert.strictEqual(w.call(SAM, 'pickRobotChallenge', ['']).challenge, '', 'taking the pick back');
+  assert.strictEqual(pageData(SAM, '/').robot.challenge, '');
+  assert.strictEqual(w.call(T, 'studentDetail', [cls.id, SAM]).student.challenge, null);
+  w.call(SAM, 'pickRobotChallenge', ['own']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(w.call(T, 'pickRobotChallenge', ['own']))), { ok: true, teacher: true }, 'the teacher\'s student view saves nothing');
+  // every challenge can be picked by some robot: each lists at least as many abilities as the final lesson asks for
+  R.challenges.forEach((c) => assert.ok(!(c.core.length + c.also.length) || c.core.length + c.also.length >= R.final.more, c.id));
+}
+
 // the final assembly finishes the course: Graduate, without doing every lesson
 assert.ok(!w.g.loadStudent_(SAM).badges.graduate);
 finish(SAM, 'invent-it');
 assert.ok(w.g.loadStudent_(SAM).badges.graduate, 'graduate comes from the final assembly');
 assert.ok(pageData(SAM, '/').robot.final.done);
+assert.throws(() => w.call(SAM, 'pickRobotChallenge', ['night-guard']), /already assembled/);
+assert.strictEqual(pageData(SAM, '/').robot.challenge, 'own');
 
 // a lesson the teacher assigned is open even when the plan says locked; so is one already started
 w.call(T, 'assignLessons', [cls.id, ['heartbeat-monitor'], '', '']);
