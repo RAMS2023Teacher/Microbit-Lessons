@@ -1,0 +1,230 @@
+# 📊 The unit check: one set of questions a class answers BEFORE the unit (pre) and again AFTER it (post).
+# The same questions both times, so the two scores can be compared. The app adds "I don't know yet" to every
+# question and mixes the order of the choices for each student. Nothing here is graded.
+#
+#   id        never change it once students have answered: their answers are saved under it
+#   standard  the MA DLCS standard the question measures (course/standards.yaml)
+#   area      the heading a student sees on their growth card
+#   lessons   the lessons that teach it (the report shows how many students finished one)
+#   answer    which choice is right, counting from 0
+g7:
+  title: Robot unit check
+  minutes: 15
+  questions:
+    - id: order
+      standard: 6-8.CT.d.5
+      area: Reading code
+      lessons: [name-badge]
+      q: 'What does the micro:bit show when this program runs?'
+      code: |
+        basic.show_string("A")
+        basic.show_string("B")
+        basic.show_string("C")
+      choices: ["A, then B, then C", "C, then B, then A", "A, B and C all at the same time", "Only C"]
+      answer: 0
+    - id: trace-var
+      standard: 6-8.CT.d.5
+      area: Reading code
+      lessons: [reaction-game]
+      q: 'What number does this program show?'
+      code: |
+        score = 2
+        score = score + 3
+        score = score * 2
+        basic.show_number(score)
+      choices: ["5", "7", "10", "8"]
+      answer: 2
+    - id: forever
+      standard: 6-8.CT.b.1
+      area: Loops and decisions
+      lessons: [blink-an-led]
+      q: 'An LED is wired to pin P0. What does the LED do?'
+      code: |
+        while True:
+            pins.digital_write_pin(DigitalPin.P0, 1)
+            basic.pause(500)
+            pins.digital_write_pin(DigitalPin.P0, 0)
+            basic.pause(500)
+      choices: ["It blinks once, then stays off", "It blinks on and off, again and again, until the power is off", "It stays on the whole time", "It blinks 500 times, then stops"]
+      answer: 1
+    - id: for-count
+      standard: 6-8.CT.b.2
+      area: Loops and decisions
+      lessons: [making-music]
+      q: 'How many beeps does this program play?'
+      code: |
+        for i in range(4):
+            music.play_tone(440, 200)
+            basic.pause(100)
+      choices: ["3", "4", "5", "440"]
+      answer: 1
+    - id: if-else
+      standard: 6-8.CT.b.2
+      area: Loops and decisions
+      lessons: [reaction-game, night-light]
+      q: 'The light level is **80**. What does the micro:bit show?'
+      code: |
+        if input.light_level() < 50:
+            basic.show_string("DARK")
+        else:
+            basic.show_string("LIGHT")
+      choices: ["DARK", "LIGHT", "DARK, then LIGHT", "Nothing"]
+      answer: 1
+    - id: elif-zones
+      standard: 6-8.CT.b.1
+      area: Loops and decisions
+      lessons: [distance-detector, dodge-the-drop]
+      q: 'The variable `d` holds a distance in cm. This time `d` is **20**. What does the micro:bit show?'
+      code: |
+        if d < 10:
+            basic.show_string("STOP")
+        elif d < 30:
+            basic.show_string("SLOW")
+        else:
+            basic.show_string("GO")
+      choices: ["STOP", "GO", "SLOW", "SLOW, then GO"]
+      answer: 2
+    - id: which-loop
+      standard: 6-8.CT.b.1
+      area: Loops and decisions
+      lessons: [blink-an-led, night-light, robot-eyes]
+      q: 'A robot must check its sensor again and again for as long as it is switched on. What does its program need?'
+      choices: ["One `if` with no loop", "A longer pause", "A loop that never ends, like `while True`", "A second sensor"]
+      answer: 2
+    - id: boundary
+      standard: 6-8.CT.b.5
+      area: Loops and decisions
+      lessons: [reaction-game]
+      q: 'The variable `temperature` is **exactly 30**. What happens?'
+      code: |
+        if temperature > 30:
+            basic.show_string("HOT")
+      choices: ["HOT shows, because 30 is the cutoff", "Nothing shows, because 30 is not greater than 30", "The program stops with an error", "HOT shows twice"]
+      answer: 1
+    - id: def-calls
+      standard: 6-8.CT.a.2
+      area: Functions
+      lessons: [traffic-light]
+      q: 'An LED is wired to pin P1. How many times does the LED turn on?'
+      code: |
+        def flash():
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            basic.pause(200)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+
+        flash()
+        flash()
+      choices: ["0 times", "1 time", "2 times", "3 times"]
+      answer: 2
+    - id: param
+      standard: 6-8.CT.a.2
+      area: Functions
+      lessons: [dc-robot, making-music]
+      q: 'How many beeps does this program play in all?'
+      code: |
+        def beep(times):
+            for i in range(times):
+                music.play_tone(262, 100)
+                basic.pause(100)
+
+        beep(3)
+        beep(2)
+      choices: ["2", "3", "5", "6"]
+      answer: 2
+    - id: why-functions
+      standard: 6-8.CT.d.2
+      area: Functions
+      lessons: [traffic-light, servo-robot, dc-robot]
+      q: 'A robot program uses functions called `forward()`, `turn_right()` and `stop()`. What is the best reason to write these functions?'
+      choices: ["Functions make the motors spin faster", "The main program is short and easy to read, and each move can be used again", "Python cannot use pins without a function", "Functions use less battery"]
+      answer: 1
+    - id: return-bool
+      standard: 6-8.CT.d.2
+      area: Functions
+      lessons: [distance-detector, environment-sensor, pick-a-sensor]
+      q: 'The light level is **25**. What happens?'
+      code: |
+        def is_dark():
+            return input.light_level() < 40
+
+        if is_dark():
+            pins.digital_write_pin(DigitalPin.P0, 1)
+      choices: ["`is_dark()` gives 25, so nothing happens", "`is_dark()` gives False, so P0 stays off", "`is_dark()` gives True, so P0 turns on", "The program stops, because a function cannot be inside an `if`"]
+      answer: 2
+    - id: decompose
+      standard: 6-8.CT.b.3
+      area: Planning and fixing
+      lessons: [servo-robot, invent-it]
+      q: 'Your robot must drive in a square. What is the best way to start?'
+      choices: ["Write the whole program at once and test it at the end", "Break the job into small parts: go forward, turn right, then do that 4 times", "Make the robot as fast as it can go", "Copy a program made for a different robot"]
+      answer: 1
+    - id: sensors
+      standard: 6-8.CS.a.4
+      area: Sensors and robots
+      lessons: [reaction-game, night-light, distance-detector]
+      q: 'A **sensor** measures something. Which list has only sensors?'
+      choices: ["LED, motor, speaker", "Light sensor, button, ultrasonic sensor", "Motor, button, LED", "Battery, wire, resistor"]
+      answer: 1
+    - id: actuator
+      standard: 6-8.CS.a.4
+      area: Sensors and robots
+      lessons: [blink-an-led, making-music, servo-robot, dc-robot]
+      q: 'An **actuator** makes something happen: it moves, lights up or makes sound. Which part is an actuator?'
+      choices: ["A light sensor", "A button", "A motor", "An ultrasonic sensor"]
+      answer: 2
+    - id: control-order
+      standard: 6-8.CS.a.4
+      area: Sensors and robots
+      lessons: [night-light, robot-eyes]
+      q: 'A night light turns on by itself when the room gets dark. In what order does it work?'
+      choices: ["Turn the LED on → measure the light → decide if it is dark", "Decide if it is dark → turn the LED on → measure the light", "Measure the light → decide if it is dark → turn the LED on", "Measure the light → turn the LED on → decide if it is dark"]
+      answer: 2
+    - id: threshold
+      standard: 6-8.CS.a.6
+      area: Sensors and robots
+      lessons: [night-light, environment-sensor, heartbeat-monitor]
+      q: 'You measure the light level two ways. With the room lights on it is **140**. With your hand over the sensor it is **12**. Which cutoff number is best for deciding "it is dark"?'
+      choices: ["5", "70", "139", "200"]
+      answer: 1
+    - id: collect-data
+      standard: 6-8.CT.c.5
+      area: Sensors and robots
+      lessons: [environment-sensor, heartbeat-monitor, night-light]
+      q: 'You have a new soil sensor. What should you do before you choose its cutoff number for "the soil is dry"?'
+      choices: ["Guess a number in the middle", "Use the same number as another group", "Take readings in dry soil and in wet soil, and write them down", "Pick the biggest number the sensor can give"]
+      answer: 2
+    - id: fix-circuit
+      standard: 6-8.CS.a.7
+      area: Planning and fixing
+      lessons: [blink-an-led, name-badge]
+      q: 'Your LED does not light up. Your partner checked the code and it is right. What should you check first?'
+      choices: ["Write the whole program again", "Ask for a new micro:bit", "The LED is the right way round, and the wires are in the right rows and the right pin", "Add a longer pause"]
+      answer: 2
+    - id: one-change
+      standard: 6-8.CT.d.6
+      area: Planning and fixing
+      lessons: [servo-robot, dc-robot, robot-eyes]
+      q: 'Your robot turns too far at every corner. What is the best way to fix it?'
+      choices: ["Change many numbers at once to save time", "Change one number a little, test it, and do that again", "Start the program again from nothing", "Run the same program again and hope it works"]
+      answer: 1
+    - id: find-the-bug
+      standard: 6-8.CT.d.6
+      area: Planning and fixing
+      lessons: [heartbeat-monitor, pick-a-sensor]
+      q: 'Your step counter counts 2 for every 1 step you take. What should you do first?'
+      choices: ["Divide the answer by 2 and move on", "Show the sensor's readings on the screen to find out why", "Take smaller steps", "Delete the counter"]
+      answer: 1
+    - id: design-brief
+      standard: 6-8.CS.a.5
+      area: Sensors and robots
+      lessons: [invent-it, pick-a-sensor, servo-robot]
+      q: 'You will design a robot that tells you when a plant needs water. What should you decide first?'
+      choices: ["What colour the robot is", "What it senses, how it decides, and what it does about it", "How fast its wheels spin", "What the robot is called"]
+      answer: 1
+    - id: radio-group
+      standard: 6-8.CS.c.3
+      area: Sensors and robots
+      lessons: [radio-messenger]
+      q: 'Two micro:bits send messages to each other by radio. What must be the same on both, so they can hear each other?'
+      choices: ["The battery pack", "The radio group number", "The name of the program", "The brightness of the LEDs"]
+      answer: 1

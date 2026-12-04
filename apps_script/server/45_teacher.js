@@ -211,7 +211,8 @@ function gradebook(cid) {
                       robot: robotIcons_(courseOfClass_(cfg, cid), s.lessons || {}) };
            }), grid: grid,
            assigned: cols.map(function (a) { return a.lesson_id; }), url: ScriptApp.getService().getUrl(),
-           robot_course: !!robotPlan_(courseOfClass_(cfg, cid)), robot_body: !!robotBody_(courseOfClass_(cfg, cid)) };
+           robot_course: !!robotPlan_(courseOfClass_(cfg, cid)), robot_body: !!robotBody_(courseOfClass_(cfg, cid)),
+           unit_check: !!diagPlan_(courseOfClass_(cfg, cid)) };
 }
 
 function studentDetail(cid, email) {

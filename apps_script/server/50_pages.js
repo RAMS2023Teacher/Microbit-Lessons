@@ -70,6 +70,7 @@ function studentPage_(me, path, preview) {
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url }) };
   if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
+  if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], rec, cfg, base, false);
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
 }
@@ -83,6 +84,8 @@ function teacherPage_(path) {
   if ((m = /^\/teacher\/classes\/(\w+)$/.exec(path))) return { name: 'classroom', title: 'Class', data: merge_(base, merge_(gradebook(m[1]), { course: courseCards_(null, courseOfClass_(cfg, m[1])),
     grade: courseOfClass_(cfg, m[1]), grades: DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].name }; }), arcade: arcadeTeacher_(cfg, m[1]) })) };
   if ((m = /^\/teacher\/classes\/(\w+)\/students\/(.+)$/.exec(path))) return { name: 'student', title: 'Student', data: merge_(base, studentDetail(m[1], decodeURIComponent(m[2]))) };
+  if ((m = /^\/teacher\/classes\/(\w+)\/check\/paper$/.exec(path))) return { name: 'check-paper', title: 'Unit check on paper', data: merge_(base, diagnosticPaper(m[1])) };
+  if ((m = /^\/teacher\/classes\/(\w+)\/check$/.exec(path))) return { name: 'check-report', title: 'Unit check', mainClass: 'container wide', data: merge_(base, diagnosticReport(m[1])) };
   if (path === '/teacher/google-import') return { name: 'gc-import', title: 'Import from Google Classroom', data: merge_(base, classroomImportData_()) };
   if ((m = /^\/teacher\/classes\/(\w+)\/screen$/.exec(path))) {
     if (!cfg.classes[m[1]]) throw new Error('No such class.');
@@ -162,8 +165,9 @@ function dashboardData_(rec, cfg) {
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
   var robot = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg), (rec.robot_challenge || {}).id);
   if (robot) robot.body = !!robotBody_(cid);                       // 🛠️ a "build the body" page to link to
+  var check = diagHome_(rec, cfg, cid);                             // 📊 a unit check to take now, or the student's growth after both
   if (robot) robot.work = robotWorkFor_(rec, cfg, cid);            // the robot build's assignments in Google Classroom, if the teacher posted them
-  return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
+  return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, check: check, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
 

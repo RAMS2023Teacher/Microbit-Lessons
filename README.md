@@ -118,6 +118,15 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
 * **Robot lab on the class display:** ⚙ Set up → *Show progress as* → **🤖 Robot lab** (the default once the robot
   build is open). One big robot is built part by part: a part turns from a grey outline to colour when a student
   earns that ability, and each student's character stands at the part they are working on.
+* **📊 Unit check (before and after):** each class page has a **📊 Unit check** button. It is one set of 23
+  multiple-choice questions for the robot unit (`course/diagnostic.yaml`), each tied to a Massachusetts DLCS standard
+  and to the lessons that teach it. Open **Before the unit** and students get a banner on Home; later open **After
+  the unit** and they answer the same questions again. Each student gets one try, "I don't know yet" is a choice on
+  every question, the choices are in a different order for each student, and nothing is graded. Students see no
+  score after the first check; after the second they see how many more they got right, by area. The report shows
+  growth by student (with a table to paste into a spreadsheet), by standard and by question, the most common wrong
+  answer for each question, what the numbers suggest for teaching, and which standards the unit teaches thinly or
+  not at all. **🖨️ The questions on paper** prints a student sheet and an answer key with the standards.
 * **🛠️ Design your robot's body:** step 3 on the home page and the Lessons page have a big orange button to `/robot-body`
   (each class page links to it too). It is a design mission with no code, in five steps: look at the starter robot
   (a button opens it in **VEX IQ CAD Studio**), choose your mounts (a card for each 3D-printed mount: what it holds,

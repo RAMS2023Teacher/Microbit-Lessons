@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 import markdown as md_lib
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -119,7 +120,47 @@ def build_data() -> dict:
         "games": [dict(g, unlock=list(g["unlock"]) if g["unlock"] else None) for g in rules.GAMES],
         "powerups": [{"id": u[0], "icon": u[1], "name": u[2], "desc": u[3], "costs": u[4]} for u in rules.POWERUPS], "default_avatar": rules.DEFAULT_AVATAR, "makecode_url": rules.MAKECODE_URL,
         "robot_body": robot_body(),
+        "diagnostics": diagnostics(lessons, by_id),
+        "standards_all": [{"code": c, "topic": v["topic"], "text": v["text"]} for c, v in L.standards_table().items()],
     }
+
+
+def diagnostics(lessons, by_id):
+    """📊 The unit check for each course (course/diagnostic.yaml), checked. The answers stay on the server."""
+    path = ROOT / "course" / "diagnostic.yaml"
+    if not path.exists():
+        return {}
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    std = L.standards_table()
+    out, problems = {}, []
+    for cid, D in raw.items():
+        if cid not in rules.COURSES:
+            problems.append(f"{cid!r} is not a course")
+            continue
+        seen, qs = set(), []
+        for n, q in enumerate(D.get("questions") or [], 1):
+            where = f"{cid} question {n} ({q.get('id')!r})"
+            if not re.fullmatch(r"[a-z0-9-]{2,30}", str(q.get("id") or "")) or q["id"] in seen:
+                problems.append(f"{where}: needs its own id (small letters, digits and -)")
+            seen.add(q.get("id"))
+            if q.get("standard") not in std:
+                problems.append(f"{where}: {q.get('standard')!r} is not a standard in course/standards.yaml")
+            choices = q.get("choices") or []
+            if len(choices) != 4 or len(set(map(str, choices))) != 4:
+                problems.append(f"{where}: needs 4 different choices")
+            if not isinstance(q.get("answer"), int) or not 0 <= q["answer"] < len(choices):
+                problems.append(f"{where}: 'answer' must be the number of the right choice, counting from 0")
+            for lid in q.get("lessons") or []:
+                if lid not in lessons or by_id.get(lid, {}).get("course") != cid:
+                    problems.append(f"{where}: {lid!r} is not a written lesson in {cid}")
+            if not q.get("lessons") or not q.get("area") or not q.get("q"):
+                problems.append(f"{where}: needs q, area and lessons")
+            qs.append({"id": q.get("id"), "standard": q.get("standard"), "area": q.get("area"), "lessons": list(q.get("lessons") or []),
+                       "q": md_inline(q.get("q")), "code": str(q.get("code") or "").rstrip(), "choices": [md_inline(c) for c in choices], "answer": q.get("answer")})
+        out[cid] = {"title": D.get("title") or "Unit check", "minutes": int(D.get("minutes") or 15), "questions": qs}
+    if problems:
+        raise SystemExit("course/diagnostic.yaml problems:\n" + "\n".join("  " + p for p in problems))
+    return out
 
 
 def robot_body():

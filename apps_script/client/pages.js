@@ -154,6 +154,20 @@
     });
   };
 
+  // 📊 The unit check (server: 33_diagnostic.js). growthCard: a student's two scores and how each area changed.
+  var growthCard = function (r) {
+    var gain = r.pre == null ? null : r.post - r.pre;
+    var h = '<h2>📊 How much you grew</h2><p class="check-scores">' + (r.pre == null ? '' : '<span>Before <b>' + r.pre + '</b> of ' + r.total + '</span> <i>➜</i> ') +
+      '<span class="after">After <b>' + r.post + '</b> of ' + r.total + '</span>' +
+      (gain == null ? '' : ' <span class="check-gain ' + (gain > 0 ? 'up' : 'flat') + '">' + (gain > 0 ? '+' + gain + ' more right' : gain === 0 ? 'the same' : gain + '') + '</span>') + '</p><div class="check-areas">';
+    r.areas.forEach(function (x) {
+      h += '<div class="check-area"><b>' + E(x.area) + '</b>' + (r.pre == null ? '' : '<span class="bar pre" title="Before"><i style="width:' + Math.round(100 * x.pre / x.total) + '%"></i></span><small>' + x.pre + ' of ' + x.total + ' before</small>') +
+        '<span class="bar post" title="After"><i style="width:' + Math.round(100 * x.post / x.total) + '%"></i></span><small>' + x.post + ' of ' + x.total + ' after</small></div>';
+    });
+    var more = r.areas.filter(function (x) { return x.post / x.total < 0.7; }).map(function (x) { return x.area; });
+    return h + '</div><p class="muted">' + (more.length ? 'Good areas to keep practising: <b>' + E(more.join(', ')) + '</b>.' : 'You are strong in every area. Nice work!') + '</p>';
+  };
+
   var pages = {};
 
   pages.error = function () {
@@ -192,6 +206,10 @@
       '<div class="grow"><small>' + (nu.verb === 'Keep going' ? 'Keep going' : 'Next mission') + '</small><h1>' + E(nu.lesson.title) + '</h1>' +
       '<p>' + (nu.verb === 'Keep going' ? 'Next up: ' + E(nu.stage) : E(nu.lesson.tagline)) + '</p></div><span class="btn go big">GO ▶</span></a>');
     else if (!d.robot) h.push('<div class="card" style="padding:18px;margin:18px 0"><h2>🎉 You\'ve finished every lesson so far!</h2><p>Check the skill tree for what\'s coming next.</p></div>');
+    if (d.check && d.check.todo) h.push('<a class="banner mission-banner teal check-banner" href="/check/' + E(d.check.todo) + '"><div class="banner-icon">📊</div><div class="grow"><small>' + E(d.check.todo_name) + ' · not graded</small>' +
+      '<h1>' + (d.check.todo === 'pre' ? 'Show what you know' : 'Show how much you learned') + '</h1><p>' + d.check.count + ' questions, about ' + d.check.minutes + ' minutes. ' +
+      (d.check.todo === 'pre' ? 'It is OK not to know yet.' : 'The same questions as before the unit.') + '</p></div><span class="btn go big">Start ▶</span></a>');
+    if (d.check && d.check.result) h.push('<section class="card check-growth-card">' + growthCard(d.check.result) + '</section>');
     if (d.robot) h.push(robotCard(d.robot));
     h.push('<div class="stat-tiles"><div class="card stat"><span>🗺️</span><span class="big">' + d.done + '/' + d.total + '</span><small>Lessons done</small></div>' +
       '<div class="card stat"><span>🏅</span><span class="big">' + earned + '</span><small>Badges</small></div>' +
@@ -241,6 +259,62 @@
         (d.body ? bodyBanner('Robot build · design mission') : '') + '<div class="course-grid">' + d.course.map(cardHtml).join('') + '</div>');
     }
     main.innerHTML = h.join('');
+  };
+
+  // 📊 The unit check a student answers: every question on one page, "I don't know yet" on each, one try
+  pages.check = function () {
+    var c = d.check, h = ['<a class="muted small" href="/">← Home</a><section class="card check-card"><h1>📊 ' + E(c.title) + ': ' + E(c.name.toLowerCase()) + '</h1>'];
+    var done = function (r, which) {
+      return '<div class="check-done"><div class="big-icon">✅</div><h2>Saved. Thank you!</h2>' +
+        (which === 'pre' || !r ? '<p>You will answer the same questions after the unit. Then you will see how much you grew.</p>' : growthCard(r)) +
+        '<p><a class="btn" href="/">Back to Home</a></p></div>';
+    };
+    if (c.taken) h.push(done(c.result, c.which));
+    else if (!c.open) h.push('<p>This check is closed right now. Your teacher opens it.</p><p><a class="btn" href="/">Back to Home</a></p>');
+    else {
+      h.push('<div class="check-intro"><p><b>This is not graded.</b> ' + (c.which === 'pre' ? 'It shows your teacher what you already know, so the unit fits you.' : 'It shows how much you learned in this unit.') + '</p>' +
+        '<ul><li>Work by yourself. No notes, no MakeCode.</li><li>If you do not know, choose <b>I don\'t know yet</b>. Please don\'t guess.</li><li>About ' + c.minutes + ' minutes. You get one try.</li></ul></div>');
+      c.questions.forEach(function (q, n) {
+        h.push('<fieldset class="check-q" data-q="' + E(q.id) + '"><legend>Question ' + (n + 1) + ' of ' + c.questions.length + '</legend><p class="check-ask">' + q.q + '</p>' +
+          (q.code ? '<pre class="check-code" translate="no">' + E(q.code) + '</pre>' : '') +
+          q.choices.map(function (ch) { return '<label class="choice"><input type="radio" name="q-' + E(q.id) + '" value="' + ch.i + '"> <span>' + ch.text + '</span></label>'; }).join('') +
+          '<label class="choice dont-know"><input type="radio" name="q-' + E(q.id) + '" value="-1"> <span>I don\'t know yet</span></label></fieldset>');
+      });
+      h.push('<div class="check-foot"><span id="check-count" role="status"></span><button class="btn go big" id="check-send" type="button">Hand it in ▶</button></div><p class="bad" id="check-msg" role="status"></p>');
+    }
+    h.push('</section>');
+    main.innerHTML = h.join('');
+    var send = document.getElementById('check-send');
+    if (!send) return;
+    var answers = function () {
+      var a = {};
+      c.questions.forEach(function (q) { var el = main.querySelector('input[name="q-' + q.id + '"]:checked'); if (el) a[q.id] = Number(el.value); });
+      return a;
+    };
+    var count = function () {
+      var n = Object.keys(answers()).length;
+      document.getElementById('check-count').textContent = n + ' of ' + c.questions.length + ' answered';
+      main.querySelectorAll('.check-q').forEach(function (f) { f.classList.toggle('answered', !!f.querySelector('input:checked')); });
+    };
+    main.addEventListener('change', count); count();
+    send.addEventListener('click', function () {
+      var a = answers(), left = c.questions.filter(function (q) { return a[q.id] === undefined; });
+      var msg = document.getElementById('check-msg');
+      if (left.length) {
+        msg.textContent = left.length + (left.length === 1 ? ' question is' : ' questions are') + ' not answered yet. You can choose "I don\'t know yet".';
+        var first = main.querySelector('.check-q[data-q="' + left[0].id + '"]');
+        main.querySelectorAll('.check-q').forEach(function (f) { f.classList.toggle('check-missing', !f.querySelector('input:checked')); });
+        if (first.scrollIntoView) first.scrollIntoView({ block: 'center' });
+        return;
+      }
+      msg.textContent = '';
+      send.disabled = true;
+      ML.run('submitDiagnostic', c.which, a).then(function (r) {
+        main.querySelector('.check-card').innerHTML = '<h1>📊 ' + E(c.title) + ': ' + E(c.name.toLowerCase()) + '</h1>' +
+          (r.teacher ? '<p class="muted">(Student view: nothing is saved.)</p>' : '') + done(r.result, c.which);
+        window.scrollTo(0, 0);
+      }).catch(function (e) { send.disabled = false; msg.textContent = (e && e.message) || 'Could not save. Try again.'; });
+    });
   };
 
   pages.lesson = function () {
@@ -704,6 +778,9 @@
         'Students choose robot abilities straight away, without finishing lessons 1-4 first.</label> <small class="muted" id="robot-open-msg" role="status">' +
         (c.robot_open ? 'On: every ability is open for this class.' : 'Off: lessons 1-4 come first.') + '</small>' +
         (d.robot_body ? ' <a class="small" href="/robot-body">🛠️ The robot\'s body: starter model and mounts →</a>' : '') + '</p>' : ''));
+    if (d.unit_check) h.push('<p class="unit-check-link"><a class="btn small" href="/teacher/classes/' + E(c.id) + '/check">📊 Unit check: before and after</a> ' +
+      '<small class="muted">The same questions before and after the unit. Shows growth by student, question and standard.' +
+      ((c.diag || {}).pre || (c.diag || {}).post ? ' <b>Open now: ' + [(c.diag || {}).pre ? 'before' : '', (c.diag || {}).post ? 'after' : ''].filter(Boolean).join(' and ') + '.</b>' : '') + '</small></p>');
     if (c.classroom) {
       h.push('<section class="card tip gc-link"><b>🔗 Linked to Google Classroom:</b> ' + E(c.classroom.name) + (c.classroom.section ? ' (' + E(c.classroom.section) + ')' : '') +
         ' <small class="muted">roster updated ' + E(shortDate(c.classroom.synced_at)) + '</small> ' +
@@ -1545,6 +1622,117 @@
       });
     }
     draw();
+  };
+
+  // 📊 The unit check report for one class: growth by student, question and standard, what it suggests, what isn't covered
+  pages['check-report'] = function () {
+    var c = d.cls, back = '<a class="muted small" href="/teacher/classes/' + E(c.id) + '">← ' + E(c.name) + '</a>';
+    if (d.none) { main.innerHTML = back + '<section class="card" style="padding:18px"><h1>📊 Unit check</h1><p>' + E(d.course_name) + ' has no unit check yet. Its questions go in <code>course/diagnostic.yaml</code>.</p></section>'; return; }
+    var T = d.totals, pct = function (v) { return v == null ? '<span class="muted">–</span>' : v + '%'; };
+    var chg = function (a, b2) { if (a == null || b2 == null) return '<span class="muted">–</span>'; var g = b2 - a; return '<b class="chg ' + (g >= 10 ? 'up' : g < 0 ? 'down' : 'flat') + '">' + (g > 0 ? '+' : '') + g + '</b>'; };
+    var of = function (n) { return n == null ? '–' : n + ' of ' + T.total + ' (' + Math.round(100 * n / T.total) + '%)'; };
+    var h = [back + '<section class="card check-report-head"><h1>📊 ' + E(d.title) + ' <small class="muted">' + E(c.name) + '</small></h1>' +
+      '<p class="muted">' + T.total + ' questions, about ' + d.minutes + ' minutes. Students answer the same questions before the unit and after it. It is not graded, and students never see the right answers.</p>' +
+      '<div class="check-switches">' + ['pre', 'post'].map(function (w) {
+        var on = d.open[w], name = w === 'pre' ? 'Before the unit' : 'After the unit';
+        return '<div class="check-switch' + (on ? ' on' : '') + '"><b>' + name + '</b><span>' + (on ? '🟢 Open: students see it on their Home page' : '⚪ Closed') + '</span>' +
+          '<button class="btn small' + (on ? ' ghost' : ' go') + '" type="button" data-open="' + w + '" data-on="' + (on ? '' : '1') + '">' + (on ? 'Close it' : 'Open it') + '</button>' +
+          '<small class="muted">' + (w === 'pre' ? T.pre_n : T.post_n) + ' of ' + T.students + ' students have done it</small></div>';
+      }).join('') + '</div><p class="small"><a href="/teacher/classes/' + E(c.id) + '/check/paper">🖨️ The questions on paper, with the answer key and standards</a> <span class="muted">· To try it as a student: 👀 Student view, then the banner on Home. Nothing is saved there.</span></p></section>'];
+    if (!T.pre_n && !T.post_n) {
+      h.push('<section class="card tip" style="padding:18px"><b>No answers yet.</b> Open “Before the unit”, then have the class do it at the start of a period. The report fills in here.</section>');
+    } else {
+      // the headline numbers
+      h.push('<div class="stat-tiles check-tiles"><div class="card stat"><span>📝</span><span class="big">' + T.both_n + '</span><small>did both checks</small></div>' +
+        '<div class="card stat"><span>⬅️</span><span class="big">' + (T.pre_avg == null ? '–' : T.pre_avg) + '</span><small>average before, of ' + T.total + '</small></div>' +
+        '<div class="card stat"><span>➡️</span><span class="big">' + (T.post_avg == null ? '–' : T.post_avg) + '</span><small>average after, of ' + T.total + '</small></div>' +
+        '<div class="card stat"><span>📈</span><span class="big">' + (T.gain_avg == null ? '–' : (T.gain_avg > 0 ? '+' : '') + T.gain_avg) + '</span><small>average change, in questions</small></div></div>');
+      if (T.both_n) h.push('<section class="card" style="padding:18px"><h2>Growth for your SLG</h2><p>Of the <b>' + T.both_n + '</b> students who did both checks:</p><ul class="check-bands">' +
+        '<li><b>' + T.bands.up_big + '</b> got at least ' + T.big + ' more questions right</li><li><b>' + T.bands.up + '</b> got 1 to ' + (T.big - 1) + ' more right</li>' +
+        '<li><b>' + T.bands.same + '</b> stayed the same</li><li><b>' + T.bands.down + '</b> got fewer right</li></ul>' +
+        '<p><b>' + T.bar_pre + '</b> scored ' + T.bar + ' or more of ' + T.total + ' (70%) before the unit. <b>' + T.bar_post + '</b> did after it.</p>' +
+        '<p class="small muted">The before and after numbers on this page use only the students who did both, so the same students are compared.</p></section>');
+      else h.push('<p class="small muted">No student has done both checks yet, so there is no growth to show. The numbers below are from “' + (T.post_n ? 'After' : 'Before') + ' the unit” only.</p>');
+      // what the numbers suggest
+      if (d.findings.length) h.push('<section class="card" style="padding:18px"><h2>What this suggests for your teaching</h2><p class="small muted">Worked out from the numbers below. Use your own judgement: you know the class.</p><ul class="check-findings">' +
+        d.findings.map(function (f) { return '<li class="' + E(f.kind) + '"><b>' + ({ good: '✅ ', fix: '🔧 ', watch: '👀 ', note: 'ℹ️ ' }[f.kind] || '') + E(f.title) + '.</b> ' + E(f.text) + '</li>'; }).join('') + '</ul></section>');
+      // by standard
+      h.push('<section class="card" style="padding:18px"><h2>By standard</h2><div class="table-wrap"><table class="check-table"><thead><tr><th>Standard</th><th>Taught in</th><th>Questions</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>' +
+        d.standards.map(function (x) {
+          return '<tr class="' + (x.post != null && x.post < 60 ? 'low' : '') + '"><td><b>' + E(x.code) + '</b> <small class="muted">' + E(x.topic) + '</small><br><small>' + E(x.text) + '</small></td>' +
+            '<td>' + x.lessons.length + (x.lessons.length === 1 ? ' lesson' : ' lessons') + (x.choice_only ? '<br><small class="warn-text">only in lessons students choose</small>' : '') + '</td>' +
+            '<td>' + (x.questions || '<small class="muted">none</small>') + '</td><td>' + pct(x.pre) + '</td><td>' + pct(x.post) + '</td><td>' + chg(x.pre, x.post) + '</td></tr>';
+        }).join('') + '</tbody></table></div><p class="small muted">Percent of answers that were right. A standard with one question is one question: read it with care.</p></section>');
+      // by question
+      h.push('<section class="card" style="padding:18px"><h2>By question</h2><div class="table-wrap"><table class="check-table"><thead><tr><th>#</th><th>Question</th><th>Before</th><th>After</th><th>Change</th><th>“I don\'t know yet”</th><th>Most common wrong answer</th></tr></thead><tbody>' +
+        d.questions.map(function (q) {
+          return '<tr class="' + (q.post != null && q.post < 60 ? 'low' : '') + '"><td>' + q.n + '</td><td>' + q.q + (q.code ? '<pre class="check-code small" translate="no">' + E(q.code) + '</pre>' : '') +
+            '<small class="muted">✔ ' + q.right + ' · ' + E(q.standard) + ' · taught in ' + q.lessons.map(function (l) { return E(l.title); }).join(', ') +
+            (q.reached == null ? '' : ' · ' + q.reached + ' of ' + (T.both_n || T.post_n) + ' finished one') + '</small></td>' +
+            '<td>' + pct(q.pre) + '</td><td>' + pct(q.post) + '</td><td>' + chg(q.pre, q.post) + '</td><td>' + pct(q.dk_pre) + ' → ' + pct(q.dk_post) + '</td>' +
+            '<td>' + (q.wrong ? q.wrong.text + ' <small class="muted">(' + q.wrong.pct + '%)</small>' : '<span class="muted">–</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></div></section>');
+    }
+    // by student, with the table to copy
+    var tsv = ['Student\tBefore (of ' + T.total + ')\tAfter (of ' + T.total + ')\tChange'].concat(d.students.map(function (x) {
+      return x.name + '\t' + (x.pre == null ? '' : x.pre) + '\t' + (x.post == null ? '' : x.post) + '\t' + (x.gain == null ? '' : x.gain);
+    })).join('\n');
+    h.push('<section class="card" style="padding:18px"><h2>By student</h2><div class="table-wrap"><table class="check-table students"><thead><tr><th>Student</th><th>Before</th><th>After</th><th>Change</th><th></th></tr></thead><tbody>' +
+      d.students.map(function (x) {
+        var again = function (w, has) { return has ? '<button class="linkish small" type="button" data-reset="' + w + '" data-email="' + E(x.email) + '">let them redo ' + (w === 'pre' ? 'before' : 'after') + '</button>' : ''; };
+        return '<tr><td><a href="/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(x.email) + '" data-name></a></td><td>' + of(x.pre) + '</td><td>' + of(x.post) + '</td>' +
+          '<td>' + (x.gain == null ? '<span class="muted">–</span>' : '<b class="chg ' + (x.gain > 0 ? 'up' : x.gain < 0 ? 'down' : 'flat') + '">' + (x.gain > 0 ? '+' : '') + x.gain + '</b>') + '</td>' +
+          '<td>' + [again('pre', x.pre != null), again('post', x.post != null)].filter(Boolean).join(' · ') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<p><button class="btn small" id="check-copy" type="button">📋 Copy this table for a spreadsheet</button> <span class="small muted" id="check-copied" role="status"></span></p>' +
+      '<textarea id="check-tsv" class="check-tsv" readonly rows="3" aria-label="The table, to paste into a spreadsheet"></textarea></section>');
+    // what the unit does not cover
+    var one = d.standards.filter(function (x) { return x.lessons.length === 1; }), noQ = d.standards.filter(function (x) { return !x.questions; }), pick = d.standards.filter(function (x) { return x.choice_only; });
+    var codes = function (list) { return list.map(function (x) { return '<b>' + E(x.code) + '</b> ' + E(x.topic); }).join(', '); };
+    var taughtN = d.standards.filter(function (x) { return x.lessons.length; }).length;
+    h.push('<section class="card" style="padding:18px"><h2>Standards coverage</h2><p>This unit teaches <b>' + taughtN + '</b> of the <b>' + d.framework_total + '</b> grade 6-8 standards in the Massachusetts DLCS framework.</p><ul class="check-cover">' +
+      (one.length ? '<li><b>Taught in only one lesson</b> (thin coverage): ' + codes(one) + '</li>' : '') +
+      (pick.length ? '<li><b>Only in lessons students choose</b> (some students never meet them): ' + codes(pick) + '</li>' : '') +
+      (noQ.length ? '<li><b>Taught, but no question checks them</b> (look at students\' projects for these): ' + codes(noQ) + '</li>' : '') + '</ul>' +
+      '<details class="check-untaught"><summary>The ' + (d.framework_total - taughtN) + ' standards this unit does not teach</summary>' + d.not_taught.map(function (t) {
+        return '<h3>' + E(t.topic) + '</h3><ul>' + t.standards.map(function (x) { return '<li><b>' + E(x.code) + '</b> ' + E(x.text) + '</li>'; }).join('') + '</ul>';
+      }).join('') + '</details><p class="small muted">Not teaching a standard in this unit is not a problem by itself: another unit or grade may cover it.</p></section>');
+    main.innerHTML = h.join('');
+    main.querySelectorAll('[data-name]').forEach(function (a, i) { a.textContent = d.students[i].name; });       // a name is text, never HTML
+    document.getElementById('check-tsv').value = tsv;
+    document.getElementById('check-copy').addEventListener('click', function () {
+      var box = document.getElementById('check-tsv'), said = document.getElementById('check-copied');
+      box.focus(); box.select();
+      var ok = function () { said.textContent = 'Copied. Paste it into a Google Sheet.'; }, no = function () { said.textContent = 'Press Ctrl+C to copy the text in the box.'; };
+      try { navigator.clipboard.writeText(tsv).then(ok, function () { try { if (document.execCommand('copy')) ok(); else no(); } catch (e) { no(); } }); } catch (e) { no(); }
+    });
+    main.querySelectorAll('[data-open]').forEach(function (b2) {
+      b2.addEventListener('click', function () { act(b2, 'setDiagnostic', [c.id, b2.getAttribute('data-open'), !!b2.getAttribute('data-on')]); });
+    });
+    main.querySelectorAll('[data-reset]').forEach(function (b2) {
+      b2.addEventListener('click', function () {
+        if (!window.confirm('Delete this student\'s answers for this check, so they can do it again?')) return;
+        act(b2, 'resetDiagnostic', [c.id, b2.getAttribute('data-email'), b2.getAttribute('data-reset')]);
+      });
+    });
+  };
+
+  // 🖨️ The unit check on paper: the student sheet, then the answer key with the standard each question checks
+  pages['check-paper'] = function () {
+    var L = 'ABCD', h = ['<a class="muted small no-print" href="/teacher/classes/' + E(d.cls.id) + '/check">← Unit check report</a>' +
+      '<p class="no-print"><button class="btn" id="paper-print" type="button">🖨️ Print</button> <span class="small muted">The student sheet comes first. The answer key starts on a new page.</span></p>' +
+      '<section class="card paper"><h1>' + E(d.title) + '</h1><p class="paper-name">Name: ______________________ &nbsp; Class: ______ &nbsp; ☐ Before the unit &nbsp; ☐ After the unit</p>' +
+      '<p><b>This is not graded.</b> Circle one answer for each question. If you do not know, circle <b>E</b>. Please don\'t guess.</p>'];
+    d.questions.forEach(function (q) {
+      h.push('<div class="paper-q"><p><b>' + q.n + '.</b> ' + q.q + '</p>' + (q.code ? '<pre class="paper-code" translate="no">' + E(q.code) + '</pre>' : '') + '<ol type="A">' +
+        q.choices.map(function (ch) { return '<li>' + ch + '</li>'; }).join('') + '<li>I don\'t know yet</li></ol></div>');
+    });
+    h.push('</section><section class="card paper paper-key"><h1>' + E(d.title) + ': answer key</h1><p class="muted">' + E(d.course_name) + ' · ' + d.questions.length + ' questions, about ' + d.minutes + ' minutes · Massachusetts DLCS standards (2016), grades 6-8</p>' +
+      '<table class="check-table"><thead><tr><th>#</th><th>Answer</th><th>Area</th><th>Standard</th><th>Taught in</th></tr></thead><tbody>' + d.questions.map(function (q) {
+        return '<tr><td>' + q.n + '</td><td><b>' + L[q.answer] + '</b> ' + q.choices[q.answer] + '</td><td>' + E(q.area) + '</td><td><b>' + E(q.standard) + '</b><br><small>' + E(q.standard_text) + '</small></td><td><small>' + E(q.lessons.join(', ')) + '</small></td></tr>';
+      }).join('') + '</tbody></table><p class="small muted">On a Chromebook the choices are in a different order for each student. On paper they are in this order.</p></section>');
+    main.innerHTML = h.join('');
+    document.getElementById('paper-print').addEventListener('click', function () { window.print(); });
   };
 
   pages.standards = function () {
