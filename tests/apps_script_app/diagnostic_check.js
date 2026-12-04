@@ -55,6 +55,9 @@ home = pageData(SAM, '/');
 assert.ok(home.check.todo === '' && home.check.result.post === Q.length);
 const rep = w.call(T, 'diagnosticReport', [cls.id]);
 assert.ok(rep.totals.pre_n === 1 && rep.totals.post_n === 2 && rep.totals.both_n === 1 && rep.totals.pre_avg === preRight && rep.totals.post_avg === Q.length);
+// the goal: 80% or more after, or 30 points of growth (same as the teacher's other apps)
+assert.ok(rep.totals.met_n === 1 && rep.totals.bar === Math.ceil(Q.length * 8 / 10) && rep.totals.grow === Math.ceil(Q.length * 3 / 10));
+assert.ok(rep.students.find((s) => s.name === 'Ava R.').met === null && rep.students.find((s) => s.name === 'Sam K.').met === true);
 assert.ok(rep.students.find((s) => s.name === 'Ava R.').pre === null && rep.students.find((s) => s.name === 'Ava R.').post === 0);
 assert.ok(rep.standards.every((s) => s.questions === 0 || s.post === 100) && rep.questions.every((q) => q.post === 100 && q.reached === 0));
 assert.throws(() => w.call(SAM, 'diagnosticReport', [cls.id]));                                 // the report is the teacher's

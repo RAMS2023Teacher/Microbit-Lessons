@@ -195,11 +195,15 @@ function diagnosticReport(cid) {
 
   var bands = { up_big: 0, up: 0, same: 0, down: 0 };            // how much each student who did both changed, in questions
   both.forEach(function (s) { bands[s.gain >= Math.ceil(total * 0.2) ? 'up_big' : s.gain > 0 ? 'up' : s.gain === 0 ? 'same' : 'down']++; });
-  var bar = Math.ceil(total * 0.7);
+  // The SLG goal, the same in all of the teacher's apps: 80% or more after the unit, or 30 percentage points of growth.
+  // Counted in whole questions (8 of 10 is exactly 80%).
+  var bar = Math.ceil(total * 8 / 10), grow = Math.ceil(total * 3 / 10);
+  var meets = function (s) { return s.pre != null && s.post != null ? (s.post >= bar || s.post - s.pre >= grow) : null; };
   var totals = { students: students.length, pre_n: preS.length, post_n: postS.length, both_n: both.length, total: total,
                  pre_avg: avg(A, 'pre'), post_avg: avg(B, 'post'), gain_avg: both.length ? Math.round(10 * (avg(both, 'post') - avg(both, 'pre'))) / 10 : null,
                  bands: bands, big: Math.ceil(total * 0.2), bar: bar,
-                 bar_pre: A.filter(function (s) { return s.pre >= bar; }).length, bar_post: B.filter(function (s) { return s.post >= bar; }).length };
+                 bar_pre: A.filter(function (s) { return s.pre >= bar; }).length, bar_post: B.filter(function (s) { return s.post >= bar; }).length,
+                 grow: grow, met_n: both.filter(function (s) { return meets(s); }).length };
 
   var taughtSet = {};
   codes.forEach(function (x) { if (taught[x].length) taughtSet[x] = 1; });
@@ -211,7 +215,7 @@ function diagnosticReport(cid) {
   });
   return { cls: { id: c.id, name: c.name }, title: D.title, minutes: D.minutes, open: { pre: !!(c.diag || {}).pre, post: !!(c.diag || {}).post },
            course_name: DATA.courses[course].name, totals: totals, questions: questions, standards: standards,
-           students: students.map(function (s) { return { email: s.email, name: s.name, pre: s.pre, post: s.post, gain: s.gain, pre_at: s.pre_at, post_at: s.post_at }; }),
+           students: students.map(function (s) { return { email: s.email, name: s.name, pre: s.pre, post: s.post, gain: s.gain, met: meets(s), pre_at: s.pre_at, post_at: s.post_at }; }),
            findings: diagFindings_(totals, standards, questions, both.length, B.length, A.length),
            not_taught: topics, framework_total: DATA.standards_all.length };
 }

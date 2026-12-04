@@ -1647,10 +1647,10 @@
         '<div class="card stat"><span>⬅️</span><span class="big">' + (T.pre_avg == null ? '–' : T.pre_avg) + '</span><small>average before, of ' + T.total + '</small></div>' +
         '<div class="card stat"><span>➡️</span><span class="big">' + (T.post_avg == null ? '–' : T.post_avg) + '</span><small>average after, of ' + T.total + '</small></div>' +
         '<div class="card stat"><span>📈</span><span class="big">' + (T.gain_avg == null ? '–' : (T.gain_avg > 0 ? '+' : '') + T.gain_avg) + '</span><small>average change, in questions</small></div></div>');
-      if (T.both_n) h.push('<section class="card" style="padding:18px"><h2>Growth for your SLG</h2><p>Of the <b>' + T.both_n + '</b> students who did both checks:</p><ul class="check-bands">' +
+      if (T.both_n) h.push('<section class="card" style="padding:18px"><h2>Growth for your SLG</h2><p class="check-goal"><b>' + T.met_n + ' of ' + T.both_n + '</b> students (' + Math.round(100 * T.met_n / T.both_n) + '%) met the goal: ' + T.bar + ' or more of ' + T.total + ' (80%) after the unit, or ' + T.grow + ' or more questions (30 points) of growth.</p><p>Of the <b>' + T.both_n + '</b> students who did both checks:</p><ul class="check-bands">' +
         '<li><b>' + T.bands.up_big + '</b> got at least ' + T.big + ' more questions right</li><li><b>' + T.bands.up + '</b> got 1 to ' + (T.big - 1) + ' more right</li>' +
         '<li><b>' + T.bands.same + '</b> stayed the same</li><li><b>' + T.bands.down + '</b> got fewer right</li></ul>' +
-        '<p><b>' + T.bar_pre + '</b> scored ' + T.bar + ' or more of ' + T.total + ' (70%) before the unit. <b>' + T.bar_post + '</b> did after it.</p>' +
+        '<p><b>' + T.bar_pre + '</b> scored ' + T.bar + ' or more of ' + T.total + ' (80%) before the unit. <b>' + T.bar_post + '</b> did after it.</p>' +
         '<p class="small muted">The before and after numbers on this page use only the students who did both, so the same students are compared.</p></section>');
       else h.push('<p class="small muted">No student has done both checks yet, so there is no growth to show. The numbers below are from “' + (T.post_n ? 'After' : 'Before') + ' the unit” only.</p>');
       // what the numbers suggest
@@ -1674,14 +1674,15 @@
         }).join('') + '</tbody></table></div></section>');
     }
     // by student, with the table to copy
-    var tsv = ['Student\tBefore (of ' + T.total + ')\tAfter (of ' + T.total + ')\tChange'].concat(d.students.map(function (x) {
-      return x.name + '\t' + (x.pre == null ? '' : x.pre) + '\t' + (x.post == null ? '' : x.post) + '\t' + (x.gain == null ? '' : x.gain);
+    var tsv = ['Student\tBefore (of ' + T.total + ')\tAfter (of ' + T.total + ')\tChange\tMet the goal'].concat(d.students.map(function (x) {
+      return x.name + '\t' + (x.pre == null ? '' : x.pre) + '\t' + (x.post == null ? '' : x.post) + '\t' + (x.gain == null ? '' : x.gain) + '\t' + (x.met == null ? '' : x.met ? 'yes' : 'no');
     })).join('\n');
-    h.push('<section class="card" style="padding:18px"><h2>By student</h2><div class="table-wrap"><table class="check-table students"><thead><tr><th>Student</th><th>Before</th><th>After</th><th>Change</th><th></th></tr></thead><tbody>' +
+    h.push('<section class="card" style="padding:18px"><h2>By student</h2><div class="table-wrap"><table class="check-table students"><thead><tr><th>Student</th><th>Before</th><th>After</th><th>Change</th><th>Met the goal</th><th></th></tr></thead><tbody>' +
       d.students.map(function (x) {
         var again = function (w, has) { return has ? '<button class="linkish small" type="button" data-reset="' + w + '" data-email="' + E(x.email) + '">let them redo ' + (w === 'pre' ? 'before' : 'after') + '</button>' : ''; };
         return '<tr><td><a href="/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(x.email) + '" data-name></a></td><td>' + of(x.pre) + '</td><td>' + of(x.post) + '</td>' +
           '<td>' + (x.gain == null ? '<span class="muted">–</span>' : '<b class="chg ' + (x.gain > 0 ? 'up' : x.gain < 0 ? 'down' : 'flat') + '">' + (x.gain > 0 ? '+' : '') + x.gain + '</b>') + '</td>' +
+          '<td>' + (x.met == null ? '<span class="muted">–</span>' : x.met ? '✅ yes' : 'not yet') + '</td>' +
           '<td>' + [again('pre', x.pre != null), again('post', x.post != null)].filter(Boolean).join(' · ') + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
       '<p><button class="btn small" id="check-copy" type="button">📋 Copy this table for a spreadsheet</button> <span class="small muted" id="check-copied" role="status"></span></p>' +
