@@ -134,12 +134,12 @@ const shots = process.argv[2] || '';
   assert.ok(rep.standards.some((s) => !s.questions && s.lessons.length), 'a taught standard with no question is listed');
   f = await go(TEACH, '/teacher/classes/' + cls.id + '/check');
   const text = await f.textContent('main');
-  assert.match(text, /Growth for your SLG[\s\S]*Of the 5 students who did both checks/);
+  assert.match(text, /Growth for your SLG[\s\S]*5 of 5 students \(100%\) met the goal: 19 or more of 23 \(80%\) after the unit, or 7 or more questions \(30 points\)[\s\S]*Of the 5 students who did both checks/);
   assert.match(text, /What this suggests for your teaching[\s\S]*By standard[\s\S]*By question[\s\S]*By student[\s\S]*Standards coverage/);
   assert.match(text, new RegExp(`This unit teaches ${taught} of the ${rep.framework_total} grade 6-8 standards`));
   const tsv = await f.inputValue('#check-tsv');
-  assert.match(tsv, new RegExp(`^Student\\tBefore \\(of ${N}\\)\\tAfter \\(of ${N}\\)\\tChange\\nAva R\\.\\t${score(pre(0))}\\t${score(post(0))}\\t${score(post(0)) - score(pre(0))}\\n`));
-  assert.match(tsv, /Eli T\.\t\d+\t\t(\n|$)/);
+  assert.match(tsv, new RegExp(`^Student\\tBefore \\(of ${N}\\)\\tAfter \\(of ${N}\\)\\tChange\\tMet the goal\\nAva R\\.\\t${score(pre(0))}\\t${score(post(0))}\\t${score(post(0)) - score(pre(0))}\\tyes\\n`));
+  assert.match(tsv, /Eli T\.\t\d+\t\t\t(\n|$)/);
   await shot('check-4-report');
   // the questions on paper, with the answer key
   f = await go(TEACH, '/teacher/classes/' + cls.id + '/check/paper');
