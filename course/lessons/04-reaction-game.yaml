@@ -138,6 +138,7 @@ build:
       To time something, read it once at the start and once at the end. Subtract, and you get how long it took.
 
       Delete your code and type this, then run it. Press **A**, then press your button.
+    code_is: replace
     code: |
       pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
       def on_button_pressed_a():
@@ -180,6 +181,7 @@ build:
       The `0` after `IconNames.TARGET` means **no pause** after the target shows, so the stopwatch can start right away.
 
       Type this code. Run it and press **A** a few times.
+    code_is: replace
     code: |
       pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
       def on_button_pressed_a():

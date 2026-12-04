@@ -127,6 +127,7 @@ build:
       We keep each one in a **variable**, a name that holds a number, so you only change it in one place.
 
       Replace your code with this and download it. If a wheel creeps, change its number by 1 and try again until both are still. Write both numbers below.
+    code_is: replace
     code: |
       left_stop = 90
       right_stop = 90
@@ -323,6 +324,7 @@ build:
       **Share**, at the top of MakeCode, makes a link to your project. Your teacher opens that link to see your code.
 
       Compare your program line by line, then drive the square once more. Click **Share**, then **Share Project**, and copy the link for **Ship it**.
+    code_is: check
     code: |
       left_stop = 90
       right_stop = 90

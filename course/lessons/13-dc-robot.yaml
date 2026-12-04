@@ -206,6 +206,7 @@ build:
       The name in the brackets, `speed`, is a **parameter**. It is a variable that gets its value when you call the function. `left_forward(500)` runs the function with `speed` set to 500.
 
       Replace your code with this. If your wheel rolled backward in Step 4, swap `P12` and `P13` inside the function. Download it and press **A**.
+    code_is: replace
     code: |
       def left_forward(speed):
           pins.digital_write_pin(DigitalPin.P12, 0)
@@ -443,6 +444,7 @@ build:
       **Share**, at the top of MakeCode, makes a link to your project. Your teacher opens that link to see your code.
 
       Compare your program line by line, then drive the square once more. Click **Share**, then **Share Project**, and copy the link for **Ship it**.
+    code_is: check
     code: |
       left_extra = 0
       right_extra = 0

@@ -125,18 +125,55 @@
       });
       return out + (comment ? '<span class="py-com">' + E(comment) + '</span>' : '');
     }
-    function blocksBox(blocks, newLines) {
+    // What the code box is for, said above it, so nobody has to guess whether to type all of it or only part.
+    //   new      a whole new program            add    only the yellow lines (the gray ones are already theirs)
+    //   replace  a program that replaces theirs  check  a checkpoint to compare with
+    //   piece    new lines with nothing around them: the step (or "Where it goes") says where they go
+    // `mark` is what a new line looks like: "yellow lines" in Python, "glowing blocks" in Blocks.
+    function codeNote(mode, mark, ext) {
+      const M = mark[0].toUpperCase() + mark.slice(1);
+      const note = {
+        new: ['✏️', 'A new program.', mark === 'yellow lines' ? 'Type every line.' : 'Build every block.'],
+        replace: ['🔄', 'This replaces your whole program.', `The ${mark} are the new idea.`],
+        add: ['➕', `Add only the ${mark}.`, `The ${mark === 'yellow lines' ? 'gray lines' : 'other blocks'} are already in your code. They show you where the new ones go.`],
+        piece: ['➕', ext ? 'New code for your program.' : `${M} to add to your program.`, ext ? '<b>Where it goes</b> tells you the place.' : 'The step tells you where they go.'],
+        check: ['🔍', 'Checkpoint.', 'Compare this with your program, line by line.'],
+      }[mode];
+      return `<p class="code-note mode-${mode}"><span aria-hidden="true">${note[0]}</span> <b>${note[1]}</b> ${note[2]}</p>`;
+    }
+    function boxMode(mode, newLines, total, ext) {
+      const some = (newLines || []).length;
+      if (ext) return some && some < total ? 'add' : 'piece';
+      if ((mode || 'add') === 'add') return some && some < total ? 'add' : some ? 'piece' : 'new';
+      return mode;
+    }
+    function blocksBox(blocks, newLines, mode, ext) {
       if (!blocks || !window.MLBlocks) return '';
-      return ((newLines || []).length ? '<p class="code-legend"><mark>Glowing blocks</mark> are the new ones to add.</p>' : '') +
+      const m = boxMode(mode, newLines, Infinity, ext);
+      return codeNote(m, 'glowing blocks', ext) +
         `<div class="blocks-box"><p class="blocks-hint">🧩 Find each block in the drawer with the same color.</p>${window.MLBlocks.render(blocks, newLines)}</div>`;
     }
-    function codeBox(code, newLines, blocks) {
-      if (blocks) return blocksBox(blocks, newLines);
+    function codeBox(code, newLines, blocks, mode, ext) {
+      if (blocks) return blocksBox(blocks, newLines, mode, ext);
       if (!code) return '';
-      const fresh = new Set(newLines || []);
-      const lines = code.split('\n').map((ln, i) => `<span class="ln${fresh.has(i + 1) ? ' new' : ''}" data-n="${i + 1}">${highlight(ln) || ' '}</span>`).join('');
-      return (fresh.size ? '<p class="code-legend"><mark>Highlighted lines</mark> are the new code to add.</p>' : '') +
-        `<div class="code-box"><button type="button" class="btn small ghost copy" data-code="${E(code)}">📋 Copy</button><pre>${lines}</pre></div>`;
+      const fresh = new Set(newLines || []), src = code.split('\n'), m = boxMode(mode, newLines, src.length, ext);
+      // In "add" and "piece", each run of new lines gets its own Copy button: there is no button for the whole box,
+      // because pasting all of it would double the lines the student already has.
+      const parts = m === 'add' || m === 'piece';
+      const lines = src.map((ln, i) => {
+        const isNew = fresh.has(i + 1) || (m === 'piece' && !fresh.size);
+        let btn = '';
+        if (parts && isNew && !(fresh.has(i) || (m === 'piece' && !fresh.size && i > 0))) {
+          let j = i; while (j + 1 < src.length && (fresh.has(j + 2) || (m === 'piece' && !fresh.size))) j++;
+          const what = j > i ? `new lines ${i + 1} to ${j + 1}` : `new line ${i + 1}`;
+          btn = `<button type="button" class="copy copy-part" data-code="${E(src.slice(i, j + 1).join('\n'))}" title="Copy only ${what}" aria-label="Copy only ${what}">📋 Copy</button>`;
+        }
+        const cls = isNew && m !== 'new' && m !== 'check' ? ' new' : m === 'add' ? ' old' : '';
+        return `<span class="ln${cls}" data-n="${i + 1}">${btn}${cls === ' new' ? '<i class="plus" aria-hidden="true">+</i>' : ''}${highlight(ln) || ' '}</span>`;
+      }).join('');
+      const all = m === 'new' || m === 'replace' ? `<button type="button" class="btn small ghost copy copy-all" data-code="${E(code)}">📋 Copy all</button>` : '';
+      const rescue = m === 'check' ? `<p class="code-rescue">Found a difference you can't fix? <button type="button" class="copy linkish" data-code="${E(code)}">Copy the whole program</button> and paste it over all of your code.</p>` : '';
+      return codeNote(m, 'yellow lines', ext) + `<div class="code-box mode-${m}">${all}<pre>${lines}</pre></div>` + rescue;
     }
     function picture(v) { return v ? `<figure class="vz" data-visual='${E(JSON.stringify(v))}'></figure>` : ''; }
     function afterDraw(root) {
@@ -145,7 +182,8 @@
       root.querySelectorAll('[data-read]').forEach((b) => b.addEventListener('click', () => readAloud(b)));
     }
     function copy(b) {
-      const text = b.dataset.code, done = () => { b.textContent = '✓ Copied'; setTimeout(() => { b.textContent = '📋 Copy'; }, 1500); };
+      const text = b.dataset.code, label = b.dataset.label || (b.dataset.label = b.textContent);
+      const done = () => { b.textContent = '✓ Copied'; setTimeout(() => { b.textContent = label; }, 1500); };
       const fallback = () => {
         const t = document.body.appendChild(document.createElement('textarea'));
         t.value = text; t.select();
@@ -287,7 +325,7 @@
         (St.wiring.length ? `<div class="panel-soft box-what"><h3>🔌 Wire it</h3><ol class="do-list">${St.wiring.map((w) => `<li>${w.text || w}</li>`).join('')}</ol>` +
           (St.breadboard ? `<figure class="wire-pic"><div class="kit-pick" id="kit-pick" hidden><span>My kit:</span><button type="button" data-kit="breakout">🟥 Breakout board</button><button type="button" data-kit="clips">🐊 Alligator clips</button><button type="button" data-kit="diagram">📐 Circuit diagram</button></div>` +
             `<div class="bb" id="wire-bb" translate="no"></div><p class="kit-note" id="kit-note"></p><figcaption>${St.breadboard.caption || ''}</figcaption></figure>` : '') + `</div>` : '') +
-        codeBox(St.code, St.new, St.blocks) +
+        codeBox(St.code, St.new, St.blocks, St.code_is) +
         (St.tip ? `<div class="panel-soft box-tip">${St.tip}</div>` : '') +
         (St.what ? `<div class="panel-soft box-what"><h3>💡 What it does</h3>${St.what}</div>` : '') +
         (St.stuck.length ? `<div class="panel-soft box-stuck"><h3>🧯 Not working? Check these</h3><ul>${St.stuck.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '') +
@@ -443,7 +481,7 @@
         (ship.extensions.length ? `<h3>🧩 Make it yours: add at least one extension</h3><div class="ext-grid">${ship.extensions.map((e, k) =>
           `<details class="ext"${ext[k] ? ' open' : ''}><summary><input type="checkbox" data-ext="${k}" ${ext[k] ? 'checked' : ''} aria-label="I added ${E(e.title)}">` +
           `<span>${'ABCDEFG'[k]}. ${E(e.title)}</span><span class="ext-level ${E(e.level)}">${E(e.level)}</span></summary><div class="ext-body">` +
-          `<p><b>Goal:</b> ${e.goal}</p>${e.where ? `<p><b>Where it goes:</b> ${e.where}</p>` : ''}${codeBox(e.code, e.new, e.blocks)}` +
+          `<p><b>Goal:</b> ${e.goal}</p>${e.where ? `<p class="code-where"><span aria-hidden="true">📍</span> <b>Where it goes:</b> ${e.where}</p>` : ''}${codeBox(e.code, e.new, e.blocks, '', true)}` +
           (e.hints.length ? `<div class="panel-soft box-tip"><h3>💡 Hints</h3><ul>${e.hints.map((h) => `<li>${h}</li>`).join('')}</ul></div>` : '') +
           `<p class="muted small">Tick the box when you've added it and tested it three times.</p></div></details>`).join('')}</div>` : '') +
         `<h3>✏️ Reflect</h3>${ship.reflect.map((q, k) => `<label class="ask-box"><b>${E(q)}</b><textarea data-reflect="${k}" rows="3"></textarea></label>`).join('')}` +

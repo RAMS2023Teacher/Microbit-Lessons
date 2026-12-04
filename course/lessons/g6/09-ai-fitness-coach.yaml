@@ -185,6 +185,7 @@ build:
       Each ML block needs the right action name in its dropdown. If one is wrong, that exercise won't be counted.
 
       Compare each block and dropdown with yours. Then download it to your micro:bit V2 and check that both exercises count.
+    code_is: check
     blocks: |
       on start:
         set [reps] to [0]

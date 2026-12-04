@@ -124,6 +124,7 @@ build:
       You write it with `def`, short for define. Then you **call** it by typing its name with `()`. Nothing inside runs until you call it!
 
       Delete your test lines and type this function, with the last line all the way to the left. Download it: all three lights should go off.
+    code_is: new
     code: |
       def all_off():
           pins.digital_write_pin(DigitalPin.P0, 0)
@@ -266,6 +267,7 @@ build:
       Your traffic light is finished, so check both halves: the code and the circuit. A small slip in either one can light the wrong color.
 
       Compare your program with this one, line by line. Then compare your circuit with your partner's, and download the final version to the real micro:bit.
+    code_is: check
     code: |
       def all_off():
           pins.digital_write_pin(DigitalPin.P0, 0)

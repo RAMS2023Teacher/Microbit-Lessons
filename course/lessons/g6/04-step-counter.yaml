@@ -160,6 +160,7 @@ build:
       A block in the wrong event runs at the wrong time, and the count goes wrong.
 
       Compare your program with this one, block by block. Move anything that sits in a different event, then test it once more on your micro:bit.
+    code_is: check
     blocks: |
       on start:
         set [steps] to [0]

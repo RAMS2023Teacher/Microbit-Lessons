@@ -49,6 +49,7 @@ build:
       The last line makes that connection. There are no `()` after the function's name, because you hand the function over instead of running it now.
 
       Type this code exactly. Run it and press **A** in the simulator a few times.
+    code_is: new
     code: |
       def on_button_pressed_a():
           basic.show_icon(IconNames.HAPPY)

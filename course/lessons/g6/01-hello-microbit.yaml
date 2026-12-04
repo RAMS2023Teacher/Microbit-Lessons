@@ -172,6 +172,7 @@ build:
       Every block must be snapped into an event block. A **gray** block is not connected, so it never runs.
 
       Compare your program with this one, block by block. Then test every button and show your badge to your partner.
+    code_is: check
     blocks: |
       on start:
         show icon [heart]

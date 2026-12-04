@@ -149,6 +149,7 @@ build:
       Here is the whole game. It is short, but it uses three big ideas: a **variable**, **pick random** and **if / else**.
 
       Compare your program with this one, block by block. Check that **hand** is in both **=** blocks, then shake until you have seen every hand.
+    code_is: check
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])

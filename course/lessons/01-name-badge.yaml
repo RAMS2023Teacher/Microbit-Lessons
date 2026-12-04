@@ -105,6 +105,7 @@ build:
       The `def` lines are a recipe for what to do when A is pressed. The last line connects that recipe to button A.
 
       Delete everything and type this code, with **your** name in the quotes. Then click **A** on the simulator, and click it again.
+    code_is: new
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")
@@ -218,6 +219,7 @@ build:
       Your badge is finished, so check it carefully. A tiny difference, like a missing colon or a line that isn't pushed in, can stop a button from working.
 
       Compare your program with this one, line by line. Yours will have your own name, icon and fact. Then hand the badge to your partner and let them try every button.
+    code_is: check
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")

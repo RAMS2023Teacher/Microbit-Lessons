@@ -157,6 +157,7 @@ build:
       `led.plot(2, 2)` lights the LED at column 2, row 2, the middle of the screen. `led.unplot` turns it off.
 
       Replace your code with this, changing **550** to **your** threshold. Download it and rest your finger on the sensor.
+    code_is: replace
     code: |
       threshold = 550
       while True:
@@ -238,6 +239,7 @@ build:
       The counting goes in a **function**, `measure()`, that returns the BPM, like `distance()` in the last lesson. `input.running_time()` is a clock that tells it when 15 seconds are up.
 
       Replace your code with this, keeping **your** threshold. Download it, press **A**, hold still for 15 seconds and read your BPM.
+    code_is: replace
     code: |
       threshold = 550
 
@@ -292,6 +294,7 @@ build:
       Your heart-rate monitor is finished, so this is a good moment to check it. Your threshold may be different, and that's fine.
 
       Compare your program with this one, line by line, especially the indentation. Then measure your BPM on the real micro:bit and work out your percent error.
+    code_is: check
     code: |
       threshold = 550
 

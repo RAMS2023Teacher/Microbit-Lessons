@@ -37,6 +37,7 @@ build:                          # 3-16 steps, one per screen
           basic.show_number(count)
           count += 1
     new: "2-4"                  # optional: lines to highlight as new (like the yellow lines in the slides)
+    code_is: add                # optional: what the code box is for (see "What the code box is for")
     what: Extra detail about the code, line by line (never the step's main idea: put that in say)
     tip: A "watch out" note
     stuck: [Things to check when it doesn't work]
@@ -72,6 +73,30 @@ rubric:                         # optional: the teacher's review rubric (default
     label: It works
     levels: ["Doesn't run", "Runs, parts missing", "Does what the mission asks", "Works smoothly"]   # exactly 4, from 1 to 4
 ```
+
+## What the code box is for (`code_is`)
+
+Students used to see every code box with one **Copy** button, so they copied all of it and pasted it under the code
+they already had. Now each box says what it is for, and its Copy buttons only copy what the student should add.
+
+| `code_is` | Above the box | Copy buttons | Use it when the step says |
+|---|---|---|---|
+| `new` | "A new program. Type every line." | **Copy all** | "Type this code", "Delete your code and type this" |
+| `add` | "Add only the yellow lines. The gray lines are already in your code." | One on each run of yellow lines. No Copy all | "Add the highlighted lines", "Change line 2 to match" |
+| `replace` | "This replaces your whole program. The yellow lines are the new idea." | **Copy all** | "Replace your code with this" and `new` marks what is different |
+| `check` | "Checkpoint. Compare this with your program, line by line." | None in the box. A small "copy the whole program" link under it | Checkpoint steps |
+
+You only write `code_is` when the usual meaning is wrong:
+
+* With `new`, the box is **`add`**. The lines that are not in `new` turn gray, so make sure the student really has
+  them already. If the whole program is replaced, write `code_is: replace`.
+* Without `new`, the box is **`new`**. For a checkpoint, write `code_is: check`.
+* If `new` marks **every** line, the box says "Yellow lines to add to your program. The step tells you where they
+  go." Say where in `say`. If it is really a whole new program, write `code_is: new`.
+
+An extension's code (in `ship`) is always something to add: with some lines in `new` it works like `add`, and with
+none (or all) it is "New code for your program", with **Where it goes** shown just above it. In 6th grade the same
+sentences say "glowing blocks".
 
 ## Writing step instructions (so they explain themselves)
 

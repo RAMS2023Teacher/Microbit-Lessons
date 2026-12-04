@@ -180,6 +180,7 @@ build:
       Small mix-ups, like **coin** where **player** should be, break the game in surprising ways.
 
       Compare your program with this one, block by block. Then play it in the simulator, or **Download** it to a real micro:bit.
+    code_is: check
     blocks: |
       on start:
         set [player] to (create sprite at x: [2] y: [4])

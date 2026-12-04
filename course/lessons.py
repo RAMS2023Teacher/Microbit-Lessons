@@ -19,7 +19,20 @@ from . import rules
 
 HERE = Path(__file__).resolve().parent
 LEVELS = ("Easier", "Medium", "Challenge")
-STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt"}
+STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is"}
+# What a step's code box is for. The lesson page says it above the code, and it decides what the Copy buttons copy.
+#   new      a whole new program: type every line
+#   add      add or change only the highlighted ('new') lines; the other lines are already in the student's code
+#   replace  a whole program that replaces theirs; the highlighted lines are the new idea
+#   check    a checkpoint: compare it with their own program
+CODE_MODES = ("new", "add", "replace", "check")
+
+
+def code_mode(item: dict) -> str:
+    """The step's 'code_is', or the usual meaning: 'add' when lines are marked new, a 'new' program when none are."""
+    if not (item.get("code") or item.get("blocks")):
+        return ""
+    return item.get("code_is") or ("add" if item.get("new") is not None else "new")
 # MakeCode Blocks, written as text (6th grade). One block per line, 2 spaces of indent per level; a line ending in ":"
 # holds the indented lines under it (on start:, forever:, repeat 4 times:, if ... then:, else:).
 # [x] is a value you type or pick, (x) is a block snapped into a slot. {cat} at the start sets the color when
@@ -155,6 +168,13 @@ def _check_code_block(item: dict, where: str) -> list[str]:
             errs.append(f"{where}: 'new' needs 'code' or 'blocks'")
         elif line_set(item["new"], len(body.rstrip("\n").split("\n"))) is None:
             errs.append(f"{where}: 'new' must be line numbers like \"3-9\" inside the code")
+    if item.get("code_is") is not None:
+        if item["code_is"] not in CODE_MODES:
+            errs.append(f"{where}: 'code_is' is one of {', '.join(CODE_MODES)}")
+        elif not body:
+            errs.append(f"{where}: 'code_is' needs 'code' or 'blocks'")
+        elif item["code_is"] == "add" and item.get("new") is None:
+            errs.append(f"{where}: 'code_is: add' needs 'new' (the lines to add)")
     return errs
 
 

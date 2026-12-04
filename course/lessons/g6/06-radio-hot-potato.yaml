@@ -215,6 +215,7 @@ build:
       Bugs often hide in small places, like a different group number or a missing minus sign.
 
       Compare your program with this one, event by event. Fix any differences, then download it to both micro:bits again.
+    code_is: check
     blocks: |
       on start:
         radio set group [7]

@@ -173,6 +173,7 @@ build:
       **Share** is a MakeCode button that makes a link to your project, so others can open it. You'll paste the link in Ship it.
 
       Check every block and dropdown, and test the game on the real micro:bit. Then click **Share** and copy the link.
+    code_is: check
     blocks: |
       {ml} on ML [wave] start:
         show string ["?"]

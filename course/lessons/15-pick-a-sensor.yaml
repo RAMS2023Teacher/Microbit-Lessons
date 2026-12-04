@@ -133,6 +133,7 @@ build:
       A digital sensor is easy to turn into a decision. `==` asks whether the reading equals the number that means "set off". Test 1 told you if that is 0 or 1.
 
       Replace your code with this. If your sensor shows 1 when set off, change the 0 on line 2 to 1. Download it and test.
+    code_is: replace
     code: |
       while True:
           if pins.digital_read_pin(DigitalPin.P1) == 0:
@@ -163,6 +164,7 @@ build:
       x_label: "quiet → set off → quiet"
       y_label: "reading"
       caption: Example numbers only. Here the low readings are about 120 and the high ones about 790, so 450 works. Use your own.
+    code_is: replace
     code: |
       while True:
           if pins.analog_read_pin(AnalogPin.P1) > 500:
@@ -294,6 +296,7 @@ build:
       Your robot's new sense is finished, so this is a good moment to check it. Your own `if` line on line 2 may be different, and that's fine.
 
       Compare your program with this one, line by line, especially the indentation. Test it one last time. Then unplug the USB cable and put your sensor back in its place on the table.
+    code_is: check
     code: |
       def sensed():
           if pins.digital_read_pin(DigitalPin.P1) == 0:

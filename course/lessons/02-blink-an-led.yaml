@@ -161,6 +161,7 @@ build:
       It's the same shape as your Step 1 loop. The pin lines took the place of the screen lines.
 
       Change your code to match this one. Download it and watch the LED.
+    code_is: new
     code: |
       while True:
           pins.digital_write_pin(DigitalPin.P0, 1)
@@ -219,6 +220,7 @@ build:
       Your blinker needs two things to be right: the **circuit** and the **code**. A mistake in either one can keep the LED dark or stuck on.
 
       Compare your code with this one, line by line. Then, with your partner, trace the path from P0 back to GND and check each wire.
+    code_is: check
     code: |
       while True:
           pins.digital_write_pin(DigitalPin.P0, 1)

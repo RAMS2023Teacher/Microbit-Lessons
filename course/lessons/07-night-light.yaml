@@ -160,6 +160,7 @@ build:
       It's your code from **Choose a threshold**, with two lines changed. The sleeping face becomes "LED on" (1) and the happy face becomes "LED off" (0).
 
       Replace your code with this, using your threshold instead of 90. Download it, then shine the flashlight on the LED display and take it away.
+    code_is: replace
     code: |
       while True:
           if input.light_level() < 90:
@@ -216,6 +217,7 @@ build:
       Your night light is finished, so this is a good moment to check it. Your threshold number may be different, and that's fine.
 
       Compare your program with this one, line by line, especially the indentation. Then download it and check that the night light works on the real micro:bit.
+    code_is: check
     code: |
       threshold = 90
       while True:

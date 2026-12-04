@@ -183,6 +183,7 @@ build:
       `randint(0, 4)` picks a random whole number from 0 to 4. We use it so the drop starts in a different column each game.
 
       Delete your two `led.plot` lines. Type these two lines instead, then run it a few times and watch where the drop starts.
+    code_is: new
     code: |
       player = game.create_sprite(2, 4)
       drop = game.create_sprite(randint(0, 4), 0)
@@ -311,6 +312,7 @@ build:
       Your game is finished, so this is a good moment to check it. Small differences, like a missing space or a single equals sign, can break a game in surprising ways.
 
       Compare your program with this one, line by line, especially the indentation. Then play it in the simulator. On a real micro:bit, plug it in and click **Download**, which copies your program onto it.
+    code_is: check
     code: |
       player = game.create_sprite(2, 4)
       drop = game.create_sprite(randint(0, 4), 0)

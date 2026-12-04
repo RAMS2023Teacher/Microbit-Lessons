@@ -149,6 +149,7 @@ build:
       The threshold goes in a **variable** with a clear name, `dry_below`, on line 1. Then there is one place to change it, and the `if` line reads almost like English.
 
       Replace your code with this, using your own threshold instead of 400. Download it and test it in both cups.
+    code_is: replace
     code: |
       dry_below = 400
       while True:
@@ -246,6 +247,7 @@ build:
       Your plant doctor is finished, so this is a good moment to check it. Your `dry_below` number will be different, and that's fine.
 
       Compare your program with this one, line by line, especially the indentation. Test it one last time. Then unplug the USB cable and dry the prongs with a paper towel.
+    code_is: check
     code: |
       dry_below = 400
 

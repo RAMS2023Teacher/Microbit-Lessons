@@ -231,6 +231,7 @@ build:
       Your robot now senses, decides and acts on its own. Check your program against this one. Your stop numbers and turn time will be your own, and your `turn_left()` can stay too.
 
       Compare it line by line, making sure every `def` sits above the loops. Then click **Share** in MakeCode and copy the link for **Ship it**.
+    code_is: check
     code: |
       left_stop = 90
       right_stop = 90

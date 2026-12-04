@@ -334,6 +334,7 @@ build:
       Don't copy it. Compare its **shape**: settings first, then functions, then one short main loop that only calls them.
 
       Tidy your program into that shape. Then click **Share** in MakeCode, which makes a link to your project, and copy the link for **Ship it**.
+    code_is: check
     code: |
       # EXAMPLE ONLY: "Night Guard", a servo robot that can see and has a voice.
       # Your robot has other abilities. Compare the shape. Don't copy the lines.
