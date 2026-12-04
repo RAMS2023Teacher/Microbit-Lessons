@@ -176,6 +176,15 @@ function makeWorld(dist, opts) {
             if (opts.noTopicsScope) throw new Error('Request had insufficient authentication scopes.');
             return { topic: ((state.classroom.topics || {})[courseId] || []).map((t) => Object.assign({}, t)) };
           },
+          patch: (body, courseId, topicId, o) => {
+            if (opts.noTopicsScope) throw new Error('Request had insufficient authentication scopes.');
+            const list = (state.classroom.topics || {})[courseId] || [], t = list.find((x) => x.topicId === topicId);
+            if (!t) throw new Error('Requested entity was not found.');
+            if (!o || o.updateMask !== 'name' || !body.name) throw new Error('updateMask must be name');
+            if (list.some((x) => x !== t && x.name === body.name)) throw new Error('API call to classroom.courses.topics.patch failed with error: Requested entity already exists');
+            t.name = body.name;
+            return Object.assign({}, t);
+          },
         },
         // coursework and grades: state.classroom.work = { courseId: [{ id, ...body, subs: [{ id, userId, draftGrade }] }] }
         // opts.noCourseworkScope: like a script that hasn't been allowed the coursework scope yet
@@ -203,6 +212,11 @@ function makeWorld(dist, opts) {
             if (o && o.updateMask === 'topicId') {
               if (!((state.classroom.topics || {})[courseId] || []).some((t) => t.topicId === body.topicId)) throw new Error('Topic not found.');
               w.topicId = body.topicId;
+              return { id: w.id, title: w.title };
+            }
+            if (o && o.updateMask === 'title') {
+              if (!body.title) throw new Error('Invalid coursework.');
+              w.title = body.title;
               return { id: w.id, title: w.title };
             }
             if (!o || o.updateMask !== 'dueDate,dueTime') throw new Error('updateMask must be dueDate,dueTime');

@@ -23,6 +23,13 @@ const shots = process.argv[2] || '';
   await fr().selectOption('#gc-robot-n', '2');
   assert.strictEqual(await fr().locator('.gc-robot-new-due').count(), 3);
   await fr().selectOption('#gc-robot-n', '3');
+  // the teacher names the unit (the Classroom topic) and what goes in front of every title; a preview shows the result
+  assert.strictEqual(await fr().inputValue('#gc-robot-topic-name'), '🤖 Robot Build');
+  assert.strictEqual(await fr().inputValue('#gc-robot-prefix'), '🤖 Robot Build');
+  assert.match(await fr().textContent('#gc-robot-preview'), /topic “🤖 Robot Build”, with assignments “🤖 Robot Build: Ability 1”/);
+  await fr().fill('#gc-robot-topic-name', 'Unit 4: Robotics');
+  await fr().fill('#gc-robot-prefix', 'Robots');
+  assert.match(await fr().textContent('#gc-robot-preview'), /topic “Unit 4: Robotics”, with assignments “Robots: Ability 1”, “Robots: Ability 2” … “Robots: Final Assembly”/);
   await fr().fill('#gc-robot-points', '20');
   await fr().fill('.gc-robot-new-due[data-key="1"]', '2099-03-01');
   await fr().fill('.gc-robot-new-due[data-key="final"]', '2099-04-01');
@@ -30,8 +37,17 @@ const shots = process.argv[2] || '';
   await fr().click('#gc-robot-go'); await p.waitForTimeout(1800);
   assert.match(await fr().textContent('#gc-robot-msg'), /Posted 4 assignments to Classroom/);
   const card = await fr().textContent('#gc-robot');
-  assert.match(card, /✅ 🤖 Robot Build: Ability 1[\s\S]*Ability 2[\s\S]*Ability 3[\s\S]*Final Assembly/);
-  assert.match(card, /together under the topic 🤖 Robot Build/);
+  assert.match(card, /✅ Robots: Ability 1[\s\S]*Robots: Ability 2[\s\S]*Robots: Ability 3[\s\S]*Robots: Final Assembly/);
+  assert.match(card, /together under the topic Unit 4: Robotics/);
+  assert.match(card, /Any ability lesson counts/);
+  if (shots) await fr().locator('#gc-robot').screenshot({ path: `${shots}/robot-classroom-named.png` });
+  // ...and can rename both later: the topic and the titles change in Classroom, nothing is posted twice
+  await fr().click('.gc-robot-rename summary');
+  await fr().fill('#gc-robot-topic-name', '🤖 Robot Build');
+  await fr().fill('#gc-robot-prefix', '🤖 Robot Build');
+  await fr().click('#gc-robot-rename-go'); await p.waitForTimeout(1800);
+  assert.match(await fr().textContent('#gc-robot-msg'), /Renamed in Maker Lab and in Classroom/);
+  assert.match(await fr().textContent('#gc-robot'), /✅ 🤖 Robot Build: Ability 1[\s\S]*together under the topic 🤖 Robot Build/);
   assert.strictEqual(await fr().inputValue('.gc-robot-due[data-key="1"]'), '2099-03-01');
   // a due date changed here goes to Classroom too
   await fr().fill('.gc-robot-due[data-key="2"]', '2099-03-08');

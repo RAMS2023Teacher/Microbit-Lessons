@@ -42,6 +42,7 @@ Around that: XP, levels, badges and a robot avatar; a skill tree; partners on on
 a teacher gradebook with each student's stage, quiz score and project link; a projector **Class display**;
 Google Classroom roster import, and posting assignments and draft grades to Classroom (docs/GOOGLE_CLASSROOM.md).
 The robot build goes to Classroom as "Ability 1, 2, 3" and "Final Assembly" under one topic, each with its own grade.
+You name the topic (the unit) and the prefix in front of each title when you post, and can rename both later.
 
 ## The courses
 

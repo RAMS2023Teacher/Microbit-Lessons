@@ -124,6 +124,28 @@ assert.throws(() => w.call(ANA, 'setRobotDue', [cid, '1', '2099-03-15']));
 r = w.call(T, 'postRobotBuild', [cid, { abilities: 4, final: true, points: 0 }]);
 assert.ok(r.posted === 1 && r.robot.slots.map((s) => s.key).join() === '1,2,3,4,final' && work()[5].title === '🤖 Robot Build: Ability 4' && work()[5].topicId === topic.topicId);
 
+// the teacher renames the unit and the prefix later: the topic and every title change in Classroom, nothing is posted again
+assert.throws(() => w.call(ANA, 'renameRobotBuild', [cid, 'Mine', 'Mine']));
+r = w.call(T, 'renameRobotBuild', [cid, '  Unit 4:   Robotics ', 'Robots']);
+assert.ok(r.renamed === 5 && !r.errors.length && r.robot.topic_name === 'Unit 4: Robotics' && r.robot.prefix === 'Robots', JSON.stringify(r.robot));
+assert.strictEqual(topic.name, 'Unit 4: Robotics');
+assert.deepStrictEqual(work().filter((x) => x.topicId).map((x) => x.title), ['Robots: Ability 1', 'Robots: Ability 2', 'Robots: Ability 3', 'Robots: Final Assembly', 'Robots: Ability 4']);
+assert.ok(work().length === 6 && w.state.classroom.topics.gc7.length === 1 && r.robot.slots[0].title === 'Robots: Ability 1');
+assert.strictEqual(w.call(T, 'gradeRobotBuild', [cid, '1', 'rubric']).title, 'Robots: Ability 1');          // grading still finds the same assignment
+r = w.call(T, 'renameRobotBuild', [cid, 'Unit 4: Robotics', 'Unit 4 -']);                                   // a prefix that ends in punctuation gets no colon
+assert.ok(r.renamed === 5 && work()[0].title === 'Unit 4 - Ability 1' && topic.name === 'Unit 4: Robotics');
+r = w.call(T, 'renameRobotBuild', [cid, '', '']);                                                           // no prefix; an empty unit name goes back to the usual one
+assert.ok(work()[0].title === 'Ability 1' && work()[3].title === 'Final Assembly' && topic.name === '🤖 Robot Build' && r.robot.prefix === '');
+r = w.call(T, 'postRobotBuild', [cid, { abilities: 5, final: true, points: 0, topic: 'Ignored', prefix: 'Ignored' }]);   // names can't change by posting more
+assert.ok(r.posted === 1 && work()[6].title === 'Ability 5' && topic.name === '🤖 Robot Build');
+// ...or names them when posting: the unit (topic) and the prefix
+const named = world();
+r = named.w.call(named.T, 'postRobotBuild', [named.cid, { abilities: 3, final: true, points: 10, topic: 'Unit 3: Build a Robot', prefix: 'Robot' }]);
+assert.ok(r.posted === 4 && r.robot.topic && r.robot.topic_name === 'Unit 3: Build a Robot', JSON.stringify(r.robot));
+assert.strictEqual(named.w.state.classroom.topics.gc7[0].name, 'Unit 3: Build a Robot');
+assert.deepStrictEqual(named.w.state.classroom.work.gc7.map((x) => x.title), ['Robot: Ability 1', 'Robot: Ability 2', 'Robot: Ability 3', 'Robot: Final Assembly']);
+assert.throws(() => world().w.call(T, 'renameRobotBuild', [cid, 'A', 'B']), /Post the robot build/);
+
 // a script that isn't allowed topics yet: the assignments are still posted, and the teacher is told how to fix the topic
 const b = world({ noTopicsScope: true });
 r = b.w.call(b.T, 'postRobotBuild', [b.cid, { abilities: 2, final: true, points: 10 }]);

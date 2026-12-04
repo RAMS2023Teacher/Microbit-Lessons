@@ -178,14 +178,24 @@ function classroomDraft_(api, courseId, workId, points, scoreOf, out) {
 //   a student's grade for Ability k is the k-th ability project they shipped (robotTurnedIn_, 32_robot.js),
 //   and the final slot is the course's final lesson.
 // An ability lesson that already has its own Classroom assignment in this class doesn't fill a slot (no double grade).
-// Kept on the class:  cls.robot_work = { course_id, topic_id, topic, slots: [{ key: '1'|'2'|...|'final', due, classroom }] }
+// The teacher names the unit (the Classroom topic) and the prefix in front of every assignment's title, when posting
+// or later (renameRobotBuild). Both start as "🤖 Robot Build".
+// Kept on the class:  cls.robot_work = { course_id, topic_id, topic_name, prefix, slots: [{ key: '1'|'2'|...|'final', due, classroom }] }
 var ROBOT_TOPIC_ = '🤖 Robot Build';
 
 function robotSlotLabel_(R, key) {
   if (key === 'final') { var FL = DATA.lessons[R.final.lesson]; return FL ? FL.title : 'Final project'; }
   return 'Ability ' + key;
 }
-function robotSlotTitle_(R, key) { return '🤖 Robot Build: ' + robotSlotLabel_(R, key); }
+function robotTopicName_(rw) { return (rw && rw.topic_name) || ROBOT_TOPIC_; }
+function robotPrefix_(rw) { return rw && typeof rw.prefix === 'string' ? rw.prefix : ROBOT_TOPIC_; }
+/** "Unit 3: Ability 1". A prefix that already ends in punctuation ("Unit 3 -") is joined with a space; none = no prefix. */
+function robotSlotTitle_(R, key, rw) {
+  var pre = robotPrefix_(rw), label = robotSlotLabel_(R, key);
+  return !pre ? label : pre + (/[:\-–—|>·•]$/.test(pre) ? ' ' : ': ') + label;
+}
+/** A name typed by the teacher: one line, trimmed, not too long. */
+function robotName_(v, max) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max); }
 
 /** Ability lessons that have their own assignment in Classroom for this class: { lessonId: 1 }. */
 function robotOwnWork_(cfg, cid, R) {
@@ -214,24 +224,24 @@ function robotWork_(cfg, cid) {
   if (!R) return null;
   var rw = cfg.classes[cid].robot_work || {}, own = robotOwnWork_(cfg, cid, R);
   return { max: R.abilities.length, suggest: R.final.needs.length + R.final.more, final_label: robotSlotLabel_(R, 'final'),
-           topic_name: ROBOT_TOPIC_, topic: !!rw.topic_id, topic_note: rw.topic_note || '',
+           topic_name: robotTopicName_(rw), prefix: robotPrefix_(rw), default_name: ROBOT_TOPIC_, topic: !!rw.topic_id, topic_note: rw.topic_note || '',
            own: Object.keys(own).map(function (id) { return DATA.lessons[id].title; }),
            slots: (rw.slots || []).map(function (sl) {
-             return { key: sl.key, label: robotSlotLabel_(R, sl.key), title: robotSlotTitle_(R, sl.key), due: sl.due || '',
+             return { key: sl.key, label: robotSlotLabel_(R, sl.key), title: robotSlotTitle_(R, sl.key, rw), due: sl.due || '',
                       posted: { link: sl.classroom.link || '', points: sl.classroom.points, at: sl.classroom.posted_at } };
            }) };
 }
 
 /** The Classroom topic that keeps the robot build together: makes it, or finds it when it is already there. */
-function robotTopic_(api, courseId) {
+function robotTopic_(api, courseId, name) {
   if (!api.Courses.Topics) throw new Error('The Google Classroom service has no topic tools here.');
-  try { return api.Courses.Topics.create({ name: ROBOT_TOPIC_ }, courseId).topicId; }
+  try { return api.Courses.Topics.create({ name: name }, courseId).topicId; }
   catch (e) {
     if (!/already ?exists|ALREADY_EXISTS|409/i.test(String((e && e.message) || e))) throw e;
     var token = null;
     do {
       var r = api.Courses.Topics.list(courseId, { pageSize: 100, pageToken: token || undefined });
-      var hit = (r.topic || r.topics || []).filter(function (t) { return t.name === ROBOT_TOPIC_; })[0];
+      var hit = (r.topic || r.topics || []).filter(function (t) { return t.name === name; })[0];
       if (hit) return hit.topicId;
       token = r.nextPageToken;
     } while (token);
@@ -239,8 +249,10 @@ function robotTopic_(api, courseId) {
   }
 }
 
-/** Posts the robot build: o = { abilities: how many ability slots, final: true/false, points, dues: { key: 'YYYY-MM-DD' } }.
- *  Slots already in Classroom are left alone, so this also adds a slot later or tries the topic again. */
+/** Posts the robot build: o = { abilities: how many ability slots, final: true/false, points, dues: { key: 'YYYY-MM-DD' },
+ *  topic: the unit's name (the Classroom topic), prefix: in front of every title ('' = none) }.
+ *  Slots already in Classroom are left alone, so this also adds a slot later or tries the topic again. The names are
+ *  taken only while nothing is in Classroom yet; after that, renameRobotBuild changes them. */
 function postRobotBuild(cid, o) {
   var cfg = teacher_(), courseId = linkedCourse_(cfg, cid), api = classroomWork_(), cls = cfg.classes[cid];
   var R = robotPlan_(courseOfClass_(cfg, cid));
@@ -254,8 +266,12 @@ function postRobotBuild(cid, o) {
   for (var i = 1; i <= n; i++) keys.push(String(i));
   if (o.final !== false) keys.push('final');
   rw.slots.forEach(function (sl) { have[sl.key] = 1; });
+  if (!rw.slots.length && !rw.topic_id) {
+    if (o.topic !== undefined) rw.topic_name = robotName_(o.topic, 100) || ROBOT_TOPIC_;
+    if (o.prefix !== undefined) rw.prefix = robotName_(o.prefix, 60);
+  }
   if (!rw.topic_id) {
-    try { rw.topic_id = robotTopic_(api, courseId); rw.topic_note = ''; }
+    try { rw.topic_id = robotTopic_(api, courseId, robotTopicName_(rw)); rw.topic_note = ''; }
     catch (e) {
       var msg = String((e && e.message) || e);
       rw.topic_note = /insufficient|scope|permission|PERMISSION_DENIED|topic tools/i.test(msg)
@@ -266,7 +282,7 @@ function postRobotBuild(cid, o) {
   var ORD = ['', '1st', '2nd', '3rd'];
   keys.forEach(function (key) {
     if (have[key]) return;
-    var title = robotSlotTitle_(R, key), FL = DATA.lessons[R.final.lesson], nth = ORD[Number(key)] || key + 'th';
+    var title = robotSlotTitle_(R, key, rw), FL = DATA.lessons[R.final.lesson], nth = ORD[Number(key)] || key + 'th';
     var body = { title: title, workType: 'ASSIGNMENT', state: 'PUBLISHED', maxPoints: max,
                  description: key === 'final'
                    ? 'Finish your robot in micro:bit Maker Lab: ' + (FL && FL.tagline ? FL.tagline.charAt(0).toLowerCase() + FL.tagline.slice(1) : 'put its abilities together') + '. ' +
@@ -287,7 +303,7 @@ function postRobotBuild(cid, o) {
   if (rw.topic_id) rw.slots.forEach(function (sl) {                     // posted before the topic could be made: move them under it
     if (sl.classroom.topic) return;
     try { api.Courses.CourseWork.patch({ topicId: rw.topic_id }, courseId, sl.classroom.work_id, { updateMask: 'topicId' }); sl.classroom.topic = true; }
-    catch (e) { errors.push(robotSlotTitle_(R, sl.key) + ' (topic): ' + classroomError_(e)); }
+    catch (e) { errors.push(robotSlotTitle_(R, sl.key, rw) + ' (topic): ' + classroomError_(e)); }
   });
   var rank = function (k) { return k === 'final' ? 999 : Number(k); };
   rw.slots.sort(function (a, b) { return rank(a.key) - rank(b.key); });
@@ -295,6 +311,38 @@ function postRobotBuild(cid, o) {
   saveConfig_(cfg);
   var out = classroomPush(cid);
   out.posted = posted; out.errors = errors;
+  return out;
+}
+
+/** Renames the unit (the Classroom topic) and the prefix of every posted title, in Maker Lab and in Classroom.
+ *  Grades and due dates are untouched: each slot keeps its Classroom assignment, only its name changes. */
+function renameRobotBuild(cid, topic, prefix) {
+  var cfg = teacher_(), courseId = linkedCourse_(cfg, cid), api = classroomWork_(), cls = cfg.classes[cid];
+  var R = robotPlan_(courseOfClass_(cfg, cid));
+  if (!R) throw new Error('This class\'s course has no robot build.');
+  var rw = cls.robot_work;
+  if (!rw || rw.course_id !== courseId || !(rw.slots || []).length) throw new Error('Post the robot build to Google Classroom first.');
+  var name = robotName_(topic, 100) || ROBOT_TOPIC_, pre = robotName_(prefix, 60), errors = [], renamed = 0;
+  if (name !== robotTopicName_(rw)) {
+    if (!rw.topic_id) rw.topic_name = name;                             // no topic in Classroom yet: "Try the topic again" will use it
+    else try {
+      if (!api.Courses.Topics || !api.Courses.Topics.patch) throw new Error('The Google Classroom service has no topic tools here.');
+      api.Courses.Topics.patch({ name: name }, courseId, rw.topic_id, { updateMask: 'name' });
+      rw.topic_name = name;
+    } catch (e) { errors.push('The unit name: ' + classroomError_(e)); }
+  }
+  if (pre !== robotPrefix_(rw)) {
+    var old = rw.prefix, failed = 0;
+    rw.prefix = pre;
+    rw.slots.forEach(function (sl) {
+      try { api.Courses.CourseWork.patch({ title: robotSlotTitle_(R, sl.key, rw) }, courseId, sl.classroom.work_id, { updateMask: 'title' }); renamed++; }
+      catch (e) { failed++; errors.push(robotSlotLabel_(R, sl.key) + ': ' + classroomError_(e)); }
+    });
+    if (failed === rw.slots.length) { if (old === undefined) delete rw.prefix; else rw.prefix = old; }   // nothing changed in Classroom: keep the old names here too
+  }
+  saveConfig_(cfg);
+  var out = classroomPush(cid);
+  out.renamed = renamed; out.errors = errors;
   return out;
 }
 
@@ -324,7 +372,7 @@ function gradeRobotBuild(cid, key, how) {
   var sl = ((cfg.classes[cid].robot_work || {}).slots || []).filter(function (x) { return x.key === key; })[0];
   if (!sl || sl.classroom.course_id !== courseId) throw new Error('Post the robot build to Google Classroom first.');
   var skip = robotOwnWork_(cfg, cid, R);
-  var out = { id: 'robot:' + key, title: robotSlotTitle_(R, key), sent: 0, same: 0, none: 0, unmatched: 0, errors: [] };
+  var out = { id: 'robot:' + key, title: robotSlotTitle_(R, key, cfg.classes[cid].robot_work), sent: 0, same: 0, none: 0, unmatched: 0, errors: [] };
   classroomDraft_(api, courseId, sl.classroom.work_id, sl.classroom.points || 100, function (email) {
     var rec = loadStudentFresh_(email);
     if (!rec) return { score: null, name: email };

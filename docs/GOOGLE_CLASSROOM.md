@@ -31,13 +31,20 @@ There's no Google Cloud project to manage and no secret keys.
 
 In the robot build every student picks different abilities, so one assignment per lesson would sit empty for
 most of them. On the **🎓 Google Classroom** page, **2. 🤖 The robot build** posts one assignment per ability
-*slot* instead, all under one Classroom topic called **🤖 Robot Build**:
+*slot* instead, all under one Classroom topic (the unit):
 
-* **🤖 Robot Build: Ability 1**, **Ability 2**, **Ability 3** (you choose how many) and
-  **🤖 Robot Build: Final Assembly**. Each is its own assignment with its own points, due date and grade.
-* A student's **Ability 1** grade is the first ability project they shipped, **Ability 2** the second, and so on,
+* **You name the unit and the titles.** The form has **Unit name** (the Classroom topic) and **In front of each
+  title** (a prefix). Both start as "🤖 Robot Build", and a line under them shows how they will look in Classroom.
+  A prefix of "Robots" gives "Robots: Ability 1"; "Unit 4 -" gives "Unit 4 - Ability 1"; an empty prefix gives just
+  "Ability 1". After posting, **✏️ Rename the unit or the titles** changes them in Classroom too, without touching
+  grades or due dates.
+* **Ability 1**, **Ability 2**, **Ability 3** (you choose how many) and **Final Assembly**. Each is its own
+  assignment with its own points, due date and grade.
+* **Any ability lesson earns the credit.** You review each shipped project as usual. Nothing is tied to one lesson:
+  a student's **Ability 1** grade is the first ability project they shipped, **Ability 2** the second, and so on,
   whichever abilities they chose. The order is fixed by the first time each project was shipped, so shipping a
-  project again after you send it back doesn't move it to another slot.
+  project again after you send it back doesn't move it to another slot. Reviewing alone does not send anything to
+  Classroom: press **Send draft grades** when you want the scores there.
 * An ability with two lessons (Make it move: servos or DC motors) counts once, with the better score.
 * A lesson that already has its own Classroom assignment in that class (for example Dodge the Drop, if you
   assigned it to everyone) doesn't fill a slot too, so nothing is graded twice. It still counts toward the

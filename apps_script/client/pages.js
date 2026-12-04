@@ -1350,8 +1350,15 @@
         if (rb) {
           h.push('<section class="card gc-robot" id="gc-robot"><h2>2. 🤖 The robot build</h2>' +
             '<p>In the robot build every student chooses different abilities, so a lesson-by-lesson assignment would sit empty for most of them. ' +
-            'Maker Lab posts <b>one assignment per ability instead</b>: Ability 1, Ability 2 and so on, plus the ' + E(rb.final_label) + ', all together under the Classroom topic <b>' + E(rb.topic_name) + '</b>. ' +
-            'Each one has its own grade.</p><p class="muted small">A student\'s <b>Ability 1</b> grade is the first ability project they ship, <b>Ability 2</b> the second, and so on, whichever abilities they choose.</p>');
+            'Maker Lab posts <b>one assignment per ability instead</b>: Ability 1, Ability 2 and so on, plus the ' + E(rb.final_label) + ', all together under one Classroom topic (the unit). ' +
+            'Each one has its own grade.</p><p class="muted small"><b>Any ability lesson counts.</b> A student\'s <b>Ability 1</b> grade is the first ability project they ship, <b>Ability 2</b> the second, and so on, whichever lessons they choose. ' +
+            'You review each project as usual; <b>Send grades</b> below then puts each student\'s score on the right assignment.</p>');
+          // the unit's name (the Classroom topic) and what goes in front of every title: typed here, shown as they will look in Classroom
+          var nameFields = function (go) {
+            return '<div class="row gc-robot-names"><label class="field"><span>Unit name <small class="muted">(the Classroom topic)</small></span><input id="gc-robot-topic-name" maxlength="100" value="' + E(rb.topic_name) + '" placeholder="' + E(rb.default_name) + '"></label>' +
+              '<label class="field"><span>In front of each title <small class="muted">(empty for none)</small></span><input id="gc-robot-prefix" maxlength="60" value="' + E(rb.prefix) + '"></label>' + (go || '') + '</div>' +
+              '<p class="muted small gc-robot-preview" id="gc-robot-preview" role="status"></p>';
+          };
           if (rb.own.length) h.push('<p class="tip small">' + E(rb.own.join(', ')) + (rb.own.length === 1 ? ' already has its' : ' already have their') + ' own Classroom assignment, so ' +
             (rb.own.length === 1 ? 'it doesn\'t' : 'they don\'t') + ' fill an ability here too (no double grade). ' + (rb.own.length === 1 ? 'It still counts' : 'They still count') + ' toward the ' + E(rb.final_label) + ' in Maker Lab.</p>');
           if (rbSlots.length) {
@@ -1360,13 +1367,15 @@
                 (sl.posted.link ? ' <a class="small" href="' + E(sl.posted.link) + '" target="_blank" rel="noopener">open ↗</a>' : '') + '</span>' +
                 '<label class="gc-due small">due <input type="date" class="gc-robot-due" data-key="' + E(sl.key) + '" value="' + E(sl.due) + '" aria-label="Due date for ' + E(sl.label) + '"></label></li>';
             }).join('') + '</ul>');
+            h.push('<details class="gc-robot-rename"><summary>✏️ Rename the unit or the titles</summary>' + nameFields('<button type="button" class="btn small" id="gc-robot-rename-go">Save the names</button>') +
+              '<p class="muted small">This renames the topic and the assignments in Classroom. Grades and due dates stay as they are.</p></details>');
             h.push('<p class="small ' + (rb.topic ? 'muted' : 'bad') + '">' + (rb.topic ? 'They are together under the topic ' + E(rb.topic_name) + ' in Classroom.'
               : 'Not under a topic yet. ' + E(rb.topic_note) + ' <button type="button" class="btn small ghost" id="gc-robot-topic">Try the topic again</button>') + '</p>');
             var abil = rbSlots.filter(function (sl) { return sl.key !== 'final'; }).length, hasFinal = rbSlots.length > abil;
             if (abil < rb.max || !hasFinal) h.push('<div class="row">' + (abil < rb.max ? '<button type="button" class="btn small ghost" id="gc-robot-more">＋ Add Ability ' + (abil + 1) + '</button>' : '') +
               (!hasFinal ? '<button type="button" class="btn small ghost" id="gc-robot-final-add">＋ Add the ' + E(rb.final_label) + '</button>' : '') + '</div>');
           } else {
-            h.push('<div class="row gc-robot-form"><label class="field"><span>How many abilities to grade</span><select id="gc-robot-n">' +
+            h.push(nameFields() + '<div class="row gc-robot-form"><label class="field"><span>How many abilities to grade</span><select id="gc-robot-n">' +
               [1, 2, 3, 4, 5, 6].filter(function (n) { return n <= rb.max; }).map(function (n) { return '<option value="' + n + '"' + (n === rb.suggest ? ' selected' : '') + '>' + n + (n === rb.suggest ? ' (what the ' + E(rb.final_label) + ' needs)' : '') + '</option>'; }).join('') +
               '</select></label><label class="field"><span>Points for each</span><input id="gc-robot-points" type="number" min="1" max="1000" value="' + E(gc.points) + '" style="width:110px"></label>' +
               '<label class="check"><input type="checkbox" id="gc-robot-final" checked> and the <b>' + E(rb.final_label) + '</b></label></div>' +
@@ -1440,6 +1449,22 @@
         var abil = gc.robot.slots.filter(function (sl) { return sl.key !== 'final'; }).length;
         return { abilities: abil + (more || 0), final: addFinal || gc.robot.slots.length > abil, points: 0 };
       };
+      if ($('gc-robot-prefix')) {                                            // how the names will look in Classroom, as they are typed
+        var one = function (v) { return v.replace(/\s+/g, ' ').trim(); };
+        var titleOf = function (label) { var pre = one($('gc-robot-prefix').value); return !pre ? label : pre + (/[:\-–—|>·•]$/.test(pre) ? ' ' : ': ') + label; };
+        var preview = function () {
+          $('gc-robot-preview').textContent = 'In Classroom: the topic “' + (one($('gc-robot-topic-name').value) || gc.robot.default_name) + '”, with assignments “' + titleOf('Ability 1') + '”, “' + titleOf('Ability 2') + '” … “' + titleOf(gc.robot.final_label) + '”.';
+        };
+        $('gc-robot-prefix').addEventListener('input', preview); $('gc-robot-topic-name').addEventListener('input', preview); preview();
+      }
+      if ($('gc-robot-rename-go')) $('gc-robot-rename-go').addEventListener('click', function () {
+        var btn = this;
+        btn.disabled = true; btn.textContent = 'Renaming…';
+        ML.run('renameRobotBuild', c.id, $('gc-robot-topic-name').value, $('gc-robot-prefix').value).then(function (r) {
+          gc = r; draw();
+          robotSay(r.errors.length ? 'Problems: ' + r.errors.join(' | ') : 'Renamed in Maker Lab and in Classroom.', r.errors.length);
+        }).catch(function (e) { btn.disabled = false; btn.textContent = 'Save the names'; robotSay(e.message, true); });
+      });
       if ($('gc-robot-n')) {
         var drawDues = function () {
           var n = Number($('gc-robot-n').value), keys = [], old = {};
@@ -1456,7 +1481,8 @@
         $('gc-robot-go').addEventListener('click', function () {
           var dues = {};
           Array.prototype.forEach.call(document.querySelectorAll('.gc-robot-new-due'), function (x) { if (x.value) dues[x.getAttribute('data-key')] = x.value; });
-          robotPost(this, { abilities: Number($('gc-robot-n').value), final: $('gc-robot-final').checked, points: $('gc-robot-points').value, dues: dues });
+          robotPost(this, { abilities: Number($('gc-robot-n').value), final: $('gc-robot-final').checked, points: $('gc-robot-points').value, dues: dues,
+                            topic: $('gc-robot-topic-name').value, prefix: $('gc-robot-prefix').value });
         });
       }
       if ($('gc-robot-more')) $('gc-robot-more').addEventListener('click', function () { robotPost(this, robotNow(1, false)); });
