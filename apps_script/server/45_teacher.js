@@ -210,7 +210,7 @@ function gradebook(cid) {
              return { email: s.email, name: s.name, xp: s.xp, level: s.level, avatar: s.avatar, not_yet: !!s.not_yet,
                       robot: robotIcons_(courseOfClass_(cfg, cid), s.lessons || {}) };
            }), grid: grid,
-           assigned: cols.map(function (a) { return a.lesson_id; }), url: ScriptApp.getService().getUrl(),
+           assigned: cols.map(function (a) { return a.lesson_id; }), url: appUrl_(),
            robot_course: !!robotPlan_(courseOfClass_(cfg, cid)), robot_body: !!robotBody_(courseOfClass_(cfg, cid)),
            unit_check: !!diagPlan_(courseOfClass_(cfg, cid)) };
 }

@@ -19,7 +19,7 @@ mission:
     - A partner
     - A micro:bit in a breakout board, on a breadboard
     - 1 LED (any color) and 1 resistor (220 Ω)
-    - 2 jumper wires
+    - 2 male-to-male jumper wires (a pin on both ends)
     - A Chromebook with MakeCode open
   learn:
     - "**while True** loops repeat forever"
@@ -106,7 +106,9 @@ build:
       **Pins** are the micro:bit's connections, each with a name like P0. **Jumper wires** carry electricity from a pin to a breadboard row.
 
       Follow the wiring steps below, matching the picture. Then trace the path with your finger, and have your partner check every wire.
+    wires: {take: pin-pin, also: [pin-socket, socket-socket]}
     wiring:
+      - "Take two **male-to-male** jumper wires. They have a metal pin on both ends."
       - "Run a **black** jumper wire from **GND** on the breakout board to the **blue (–) rail**."
       - "Run a jumper wire from **P0** on the breakout board to an empty row. Call it **row A**."
       - "Put one leg of the **resistor** in row A and the other leg in a new row a few rows away. Call it **row B**."
@@ -326,7 +328,7 @@ teacher_notes: |
   * **Timing:** one class period. Part 1 is a quick warm-up; most of the time goes to building and debugging the circuit.
   * **Hardware assumed:** a micro:bit in a breakout board that plugs into (or sits beside) a breadboard, a 220 Ω resistor,
     a 5 mm LED and male-to-male jumper wires. Any resistor from 100 Ω to 1 kΩ works; bigger values just make the LED dimmer.
-    No breakout? Alligator clips from P0 and GND on the micro:bit edge to the resistor and LED legs work too.
+    No breakout? Alligator clip wires (a clip on both ends) from P0 and GND on the micro:bit edge to the resistor and LED legs work too.
   * **Most common bugs:** LED backwards; resistor and LED long leg not in the same row; parts straddling (or not straddling)
     the middle gap; wire on the wrong pin; missing the second `basic.pause`.
   * **Simulator:** pin P0 turns red in the simulator when it's on, so students without hardware can still follow along.

@@ -1,9 +1,18 @@
+// Things worked out once per request (Apps Script starts every request with fresh globals).
+var MEMO_ = {};
+
 // ---------------------------------------------------------------- who is here
 function whoIs_() {
+  if (MEMO_.who) return MEMO_.who;
   var email = '';
   try { email = (Session.getActiveUser().getEmail() || '').toLowerCase(); } catch (e) { email = ''; }
   var owner = (Session.getEffectiveUser().getEmail() || '').toLowerCase();
-  return { email: email, teacher: !!email && email === owner };
+  return (MEMO_.who = { email: email, teacher: !!email && email === owner });
+}
+
+/** This web app's address. */
+function appUrl_() {
+  return MEMO_.url || (MEMO_.url = ScriptApp.getService().getUrl());
 }
 
 function now_() { return new Date().toISOString(); }
@@ -37,6 +46,38 @@ function rememberStorage_(key, id) {
   try { list = JSON.parse(props.getProperty('storage:history') || '[]'); } catch (e) { list = []; }
   list.push({ key: key, id: id, at: now_() });
   props.setProperty('storage:history', JSON.stringify(list.slice(-40)));
+}
+
+// ---------------------------------------------------------------- the cache, for values of any size
+// One cache entry holds about 100 KB. A school's settings or gradebook summary is bigger than that, and used to be
+// read from Drive on every request instead. Big values are now split over several entries (one get, one getAll).
+var CACHE_PIECE_ = 30000;            // characters per entry: under the limit even if every character is 3 bytes
+var CACHE_MANY_ = '#pieces#';
+function cachePut_(key, text, seconds) {
+  var cache = CacheService.getScriptCache();
+  try {
+    if (text.length <= CACHE_PIECE_) { cache.put(key, text, seconds); return; }
+    var n = Math.ceil(text.length / CACHE_PIECE_), id = String(Date.now()) + Math.floor(Math.random() * 1e6), all = {};
+    for (var i = 0; i < n; i++) all[key + '#' + i] = id + '|' + text.substr(i * CACHE_PIECE_, CACHE_PIECE_);
+    all[key] = CACHE_MANY_ + JSON.stringify({ n: n, id: id });
+    cache.putAll(all, seconds);
+  } catch (e) { try { cache.remove(key); } catch (e2) { /* the cache is only a shortcut */ } }
+}
+/** The cached text, or null. Pieces from two different saves are never mixed (each piece carries its save's id). */
+function cacheGet_(key) {
+  var cache = CacheService.getScriptCache(), v = cache.get(key);
+  if (!v || v.indexOf(CACHE_MANY_) !== 0) return v || null;
+  try {
+    var head = JSON.parse(v.slice(CACHE_MANY_.length)), keys = [], out = [];
+    for (var i = 0; i < head.n; i++) keys.push(key + '#' + i);
+    var got = cache.getAll(keys);
+    for (var j = 0; j < head.n; j++) {
+      var piece = got[keys[j]];
+      if (!piece || piece.indexOf(head.id + '|') !== 0) return null;
+      out.push(piece.slice(head.id.length + 1));
+    }
+    return out.join('');
+  } catch (e) { return null; }
 }
 
 // ---------------------------------------------------------------- Drive folders
@@ -90,18 +131,14 @@ function emptyConfig_() {
   return { v: 1, classes: {}, assignments: [], videos: {}, feedback: {}, bonuses: {}, picks: {}, removed: {}, rosters: {}, next_id: 1 };
 }
 function config_() {
-  var c = CacheService.getScriptCache().get('config');
+  var c = cacheGet_('config');
   if (c) { var cached = JSON.parse(c); cached.rosters = cached.rosters || {}; return cached; }
   var cfg = readNamed_('config', null) || emptyConfig_();
   cfg.rosters = cfg.rosters || {};              // added with the Google Classroom import
   cacheConfig_(cfg);
   return cfg;
 }
-function cacheConfig_(cfg) {
-  var text = JSON.stringify(cfg);
-  if (text.length < 90000) CacheService.getScriptCache().put('config', text, 600);
-  else CacheService.getScriptCache().remove('config');
-}
+function cacheConfig_(cfg) { cachePut_('config', JSON.stringify(cfg), 600); }
 function saveConfig_(cfg) {
   writeNamed_('config', cfg);
   cacheConfig_(cfg);
@@ -127,7 +164,7 @@ function studentFileId_(email) {
 }
 /** A student's record. null ONLY when they have never had one (not joined). A read error throws BUSY. */
 function loadStudent_(email) {
-  var cached = CacheService.getScriptCache().get('s:' + email);
+  var cached = cacheGet_('s:' + email);
   if (cached) return fixLayouts_(JSON.parse(cached));
   var id = studentFileId_(email);
   if (!id) return null;
@@ -148,43 +185,89 @@ function saveStudent_(rec) {
       props.setProperty('student:' + rec.email, folder.createFile(name, text, 'application/json').getId());
     });
   }
-  if (text.length < 90000) CacheService.getScriptCache().put('s:' + rec.email, text, 600);
-  else CacheService.getScriptCache().remove('s:' + rec.email);
+  cachePut_('s:' + rec.email, text, 600);
+  // Tell the gradebook summary this student changed, so it never has to look through every file to find out.
+  try { CacheService.getScriptCache().put('chg:' + rec.email, rec.updated_at, 21600); } catch (e) { /* the summary's safety walk finds it */ }
 }
 
 // ---------------------------------------------------------------- gradebook summary
-// One small record per student, rebuilt from files that changed since the last look.
-// The whole class opens the same views at once, so the summary is shared through the cache for a few seconds,
-// and only one request at a time rebuilds it (the others use the copy they have).
+// One small record per student. The whole class opens the same views at once, so the summary is shared through the
+// cache, and only one request at a time brings it up to date (the others use the copy they have).
+//
+// Keeping it up to date used to mean looking at every student file in Drive once a minute, and reading the summary
+// file from Drive on every request once a school outgrew one cache entry. Now:
+//   - saving a student leaves a note in the cache ('chg:' + email); catching up reads only those students;
+//   - every SUMMARY_WALK_MS, and whenever the cache copy is gone, it still looks through the folder (the safety net:
+//     Google may empty the cache at any time);
+//   - one request asks for the summary many times (My classes: once per class): it is fetched once.
 function summary_(fresh) {
-  var cache = CacheService.getScriptCache(), hit = !fresh && cache.get('summary');
-  if (hit) return JSON.parse(hit);
-  var s = readNamed_('summary', null) || { built_ms: 0, students: {} };
-  if (!fresh && Date.now() - (s.built_ms || 0) < SUMMARY_MAX_AGE_MS) { cacheSummary_(s); return s; }
-  if (!fresh && s.built_ms && cache.get('summary:building')) return s;         // someone else is rebuilding it
+  if (MEMO_.summary && !fresh) return MEMO_.summary;
+  return (MEMO_.summary = summaryNow_(fresh));
+}
+function summaryNow_(fresh) {
+  var cache = CacheService.getScriptCache(), hit = cacheGet_('summary'), s = null, fromFile = false;
+  if (hit) { try { s = JSON.parse(hit); } catch (e) { s = null; } }
+  if (!s) { s = readNamed_('summary', null) || { built_ms: 0, students: {} }; fromFile = true; }
+  var age = Date.now() - (s.built_ms || 0);
+  if (!fresh && age < SUMMARY_MAX_AGE_MS) {
+    if (fromFile) { s.rewalk = true; cacheSummary_(s); }      // the cache was emptied: its notes are gone too, so look through the folder next time
+    return s;
+  }
+  if (!fresh && s.built_ms && cache.get('summary:building')) return s;         // someone else is bringing it up to date
   cache.put('summary:building', '1', 30);
-  var since = (s.built_ms || 0) - 120000;       // overlap a little, Drive times are rounded
   var started = Date.now();
   var props = PropertiesService.getScriptProperties().getProperties();
-  var byId = {};
-  Object.keys(props).forEach(function (k) { if (k.indexOf('student:') === 0) byId[props[k]] = k.slice(8); });
-  // Walk the folder instead of using a Drive search query (real Drive rejected the query: "Invalid argument: q").
-  var it = studentFolder_().getFiles();
-  while (it.hasNext()) {
-    var f = it.next();
-    var email = byId[f.getId()];
-    if (!email || f.getLastUpdated().getTime() <= since) continue;
-    try { s.students[email] = studentSummary_(JSON.parse(f.getBlob().getDataAsString())); } catch (e) { /* skip a bad file */ }
+  var emails = [];
+  Object.keys(props).forEach(function (k) { if (k.indexOf('student:') === 0) emails.push(k.slice(8)); });
+  var changed = 0, todo = [];
+  // What every save leaves in the cache: 'chg:' + email says when the student last changed (kept 6 hours).
+  var notes = emails.length ? cache.getAll(emails.map(function (email) { return 'chg:' + email; })) : {};
+  var current = function (email) { return !!notes['chg:' + email] && !!s.students[email] && s.students[email].updated_at === notes['chg:' + email]; };
+  if (fromFile || s.rewalk || !s.walked_ms || started - s.walked_ms > SUMMARY_WALK_MS) {
+    // The safety net: look through the folder for files changed since the last look. Always after reading the saved
+    // file (the notes may be gone too), and every SUMMARY_WALK_MS.
+    var since = Math.min(s.built_ms || 0, s.walked_ms || s.built_ms || 0) - 120000;       // overlap a little, Drive times are rounded
+    if (!fromFile && s.walked_ms) since = s.walked_ms - 120000;
+    var byId = {}, files = {};
+    emails.forEach(function (email) { byId[props['student:' + email]] = email; });
+    // Walk the folder instead of using a Drive search query (real Drive rejected the query: "Invalid argument: q").
+    var it = studentFolder_().getFiles();
+    while (it.hasNext()) {
+      var f = it.next();
+      var email = byId[f.getId()];
+      var changedAt = f.getLastUpdated().getTime();
+      if (!email || changedAt <= since) continue;
+      if (current(email) && changedAt <= Date.parse(notes['chg:' + email]) + 60000) continue;      // the summary has this save already
+      files[email] = f;
+      todo.push(email);
+    }
+    s.walked_ms = started;
+    delete s.rewalk;
+  } else {
+    // The usual way: only the students whose note is newer than what the summary has.
+    todo = emails.filter(function (email) { return notes['chg:' + email] && !current(email); });
   }
+  var saved = todo.length ? cache.getAll(todo.map(function (email) { return 's:' + email; })) : {};      // the copies their saves just left
+  todo.forEach(function (email) {
+    try {
+      var text = saved['s:' + email], rec;
+      if (text && text.indexOf(CACHE_MANY_) !== 0) rec = fixLayouts_(JSON.parse(text));
+      else if (files && files[email]) rec = fixLayouts_(JSON.parse(files[email].getBlob().getDataAsString()));
+      else rec = loadStudent_(email);
+      if (rec) { s.students[email] = studentSummary_(rec); changed++; }
+    } catch (e) { /* busy or a bad file: this student catches up next time */ }
+  });
   s.built_ms = started;
-  writeNamed_('summary', s);
+  // The Drive copy is only for when the cache is empty, so it is saved now and then, not every minute.
+  if (fromFile || (changed && started - (s.saved_ms || 0) > SUMMARY_SAVE_MS) || s.walked_ms === started) {
+    s.saved_ms = started;
+    writeNamed_('summary', s);
+  }
   cacheSummary_(s);
   cache.remove('summary:building');
   return s;
 }
-function cacheSummary_(s) {
-  try { var t = JSON.stringify(s); if (t.length < 95000) CacheService.getScriptCache().put('summary', t, 20); } catch (e) { /* too big to share: fine */ }
-}
+function cacheSummary_(s) { cachePut_('summary', JSON.stringify(s), 21600); }
 
 function studentSummary_(rec) {
   var lessons = {};

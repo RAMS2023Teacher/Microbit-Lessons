@@ -275,7 +275,9 @@ function postRobotBuild(cid, o) {
     catch (e) {
       var msg = String((e && e.message) || e);
       rw.topic_note = /insufficient|scope|permission|PERMISSION_DENIED|topic tools/i.test(msg)
-        ? 'Maker Lab isn\'t allowed to make Classroom topics yet. Replace appsscript.json with the one in INSTALL.md, run checkInstall once and allow access, make a new deployment version, then press "Try the topic again".'
+        ? 'Maker Lab isn\'t allowed to make Classroom topics yet. In the Apps Script editor: replace appsscript.json with the one in INSTALL.md and save, ' +
+          'run resetPermissions, run checkInstall and allow everything Google lists, make a new version of this deployment (Deploy → Manage deployments → ✏️ → New version), ' +
+          'then press "Try the topic again". (Google said: ' + msg.slice(0, 160) + ')'
         : 'Google Classroom didn\'t make the topic (' + msg.slice(0, 140) + ').';
     }
   }
@@ -398,6 +400,16 @@ function robotWorkFor_(rec, cfg, cid) {
     });
   });
   return out;
+}
+
+/** For checkInstall: can this script see the topics of a class it's linked to? (Needs the topics scope.) */
+function classroomTopicCheck_() {
+  var cfg = config_(), ids = Object.keys(cfg.classes).filter(function (c) { return cfg.classes[c].classroom; });
+  if (!ids.length) return 'no linked class to try yet (link one on the Import classes page)';
+  var api = classroomApi_();
+  if (!api.Courses.Topics) throw new Error('The Google Classroom service has no topic tools here.');
+  api.Courses.Topics.list(cfg.classes[ids[0]].classroom.id, { pageSize: 1 });
+  return 'allowed';
 }
 
 /** For checkInstall: can this script see coursework in a class it's linked to? (Needs the coursework scope.) */

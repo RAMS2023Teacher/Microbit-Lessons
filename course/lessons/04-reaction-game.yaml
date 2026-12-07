@@ -22,7 +22,7 @@ mission:
     - A partner
     - A Chromebook with MakeCode open
     - A micro:bit in its breakout board, on a breadboard
-    - A push button and 2 jumper wires
+    - A push button and 2 male-to-male jumper wires (a pin on both ends)
   learn:
     - "**variables** are labeled boxes that hold a value"
     - "**if / else** picks one of two paths"

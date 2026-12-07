@@ -52,6 +52,7 @@ function api(path, bodyJson) {
   try {
     var body = bodyJson ? JSON.parse(bodyJson) : {};
     if (path === '/api/run') return runCall_(body);
+    if (path === '/api/page') return { status: 200, body: pageApi_(body) };
     if (path === '/api/help') return { status: 200, body: helpApi_(body) };
     if (path === '/api/idle') return { status: 200, body: idleApi_(body) };
     if (path === '/api/review') return { status: 200, body: reviewApi_(body) };
@@ -133,6 +134,7 @@ var RUN_ = {
   bugList: function () { return bugList(); },
   bugUpdate: function (a) { return bugUpdate(a[0], a[1]); },
   backupNow: function () { return backupNow(); },
+  backupTick: function () { return backupTick(); },
   helpResolve: function (a) { return helpResolve(a[0], a[1]); },
 };
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the

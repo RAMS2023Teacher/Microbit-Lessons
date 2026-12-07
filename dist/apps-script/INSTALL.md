@@ -13,9 +13,9 @@ These files are **generated** by `python tools/build.py`. Don't edit them here: 
 
 | File | Add it as | Size |
 |---|---|---|
-| `Assets.gs` | Script (+ → Script), name it `Assets` | 245 KB |
-| `Code.gs` | Script (+ → Script), name it `Code` | 221 KB |
-| `Data.gs` | Script (+ → Script), name it `Data` | 760 KB |
+| `Assets.gs` | Script (+ → Script), name it `Assets` | 250 KB |
+| `Code.gs` | Script (+ → Script), name it `Code` | 232 KB |
+| `Data.gs` | Script (+ → Script), name it `Data` | 770 KB |
 
    **Updating from the earlier version?** Delete the old `Pages1` file (and any `Styles`, `App` or `Editor` HTML files).
 
@@ -65,6 +65,20 @@ Classroom), assign lessons, then share the address and the class's join code. St
 
 Paste the new files over the old ones, save, then **Deploy → Manage deployments → ✏️ → Version: New version →
 Deploy**. The web address stays the same and student work is kept (it lives in your Drive, not in the code).
+
+## If something "isn't allowed"
+
+Maker Lab says this when Google has not given the script a permission it needs (for example, making a topic in
+Google Classroom). In the Apps Script editor:
+
+1. Open `appsscript.json` and check it matches the one in section 2, including the last line of `oauthScopes`. Press **Ctrl+S**.
+2. Open `Code.gs`, choose **resetPermissions** in the function menu, and press **Run**. This only makes Google forget
+   what the script was allowed to do. No data, classes or student work change.
+3. Choose **checkInstall** and press **Run**. Google asks you to allow access again. Allow **everything** it lists.
+   If it shows a list with boxes, tick every box (or **Select all**).
+4. Look at the log under the code: every line should start with ✅. A line with ❌ says what Google answered.
+5. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy.** Not "New deployment": that makes a second
+   web address, and the old address keeps the old permissions.
 
 ## Where the data lives
 

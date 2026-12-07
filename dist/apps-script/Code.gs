@@ -15,17 +15,28 @@ var APP_NAME = 'micro:bit Maker Lab';
 var DATA_FOLDER = 'Maker Lab data';
 var MAX_TEXT = 20000;                // longest text a student can save in one field
 var SUMMARY_MAX_AGE_MS = 60 * 1000;  // the gradebook refreshes changed students at most once a minute
+var SUMMARY_WALK_MS = 15 * 60 * 1000;   // how often it also looks through every student file (the safety net)
+var SUMMARY_SAVE_MS = 5 * 60 * 1000;    // how often the summary's Drive copy is saved (the cache has the newest one)
 
 // The Maker Lab logo (five yellow dots on a blue square), a 64x64 PNG. Saved to the Drive data folder
 // the first time it's needed, so the browser tab can show it (Apps Script needs the icon at a web address).
 var LOGO_PNG_ = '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';
 
+// Things worked out once per request (Apps Script starts every request with fresh globals).
+var MEMO_ = {};
+
 // ---------------------------------------------------------------- who is here
 function whoIs_() {
+  if (MEMO_.who) return MEMO_.who;
   var email = '';
   try { email = (Session.getActiveUser().getEmail() || '').toLowerCase(); } catch (e) { email = ''; }
   var owner = (Session.getEffectiveUser().getEmail() || '').toLowerCase();
-  return { email: email, teacher: !!email && email === owner };
+  return (MEMO_.who = { email: email, teacher: !!email && email === owner });
+}
+
+/** This web app's address. */
+function appUrl_() {
+  return MEMO_.url || (MEMO_.url = ScriptApp.getService().getUrl());
 }
 
 function now_() { return new Date().toISOString(); }
@@ -59,6 +70,38 @@ function rememberStorage_(key, id) {
   try { list = JSON.parse(props.getProperty('storage:history') || '[]'); } catch (e) { list = []; }
   list.push({ key: key, id: id, at: now_() });
   props.setProperty('storage:history', JSON.stringify(list.slice(-40)));
+}
+
+// ---------------------------------------------------------------- the cache, for values of any size
+// One cache entry holds about 100 KB. A school's settings or gradebook summary is bigger than that, and used to be
+// read from Drive on every request instead. Big values are now split over several entries (one get, one getAll).
+var CACHE_PIECE_ = 30000;            // characters per entry: under the limit even if every character is 3 bytes
+var CACHE_MANY_ = '#pieces#';
+function cachePut_(key, text, seconds) {
+  var cache = CacheService.getScriptCache();
+  try {
+    if (text.length <= CACHE_PIECE_) { cache.put(key, text, seconds); return; }
+    var n = Math.ceil(text.length / CACHE_PIECE_), id = String(Date.now()) + Math.floor(Math.random() * 1e6), all = {};
+    for (var i = 0; i < n; i++) all[key + '#' + i] = id + '|' + text.substr(i * CACHE_PIECE_, CACHE_PIECE_);
+    all[key] = CACHE_MANY_ + JSON.stringify({ n: n, id: id });
+    cache.putAll(all, seconds);
+  } catch (e) { try { cache.remove(key); } catch (e2) { /* the cache is only a shortcut */ } }
+}
+/** The cached text, or null. Pieces from two different saves are never mixed (each piece carries its save's id). */
+function cacheGet_(key) {
+  var cache = CacheService.getScriptCache(), v = cache.get(key);
+  if (!v || v.indexOf(CACHE_MANY_) !== 0) return v || null;
+  try {
+    var head = JSON.parse(v.slice(CACHE_MANY_.length)), keys = [], out = [];
+    for (var i = 0; i < head.n; i++) keys.push(key + '#' + i);
+    var got = cache.getAll(keys);
+    for (var j = 0; j < head.n; j++) {
+      var piece = got[keys[j]];
+      if (!piece || piece.indexOf(head.id + '|') !== 0) return null;
+      out.push(piece.slice(head.id.length + 1));
+    }
+    return out.join('');
+  } catch (e) { return null; }
 }
 
 // ---------------------------------------------------------------- Drive folders
@@ -112,18 +155,14 @@ function emptyConfig_() {
   return { v: 1, classes: {}, assignments: [], videos: {}, feedback: {}, bonuses: {}, picks: {}, removed: {}, rosters: {}, next_id: 1 };
 }
 function config_() {
-  var c = CacheService.getScriptCache().get('config');
+  var c = cacheGet_('config');
   if (c) { var cached = JSON.parse(c); cached.rosters = cached.rosters || {}; return cached; }
   var cfg = readNamed_('config', null) || emptyConfig_();
   cfg.rosters = cfg.rosters || {};              // added with the Google Classroom import
   cacheConfig_(cfg);
   return cfg;
 }
-function cacheConfig_(cfg) {
-  var text = JSON.stringify(cfg);
-  if (text.length < 90000) CacheService.getScriptCache().put('config', text, 600);
-  else CacheService.getScriptCache().remove('config');
-}
+function cacheConfig_(cfg) { cachePut_('config', JSON.stringify(cfg), 600); }
 function saveConfig_(cfg) {
   writeNamed_('config', cfg);
   cacheConfig_(cfg);
@@ -149,7 +188,7 @@ function studentFileId_(email) {
 }
 /** A student's record. null ONLY when they have never had one (not joined). A read error throws BUSY. */
 function loadStudent_(email) {
-  var cached = CacheService.getScriptCache().get('s:' + email);
+  var cached = cacheGet_('s:' + email);
   if (cached) return fixLayouts_(JSON.parse(cached));
   var id = studentFileId_(email);
   if (!id) return null;
@@ -170,43 +209,89 @@ function saveStudent_(rec) {
       props.setProperty('student:' + rec.email, folder.createFile(name, text, 'application/json').getId());
     });
   }
-  if (text.length < 90000) CacheService.getScriptCache().put('s:' + rec.email, text, 600);
-  else CacheService.getScriptCache().remove('s:' + rec.email);
+  cachePut_('s:' + rec.email, text, 600);
+  // Tell the gradebook summary this student changed, so it never has to look through every file to find out.
+  try { CacheService.getScriptCache().put('chg:' + rec.email, rec.updated_at, 21600); } catch (e) { /* the summary's safety walk finds it */ }
 }
 
 // ---------------------------------------------------------------- gradebook summary
-// One small record per student, rebuilt from files that changed since the last look.
-// The whole class opens the same views at once, so the summary is shared through the cache for a few seconds,
-// and only one request at a time rebuilds it (the others use the copy they have).
+// One small record per student. The whole class opens the same views at once, so the summary is shared through the
+// cache, and only one request at a time brings it up to date (the others use the copy they have).
+//
+// Keeping it up to date used to mean looking at every student file in Drive once a minute, and reading the summary
+// file from Drive on every request once a school outgrew one cache entry. Now:
+//   - saving a student leaves a note in the cache ('chg:' + email); catching up reads only those students;
+//   - every SUMMARY_WALK_MS, and whenever the cache copy is gone, it still looks through the folder (the safety net:
+//     Google may empty the cache at any time);
+//   - one request asks for the summary many times (My classes: once per class): it is fetched once.
 function summary_(fresh) {
-  var cache = CacheService.getScriptCache(), hit = !fresh && cache.get('summary');
-  if (hit) return JSON.parse(hit);
-  var s = readNamed_('summary', null) || { built_ms: 0, students: {} };
-  if (!fresh && Date.now() - (s.built_ms || 0) < SUMMARY_MAX_AGE_MS) { cacheSummary_(s); return s; }
-  if (!fresh && s.built_ms && cache.get('summary:building')) return s;         // someone else is rebuilding it
+  if (MEMO_.summary && !fresh) return MEMO_.summary;
+  return (MEMO_.summary = summaryNow_(fresh));
+}
+function summaryNow_(fresh) {
+  var cache = CacheService.getScriptCache(), hit = cacheGet_('summary'), s = null, fromFile = false;
+  if (hit) { try { s = JSON.parse(hit); } catch (e) { s = null; } }
+  if (!s) { s = readNamed_('summary', null) || { built_ms: 0, students: {} }; fromFile = true; }
+  var age = Date.now() - (s.built_ms || 0);
+  if (!fresh && age < SUMMARY_MAX_AGE_MS) {
+    if (fromFile) { s.rewalk = true; cacheSummary_(s); }      // the cache was emptied: its notes are gone too, so look through the folder next time
+    return s;
+  }
+  if (!fresh && s.built_ms && cache.get('summary:building')) return s;         // someone else is bringing it up to date
   cache.put('summary:building', '1', 30);
-  var since = (s.built_ms || 0) - 120000;       // overlap a little, Drive times are rounded
   var started = Date.now();
   var props = PropertiesService.getScriptProperties().getProperties();
-  var byId = {};
-  Object.keys(props).forEach(function (k) { if (k.indexOf('student:') === 0) byId[props[k]] = k.slice(8); });
-  // Walk the folder instead of using a Drive search query (real Drive rejected the query: "Invalid argument: q").
-  var it = studentFolder_().getFiles();
-  while (it.hasNext()) {
-    var f = it.next();
-    var email = byId[f.getId()];
-    if (!email || f.getLastUpdated().getTime() <= since) continue;
-    try { s.students[email] = studentSummary_(JSON.parse(f.getBlob().getDataAsString())); } catch (e) { /* skip a bad file */ }
+  var emails = [];
+  Object.keys(props).forEach(function (k) { if (k.indexOf('student:') === 0) emails.push(k.slice(8)); });
+  var changed = 0, todo = [];
+  // What every save leaves in the cache: 'chg:' + email says when the student last changed (kept 6 hours).
+  var notes = emails.length ? cache.getAll(emails.map(function (email) { return 'chg:' + email; })) : {};
+  var current = function (email) { return !!notes['chg:' + email] && !!s.students[email] && s.students[email].updated_at === notes['chg:' + email]; };
+  if (fromFile || s.rewalk || !s.walked_ms || started - s.walked_ms > SUMMARY_WALK_MS) {
+    // The safety net: look through the folder for files changed since the last look. Always after reading the saved
+    // file (the notes may be gone too), and every SUMMARY_WALK_MS.
+    var since = Math.min(s.built_ms || 0, s.walked_ms || s.built_ms || 0) - 120000;       // overlap a little, Drive times are rounded
+    if (!fromFile && s.walked_ms) since = s.walked_ms - 120000;
+    var byId = {}, files = {};
+    emails.forEach(function (email) { byId[props['student:' + email]] = email; });
+    // Walk the folder instead of using a Drive search query (real Drive rejected the query: "Invalid argument: q").
+    var it = studentFolder_().getFiles();
+    while (it.hasNext()) {
+      var f = it.next();
+      var email = byId[f.getId()];
+      var changedAt = f.getLastUpdated().getTime();
+      if (!email || changedAt <= since) continue;
+      if (current(email) && changedAt <= Date.parse(notes['chg:' + email]) + 60000) continue;      // the summary has this save already
+      files[email] = f;
+      todo.push(email);
+    }
+    s.walked_ms = started;
+    delete s.rewalk;
+  } else {
+    // The usual way: only the students whose note is newer than what the summary has.
+    todo = emails.filter(function (email) { return notes['chg:' + email] && !current(email); });
   }
+  var saved = todo.length ? cache.getAll(todo.map(function (email) { return 's:' + email; })) : {};      // the copies their saves just left
+  todo.forEach(function (email) {
+    try {
+      var text = saved['s:' + email], rec;
+      if (text && text.indexOf(CACHE_MANY_) !== 0) rec = fixLayouts_(JSON.parse(text));
+      else if (files && files[email]) rec = fixLayouts_(JSON.parse(files[email].getBlob().getDataAsString()));
+      else rec = loadStudent_(email);
+      if (rec) { s.students[email] = studentSummary_(rec); changed++; }
+    } catch (e) { /* busy or a bad file: this student catches up next time */ }
+  });
   s.built_ms = started;
-  writeNamed_('summary', s);
+  // The Drive copy is only for when the cache is empty, so it is saved now and then, not every minute.
+  if (fromFile || (changed && started - (s.saved_ms || 0) > SUMMARY_SAVE_MS) || s.walked_ms === started) {
+    s.saved_ms = started;
+    writeNamed_('summary', s);
+  }
   cacheSummary_(s);
   cache.remove('summary:building');
   return s;
 }
-function cacheSummary_(s) {
-  try { var t = JSON.stringify(s); if (t.length < 95000) CacheService.getScriptCache().put('summary', t, 20); } catch (e) { /* too big to share: fine */ }
-}
+function cacheSummary_(s) { cachePut_('summary', JSON.stringify(s), 21600); }
 
 function studentSummary_(rec) {
   var lessons = {};
@@ -1393,6 +1478,7 @@ function api(path, bodyJson) {
   try {
     var body = bodyJson ? JSON.parse(bodyJson) : {};
     if (path === '/api/run') return runCall_(body);
+    if (path === '/api/page') return { status: 200, body: pageApi_(body) };
     if (path === '/api/help') return { status: 200, body: helpApi_(body) };
     if (path === '/api/idle') return { status: 200, body: idleApi_(body) };
     if (path === '/api/review') return { status: 200, body: reviewApi_(body) };
@@ -1474,6 +1560,7 @@ var RUN_ = {
   bugList: function () { return bugList(); },
   bugUpdate: function (a) { return bugUpdate(a[0], a[1]); },
   backupNow: function () { return backupNow(); },
+  backupTick: function () { return backupTick(); },
   helpResolve: function (a) { return helpResolve(a[0], a[1]); },
 };
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
@@ -1909,7 +1996,7 @@ function gradebook(cid) {
              return { email: s.email, name: s.name, xp: s.xp, level: s.level, avatar: s.avatar, not_yet: !!s.not_yet,
                       robot: robotIcons_(courseOfClass_(cfg, cid), s.lessons || {}) };
            }), grid: grid,
-           assigned: cols.map(function (a) { return a.lesson_id; }), url: ScriptApp.getService().getUrl(),
+           assigned: cols.map(function (a) { return a.lesson_id; }), url: appUrl_(),
            robot_course: !!robotPlan_(courseOfClass_(cfg, cid)), robot_body: !!robotBody_(courseOfClass_(cfg, cid)),
            unit_check: !!diagPlan_(courseOfClass_(cfg, cid)) };
 }
@@ -2615,7 +2702,9 @@ function postRobotBuild(cid, o) {
     catch (e) {
       var msg = String((e && e.message) || e);
       rw.topic_note = /insufficient|scope|permission|PERMISSION_DENIED|topic tools/i.test(msg)
-        ? 'Maker Lab isn\'t allowed to make Classroom topics yet. Replace appsscript.json with the one in INSTALL.md, run checkInstall once and allow access, make a new deployment version, then press "Try the topic again".'
+        ? 'Maker Lab isn\'t allowed to make Classroom topics yet. In the Apps Script editor: replace appsscript.json with the one in INSTALL.md and save, ' +
+          'run resetPermissions, run checkInstall and allow everything Google lists, make a new version of this deployment (Deploy → Manage deployments → ✏️ → New version), ' +
+          'then press "Try the topic again". (Google said: ' + msg.slice(0, 160) + ')'
         : 'Google Classroom didn\'t make the topic (' + msg.slice(0, 140) + ').';
     }
   }
@@ -2740,6 +2829,16 @@ function robotWorkFor_(rec, cfg, cid) {
   return out;
 }
 
+/** For checkInstall: can this script see the topics of a class it's linked to? (Needs the topics scope.) */
+function classroomTopicCheck_() {
+  var cfg = config_(), ids = Object.keys(cfg.classes).filter(function (c) { return cfg.classes[c].classroom; });
+  if (!ids.length) return 'no linked class to try yet (link one on the Import classes page)';
+  var api = classroomApi_();
+  if (!api.Courses.Topics) throw new Error('The Google Classroom service has no topic tools here.');
+  api.Courses.Topics.list(cfg.classes[ids[0]].classroom.id, { pageSize: 1 });
+  return 'allowed';
+}
+
 /** For checkInstall: can this script see coursework in a class it's linked to? (Needs the coursework scope.) */
 function classroomPushCheck_() {
   var cfg = config_(), ids = Object.keys(cfg.classes).filter(function (c) { return cfg.classes[c].classroom; });
@@ -2758,22 +2857,39 @@ function doGet(e) {
     problems.map(escapeHtml_).join('</li><li>') + '</li></ul><p>Fix the files above in the Apps Script editor, save, then deploy a ' +
     '<b>new version</b> (Deploy → Manage deployments → ✏️ → Version: New version). The steps are in INSTALL.md.</p>');
   var me = whoIs_();
-  var path = String((e && e.parameter && e.parameter.p) || '/');
+  return render_(me, pageFor_(me, String((e && e.parameter && e.parameter.p) || '/'), true));
+}
+
+/** The page for a path. `switching`: this request may turn the teacher's student view on or off (only a full page load). */
+function pageFor_(me, path, switching) {
   var page;
   try {
     var sv;
-    if (me.teacher && (sv = /^\/student-view\/(\w+)$/.exec(path))) { setStudentView_(sv[1]); path = '/'; }
-    else if (me.teacher && path === '/exit-student-view') { setStudentView_(''); path = '/'; }
+    if (switching && me.teacher && (sv = /^\/student-view\/(\w+)$/.exec(path))) { setStudentView_(sv[1]); path = '/'; }
+    else if (switching && me.teacher && path === '/exit-student-view') { setStudentView_(''); path = '/'; }
     var view = me.teacher ? studentView_() : '';
     if (!me.email) page = { name: 'error', title: 'Sign in', data: { message: 'Open Maker Lab while signed in to your school Google account.' } };
     else if (view) page = previewPage_(me, path, view);
     else page = me.teacher ? teacherPage_(path) : studentPage_(me, path);
   } catch (err) {
     var busy = /^BUSY/.test((err && err.message) || '');
+    if (busy && !switching) throw err;           // an in-page move: the browser tries again by itself
     page = { name: 'error', title: busy ? 'Busy' : 'Problem', data: { message: busy ? 'Maker Lab is very busy right now. Your work is safe. This page will try again in a few seconds.' : (err && err.message) || 'Something went wrong.', retry: busy } };
   }
   page.path = path;
-  return render_(me, page);
+  return page;
+}
+
+// ---------------------------------------------------------------- moving between pages without loading the whole site again
+// A full page load sends the whole site (styles and code) and starts a new Apps Script frame: several seconds at
+// school. For most moves the browser now asks only for the next page's data (api('/api/page')) and draws it in
+// place (client/shim.js, ML.go). The answer is exactly what a full load of that address would have put in window.ML.
+function pageApi_(body) {
+  var me = whoIs_(), path = String((body && body.path) || '/');
+  if (/^\/(student-view\/\w+|exit-student-view)$/.test(path)) return { full: true };
+  var page = pageFor_(me, path, false);
+  if (page.html || page.globals) return { full: true };
+  return { ml: shell_(me, page), title: page.title || '', mainClass: page.mainClass || 'container', bodyClass: page.bodyClass || '' };
 }
 
 // ---------------------------------------------------------------- 👀 student view (the teacher sees a class as a student)
@@ -2821,7 +2937,7 @@ function studentPage_(me, path, preview) {
   if (path === '/map') return { name: 'map', title: 'Skill tree', data: merge_(base, { map: mapData_(rec, assignedIds_(rec, cfg), courseOf_(rec, cfg), robotOpenFor_(rec, cfg)) }) };
   if (path === '/me') return { name: 'profile', title: 'My robot', data: merge_(base, profileData_(rec, courseOf_(rec, cfg))) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
-  if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url }) };
+  if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], rec, cfg, base, false);
@@ -2830,12 +2946,12 @@ function studentPage_(me, path, preview) {
 
 function teacherPage_(path) {
   var cfg = config_(), m, base = { teacher: true };
-  if (path === '/' || path === '/teacher') backupStep_(1500);
   if (path === '/' || path === '/teacher') return { name: 'teacher-home', title: 'My classes', data: merge_(base, merge_(teacherHome(), {
     tab_icons: TAB_ICONS_.map(function (t) { return { id: t[0], label: t[2] }; }), tab_icon: cfg.tab_icon || 'logo', tab_icon_url: faviconUrl_(),
     logo_refused: !!PropertiesService.getScriptProperties().getProperty('logo:refused') })) };
   if ((m = /^\/teacher\/classes\/(\w+)$/.exec(path))) return { name: 'classroom', title: 'Class', data: merge_(base, merge_(gradebook(m[1]), { course: courseCards_(null, courseOfClass_(cfg, m[1])),
-    grade: courseOfClass_(cfg, m[1]), grades: DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].name }; }), arcade: arcadeTeacher_(cfg, m[1]) })) };
+    grade: courseOfClass_(cfg, m[1]), grades: DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].name }; }), arcade: arcadeTeacher_(cfg, m[1]),
+    classes: classPicker_(cfg) })) };
   if ((m = /^\/teacher\/classes\/(\w+)\/students\/(.+)$/.exec(path))) return { name: 'student', title: 'Student', data: merge_(base, studentDetail(m[1], decodeURIComponent(m[2]))) };
   if ((m = /^\/teacher\/classes\/(\w+)\/check\/paper$/.exec(path))) return { name: 'check-paper', title: 'Unit check on paper', data: merge_(base, diagnosticPaper(m[1])) };
   if ((m = /^\/teacher\/classes\/(\w+)\/check$/.exec(path))) return { name: 'check-report', title: 'Unit check', mainClass: 'container wide', data: merge_(base, diagnosticReport(m[1])) };
@@ -2854,7 +2970,7 @@ function teacherPage_(path) {
   if (path === '/teacher/standards') return { name: 'standards', title: 'Standards', data: merge_(base, standardsData_()) };
   if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos }) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
-  if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url }) };
+  if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: DATA.robot_body }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
     var map = mapData_(null, {}, DATA.courses[m[1]] ? m[1] : DATA.default_course);
@@ -2864,6 +2980,12 @@ function teacherPage_(path) {
   }
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], null, cfg, base, true);
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
+}
+
+/** Every class by name, for the "Switch class" menu on a class page. */
+function classPicker_(cfg) {
+  return Object.keys(cfg.classes).map(function (c) { return { id: c, name: cfg.classes[c].name }; })
+    .sort(function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase(), undefined, { numeric: true }); });
 }
 
 function classroomImportData_() {
@@ -3033,10 +3155,42 @@ function checkInstall() {
   catch (e) { ok(false, 'Google Classroom: ' + e.message); }
   try { ok(true, 'Google Classroom assignments and grades: ' + classroomPushCheck_()); }
   catch (e) { ok(false, 'Google Classroom assignments and grades: ' + classroomError_(e)); }
+  try { ok(true, 'Google Classroom topics (the robot build\'s unit): ' + classroomTopicCheck_()); }
+  catch (e) { ok(false, 'Google Classroom topics: Google said "' + String((e && e.message) || e).slice(0, 200) + '". ' + PERMISSION_FIX_); }
+  var missing = missingScopes_();
+  if (missing) ok(!missing.length, missing.length ? 'Permissions: Google has not been told to allow ' + missing.join(', ') + '. ' + PERMISSION_FIX_
+    : 'Permissions: everything in appsscript.json is allowed (' + BUILD_SCOPES.length + ' permissions)');
   try { ok(ScriptApp.getService().isEnabled(), 'Web app is deployed: ' + ScriptApp.getService().getUrl()); } catch (e) { ok(false, 'Deployment: ' + e.message); }
   var report = lines.join('\n');
   Logger.log(report);
   return report;
+}
+
+// ---------------------------------------------------------------- permissions
+var PERMISSION_FIX_ = 'To fix it: check appsscript.json matches INSTALL.md and is saved, run resetPermissions, run checkInstall again and ' +
+  'allow EVERYTHING Google lists (tick every box if it shows boxes), then make a new deployment version.';
+
+/** The permissions appsscript.json should ask for that this account has not allowed, or null when Google won't say. */
+function missingScopes_() {
+  try {
+    var info = ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL);
+    if (!info || typeof info.getAuthorizedScopes !== 'function') return null;
+    var have = {};
+    (info.getAuthorizedScopes() || []).forEach(function (x) { have[String(x)] = 1; });
+    return BUILD_SCOPES.filter(function (x) { return !have[x]; }).map(function (x) { return x.replace('https://www.googleapis.com/auth/', ''); });
+  } catch (e) { return null; }
+}
+
+/** Run this from the editor (choose resetPermissions, press Run) when Google never asked you to allow a new
+ *  permission, or when something still "isn't allowed" after you allowed it. It makes Google forget what this
+ *  script was allowed to do. Nothing else changes: no data, no classes, no student work. Then run checkInstall:
+ *  Google asks again, for everything. */
+function resetPermissions() {
+  ScriptApp.invalidateAuth();
+  var note = 'Permissions are reset. Now choose checkInstall and press Run. Google will ask you to allow access again: ' +
+    'allow everything it lists (tick every box if it shows boxes). Then Deploy → Manage deployments → ✏️ → Version: New version → Deploy.';
+  Logger.log(note);
+  return note;
 }
 
 function plainPage_(title, body) {
@@ -3081,14 +3235,19 @@ function json_(v) { return JSON.stringify(v).replace(/</g, '\\u003c'); }
 // CSS @import, because Apps Script strips "//" inside <style> blocks.
 var FONTS_HTML_ = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&family=Lexend:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">';
 
-function render_(me, page) {
+/** What the browser knows about a page (window.ML): where it is, who is looking, the menu, and the page's data. */
+function shell_(me, page) {
   var nav = me.teacher
     ? [['/', 'My classes'], ['/teacher/review', reviewNavLabel_()], ['/lessons', 'Lessons'], ['/map', 'Skill trees'], ['/teacher/standards', 'Standards'], ['/teacher/feedback', 'Feedback'], ['/teacher/reports', 'Reports'], ['/teacher/videos', 'Videos'], ['/arcade', '🎮 Arcade']]
     : [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.preview) nav = [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.hold) nav = [];                       // a required unit check: nothing else to go to until it is handed in
-  var ml = { base: ScriptApp.getService().getUrl(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav, hold: !!page.hold,
-             preview: page.preview || null, data: page.data || {} };
+  return { base: appUrl_(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav, hold: !!page.hold,
+           preview: page.preview || null, data: page.data || {}, build: BUILD_ID };
+}
+
+function render_(me, page) {
+  var ml = shell_(me, page);
   var globals = page.globals || {}, setup = 'window.ML=' + json_(ml) + ';';
   Object.keys(globals).forEach(function (k) { setup += 'window.' + k + '=' + json_(globals[k]) + ';'; });
   var code = [safe64_(setup), safe64_(asset_('app'))];
@@ -3458,8 +3617,8 @@ function reviewNavLabel_() {
 // ---------------------------------------------------------------- daily backups and the owner's "Your data" card
 // Once a day, every student record and the settings go into one dated JSON file in "Maker Lab data/backups"
 // ("Maker Lab Backup 2026-11-18.json"). Reading every student takes a while, so the backup is built a few students
-// at a time while the teacher uses Maker Lab (teacher pages and the class display), never inside the lock and never
-// while a student waits. "Back up now" finishes it in one go. The last 8 backups are kept.
+// at a time while the teacher uses Maker Lab: My classes asks for a little more in the background (backupTick, so the
+// page itself never waits), and so does the class display. Never inside the lock and never while a student waits. "Back up now" finishes it in one go. The last 8 backups are kept.
 
 var BACKUPS_KEPT_ = 8;
 
@@ -3510,6 +3669,13 @@ function backupStep_(budgetMs) {
     console.warn('Backup step failed (nothing lost): ' + ((e && e.message) || e));
     return null;
   }
+}
+
+/** Owner: a little more of today's backup. My classes asks for this in the background until it says done. */
+function backupTick() {
+  teacher_();
+  var st = backupStep_(3000);
+  return { done: !st || !!st.done };
 }
 
 /** Owner: make today's backup again from scratch, now (it replaces today's file, so there's still one per day). */
@@ -3695,6 +3861,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "e93c8c21b0";
-var BUILD_EXPECT = {"Assets": "bce2866d66", "Data": "2f7bd98dbb"};
+var BUILD_ID = "a15b28d302";
+var BUILD_EXPECT = {"Assets": "ed8d2981e8", "Data": "03de115634"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
+var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

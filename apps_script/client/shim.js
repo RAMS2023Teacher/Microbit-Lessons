@@ -2,6 +2,8 @@
  *  - fetch('/api/...') becomes google.script.run.api(path, body), one request at a time, with back-to-back saves
  *    to the same place merged so a slow save can never overwrite a newer one.
  *  - links like /lessons/x become ?p=/lessons/x on this web app's address.
+ *  - most moves between pages ask the server only for the next page's data and draw it in place (ML.go below),
+ *    because loading the whole site again takes several seconds at school.
  *  - draws the top bar. */
 (function () {
   'use strict';
@@ -62,6 +64,11 @@
     return p;
   }
   ML.run = run;
+  // A call nobody waits for (the teacher's daily backup): outside the line, never tried again, never an error.
+  ML.background = function (name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return rawApi('/api/run', JSON.stringify({ fn: name, args: args })).then(function (r) { return r && r.body && r.body.ok ? r.body.value : null; }, function () { return null; });
+  };
 
   // ------------------------------------------------------------ fetch
   function apiCall(path, body) {
@@ -108,10 +115,88 @@
   // The page lives in a sandboxed frame that may only move the whole tab right after a click. After a slow save the
   // click is "too old" and Chrome refuses (problem reports: "does not have permission to navigate the target frame").
   // Then we show a button instead: tapping it is a fresh click, so the link always works.
-  ML.go = function (path, note) {
+  function hardGo(path, note) {
     var url = ML.href(path);
     try { window.top.location.href = url; } catch (e) { goButton(url, note); }
+  }
+  ML.go = function (path, note) {
+    if (softOk(path)) softGo(path, { note: note }); else hardGo(path, note);
   };
+
+  // ------------------------------------------------------------ moving between pages in place
+  // Only between the simple pages below. Lessons, the arcade, the class display, a unit check and reviewing one
+  // student's work always load in full: they keep timers and unsaved work that must start clean.
+  // If anything about an in-place move goes wrong, the link loads the old way.
+  var SIMPLE = { dashboard: 1, catalog: 1, map: 1, profile: 1, help: 1, 'robot-body': 1, 'teacher-home': 1, classroom: 1, student: 1, 'review-queue': 1,
+                 'gc-import': 1, google: 1, feedback: 1, reports: 1, standards: 1, videos: 1, 'check-report': 1 };
+  var FULL_LOAD = new RegExp('^[/](lessons[/]|arcade|student-view[/]|exit-student-view|check[/]|teacher[/]review[/][^/]+[/])|[/]screen$|[/]check[/]paper$');
+  var hist = null;
+  try { hist = window.google && google.script && google.script.history && google.script.history.push ? google.script.history : null; } catch (e) { hist = null; }
+  var navId = 0, navUser = false, leaving = [];
+  /** A page with a timer of its own says how to stop it when the page is left in place. */
+  ML.onLeave = function (fn) { leaving.push(fn); };
+  function softOk(path) {
+    return !!hist && !ML.hold && SIMPLE[ML.page] === 1 && typeof path === 'string' && path.charAt(0) === '/' && path.indexOf('#') < 0 && !FULL_LOAD.test(path);
+  }
+  function waitNote(on) {
+    var n = document.getElementById('nav-wait'), m = document.getElementById('main');
+    if (!n && on) { n = document.createElement('div'); n.id = 'nav-wait'; n.className = 'nav-wait'; n.setAttribute('role', 'status'); n.innerHTML = '<i></i><span class="sr-only">Loading the page</span>'; document.body.appendChild(n); }
+    if (n) n.hidden = !on;
+    if (m) { m.classList.toggle('nav-leaving', !!on); if (on) m.setAttribute('aria-busy', 'true'); else m.removeAttribute('aria-busy'); }
+  }
+  // o.user: the person clicked a link (it wins over a page reloading itself). o.back: the Back button (the address is already right).
+  function softGo(path, o) {
+    o = o || {};
+    if (navUser && !o.user && !o.back) return;                        // a clicked link is already on its way
+    var id = ++navId;
+    navUser = !!(o.user || o.back);
+    waitNote(true);
+    callApi('/api/page', JSON.stringify({ path: path })).then(function (r) {
+      if (id !== navId) return;
+      var b = r && r.status === 200 ? r.body : null;
+      if (b && b.ml && b.ml.hold) { navUser = false; waitNote(false); ML.holdCheck(); return; }      // a required unit check came first
+      if (!b || !b.ml || b.ml.build !== ML.build || !(SIMPLE[b.ml.page] === 1 || b.ml.page === 'error' || b.ml.page === 'join')) throw new Error('full load');
+      navUser = false;
+      draw(b, o);
+    }).catch(function () {
+      if (id !== navId) return;
+      navUser = false; waitNote(false);
+      hardGo(path, o.note);
+    });
+  }
+  function draw(b, o) {
+    var same = b.ml.path === ML.path, y = window.pageYOffset || 0;
+    leaving.splice(0).forEach(function (fn) { try { fn(); } catch (e) { /* a stopped timer is all we wanted */ } });
+    ['page', 'path', 'teacher', 'nav', 'hold', 'preview', 'data'].forEach(function (k) { ML[k] = b.ml[k]; });
+    var old = document.getElementById('main'), fresh = document.createElement('main');      // a new element: the old page's listeners go with the old one
+    fresh.id = 'main'; fresh.className = b.mainClass || 'container';
+    old.parentNode.replaceChild(fresh, old);
+    waitNote(false);
+    topbar();
+    if (!same && !o.back) { try { hist.push({ p: ML.path }, { p: ML.path }); } catch (e) { hist = null; } }
+    if (window.MLStart) window.MLStart();
+    if (ML.data && ML.data.rewards && window.showRewards) window.showRewards(ML.data.rewards);
+    if (ML.data && ML.data.arcade_state) ML.arcadePill(ML.data.arcade_state);
+    if (same) window.scrollTo(0, y);
+    else { window.scrollTo(0, 0); fresh.setAttribute('tabindex', '-1'); try { fresh.focus({ preventScroll: true }); } catch (e) { /* fine */ } }
+  }
+  if (hist && hist.setChangeHandler) {
+    try {
+      hist.setChangeHandler(function (e) {                             // Back and Forward
+        var p = (e && e.location && e.location.parameter && e.location.parameter.p) || '/';
+        if (softOk(p)) softGo(p, { back: true }); else hardGo(p);
+      });
+    } catch (e) { /* Back then loads the page the old way */ }
+  }
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[data-path]') : null;
+    if (!a || a.getAttribute('target') !== '_top' || a.hasAttribute('download')) return;
+    var path = a.getAttribute('data-path');
+    if (!softOk(path)) return;
+    ev.preventDefault();
+    softGo(path, { user: true });
+  });
   function goButton(url, note) {
     var box = document.getElementById('go-box');
     if (!box) { box = document.createElement('div'); box.id = 'go-box'; box.className = 'go-box'; box.setAttribute('role', 'dialog'); document.body.appendChild(box); }
@@ -127,6 +212,7 @@
     for (var i = 0; i < links.length; i++) {
       var a = links[i], path = a.getAttribute('href');
       a.setAttribute('href', ML.href(path));
+      a.setAttribute('data-path', path);
       if (!a.getAttribute('target')) a.setAttribute('target', '_top');
     }
   }

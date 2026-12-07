@@ -21,7 +21,12 @@ const RUN = `<script>window.google={script:{run:(function(){
       fetch('/__run',{method:'POST',credentials:'same-origin',body:JSON.stringify({fn:name,args:args,as:window.__AS})}).then(function(r){return r.json()})
       .then(function(r){if(r.ok){ok&&ok(r.value)}else{no&&no(new Error(r.error))}},function(e){no&&no(e)});};
   }});}
-  return make(null,null);})()}};</script>`;
+  return make(null,null);})(),
+  history:{
+    push:function(state,params){var q=new URLSearchParams(location.search);Object.keys(params||{}).forEach(function(k){q.set(k,params[k])});history.pushState(state,'','?'+q.toString())},
+    replace:function(state,params){var q=new URLSearchParams(location.search);Object.keys(params||{}).forEach(function(k){q.set(k,params[k])});history.replaceState(state,'','?'+q.toString())},
+    setChangeHandler:function(f){window.addEventListener('popstate',function(e){var q=new URLSearchParams(location.search),o={};q.forEach(function(v,k){o[k]=v});f({state:e.state,location:{parameter:o,hash:''}})})}
+  }}};if(${JSON.stringify(!!process.env.NO_HISTORY)}){delete window.google.script.history}</script>`;
 
 const user = (req) => (/(?:^|;\s*)as=([^;]+)/.exec(req.headers.cookie || '') || [])[1];
 let lastTick = Date.now(), busyNext = 0;      // /__busy?n=3: the next 3 server calls are turned away

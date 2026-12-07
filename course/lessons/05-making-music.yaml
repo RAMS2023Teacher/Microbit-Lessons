@@ -20,7 +20,7 @@ mission:
     - A partner
     - A Chromebook with MakeCode open
     - A micro:bit and USB cable
-    - Headphones and 2 alligator clips (or a micro:bit V2, which has a speaker)
+    - Headphones and 2 alligator clip wires, with a clip on both ends (or a micro:bit V2, which has a speaker)
   learn:
     - "**frequency** sets the pitch of a sound"
     - "**for loops** repeat a set number of times"
@@ -40,16 +40,23 @@ build:
   - part: "Part 1: How sound works"
     title: Frequency sets the pitch
     say: |
-      Sound is a vibration. **Frequency** is how many vibrations happen each second, measured in **hertz (Hz)**. More vibrations make a higher pitch. Middle C is **262 Hz**, and people can hear about **20 to 20,000 Hz**.
+      Sound is a vibration. **Frequency** is how many vibrations happen each second, measured in **hertz (Hz)**. More vibrations make a higher pitch.
 
-      Double the frequency and you get the same note, one **octave** higher.
+      Every note has its own frequency. The note **C** is **262 Hz**, and the note **A** is **440 Hz**. Double a frequency and you get the same note, one **octave** higher.
 
-      Type this code and run it in the simulator, the pretend micro:bit on the left. Listen closely to the first two notes.
+      Type this code and run it in the simulator, the pretend micro:bit on the left. Listen to the first two notes.
+    picture:
+      type: compare
+      items:
+        - {icon: "🎵", title: "C: 262 Hz", text: "262 vibrations each second. This one is called middle C."}
+        - {icon: "🎵", title: "A: 440 Hz", text: "440 vibrations each second, so it sounds higher than C."}
+        - {icon: "🎶", title: "High C: 523 Hz", text: "About double 262. The same note, one octave higher."}
+      caption: "Three notes and their frequencies. People can hear from about 20 Hz to 20,000 Hz."
     code: |
       music.play_tone(262, 500)
       music.play_tone(523, 500)
       music.play_tone(440, 500)
-    what: "Each line plays a frequency (in Hz) for 500 milliseconds. 262 is middle C. 523 is about 262 × 2: C again, one octave higher. 440 is the A note orchestras tune to."
+    what: "Each line plays one note for 500 milliseconds. The first number is the note's frequency in Hz. Line 1 is C (262 Hz). Line 2 is 523 Hz, about 262 × 2: C again, one octave higher. Line 3 is A (440 Hz), the note orchestras tune to."
     test:
       - I hear three notes
       - The second note sounds like the first, only higher
@@ -60,9 +67,9 @@ build:
     say: |
       Sounds come in different **wave shapes**, and each shape sounds different. The four basic shapes are below.
 
-      The micro:bit can't wiggle smoothly. It can only switch pin 0 fully **ON** and fully **OFF**, very fast. That makes a **square wave**. Switching 262 times a second plays middle C.
+      The micro:bit can only switch pin 0 fully **ON** or fully **OFF**, which makes a **square wave**. One ON and one OFF is one vibration. So for C, 262 Hz, pin 0 turns ON 262 times each second.
 
-      Read about the four shapes. Then write how many times a second pin 0 flips for middle C and for A.
+      Read about the four shapes. Then fill in the blanks for C (262 Hz) and for A (440 Hz).
     picture:
       type: compare
       items:
@@ -73,7 +80,8 @@ build:
       caption: The four basic wave shapes.
     test:
       - I can name the wave shape the micro:bit makes
-    fields: ["Flips per second for middle C", "Flips per second for A"]
+    fields_prompt: "**Hz means times each second.** How many times does pin 0 turn ON each second to play each note?"
+    fields: ["C (262 Hz): times ON each second", "A (440 Hz): times ON each second"]
     ask: Why does the micro:bit make a square wave and not a smooth sine wave?
 
   - part: "Part 1: How sound works"
@@ -84,7 +92,9 @@ build:
       A micro:bit **V2** has a built-in speaker, so it can skip the wiring.
 
       Clip it as the list and picture below show. Then click **Download** to copy your Step 2 code onto the micro:bit. Listen with the headphones away from your ears.
+    wires: {take: clip-clip, also: [clip-pin]}
     wiring:
+      - "Take two **alligator clip wires**. They have a clip on both ends."
       - "Clip **pin 0** to the **tip** (the very end of the plug)."
       - "Clip **GND** to the **sleeve** (the long base)."
       - "Leave the ring alone. **Never use 3V.**"

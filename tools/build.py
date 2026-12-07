@@ -82,7 +82,7 @@ def lesson_data(lesson: dict) -> dict:
             "code_is": L.code_mode(s),
             "what": md(s.get("what")), "tip": md(s.get("tip")), "stuck": [md_inline(x) for x in s.get("stuck") or []],
             "test": [md_inline(x) for x in s.get("test") or []], "ask": plain(s.get("ask")), "fields": s.get("fields") or [], "fields_prompt": md_inline(s.get("fields_prompt", "")) if s.get("fields_prompt") and s.get("picture") else "",
-            "picture": step_picture(s.get("picture"), f"{lesson['id']}: {s['title']}"), "breadboard": breadboard_data(s.get("breadboard")), "wiring": [md_inline(w.get("text", "") if isinstance(w, dict) else w) for w in s.get("wiring") or []],
+            "picture": step_picture(s.get("picture"), f"{lesson['id']}: {s['title']}"), "wires": wires_picture(*L.wire_kinds(s)), "breadboard": breadboard_data(s.get("breadboard")), "wiring": [md_inline(w.get("text", "") if isinstance(w, dict) else w) for w in s.get("wiring") or []],
         })
     for e in (lesson.get("ship") or {}).get("extensions") or []:
         code = (e.get("code") or "").rstrip("\n")
@@ -122,6 +122,7 @@ def build_data() -> dict:
         "games": [dict(g, unlock=list(g["unlock"]) if g["unlock"] else None) for g in rules.GAMES],
         "powerups": [{"id": u[0], "icon": u[1], "name": u[2], "desc": u[3], "costs": u[4]} for u in rules.POWERUPS], "default_avatar": rules.DEFAULT_AVATAR, "makecode_url": rules.MAKECODE_URL,
         "robot_body": robot_body(),
+        "wires": [dict(v, id=k) for k, v in rules.WIRES.items()],
         "diagnostics": diagnostics(lessons, by_id),
         "standards_all": [{"code": c, "topic": v["topic"], "text": v["text"]} for c, v in L.standards_table().items()],
     }
@@ -234,6 +235,13 @@ def step_picture(pic, where):
     return {"type": "mounts", "caption": pic.get("caption", ""), "show": list(pic["show"])}       # the lesson page adds the mounts themselves
 
 
+def wires_picture(take, also=()):
+    """The "Which wire?" picture for a wiring step: the kinds to use (marked), then the kinds not to mix them up with."""
+    if not take:
+        return None
+    return {"type": "wires", "wires": [dict(rules.WIRES[k], id=k, take=k in take) for k in list(take) + [k for k in also if k not in take]]}
+
+
 def breadboard_data(b):
     """A step's wiring picture, ready for client/lib/breadboard.js (the checks stay behind)."""
     if not b:
@@ -282,7 +290,8 @@ def stamp(files):
         files[name] += f"\nvar BUILD_STAMPS = BUILD_STAMPS || {{}};\nBUILD_STAMPS[{json.dumps(key)}] = {json.dumps(h)};\n"
     code_hash = hashlib.sha1(files["Code.gs"].encode("utf-8")).hexdigest()[:10]
     files["Code.gs"] += (f"var BUILD_ID = {json.dumps(code_hash)};\nvar BUILD_EXPECT = {json.dumps(expect)};\n"
-                         f"var BUILD_FILES = {json.dumps(sorted(files))};\n")
+                         f"var BUILD_FILES = {json.dumps(sorted(files))};\n"
+                         f"var BUILD_SCOPES = {json.dumps(OAUTH_SCOPES)};\n")
 
 
 def main():
@@ -378,6 +387,20 @@ Classroom), assign lessons, then share the address and the class's join code. St
 
 Paste the new files over the old ones, save, then **Deploy → Manage deployments → ✏️ → Version: New version →
 Deploy**. The web address stays the same and student work is kept (it lives in your Drive, not in the code).
+
+## If something "isn't allowed"
+
+Maker Lab says this when Google has not given the script a permission it needs (for example, making a topic in
+Google Classroom). In the Apps Script editor:
+
+1. Open `appsscript.json` and check it matches the one in section 2, including the last line of `oauthScopes`. Press **Ctrl+S**.
+2. Open `Code.gs`, choose **resetPermissions** in the function menu, and press **Run**. This only makes Google forget
+   what the script was allowed to do. No data, classes or student work change.
+3. Choose **checkInstall** and press **Run**. Google asks you to allow access again. Allow **everything** it lists.
+   If it shows a list with boxes, tick every box (or **Select all**).
+4. Look at the log under the code: every line should start with ✅. A line with ❌ says what Google answered.
+5. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy.** Not "New deployment": that makes a second
+   web address, and the old address keeps the old permissions.
 
 ## Where the data lives
 

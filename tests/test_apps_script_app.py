@@ -37,6 +37,14 @@ def test_reliability(built):
 
 
 @needs_node
+def test_speed(built):
+    """Pages cost few Google calls, and moving between pages needs only the next page's data."""
+    r = subprocess.run(["node", str(ROOT / "tests/apps_script_app/speed_check.js"), str(built)],
+                       capture_output=True, text=True, timeout=180)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+@needs_node
 def test_translation_reports_student_view(built):
     r = subprocess.run(["node", str(ROOT / "tests/apps_script_app/a11y_check.js"), str(built)],
                        capture_output=True, text=True, timeout=120)

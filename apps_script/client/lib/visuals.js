@@ -1,6 +1,6 @@
 /* Visual aids for lesson cards, quiz questions and challenges.
  * Lesson YAML:  visual: {type: leds, image: HEART, caption: "..."}
- * Types: leds, coords, tilt, part, circuit, flow, wave, scale, compare, bits, dial, graph
+ * Types: leds, coords, tilt, part, circuit, flow, wave, scale, compare, bits, dial, graph, wires
  * (validated by app/visuals.py — keep the two in sync; see docs/LESSON_FORMAT.md). */
 (function () {
   'use strict';
@@ -307,6 +307,36 @@
       `<div class="vz-col"><span class="vz-col-icon" aria-hidden="true">${esc(i.icon || '')}</span><b>${esc(i.title || '')}</b>${i.text ? `<span>${esc(i.text)}</span>` : ''}</div>`).join('') + '</div>';
   }
 
+  // ---------------------------------------------------------------- wires
+  // The kinds of wire in the kit, drawn by what is on each end (course/rules.py WIRES). A wiring step marks the kind
+  // to use (take) and shows the kinds it gets mixed up with.
+  const WIRE_END = { clip: 'clip', pin: 'pin (male)', socket: 'socket (female)' };
+  function wireEnd(kind, color) {                          // drawn at the left, pointing left
+    const metal = 'style="fill:#c9ced8;stroke:#737b8c;stroke-width:.6"';
+    if (kind === 'clip') {
+      return `<path d="M38 14 L9 19.5 L9 21.6 L38 21.4 Z" ${metal}/><path d="M38 30 L9 24.5 L9 22.4 L38 22.6 Z" ${metal}/>` +
+        `<path d="M11 22 H33" style="fill:none;stroke:#737b8c;stroke-width:1.2;stroke-dasharray:2 2"/>` +
+        `<rect x="34" y="12" width="28" height="20" rx="8" style="fill:${color}"/>`;
+    }
+    if (kind === 'socket') {
+      return `<rect x="26" y="13" width="36" height="18" rx="2.5" style="fill:#23272f"/><rect x="28" y="18" width="8" height="8" rx="1" style="fill:#fff;stroke:#737b8c;stroke-width:.6"/>`;
+    }
+    return `<rect x="9" y="20.4" width="31" height="3.2" rx="1" ${metal}/><rect x="38" y="14" width="24" height="16" rx="2.5" style="fill:#23272f"/>`;
+  }
+  function wires(v) {
+    const list = v.wires || [], marked = list.some((w) => w.take);
+    const jumper = list.some((w) => w.ends.indexOf('pin') >= 0 || w.ends.indexOf('socket') >= 0);
+    return '<div class="vz-wires">' + list.map((w) => {
+      const color = w.color || '#2f7fd6';
+      const art = wireEnd(w.ends[0], color) + `<path d="M62 22 C 92 4, 128 40, 158 22" style="fill:none;stroke:${color};stroke-width:5;stroke-linecap:round"/>` +
+        `<g transform="translate(220 0) scale(-1 1)">${wireEnd(w.ends[1], color)}</g>` +
+        `<text x="36" y="43" text-anchor="middle" class="vz-wire-end">${esc(WIRE_END[w.ends[0]])}</text><text x="184" y="43" text-anchor="middle" class="vz-wire-end">${esc(WIRE_END[w.ends[1]])}</text>`;
+      const tag = !marked ? '' : w.take ? '<span class="vz-wire-tag yes">✔ Use this one</span>' : '<span class="vz-wire-tag no">✖ Not this one</span>';
+      return `<div class="vz-wire${marked ? (w.take ? ' take' : ' leave') : ''}">${svg(220, 46, art, w.name + ': ' + w.what)}` +
+        `<div class="vz-wire-text">${tag}<b>${esc(w.name)}</b><span>${esc(w.what)}</span><span class="vz-wire-use">${esc(w.use)}</span></div></div>`;
+    }).join('') + (jumper ? '<p class="vz-wire-key"><b>Male</b> end: a metal pin. <b>Female</b> end: a socket, which is a hole that a pin pushes into.</p>' : '') + '</div>';
+  }
+
   // ---------------------------------------------------------------- bits
   function bits(v) {
     const n = v.bits || 8, val = v.value ?? 0, cw = Math.min(34, 320 / n), W = n * cw + 20, H = 110;
@@ -545,7 +575,7 @@
       `<p><b>Size:</b> ${esc(m.size)} VEX holes</p><p class="small">${esc(m.how)}</p></div>`).join('') + '</div>';
   }
 
-  const R = { leds, coords, tilt, part, circuit, flow, wave, scale, compare, bits, dial, graph, board, mounts, try: tryIt };
+  const R = { leds, coords, tilt, part, circuit, flow, wave, scale, compare, bits, dial, graph, board, mounts, wires, try: tryIt };
 
   function render(el, v) {
     const fn = R[v.type];

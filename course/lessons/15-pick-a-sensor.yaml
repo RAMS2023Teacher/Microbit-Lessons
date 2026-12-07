@@ -22,7 +22,8 @@ mission:
     - A partner
     - A Chromebook with MakeCode open
     - A **real** micro:bit in its breakout board, on a breadboard, and a USB cable
-    - One sensor module from the class kit, and 3 jumper wires
+    - One sensor module from the class kit
+    - 3 male-to-female jumper wires (a pin on one end, a socket on the other)
     - Something to set your sensor off (your hand, a magnet, a flashlight, a clap...)
   learn:
     - "**digital** sensors say 0 or 1; **analog** sensors give a number from 0 to 1023"
@@ -61,8 +62,10 @@ build:
       So one recipe wires them all. Power always comes from **3V**, because the micro:bit's pins are 3 V only. The signal goes to **P1**.
 
       Unplug the USB cable. Wire your sensor as the list and picture below show, then have your partner check it.
+    wires: {take: pin-socket, also: [pin-pin, socket-socket]}
     wiring:
       - "Unplug the micro:bit's USB cable while you wire."
+      - "Use three **male-to-female** jumper wires. The socket end pushes onto a sensor pin. The pin end goes in the breadboard."
       - "Find the letters **G**, **V** and **S** printed next to your sensor's pins."
       - "**G** → **GND** on the breakout board"
       - "**V** → **3V**"

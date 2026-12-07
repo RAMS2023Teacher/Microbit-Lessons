@@ -19,7 +19,7 @@ from . import rules
 
 HERE = Path(__file__).resolve().parent
 LEVELS = ("Easier", "Medium", "Challenge")
-STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is"}
+STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires"}
 # What a step's code box is for. The lesson page says it above the code, and it decides what the Copy buttons copy.
 #   new      a whole new program: type every line
 #   add      add or change only the highlighted ('new') lines; the other lines are already in the student's code
@@ -183,6 +183,26 @@ def plan_by_id() -> dict:
     return {c[0]: (cid, c) for cid, (rows, _) in rules.PLANS.items() for c in rows}
 
 
+def wire_kinds(step: dict) -> tuple[list[str], list[str]]:
+    """A step's `wires: {take: id or [ids], also: [ids]}` as (the kinds to use, other kinds shown so they aren't mixed up)."""
+    w = step.get("wires") or {}
+    take = w.get("take") or []
+    return ([take] if isinstance(take, str) else list(take)), list(w.get("also") or [])
+
+
+def check_wires(where: str, step: dict) -> list[str]:
+    if "wires" not in step:
+        return []
+    w = step["wires"]
+    if not isinstance(w, dict) or set(w) - {"take", "also"} or not w.get("take"):
+        return [f"{where}: 'wires' is {{take: kind, also: [kinds]}}, with kinds from rules.WIRES ({', '.join(rules.WIRES)})"]
+    take, also = wire_kinds(step)
+    errs = [f"{where}: 'wires' has an unknown kind {k!r}; use one of {', '.join(rules.WIRES)}" for k in take + also if k not in rules.WIRES]
+    if not step.get("wiring"):
+        errs.append(f"{where}: 'wires' goes with 'wiring' (it is shown above the wiring list)")
+    return errs
+
+
 def validate(lesson: dict) -> list[str]:
     errs = []
     plan = plan_by_id()
@@ -223,6 +243,7 @@ def validate(lesson: dict) -> list[str]:
             errs.append(f"{where}: 'ask' is over 40 words")
         if s.get("fields") and (not isinstance(s["fields"], list) or len(s["fields"]) > 4):
             errs.append(f"{where}: 'fields' is a list of up to 4 short labels")
+        errs += check_wires(where, s)
         errs += _check_code_block(s, where)
         if s.get("breadboard"):
             errs += [f"{where}: breadboard: {e}" for e in check_breadboard(s["breadboard"])]

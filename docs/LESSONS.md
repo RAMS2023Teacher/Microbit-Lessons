@@ -29,6 +29,7 @@ build:                          # 3-16 steps, one per screen
 
       Type this code, watching the indentation. Answer the question below before you run it, then run it.
     wiring: [{text: "Clip **3V** to the VCC row"}]   # optional: wiring steps (marks the lesson as a circuit lesson)
+    wires: {take: pin-pin, also: [pin-socket]}       # optional, with wiring: a "Which wire?" box (see "Which wire?")
     breadboard:                                      # optional: a wiring picture under the wiring steps (see "Wiring pictures")
       add: [...]
     code: |
@@ -240,6 +241,24 @@ old line.
 `fields_prompt: "Look at the picture. Write…"` on a step with a `picture` and `fields` puts the blanks in a box right under the picture, with that sentence as its heading (otherwise blanks go after the tests).
 
 Picture type `tilt` draws a micro:bit leaning left, flat and right over a number line from -1023 to 1023 (for the accelerometer). Add `threshold: 300` and `zones: [left, middle, right]` to show the zones an `if` uses.
+
+### Which wire?
+
+Wires are named by what is on each end. Always use these five names (they live in `WIRES` in `course/rules.py`),
+and say what the ends are the first time a lesson names a wire:
+
+| Kind | Name | Ends |
+|---|---|---|
+| `clip-clip` | Alligator clip wire | a clip on both ends |
+| `clip-pin` | Alligator-clip-to-pin wire | a clip on one end, a pin on the other |
+| `pin-pin` | Male-to-male jumper wire | a pin on both ends |
+| `pin-socket` | Male-to-female jumper wire | a pin on one end, a socket on the other |
+| `socket-socket` | Female-to-female jumper wire | a socket on both ends |
+
+A step with `wiring:` can add `wires: {take: pin-pin, also: [pin-socket, socket-socket]}`. It draws a **Which wire?**
+box above the wiring list: a picture of both ends of each wire, with `take` marked "Use this one" and `also` (the
+look-alikes) marked "Not this one". `take` can be a list. The build stops on a kind that isn't in `WIRES`. The Help
+page shows all five.
 
 ### Two kits on every wiring picture
 

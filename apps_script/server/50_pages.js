@@ -8,22 +8,39 @@ function doGet(e) {
     problems.map(escapeHtml_).join('</li><li>') + '</li></ul><p>Fix the files above in the Apps Script editor, save, then deploy a ' +
     '<b>new version</b> (Deploy → Manage deployments → ✏️ → Version: New version). The steps are in INSTALL.md.</p>');
   var me = whoIs_();
-  var path = String((e && e.parameter && e.parameter.p) || '/');
+  return render_(me, pageFor_(me, String((e && e.parameter && e.parameter.p) || '/'), true));
+}
+
+/** The page for a path. `switching`: this request may turn the teacher's student view on or off (only a full page load). */
+function pageFor_(me, path, switching) {
   var page;
   try {
     var sv;
-    if (me.teacher && (sv = /^\/student-view\/(\w+)$/.exec(path))) { setStudentView_(sv[1]); path = '/'; }
-    else if (me.teacher && path === '/exit-student-view') { setStudentView_(''); path = '/'; }
+    if (switching && me.teacher && (sv = /^\/student-view\/(\w+)$/.exec(path))) { setStudentView_(sv[1]); path = '/'; }
+    else if (switching && me.teacher && path === '/exit-student-view') { setStudentView_(''); path = '/'; }
     var view = me.teacher ? studentView_() : '';
     if (!me.email) page = { name: 'error', title: 'Sign in', data: { message: 'Open Maker Lab while signed in to your school Google account.' } };
     else if (view) page = previewPage_(me, path, view);
     else page = me.teacher ? teacherPage_(path) : studentPage_(me, path);
   } catch (err) {
     var busy = /^BUSY/.test((err && err.message) || '');
+    if (busy && !switching) throw err;           // an in-page move: the browser tries again by itself
     page = { name: 'error', title: busy ? 'Busy' : 'Problem', data: { message: busy ? 'Maker Lab is very busy right now. Your work is safe. This page will try again in a few seconds.' : (err && err.message) || 'Something went wrong.', retry: busy } };
   }
   page.path = path;
-  return render_(me, page);
+  return page;
+}
+
+// ---------------------------------------------------------------- moving between pages without loading the whole site again
+// A full page load sends the whole site (styles and code) and starts a new Apps Script frame: several seconds at
+// school. For most moves the browser now asks only for the next page's data (api('/api/page')) and draws it in
+// place (client/shim.js, ML.go). The answer is exactly what a full load of that address would have put in window.ML.
+function pageApi_(body) {
+  var me = whoIs_(), path = String((body && body.path) || '/');
+  if (/^\/(student-view\/\w+|exit-student-view)$/.test(path)) return { full: true };
+  var page = pageFor_(me, path, false);
+  if (page.html || page.globals) return { full: true };
+  return { ml: shell_(me, page), title: page.title || '', mainClass: page.mainClass || 'container', bodyClass: page.bodyClass || '' };
 }
 
 // ---------------------------------------------------------------- 👀 student view (the teacher sees a class as a student)
@@ -71,7 +88,7 @@ function studentPage_(me, path, preview) {
   if (path === '/map') return { name: 'map', title: 'Skill tree', data: merge_(base, { map: mapData_(rec, assignedIds_(rec, cfg), courseOf_(rec, cfg), robotOpenFor_(rec, cfg)) }) };
   if (path === '/me') return { name: 'profile', title: 'My robot', data: merge_(base, profileData_(rec, courseOf_(rec, cfg))) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
-  if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url }) };
+  if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], rec, cfg, base, false);
@@ -80,12 +97,12 @@ function studentPage_(me, path, preview) {
 
 function teacherPage_(path) {
   var cfg = config_(), m, base = { teacher: true };
-  if (path === '/' || path === '/teacher') backupStep_(1500);
   if (path === '/' || path === '/teacher') return { name: 'teacher-home', title: 'My classes', data: merge_(base, merge_(teacherHome(), {
     tab_icons: TAB_ICONS_.map(function (t) { return { id: t[0], label: t[2] }; }), tab_icon: cfg.tab_icon || 'logo', tab_icon_url: faviconUrl_(),
     logo_refused: !!PropertiesService.getScriptProperties().getProperty('logo:refused') })) };
   if ((m = /^\/teacher\/classes\/(\w+)$/.exec(path))) return { name: 'classroom', title: 'Class', data: merge_(base, merge_(gradebook(m[1]), { course: courseCards_(null, courseOfClass_(cfg, m[1])),
-    grade: courseOfClass_(cfg, m[1]), grades: DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].name }; }), arcade: arcadeTeacher_(cfg, m[1]) })) };
+    grade: courseOfClass_(cfg, m[1]), grades: DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].name }; }), arcade: arcadeTeacher_(cfg, m[1]),
+    classes: classPicker_(cfg) })) };
   if ((m = /^\/teacher\/classes\/(\w+)\/students\/(.+)$/.exec(path))) return { name: 'student', title: 'Student', data: merge_(base, studentDetail(m[1], decodeURIComponent(m[2]))) };
   if ((m = /^\/teacher\/classes\/(\w+)\/check\/paper$/.exec(path))) return { name: 'check-paper', title: 'Unit check on paper', data: merge_(base, diagnosticPaper(m[1])) };
   if ((m = /^\/teacher\/classes\/(\w+)\/check$/.exec(path))) return { name: 'check-report', title: 'Unit check', mainClass: 'container wide', data: merge_(base, diagnosticReport(m[1])) };
@@ -104,7 +121,7 @@ function teacherPage_(path) {
   if (path === '/teacher/standards') return { name: 'standards', title: 'Standards', data: merge_(base, standardsData_()) };
   if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos }) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
-  if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url }) };
+  if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: DATA.robot_body }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
     var map = mapData_(null, {}, DATA.courses[m[1]] ? m[1] : DATA.default_course);
@@ -114,6 +131,12 @@ function teacherPage_(path) {
   }
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], null, cfg, base, true);
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
+}
+
+/** Every class by name, for the "Switch class" menu on a class page. */
+function classPicker_(cfg) {
+  return Object.keys(cfg.classes).map(function (c) { return { id: c, name: cfg.classes[c].name }; })
+    .sort(function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase(), undefined, { numeric: true }); });
 }
 
 function classroomImportData_() {
@@ -283,10 +306,42 @@ function checkInstall() {
   catch (e) { ok(false, 'Google Classroom: ' + e.message); }
   try { ok(true, 'Google Classroom assignments and grades: ' + classroomPushCheck_()); }
   catch (e) { ok(false, 'Google Classroom assignments and grades: ' + classroomError_(e)); }
+  try { ok(true, 'Google Classroom topics (the robot build\'s unit): ' + classroomTopicCheck_()); }
+  catch (e) { ok(false, 'Google Classroom topics: Google said "' + String((e && e.message) || e).slice(0, 200) + '". ' + PERMISSION_FIX_); }
+  var missing = missingScopes_();
+  if (missing) ok(!missing.length, missing.length ? 'Permissions: Google has not been told to allow ' + missing.join(', ') + '. ' + PERMISSION_FIX_
+    : 'Permissions: everything in appsscript.json is allowed (' + BUILD_SCOPES.length + ' permissions)');
   try { ok(ScriptApp.getService().isEnabled(), 'Web app is deployed: ' + ScriptApp.getService().getUrl()); } catch (e) { ok(false, 'Deployment: ' + e.message); }
   var report = lines.join('\n');
   Logger.log(report);
   return report;
+}
+
+// ---------------------------------------------------------------- permissions
+var PERMISSION_FIX_ = 'To fix it: check appsscript.json matches INSTALL.md and is saved, run resetPermissions, run checkInstall again and ' +
+  'allow EVERYTHING Google lists (tick every box if it shows boxes), then make a new deployment version.';
+
+/** The permissions appsscript.json should ask for that this account has not allowed, or null when Google won't say. */
+function missingScopes_() {
+  try {
+    var info = ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL);
+    if (!info || typeof info.getAuthorizedScopes !== 'function') return null;
+    var have = {};
+    (info.getAuthorizedScopes() || []).forEach(function (x) { have[String(x)] = 1; });
+    return BUILD_SCOPES.filter(function (x) { return !have[x]; }).map(function (x) { return x.replace('https://www.googleapis.com/auth/', ''); });
+  } catch (e) { return null; }
+}
+
+/** Run this from the editor (choose resetPermissions, press Run) when Google never asked you to allow a new
+ *  permission, or when something still "isn't allowed" after you allowed it. It makes Google forget what this
+ *  script was allowed to do. Nothing else changes: no data, no classes, no student work. Then run checkInstall:
+ *  Google asks again, for everything. */
+function resetPermissions() {
+  ScriptApp.invalidateAuth();
+  var note = 'Permissions are reset. Now choose checkInstall and press Run. Google will ask you to allow access again: ' +
+    'allow everything it lists (tick every box if it shows boxes). Then Deploy → Manage deployments → ✏️ → Version: New version → Deploy.';
+  Logger.log(note);
+  return note;
 }
 
 function plainPage_(title, body) {
@@ -331,14 +386,19 @@ function json_(v) { return JSON.stringify(v).replace(/</g, '\\u003c'); }
 // CSS @import, because Apps Script strips "//" inside <style> blocks.
 var FONTS_HTML_ = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&family=Lexend:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">';
 
-function render_(me, page) {
+/** What the browser knows about a page (window.ML): where it is, who is looking, the menu, and the page's data. */
+function shell_(me, page) {
   var nav = me.teacher
     ? [['/', 'My classes'], ['/teacher/review', reviewNavLabel_()], ['/lessons', 'Lessons'], ['/map', 'Skill trees'], ['/teacher/standards', 'Standards'], ['/teacher/feedback', 'Feedback'], ['/teacher/reports', 'Reports'], ['/teacher/videos', 'Videos'], ['/arcade', '🎮 Arcade']]
     : [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.preview) nav = [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.hold) nav = [];                       // a required unit check: nothing else to go to until it is handed in
-  var ml = { base: ScriptApp.getService().getUrl(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav, hold: !!page.hold,
-             preview: page.preview || null, data: page.data || {} };
+  return { base: appUrl_(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav, hold: !!page.hold,
+           preview: page.preview || null, data: page.data || {}, build: BUILD_ID };
+}
+
+function render_(me, page) {
+  var ml = shell_(me, page);
   var globals = page.globals || {}, setup = 'window.ML=' + json_(ml) + ';';
   Object.keys(globals).forEach(function (k) { setup += 'window.' + k + '=' + json_(globals[k]) + ';'; });
   var code = [safe64_(setup), safe64_(asset_('app'))];

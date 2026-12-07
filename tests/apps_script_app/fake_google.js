@@ -142,7 +142,12 @@ function makeWorld(dist, opts) {
       const text = fs.readFileSync(path.join(__dirname, '../../app/static/vendor/microbit', name), 'utf8');
       return { getContentText: () => text };
     } },
-    ScriptApp: { getService: () => ({ getUrl: () => opts.url || 'https://script.google.com/a/macros/school.org/s/TEST/exec', isEnabled: () => true }) },
+    // opts.grantedScopes: what the account has allowed (default: everything asked for). invalidateAuth is counted.
+    ScriptApp: { getService: () => ({ getUrl: () => opts.url || 'https://script.google.com/a/macros/school.org/s/TEST/exec', isEnabled: () => true }),
+                 AuthMode: { FULL: 'FULL' },
+                 invalidateAuth: () => { state.stats.authResets = (state.stats.authResets || 0) + 1; },
+                 getAuthorizationInfo: () => (opts.oldAuthInfo ? { getAuthorizationStatus: () => 'NOT_REQUIRED' }
+                   : { getAuthorizationStatus: () => 'NOT_REQUIRED', getAuthorizedScopes: () => (opts.grantedScopes || g.BUILD_SCOPES).slice() }) },
     // Google Classroom advanced service: state.classroom = { courses: [...], students: { courseId: [...] } }
     Classroom: opts.noClassroom ? undefined : {
       Courses: {
@@ -281,12 +286,14 @@ function makeWorld(dist, opts) {
   /** Calls a server function as a given Google account, like google.script.run does (JSON in, JSON out). */
   function call(user, fn, args) {
     state.user = user;
+    g.MEMO_ = {};                              // like real Apps Script: every request starts with fresh globals
     if (typeof g[fn] !== 'function' || fn.endsWith('_')) throw new Error('Script function not found: ' + fn);
     const out = g[fn].apply(null, JSON.parse(JSON.stringify(args || [])));
     return out === undefined ? undefined : JSON.parse(JSON.stringify(out));
   }
   function page(user, p) {
     state.user = user;
+    g.MEMO_ = {};
     return g.doGet({ parameter: p ? { p } : {} });
   }
   return { g, state, call, page, owner, advance: (ms) => { state.clock += ms; } };

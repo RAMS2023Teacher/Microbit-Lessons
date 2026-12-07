@@ -22,7 +22,7 @@ mission:
     - A partner
     - A micro:bit in a breakout board, on a breadboard
     - 3 LEDs (red, yellow, green) and 3 resistors (220 Ω)
-    - 4 jumper wires
+    - 4 male-to-male jumper wires (a pin on both ends)
     - A Chromebook with MakeCode open
   learn:
     - "**functions**: give a name to a group of lines with `def`"

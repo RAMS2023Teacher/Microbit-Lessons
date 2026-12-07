@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------- daily backups and the owner's "Your data" card
 // Once a day, every student record and the settings go into one dated JSON file in "Maker Lab data/backups"
 // ("Maker Lab Backup 2026-11-18.json"). Reading every student takes a while, so the backup is built a few students
-// at a time while the teacher uses Maker Lab (teacher pages and the class display), never inside the lock and never
-// while a student waits. "Back up now" finishes it in one go. The last 8 backups are kept.
+// at a time while the teacher uses Maker Lab: My classes asks for a little more in the background (backupTick, so the
+// page itself never waits), and so does the class display. Never inside the lock and never while a student waits. "Back up now" finishes it in one go. The last 8 backups are kept.
 
 var BACKUPS_KEPT_ = 8;
 
@@ -53,6 +53,13 @@ function backupStep_(budgetMs) {
     console.warn('Backup step failed (nothing lost): ' + ((e && e.message) || e));
     return null;
   }
+}
+
+/** Owner: a little more of today's backup. My classes asks for this in the background until it says done. */
+function backupTick() {
+  teacher_();
+  var st = backupStep_(3000);
+  return { done: !st || !!st.done };
 }
 
 /** Owner: make today's backup again from scratch, now (it replaces today's file, so there's still one per day). */

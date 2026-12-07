@@ -150,6 +150,19 @@ assert.throws(() => world().w.call(T, 'renameRobotBuild', [cid, 'A', 'B']), /Pos
 const b = world({ noTopicsScope: true });
 r = b.w.call(b.T, 'postRobotBuild', [b.cid, { abilities: 2, final: true, points: 10 }]);
 assert.ok(r.posted === 3 && !r.robot.topic && /appsscript\.json/.test(r.robot.topic_note) && !b.w.state.classroom.work.gc7[0].topicId, JSON.stringify(r.robot));
+assert.match(r.robot.topic_note, /resetPermissions[\s\S]*Google said: Request had insufficient authentication scopes/, 'the note says how to reset, and what Google answered');
+// checkInstall says which permission is the problem, in Google's words, and resetPermissions makes Google ask again
+let report = b.w.call(b.T, 'checkInstall');
+assert.match(report, /❌ Google Classroom topics: Google said "Request had insufficient authentication scopes\."[^\n]*resetPermissions/);
+assert.match(report, /✅ Permissions: everything in appsscript\.json is allowed/);
+assert.match(b.w.call(b.T, 'resetPermissions'), /checkInstall/);
+assert.strictEqual(b.w.state.stats.authResets, 1);
+assert.match(world().w.call(T, 'checkInstall'), /✅ Google Classroom topics \(the robot build's unit\): allowed/);
+// a permission whose box was never ticked: checkInstall names it
+const part = world({ grantedScopes: ['https://www.googleapis.com/auth/drive', 'https://www.googleapis.com/auth/classroom.coursework.students'] });
+report = part.w.call(part.T, 'checkInstall');
+assert.match(report, /❌ Permissions: Google has not been told to allow [^\n]*classroom\.topics[^\n]*resetPermissions/);
+assert.ok(!/Permissions:/.test(world({ oldAuthInfo: true }).w.call(T, 'checkInstall')), 'no line when Google cannot say what is allowed');
 // ...allowed later: "try the topic again" moves the posted assignments under the topic without posting anything new
 b.w.state.classroom.topics = { gc7: [{ courseId: 'gc7', topicId: 'old1', name: '🤖 Robot Build' }] };    // and a topic of that name is found, not doubled
 const c = b.w.g.Classroom.Courses.Topics, create = c.create, list = c.list;

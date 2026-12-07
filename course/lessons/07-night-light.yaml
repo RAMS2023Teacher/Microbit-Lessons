@@ -20,7 +20,7 @@ mission:
     - A partner
     - A Chromebook with MakeCode open
     - A micro:bit in its breakout board, on a breadboard
-    - An LED, a 220 Ω resistor and jumper wires
+    - An LED, a 220 Ω resistor and male-to-male jumper wires (a pin on both ends)
     - A flashlight (a phone light works)
   learn:
     - "a **sensor** turns the real world into a number"

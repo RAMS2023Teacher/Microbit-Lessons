@@ -67,6 +67,13 @@ Posting needs more permission than importing rosters did (`classroom.coursework.
    `✅ Google Classroom assignments and grades: allowed`.
 3. **Deploy → Manage deployments → Edit → New version → Deploy.**
 
+**Still "isn't allowed"?** Google may not have asked you for the new permission, or a box was left unticked when
+it did. Run **resetPermissions** (it only makes Google forget what the script was allowed; no data changes), then
+run **checkInstall** again and allow everything Google lists. checkInstall has a line for topics and a line for
+permissions; a ❌ line shows what Google answered. Then make a new version of the **same** deployment
+(**Manage deployments → ✏️**, not **New deployment**, which makes a second web address with the old one unchanged).
+The page's message also ends with Google's own words, which say what is wrong.
+
 If your school's Google admin blocks this permission, the page says so, and the old way still works.
 
 ## The old way

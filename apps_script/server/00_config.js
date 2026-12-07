@@ -15,6 +15,8 @@ var APP_NAME = 'micro:bit Maker Lab';
 var DATA_FOLDER = 'Maker Lab data';
 var MAX_TEXT = 20000;                // longest text a student can save in one field
 var SUMMARY_MAX_AGE_MS = 60 * 1000;  // the gradebook refreshes changed students at most once a minute
+var SUMMARY_WALK_MS = 15 * 60 * 1000;   // how often it also looks through every student file (the safety net)
+var SUMMARY_SAVE_MS = 5 * 60 * 1000;    // how often the summary's Drive copy is saved (the cache has the newest one)
 
 // The Maker Lab logo (five yellow dots on a blue square), a 64x64 PNG. Saved to the Drive data folder
 // the first time it's needed, so the browser tab can show it (Apps Script needs the icon at a web address).

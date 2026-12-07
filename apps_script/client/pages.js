@@ -414,7 +414,9 @@
       '<li>If it saves a .hex file instead, drag the file onto the <b>MICROBIT</b> drive in the Files app.</li>' +
       '<li>When you finish a lesson: <b>Share</b> → <b>Share Project</b> → <b>Copy</b>, then paste the link in <b>Ship it</b>.</li></ol>' +
       (d.editor === 'blocks' ? '<div class="panel-soft box-tip"><h3>Blocks snap together</h3><p>Drop a block until it clicks into place. A gray, see-through block isn\'t connected, so it won\'t run.</p></div></div>'
-        : '<div class="panel-soft box-tip"><h3>Python cares about spaces</h3><p>Lines inside a loop or an <code>if</code> are pushed in (indented) the same amount. If something breaks, check the spaces first.</p></div></div>');
+        : '<div class="panel-soft box-tip"><h3>Python cares about spaces</h3><p>Lines inside a loop or an <code>if</code> are pushed in (indented) the same amount. If something breaks, check the spaces first.</p></div></div>') +
+      ((d.wires || []).length ? '<section class="card wires-help" id="wires"><h2>🔌 Which wire is which?</h2><p>Wires are named by what is on each end. Check both ends before you take one.</p>' +
+        '<figure class="vz" data-visual="' + E(JSON.stringify({ type: 'wires', wires: d.wires })) + '"></figure></section>' : '');
   };
 
   pages.map = function () {
@@ -646,6 +648,13 @@
 
   // ---------------------------------------------------------------- teacher pages
   pages['teacher-home'] = function () {
+    // Today's backup is built a few students at a time, in the background, so this page never waits for it.
+    var backupTimer = null, backupTick = function () {
+      if (document.hidden) { backupTimer = setTimeout(backupTick, 5000); return; }
+      ML.background('backupTick').then(function (r) { if (r && !r.done && backupTimer !== 'stop') backupTimer = setTimeout(backupTick, 1500); });
+    };
+    backupTimer = setTimeout(backupTick, 2500);
+    ML.onLeave(function () { clearTimeout(backupTimer); backupTimer = 'stop'; });
     var waiting = d.classes.reduce(function (t, c) { return t + (c.waiting || 0); }, 0);
     var h = ['<h1>My classes</h1>'];
     if (waiting) h.push('<a class="banner review-banner" href="/teacher/review"><div class="banner-icon">📨</div><div class="grow"><small>Waiting for you</small><h2>' + waiting + ' shipped project' + (waiting > 1 ? 's' : '') + ' to review</h2>' +
@@ -771,7 +780,10 @@
   pages.classroom = function () {
     main.className = 'container wide';
     var c = d.cls, h = [];
-    h.push('<div class="page-head"><div><a class="muted small" href="/">← My classes</a><h1>' + E(c.name) + '</h1></div>' +
+    var others = (d.classes || []).length > 1;
+    h.push('<div class="page-head"><div><a class="muted small" href="/">← My classes</a><h1>' + E(c.name) + '</h1>' +
+      (others ? '<label class="class-switch">Switch class <select id="class-pick">' + d.classes.map(function (x) {
+        return '<option value="' + E(x.id) + '"' + (x.id === c.id ? ' selected' : '') + '>' + E(x.name) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
       '<div class="row"><a class="btn" href="/teacher/classes/' + E(c.id) + '/screen">📺 Class display</a>' +
       '<a class="btn ghost" href="/student-view/' + E(c.id) + '">👀 Student view</a>' +
       '<a class="btn ghost" href="/teacher/classes/' + E(c.id) + '/google-classroom">🎓 Google Classroom</a></div>' +
@@ -912,6 +924,7 @@
         $('robot-open-msg').textContent = r.robot_open ? 'On: every ability is open for this class. Students see it the next time they open Maker Lab.' : 'Off: lessons 1-4 come first.';
       });
     });
+    if ($('class-pick')) $('class-pick').addEventListener('change', function () { ML.go('/teacher/classes/' + this.value); });
     $('grade-pick').addEventListener('change', function () {
       var sel = this;
       if (!confirm('Switch this class to "' + sel.options[sel.selectedIndex].text + '"? Students keep all their work and XP.')) { sel.value = d.grade; return; }
@@ -941,6 +954,7 @@
         });
       });
       clearInterval(arcTick);
+      ML.onLeave(function () { clearInterval(arcTick); });
       if (left) arcTick = setInterval(function () {
         var l = Math.max(0, Math.round((arcEnd - Date.now()) / 1000));
         if ($('arc-left')) $('arc-left').textContent = mmss(l);
@@ -1792,6 +1806,8 @@
   };
 
   window.MLStart = function () {
+    d = ML.data || {};                           // again each time: a page can also be drawn in place of another (shim.js)
+    main = document.getElementById('main');
     if (pages[ML.page]) pages[ML.page]();
     if (window.RobotAvatar) window.RobotAvatar.renderAll();
     if (window.Visuals) window.Visuals.renderAll();

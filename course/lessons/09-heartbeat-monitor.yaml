@@ -20,7 +20,7 @@ mission:
     - A partner
     - A Chromebook with MakeCode open
     - A **real** micro:bit and USB cable (the simulator has no pulse sensor)
-    - A Pulse Sensor and 3 alligator-clip wires
+    - A Pulse Sensor and 3 alligator clip wires (a clip on both ends)
   learn:
     - "**analog signals**: a sensor reading that can be any number from 0 to 1023"
     - "**thresholds**: a line that turns a wave into yes / no"
@@ -53,6 +53,7 @@ build:
       The sensor has three wires. **Signal** carries the number, **power** gives the sensor electricity, and **ground** completes the circuit. Each one clips onto a pad on the edge of the micro:bit.
 
       With the USB cable unplugged, clip each wire as the list and picture below show. Have your partner check every clip before you plug in the USB.
+    wires: {take: clip-clip, also: [clip-pin]}
     wiring:
       - Make sure the USB cable is **unplugged**.
       - "**Purple** (signal) → pin **0**"

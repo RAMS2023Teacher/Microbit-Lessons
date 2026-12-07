@@ -24,7 +24,7 @@ mission:
     - A partner
     - Your robot from Build a Robot (with your move functions saved in MakeCode)
     - The ultrasonic sensor and its printed mount
-    - 4 jumper wires with a socket on each end
+    - 4 female-to-female jumper wires (a socket on both ends)
     - Your Distance Detector code (for the distance() function)
     - Fresh batteries and some open floor with a few boxes or books as walls
   learn:
@@ -85,9 +85,10 @@ build:
       The board's second block of pins has rows **G**, **3V** and **S**. The sensor runs on 3V, so it goes on this block.
 
       Switch the battery pack off and unplug the USB. Wire it as the list and picture show, with the wires clear of the wheels.
+    wires: {take: socket-socket, also: [pin-socket, pin-pin]}
     wiring:
       - "**Switch off the battery pack and unplug the USB** before you move any wires."
-      - "Use four jumper wires with a **socket on each end**. One end pushes onto a sensor pin, the other onto a board pin."
+      - "Use four **female-to-female** jumper wires. They have a socket on both ends: one pushes onto a sensor pin, the other onto a board pin."
       - "**VCC** → any pin in the **3V** row."
       - "**Trig** → the **S** pin of column **15**."
       - "**Echo** → the **S** pin of column **14**."
@@ -105,7 +106,7 @@ build:
     tip: "**Never use the 5V row for this sensor.** It would send 5 volts back along Echo, and a micro:bit pin can take only 3."
     stuck:
       - Keep the sensor wires away from the wheels so they can't get caught.
-      - "**A wire won't push on?** It needs a socket on both ends. A wire with a pin on the end is for breadboards."
+      - "**A wire won't push on?** It needs a socket on both ends (female-to-female). A wire with a pin on an end is for breadboards."
     test:
       - VCC is on the 3V row and GND is on the G row
       - Trig is on S of column 15, and Echo is on S of column 14

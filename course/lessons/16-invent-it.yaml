@@ -25,7 +25,7 @@ mission:
     - Your robot, able to move, with fresh or charged batteries
     - The parts for the other abilities your robot has earned (sensors, wires, headphones)
     - "Printed mounts and VEX IQ parts to hold each new part. [Design the body](/robot-body) shows every mount"
-    - Jumper wires with a socket on each end
+    - Female-to-female jumper wires (a socket on both ends)
     - Your old MakeCode projects. They hold the code for each ability
     - Floor space, and props for your robot's job (a box, a plant, a flashlight)
   learn:

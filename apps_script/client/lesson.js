@@ -322,7 +322,7 @@
         `<div><span class="step-count">Step ${i + 1} of ${L.build.length}</span> <button type="button" class="read-aloud" data-read title="Read to me">🔊</button></div></div>` +
         (St.say ? `<div class="panel-soft box-new">${St.say}</div>` : '') + picture(St.picture) +
         (St.fields_prompt ? fieldsHtml(St, true) : '') +
-        (St.wiring.length ? `<div class="panel-soft box-what"><h3>🔌 Wire it</h3><ol class="do-list">${St.wiring.map((w) => `<li>${w.text || w}</li>`).join('')}</ol>` +
+        (St.wiring.length ? `<div class="panel-soft box-what"><h3>🔌 Wire it</h3>${St.wires ? `<div class="which-wire"><h4>Which wire?</h4>${picture(St.wires)}</div>` : ''}<ol class="do-list">${St.wiring.map((w) => `<li>${w.text || w}</li>`).join('')}</ol>` +
           (St.breadboard ? `<figure class="wire-pic"><div class="kit-pick" id="kit-pick" hidden><span>My kit:</span><button type="button" data-kit="breakout">🟥 Breakout board</button><button type="button" data-kit="clips">🐊 Alligator clips</button><button type="button" data-kit="diagram">📐 Circuit diagram</button></div>` +
             `<div class="bb" id="wire-bb" translate="no"></div><p class="kit-note" id="kit-note"></p><figcaption>${St.breadboard.caption || ''}</figcaption></figure>` : '') + `</div>` : '') +
         codeBox(St.code, St.new, St.blocks, St.code_is) +
@@ -362,7 +362,8 @@
           $('kit-note').textContent = !pins.size ? '' : mode === 'diagram'
             ? '📐 A circuit diagram shows what is joined to what, not where things sit. Every line is a wire or a breadboard row. Follow a line from a pin, through the parts, and back to GND.'
             : mode === 'clips'
-            ? '🐊 Clip one end of each wire onto the big pin on the micro:bit' + (bb.board === false ? '.' : '. Push its other end into the hole shown.')
+            ? (bb.board === false ? '🐊 Clip one end of each wire onto the big pin on the micro:bit.'
+              : '🐊 With this kit, each wire from the micro:bit is an alligator-clip-to-pin wire. Clip one end onto the big pin on the micro:bit. Push its pin end into the hole shown.')
             : "🟥 The breakout board's pins are plugged into the breadboard. Every hole in a pin's row is joined to that pin, so wires start in the same row." +
               (clipsOk ? '' : ' (This step uses pins that alligator clips can\'t reach.)');
           $('kit-pick').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.kit === mode));

@@ -149,6 +149,27 @@ REQUIRES_6 = {
     "ai-gesture-remote": ["how-machines-learn"], "ai-fitness-coach": ["ai-gesture-remote"],
     "game-jam": ["radio-hot-potato", "ai-fitness-coach"],
 }
+# The five kinds of wire in the kit, named by what is on each end. Lessons use exactly these names, and a wiring step
+# can show them (`wires: {take: clip-clip, also: [clip-pin]}`, drawn by client/lib/visuals.js). The Help page shows all.
+#   ends: "clip" an alligator clip, "pin" a metal pin (a male end), "socket" a hole a pin pushes into (a female end)
+WIRES = {
+    "clip-clip": {"name": "Alligator clip wire", "ends": ["clip", "clip"], "color": "#d64545",
+                  "what": "An alligator clip on both ends.",
+                  "use": "Joins two things a clip can grab, like a micro:bit pad and a headphone plug."},
+    "clip-pin": {"name": "Alligator-clip-to-pin wire", "ends": ["clip", "pin"], "color": "#e0a500",
+                 "what": "An alligator clip on one end and a pin on the other.",
+                 "use": "Joins a micro:bit pad to a hole in a breadboard."},
+    "pin-pin": {"name": "Male-to-male jumper wire", "ends": ["pin", "pin"], "color": "#2f7fd6",
+                "what": "A pin on both ends.",
+                "use": "Joins two holes in a breadboard."},
+    "pin-socket": {"name": "Male-to-female jumper wire", "ends": ["pin", "socket"], "color": "#2e9e5b",
+                   "what": "A pin on one end and a socket on the other.",
+                   "use": "Joins a hole in a breadboard to a pin on a sensor."},
+    "socket-socket": {"name": "Female-to-female jumper wire", "ends": ["socket", "socket"], "color": "#8a56c9",
+                      "what": "A socket on both ends.",
+                      "use": "Joins two pins, like a pin on a sensor and a pin on the robot's board."},
+}
+
 PLANS = {"g7": (COURSE, REQUIRES), "g6": (COURSE_6, REQUIRES_6)}
 
 # ---------------------------------------------------------------- XP
