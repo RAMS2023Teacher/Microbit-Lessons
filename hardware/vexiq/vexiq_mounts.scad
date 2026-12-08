@@ -14,7 +14,7 @@
 // Make an STL:  openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
 //
 // VEX IQ sizes are from VEX's own "3D Print Dimensions" sheet: holes 12.70 mm apart, 4.20 mm across, with 4.57 mm of
-// plastic for a pin to snap through and a wider (5.0 mm) recess each side. NOT yet test-printed.
+// plastic for a pin to snap through and a wider (5.0 mm) recess each side.
 
 part = "gear_mount";       // see the list above, or: all (a picture of everything, not for printing)
 mirror_part = false;       // true makes the mirror image (a left-hand and a right-hand motor mount)
@@ -37,8 +37,11 @@ gear_shaft_d = 5.4;        // the output shaft
 gear_lift = 1.6;           // a rail holds the gearbox this far off the plate
 gear_hook_t = 2.0;         // the four fingers: thickness
 gear_hook_w = 4.5;         // ...width
-gear_barb = 1.2;           // ...how far each catch reaches over the gearbox
-gear_gap = 0.5;            // ...room between a finger and the side of the gearbox
+gear_barb = 1.5;           // ...how far each catch reaches over the gearbox
+gear_gap = 0.1;            // ...room between a finger and the side of the gearbox, at the bottom
+gear_grip = 0.25;          // a bump near the top of each finger and post reaches this far INTO the gearbox's space,
+                           // so the springy fingers squeeze the gearbox and it cannot rattle. 0 = no squeeze
+gear_top = 0.15;           // room between the top of the gearbox and the catches
 
 /* [Servo: SG90 / FS90R] */
 servo_len = 22.8;          // the long side of the case
@@ -48,14 +51,16 @@ ear_t = 2.5;               // thickness of the ears
 ear_len = 4.8;             // how far each ear sticks out past the case
 
 /* [DC motor: 130 size] */
-motor_w = 20.2;            // across the two ROUND sides of the motor
-motor_flat = 15.2;         // across the two FLAT sides
-motor_len = 27.0;          // the metal can plus the plastic end cap (not the shaft)
+motor_w = 20.1;            // across the two ROUND sides of the motor   (these three are Mabuchi's sizes for the
+motor_flat = 15.1;         // across the two FLAT sides                    FA-130: 20.1 x 15.1 x 25.0. Measure yours)
+motor_len = 25.0;          // the metal can plus the plastic end cap (not the shaft, the bumps or the solder tags)
+motor_end_gap = 0.2;       // room between the end cap and the stop behind it
 boss_d = 6.2;              // the round bump the shaft comes out of
 clip_t = 1.6;              // thickness of the two springy clip arms
 clip_len = 12;             // their length along the motor
 clip_wrap = 22;            // degrees they reach over the motor's widest point
-clip_gap = 0.10;           // room between the clip arms and the motor
+clip_gap = 0.10;           // room between the clip arms and the motor, down at the floor
+clip_grip = 0.25;          // the arms lean in this far past the motor's side at their tips, so they squeeze it. 0 = no squeeze
 
 /* [micro:bit] */
 mb_w = 51.6;               // across the micro:bit
@@ -158,27 +163,51 @@ module fit_test() {
 // motor stays free for pins; the ones under the motor work too (pin the plate on before the motor goes in).
 function g_W() = 3 * pitch;
 function g_ay() = pitch;                                             // the axle, from the plate's front edge
-function g_xo() = g_W() - 0.5 - gear_hook_t - gear_gap;
+function g_xo() = g_W() - 1.2 - gear_hook_t - gear_gap;         // 1.2 from the edge keeps the fingers clear of the middle holes
 function g_xi() = g_xo() - gear_t;
 function g_fy() = gear_shaft_d / 2 + 0.3 + gear_hook_w / 2;
+// A low bump on the face of a finger (the face is at x = 0 and the bump points to +x), sloped above and below so the
+// gearbox slides past it. It is what squeezes the gearbox.
+module grip_bump(z0, z1, w, r) {
+  if (r > 0) translate([0, -w / 2, 0]) hull() {
+    translate([-0.01, 0, z0 - 1.5 * r]) cube([0.01, w, z1 - z0 + 3 * r]);
+    translate([0, 0, z0]) cube([r, w, z1 - z0]);
+  }
+}
+// A thin springy post with a bump near its top and a sloped top edge. It stands like a hook: the gearbox is at +x.
+module grip_post(h, w, t) {
+  translate([0, -w / 2, 0]) hull() {
+    translate([0, 0, -sink]) cube([t, w, h - 1 + sink]);
+    translate([0, 0, h - 0.5]) cube([t - 0.8, w, 0.5]);
+  }
+  translate([t, 0, 0]) grip_bump(gear_lift + 8, gear_lift + 11, w, gear_gap + gear_grip);
+}
 module gear_mount() {
-  xo = g_xo(); xi = g_xi(); xc = (xo + xi) / 2; ay = g_ay(); fy = g_fy(); top = gear_lift + gear_h + fit;
+  xo = g_xo(); xi = g_xi(); xc = (xo + xi) / 2; ay = g_ay(); fy = g_fy(); top = gear_lift + gear_h + gear_top;
+  pt = 1.4; ph = gear_lift + 14;                                    // the two posts: thin, so they spring like the fingers
   keep = concat([[xc - 2, xc + 2, ay - 8, ay + 17]],
     [for (sy = [-1, 1]) [xi - gear_gap - gear_hook_t, xi - gear_gap, ay + sy * fy - gear_hook_w / 2, ay + sy * fy + gear_hook_w / 2]],
     [for (sy = [-1, 1]) [xo + gear_gap, xo + gear_gap + gear_hook_t, ay + sy * fy - gear_hook_w / 2, ay + sy * fy + gear_hook_w / 2]],
-    [[xi - fit / 2 - 2, xi - fit / 2, ay + 15, ay + 19], [xo + fit / 2, xo + fit / 2 + 2, ay + 15, ay + 19]]);
+    [[xi - gear_gap - pt, xi - gear_gap, ay + 15, ay + 19], [xo + gear_gap, xo + gear_gap + pt, ay + 15, ay + 19]]);
   vex_plate(3, 3, keep);
   on_plate() {
     translate([xc - 2, ay - 8, -sink]) cube([4, 25, gear_lift + sink]);                                             // the rail
     for (sy = [-1, 1]) {
-      translate([xi - gear_gap - gear_hook_t, ay + sy * fy, 0]) hook(top, gear_hook_w, gear_hook_t, gear_barb + gear_gap);
-      translate([xo + gear_gap + gear_hook_t, ay + sy * fy, 0]) mirror([1, 0, 0]) hook(top, gear_hook_w, gear_hook_t, gear_barb + gear_gap);
+      translate([xi - gear_gap - gear_hook_t, ay + sy * fy, 0]) {
+        hook(top, gear_hook_w, gear_hook_t, gear_barb + gear_gap);
+        translate([gear_hook_t, 0, 0]) grip_bump(gear_lift + 13, gear_lift + 18, gear_hook_w, gear_gap + gear_grip);
+      }
+      translate([xo + gear_gap + gear_hook_t, ay + sy * fy, 0]) mirror([1, 0, 0]) {
+        hook(top, gear_hook_w, gear_hook_t, gear_barb + gear_gap);
+        translate([gear_hook_t, 0, 0]) grip_bump(gear_lift + 13, gear_lift + 18, gear_hook_w, gear_gap + gear_grip);
+      }
     }
-    for (x = [xi - fit / 2 - 2, xo + fit / 2]) translate([x, ay + 15, -sink]) cube([2, 4, gear_lift + 8 + sink]);   // the posts
+    translate([xi - gear_gap - pt, ay + 17, 0]) grip_post(ph, 4, pt);                                               // the posts
+    translate([xo + gear_gap + pt, ay + 17, 0]) mirror([1, 0, 0]) grip_post(ph, 4, pt);
   }
 }
 module gear_ghost() {
-  translate([g_xi(), g_ay(), plate_t + gear_lift + fit / 2]) {
+  translate([g_xi(), g_ay(), plate_t + gear_lift]) {
     color("gold", 0.85) translate([0, -11.2, 0]) cube([gear_t, 37, gear_h]);
     color("silver", 0.85) translate([gear_t / 2, 25.8, gear_h / 2]) rotate([-90, 0, 0]) cylinder(d = 20, h = 27);
     color("white") translate([-8.9, 0, gear_h / 2]) rotate([0, 90, 0]) cylinder(d = gear_shaft_d, h = gear_t + 17.8);
@@ -226,14 +255,16 @@ function d_W() = 5 * pitch;
 function d_y() = pitch;
 function d_hf() = motor_flat / 2 + 0.1;
 function d_rc() = motor_w / 2 + clip_gap;
-function d_back() = motor_len + 0.5 + 2.5;
+function d_back() = motor_len + motor_end_gap + 2.5;
 module clip_arm_2d() {
-  rc = d_rc(); t0 = -asin(d_hf() / rc) - 6; t1 = clip_wrap; n = 24;
-  polygon(concat([for (i = [0 : n]) let (t = t0 + (t1 - t0) * i / n) rc * [cos(t), sin(t)]],
-                 [for (i = [n : -1 : 0]) let (t = t0 + (t1 - t0) * i / n) (rc + clip_t) * [cos(t), sin(t)]]));
+  r0 = d_rc(); ta = -asin(d_hf() / r0); t0 = ta - 6; t1 = clip_wrap; n = 24;
+  // The arm starts clip_gap clear of the motor at the floor and leans in to clip_grip past its side at the tip.
+  function rc(t) = r0 - (clip_gap + clip_grip) * max(0, min(1, (t - ta) / (t1 - ta)));
+  polygon(concat([for (i = [0 : n]) let (t = t0 + (t1 - t0) * i / n) rc(t) * [cos(t), sin(t)]],
+                 [for (i = [n : -1 : 0]) let (t = t0 + (t1 - t0) * i / n) (rc(t) + clip_t) * [cos(t), sin(t)]]));
   hull() {
-    rotate(t1) translate([rc + clip_t / 2, 0]) circle(d = clip_t, $fn = 20);
-    rotate(t1 + 13) translate([rc + clip_t / 2 + 1.4, 0]) circle(d = clip_t, $fn = 20);
+    rotate(t1) translate([rc(t1) + clip_t / 2, 0]) circle(d = clip_t, $fn = 20);
+    rotate(t1 + 13) translate([rc(t1) + clip_t / 2 + 1.4, 0]) circle(d = clip_t, $fn = 20);
   }
 }
 module dc_mount() {
@@ -243,7 +274,7 @@ module dc_mount() {
     translate([-back, -hw, -hf - base - sink]) cube([back + 2, 2 * hw, base + sink]);                         // the floor
     difference() {                                                                                             // the front wall and its notch
       translate([0, -hw, -hf - 0.01]) cube([2, 2 * hw, hf + boss_d / 2 + 1.5]);
-      hull() for (z = [0, 20]) translate([-1, 0, z]) rotate([0, 90, 0]) cylinder(d = boss_d + 0.6, h = 4);
+      hull() for (z = [0, 20]) translate([-1, 0, z]) rotate([0, 90, 0]) cylinder(d = boss_d + 0.3, h = 4);
     }
     translate([-back, -5, -hf - 0.01]) cube([2.5, 10, 3.2]);                                                   // the stop
     for (s = [0, 1]) mirror([0, s, 0]) translate([-motor_len / 2 - clip_len / 2 + 1, 0, 0]) intersection() {

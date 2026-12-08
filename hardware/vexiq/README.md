@@ -79,6 +79,9 @@ Some holes are under the part the mount holds. Pin the plate on **before** you c
 The gearbox lies on its side with the wheel shaft sticking out over the edge of the plate. Push it straight down: four
 springy fingers, two each side of the shaft, click over the top. To take it out, pull one pair of fingers back.
 
+The fingers and the two thin posts at the back each have a small bump that **squeezes the gearbox**, so it cannot
+rattle. It should take a firm push to click in. Still loose, or too tight to go in? See *Changing a size*.
+
 The motor's metal can hangs off the back of the plate. The shaft comes out of both sides of the gearbox, so the wheel
 can go on either side. Use the mirror file for the second motor if you want both motors to point the same way.
 
@@ -94,7 +97,8 @@ the end of the case. The shaft points out over the edge of the plate.
 ![DC motor mount](pictures/dc-mount.png)
 
 The motor lies with a flat side down and its shaft over the edge of the plate. Push it down between the two curved
-arms until they click round it. Remember that these motors spin very fast with very little push: on a VEX robot they
+arms until they click round it. The arms lean in a little at the top, so they squeeze the motor, and a stop sits right
+behind the end cap. Remember that these motors spin very fast with very little push: on a VEX robot they
 are better for a fan or a spinner than for driving wheels.
 
 ### micro:bit
@@ -163,6 +167,10 @@ to change:
 | `pin_hole` | The pin hole size (from the fit test) | 4.4 |
 | `fit` | Extra room around every part. Raise it if parts are too tight | 0.30 |
 | `gear_t`, `gear_h` | The geared motor's gearbox: thickness and height | 18.8, 22.5 |
+| `gear_grip` | How hard the fingers squeeze the gearbox. Raise it if the motor is still loose, lower it if it will not go in | 0.25 |
+| `gear_top` | Room between the top of the gearbox and the catches. Lower `gear_h` instead if your gearbox is shorter | 0.15 |
+| `motor_w`, `motor_flat`, `motor_len` | The small DC motor: across the round sides, across the flat sides, and its length | 20.1, 15.1, 25.0 |
+| `clip_grip` | How hard the arms squeeze the small DC motor | 0.25 |
 | `board_w`, `board_l` | The circuit board the tray holds | 70, 58 |
 | `board_plug` | `true` for a board with a micro:bit socket across one end (the KS4033) | true |
 | `bat_l`, `bat_w`, `bat_h` | The battery pack | 62.5, 58, 15.5 |
@@ -181,8 +189,14 @@ openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
 * **The VEX IQ sizes** (holes 12.7 mm apart and 4.2 mm across, 4.57 mm of plastic for the pin to snap through, a
   5.0 mm recess on each face) come from VEX's published "3D Print Dimensions" sheet as quoted in search results. The
   sheet itself could not be opened from where this was designed. The fit test is there to catch any error.
-* **The geared motor** sizes are the usual ones for a yellow TT motor, from memory. The GiggleBot's own motors were not
+* **The geared motor** sizes are the usual ones for a yellow TT motor, from memory. The school's motors were not
   measured. Check `gear_t` and `gear_h` against yours with a ruler.
+* **The tighter motor mounts (8 December 2026).** The first prints of the geared motor mount and the small DC motor
+  mount held the motors with more than 1 mm of play every way. The geared mount had 0.5 mm of room at each finger and
+  0.3 mm over the top; it now has 0.1 mm at the bottom, bumps that squeeze, and 0.15 mm over the top. The small DC
+  mount was drawn for a motor 27 mm long; it now uses Mabuchi's FA-130 sizes (20.1 × 15.1 × 25.0 mm) and its arms
+  squeeze. **These tighter versions have not been printed yet.** Print one of each and try a motor before making a set.
+  Nothing but the squeeze and the fingers beside the shaft stops the geared motor sliding along its length.
 * **The motor driver board (KS4033)**: 70 × 58 mm is Keyestudio's own figure. Everything else about its shape was
   read off Keyestudio's wiring drawing, which is not drawn to scale: the cut corner (about 2.6 mm deep and 12 mm
   long), how far the micro:bit sticks out (about 36 mm), and how high the micro:bit sits. The step in the fence is
