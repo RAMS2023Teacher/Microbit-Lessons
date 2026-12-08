@@ -144,8 +144,14 @@ openscad -o my_board_mount.stl -D 'part="board_mount"' -D 'board_plug=false' -D 
 `board_up` is how far the board sits above the plate (4 mm, room for the solder points underneath). `board_key` is
 how far the fence steps in at the cut corner (1.6 mm; 0 makes a plain corner).
 
-The breadboard mount is the same tray, sized for a half-size breadboard (82.5 × 55 mm). The micro:bit breakout and
-the micro:bit stand on the breadboard as usual.
+The breadboard mount is a tray that **adjusts itself**, because half-size breadboards differ by a millimetre or two
+and some have little tabs on two sides. The left and front sides have fixed fences. The other two sides each have a
+springy arm, cut out of the plate, with a tooth that pushes the breadboard into the fixed corner. It holds any
+breadboard from 82.5 × 55 mm up to 84.7 × 57.2 mm.
+
+To put a breadboard in: hold it tilted, push its edges against the two teeth until the arms give, then lay it flat
+inside the fences. If the breadboard has tabs, turn it so the tabs face the springy sides. Then stretch a rubber band
+over it between the posts. The micro:bit breakout and the micro:bit stand on the breadboard as usual.
 
 ### Battery pack
 
@@ -169,6 +175,8 @@ to change:
 | `gear_t`, `gear_h` | The geared motor's gearbox: thickness and height | 18.8, 22.5 |
 | `gear_grip` | How hard the fingers squeeze the gearbox. Raise it if the motor is still loose, lower it if it will not go in | 0.25 |
 | `gear_top` | Room between the top of the gearbox and the catches. Lower `gear_h` instead if your gearbox is shorter | 0.15 |
+| `bb_w`, `bb_l` | The smallest breadboard the tray holds tightly | 82.5, 55 |
+| `bb_grow` | How much bigger than that a breadboard can be | 2.2 |
 | `motor_w`, `motor_flat`, `motor_len` | The small DC motor: across the round sides, across the flat sides, and its length | 20.1, 15.1, 25.0 |
 | `clip_grip` | How hard the arms squeeze the small DC motor | 0.25 |
 | `board_w`, `board_l` | The circuit board the tray holds | 70, 58 |
@@ -197,6 +205,10 @@ openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
   mount was drawn for a motor 27 mm long; it now uses Mabuchi's FA-130 sizes (20.1 × 15.1 × 25.0 mm) and its arms
   squeeze. **These tighter versions have not been printed yet.** Print one of each and try a motor before making a set.
   Nothing but the squeeze and the fingers beside the shaft stops the geared motor sliding along its length.
+* **The self-adjusting breadboard mount (8 December 2026).** The first print was 1 to 2 mm too small for the school's
+  breadboard; which way was not measured. The springy arms are there so the size no longer has to be exact. **This
+  version has not been printed yet.** A breadboard smaller than 81.7 × 54.2 mm would be loose in it: lower `bb_w` and
+  `bb_l`.
 * **The motor driver board (KS4033)**: 70 × 58 mm is Keyestudio's own figure. Everything else about its shape was
   read off Keyestudio's wiring drawing, which is not drawn to scale: the cut corner (about 2.6 mm deep and 12 mm
   long), how far the micro:bit sticks out (about 36 mm), and how high the micro:bit sits. The step in the fence is

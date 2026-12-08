@@ -85,9 +85,13 @@ board_lip = 2.2;           // with board_plug: how far a post's lip sticks out t
 board_post_w = 6;          // with board_plug: how wide those posts and lips are (other trays: 5)
 
 /* [Breadboard: half size] */
-bb_w = 82.5;
-bb_l = 55.0;
+bb_w = 82.5;               // the SMALLEST breadboard the tray should hold tightly. Breadboards differ by a millimetre
+bb_l = 55.0;               // or two, and some have little tabs on two sides, so two sides of the tray are springy
 bb_h = 9.5;
+bb_grow = 2.2;             // the tray takes a breadboard up to this much longer and wider than bb_w x bb_l
+bb_press = 0.8;            // how far the two springy arms reach inside a breadboard of exactly bb_w x bb_l
+bb_arm_t = 2.2;            // the springy arms: thickness
+bb_arm_len = 34;           // ...and length
 
 /* [Battery pack: 4xAA, flat] */
 bat_l = 62.5;
@@ -371,7 +375,56 @@ module tray(bw, bl, bt, up, plug = false) {
   }
 }
 module board_mount() { tray(board_w, board_l, board_t, board_up, board_plug); }
-module breadboard_mount() { tray(bb_w, bb_l, bb_h, 0); }
+// The breadboard tray: fixed fences on two sides (left and front) and a springy arm on each of the other two. An arm
+// is a strip of the plate itself, cut free by slots, with a tooth at its tip that pushes the breadboard into the fixed
+// corner. So the tray holds any breadboard from bb_w x bb_l up to bb_grow bigger each way. A rubber band holds it down.
+function bb_arm_in() = bb_grow + 0.2;                                // from the breadboard's edge to the arm
+function bb_travel() = bb_grow + bb_press;                           // how far a tooth can be pushed back
+// One arm, drawn with the breadboard's edge along the x axis and the breadboard at -y. The arm runs from its root at
+// x = len back to its tip at x = 0. what = "slot": the holes to cut in the plate. what = "arm": the arm and its tooth.
+module bb_arm(what, len, tooth_h) {
+  a = bb_arm_in(); t = bb_arm_t; tw = 6; gap = 1.2;
+  if (what == "slot") translate([0, 0, -1]) linear_extrude(plate_t + 2) {
+    translate([-gap, a - gap]) square([len + gap, gap]);                         // between the arm and the plate
+    translate([-gap, a + t]) square([len + gap, bb_travel() + 0.2]);             // room for the arm to spring back
+    translate([-gap, -bb_press - 0.8]) square([gap, a + t + bb_press + 0.8]);     // past the tip
+    translate([-gap, -bb_press - 0.8]) square([tw + 2 * gap, a + bb_press + 0.8]); // around the tooth
+  } else {
+    translate([0, a, 0]) cube([len + 0.01, t, plate_t - 0.4]);                   // the arm, a little lower than the plate
+    hull() {                                                                     // the tooth, with a sloped top for the breadboard to slide down
+      translate([0, -bb_press, 0]) cube([tw, a + t + bb_press, plate_t + tooth_h - 2]);
+      translate([0, 1.2, 0]) cube([tw, a + t - 1.2, plate_t + tooth_h]);
+    }
+  }
+}
+module breadboard_mount() {
+  bw = bb_w; bl = bb_l; nx = ceil((bw + 13) / pitch); ny = ceil((bl + 13) / pitch);
+  W = nx * pitch; L = ny * pitch; x0 = (W - bw) / 2 - fit; x1 = (W + bw) / 2; y0 = (L - bl) / 2 - fit; y1 = (L + bl) / 2;
+  leg = 8; h = min(bb_h, 6) + 2; ch = bb_h + 3; len = bb_arm_len;
+  cy = [pitch, (ny - 1) * pitch];                                                // the rubber band posts, on the two short sides
+  ay0 = L / 2 - len / 2 - 3;                                                     // the right-hand arm: its tip end
+  ax0 = W / 2 - 10;                                                              // the back arm: its tip end
+  reach = bb_arm_in() + bb_arm_t + bb_travel() + 0.2;
+  keep = concat(
+    [[x0 - wall, x0 + leg, y0 - wall, y0], [x0 - wall, x0, y0 - wall, y0 + leg],                    // the fixed corner
+     [x0 - wall, x0, y1 - leg, y1 + bb_grow], [x1 - leg, x1 + bb_grow, y0 - wall, y0]],              // one fence at each of the next two corners
+    [for (y = cy, sx = [0, 1]) [sx ? W - 4.8 : 1.6, sx ? W - 1.6 : 4.8, y - 2.5, y + 2.5]],
+    [[x1 - bb_press - 0.8, x1 + reach, ay0 - 1.2, ay0 + len + 3], [ax0 - 1.2, ax0 + len + 3, y1 - bb_press - 0.8, y1 + reach]]);   // + 3: solid plate at each arm's root
+  difference() {
+    vex_plate(nx, ny, keep);
+    translate([x1, ay0, 0]) rotate([0, 0, 90]) mirror([0, 1, 0]) bb_arm("slot", len, 0);
+    translate([ax0, y1, 0]) bb_arm("slot", len, 0);
+  }
+  translate([x1, ay0, 0]) rotate([0, 0, 90]) mirror([0, 1, 0]) bb_arm("arm", len, 6.5);
+  translate([ax0, y1, 0]) bb_arm("arm", len, 6.5);
+  on_plate() {
+    translate([x0 - wall, y0 - wall, -sink]) cube([leg + wall, wall, h + sink]);                    // the fixed corner: front
+    translate([x0 - wall, y0 - wall, -sink]) cube([wall, leg + wall, h + sink]);                    // ...and left
+    translate([x0 - wall, y1 - leg, -sink]) cube([wall, leg + bb_grow, h + sink]);                  // left side, far end
+    translate([x1 - leg, y0 - wall, -sink]) cube([leg + bb_grow, wall, h + sink]);                  // front, far end
+    for (y = cy, sx = [0, 1]) translate([sx ? W - 1.6 : 1.6, y, 0]) mirror([sx, 0, 0]) band_post(ch);
+  }
+}
 
 // ------------------------------------------------------------------ battery pack (6 x 5 holes)
 module battery_mount() {
@@ -449,7 +502,7 @@ module ghost(p) {
   else if (p == "dc_mount") dc_ghost();
   else if (p == "microbit_mount") microbit_ghost();
   else if (p == "board_mount") { if (board_plug) driver_ghost(); else tray_ghost(board_w, board_l, board_t, board_up, "firebrick"); }
-  else if (p == "breadboard_mount") tray_ghost(bb_w, bb_l, bb_h, 0, "white");
+  else if (p == "breadboard_mount") color("white", 0.8) translate([(8 * pitch - bb_w) / 2, (6 * pitch - bb_l) / 2, plate_t + 0.1]) cube([bb_w, bb_l, bb_h]);
   else if (p == "battery_mount") battery_ghost();
   else if (p == "eyes_mount") eyes_ghost();
 }
