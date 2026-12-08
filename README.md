@@ -19,7 +19,7 @@ in the teacher's school Google account, and student work stays in the teacher's 
 
 ### Teacher review (like Pixel Trail)
 
-- **📨 Review** in the teacher's top bar lists shipped projects, oldest first (a partner pair's project shows once).
+- **📨 Review** in the teacher's top bar lists shipped projects, oldest first (a project from a pair or a group of three shows once).
   The gradebook marks them 📨 and links each one; the home page shows how many are waiting.
 - The review page shows the student's **shared MakeCode project embedded in the page** (Code + simulator, or the
   simulator alone, plus *Open in MakeCode ↗*), what Maker Lab checked (build steps, quiz, extensions they ticked),
@@ -166,7 +166,8 @@ or the class page. Finishing a lesson earns 5 minutes of play time; each race us
 while the arcade is open for the student's own class. The teacher can also give everyone 5 minutes.
 Students spend **XP to spend** in the shop on power-ups (Turbo, Shield, Bolt magnet, Rocket dash, Overtime) and robot
 looks on **My robot**: costumes (a purple-and-gold #23 hoops jersey, football, soccer and hockey players, Bat hero,
-Cat Lady, astronaut, ninja, pirate, dino suit, tuxedo, chef), face extras (beards, goatee, handlebar mustache,
+Cat Lady, astronaut, ninja, pirate, dino suit, tuxedo, chef, unicorn), pets that sit beside the robot (three dogs,
+three cats and three horses), face extras (beards, goatee, handlebar mustache,
 sideburns, monocle, glasses, eye patch, eye black, freckles, clown nose), hats (top hat, cowboy, fedora, beanie, party
 hat, Viking helmet, sweatband) and more. A costume, a face extra and a hat can all be worn together. Levels count all XP ever earned, so spending never lowers a level. Prices, power-ups and play time are in
 `course/rules.py` (`AVATAR_OPTIONS`, `POWERUPS`, `ARCADE`).

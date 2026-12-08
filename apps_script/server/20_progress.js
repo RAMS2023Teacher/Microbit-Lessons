@@ -5,7 +5,7 @@
 //   steps: { "0": {tests: [0, 1], answer, fields: [...], done} }, step_at
 //   quiz_answers, quiz_score, quiz_best, quiz_total, quiz_attempts
 //   ext: { "0": true }, reflect: [...], share, shipped_at (sent to the teacher), review (62_review.js)
-//   partner, started_at, updated_at, completed_at
+//   partner, partner2 (the others in a pair or a group of three: 40_api.js), started_at, updated_at, completed_at
 //   layout: which layout of the build the steps are numbered for (fixLayout_), when the lesson's steps have moved
 
 var STAGES_ = [['mission', 'Mission', '🎯'], ['build', 'Build', '🛠️'], ['quiz', 'Quiz', '🧠'], ['ship', 'Ship it', '🚀']];

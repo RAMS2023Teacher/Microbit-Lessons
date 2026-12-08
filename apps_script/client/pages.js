@@ -823,7 +823,7 @@
           var cell = d.grid[s.email + '|' + a.id];
           h.push('<td class="cell ' + cell.status + (cell.late ? ' late' : '') + '"><a href="' + link + '#' + E(a.lesson_id) + '">' + meter(cell.pct) + '<span class="cell-detail">' + cell.pct + '%' +
             (cell.status !== 'not-started' ? ' · ' + E(stageLabel(cell)) : '') + (cell.quiz_total ? ' · Q ' + cell.quiz_best + '/' + cell.quiz_total : '') +
-            (cell.late ? ' <b class="bad">late</b>' : '') + (cell.partner ? ' · 👥 ' + E(names[cell.partner] || 'partner') : '') + '</span></a>' +
+            (cell.late ? ' <b class="bad">late</b>' : '') + (cell.partner ? ' · 👥 ' + E([cell.partner, cell.partner2].filter(Boolean).map(function (e) { return names[e] || 'partner'; }).join(' and ')) : '') + '</span></a>' +
             (cell.review === 'submitted' ? '<a class="cell-link review-now" href="' + reviewUrl(a.lesson_id, s.email) + '">📨 Review it</a>'
               : cell.share ? '<a class="cell-link" href="' + reviewUrl(a.lesson_id, s.email) + '" title="Their MakeCode project and your review">🔗 project</a>' : '') + '</td>');
         });
@@ -1175,13 +1175,13 @@
       '<h1>' + E(L.icon) + ' ' + E(L.number) + '. ' + E(L.title) + ' <span class="chip ' + chip[0] + '">' + chip[1] + '</span></h1>' +
       '<p class="review-who"><span data-avatar="' + A(s.avatar || {}) + '" data-size="34"></span><b>' + E(s.name) + '</b>' +
       (d.partner ? ' <span>with 👥 ' + E(d.partner) + '</span>' : '') +
-      (!d.partner && (d.classmates || []).length ? ' <button type="button" class="linklike small" id="rv-partner-open">👥 add a partner</button>' : '') +
+      ((d.classmates || []).length ? ' <button type="button" class="linklike small" id="rv-partner-open">👥 ' + (d.partner ? 'add a third person' : 'add a partner') + '</button>' : '') +
       (d.classes.length ? ' <span class="muted">· ' + d.classes.map(function (c) { return '<a href="/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(s.email) + '#' + E(L.id) + '">' + E(c.name) + '</a>'; }).join(', ') + '</span>' : '') +
       (d.submitted_at ? ' <span class="muted">· shipped ' + E(whenSent(d.submitted_at)) + '</span>' : '') +
       (d.round > 1 ? ' <span class="chip returned">try ' + d.round + '</span>' : '') + '</p></div>' +
       (rest.length ? '<button type="button" class="btn ghost" id="rv-skip">Skip to next (' + rest.length + ' left) ▶</button>' : '') + '</div>');
-    if (!d.partner && (d.classmates || []).length) h.push('<div class="card tip rv-partner" id="rv-partner" hidden><b>👥 Did ' + E(s.name.split(' ')[0]) + ' work with a partner on one Chromebook?</b> ' +
-      'Link them and this project, its share link and your review count for both students. <span class="inline-form"><select id="rv-partner-pick" aria-label="Partner"><option value="">Pick the partner…</option>' +
+    if ((d.classmates || []).length) h.push('<div class="card tip rv-partner" id="rv-partner" hidden><b>👥 ' + (d.partner ? 'Was this a group of three?' : 'Did ' + E(s.name.split(' ')[0]) + ' work with a partner on one Chromebook?') + '</b> ' +
+      'Link them and this project, its share link and your review count for every student in the group. A group can have three students. <span class="inline-form"><select id="rv-partner-pick" aria-label="Partner"><option value="">Pick the partner…</option>' +
       d.classmates.map(function (m) { return '<option value="' + E(m.id) + '">' + E(m.name) + '</option>'; }).join('') + '</select> ' +
       '<button type="button" class="btn small" id="rv-partner-go">Link as partners</button></span> <span class="small bad" id="rv-partner-msg" role="status"></span></div>');
     h.push('<div class="review-grid"><div class="review-main">');
@@ -1234,13 +1234,13 @@
       }).join('') + '</div></fieldset>');
     });
     h.push('<p class="rubric-total">Total: <b id="rb-total"></b></p>' +
-      '<label class="field"><span>Feedback for ' + E(s.name.split(' ')[0]) + (d.partner ? ' and ' + E(d.partner.split(' ')[0]) : '') + '</span>' +
+      '<label class="field"><span>Feedback for ' + E(s.name.split(' ')[0]) + (d.partner ? ' and ' + E(d.partner.split(' and ').map(function (n) { return n.split(' ')[0]; }).join(' and ')) : '') + '</span>' +
       '<textarea id="rb-feedback" rows="5" maxlength="1500" placeholder="Name one thing that works well, and one thing to try next."></textarea></label>' +
       '<div class="quick-comments" id="rb-quick"></div>' +
       '<p class="small bad" id="rb-msg" role="status"></p>' +
       '<div class="rubric-actions"><button class="btn" id="rb-approve" type="button">✅ Approve</button><button class="btn ghost warn" id="rb-return" type="button">🔧 Send back for changes</button></div>' +
       '<p class="muted small">Approve finishes the lesson for them: 100%, XP, play time, and the next lesson. Send back shows them your feedback and asks them to fix it and ship again.' +
-      (d.partner ? ' <b>Both partners</b> get the same review.' : '') + '</p></aside></div>');
+      (d.partner ? ' <b>Everyone in the group</b> gets the same review.' : '') + '</p></aside></div>');
     main.innerHTML = h.join('');
     if (window.RobotAvatar) window.RobotAvatar.renderAll(main);
     var $ = function (id) { return document.getElementById(id); };

@@ -25,7 +25,7 @@ const shots = process.argv[2] || '';
 
   await p.goto(`${T}?as=${ZOE}&p=${encodeURIComponent('/lessons/' + LID)}`); await p.waitForTimeout(2000);
   await fr().click('.stage[data-stage="ship"]'); await p.waitForTimeout(1200);
-  assert.match(await fr().textContent('#ship-partner'), /Did you work with a partner on this project\?/);
+  assert.match(await fr().textContent('#ship-partner'), /Did you work with a partner or a group on this project\?/);
   assert.ok(await fr().isVisible('#sp-solo') && await fr().isVisible('#sp-check'), 'both answers are on Ship it');
   assert.ok(!(await fr().isChecked('#sp-solo')) && !(await fr().isChecked('#sp-check')), 'neither is chosen for her');
   assert.ok(!(await fr().isVisible('#sp-pick')), 'the picker opens only after "Yes, with a partner"');
@@ -86,7 +86,8 @@ const shots = process.argv[2] || '';
   if (shots) await p.screenshot({ path: `${shots}/partner-ship-4-teacher-links.png` });
   await fr().click('#rv-partner-go');
   await fr().waitForFunction(() => /with 👥 Leo P\./.test((document.querySelector('.review-who') || {}).textContent || ''), null, { timeout: 5000 });
-  assert.ok(!(await fr().$('#rv-partner-open')), 'no second partner to add');
+  assert.match(await fr().textContent('#rv-partner-open'), /add a third person/, 'a pair can still become a group of three');
+  assert.ok(!(await fr().$$eval('#rv-partner-pick option', (x) => x.map((o) => o.value))).includes(LEO), 'the partner is not offered again');
   await p.goto(`${T}?as=${LEO}&p=${encodeURIComponent('/lessons/' + LID)}`); await p.waitForTimeout(2000);
   await fr().evaluate(() => { const s = document.querySelector('.stage[data-stage="ship"]'); if (s) s.click(); });
   await p.waitForTimeout(800);

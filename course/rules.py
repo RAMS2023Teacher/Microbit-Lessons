@@ -237,9 +237,9 @@ BADGES = [
 # or ("rush", n) / ("circuit", n): score n points in one race of that arcade game.
 # Spending never lowers a level: levels count all the XP ever earned; the shop spends from "XP to spend".
 AVATAR_PARTS = {"body": "Body", "color": "Color", "outfit": "Costume", "eyes": "Eyes", "mouth": "Mouth", "face": "Face",
-                "antenna": "Antenna", "accessory": "Hats & gear", "bg": "Background", "card": "Calling card"}
+                "antenna": "Antenna", "accessory": "Hats & gear", "pet": "Pets", "bg": "Background", "card": "Calling card"}
 DEFAULT_AVATAR = {"body": "box", "color": "teal", "outfit": "none", "eyes": "round", "mouth": "smile", "face": "none",
-                  "antenna": "ball", "accessory": "none", "bg": "sky", "card": "none", "name": ""}
+                  "antenna": "ball", "accessory": "none", "pet": "none", "bg": "sky", "card": "none", "name": ""}
 AVATAR_OPTIONS = {
     "body": [("box", "Boxy", None), ("round", "Dome", None), ("tall", "Tall", ("level", 3)),
              ("tank", "Tank treads", ("level", 6)), ("hover", "Hover jets", ("badge", "robot-builder"))],
@@ -257,7 +257,8 @@ AVATAR_OPTIONS = {
                ("bat", "Bat hero", ("cost", 350)), ("cat", "Cat Lady", ("cost", 300)),
                ("astronaut", "Astronaut", ("cost", 350)), ("ninja", "Ninja", ("cost", 300)),
                ("pirate", "Pirate", ("cost", 250)), ("dino", "Dino suit", ("cost", 300)),
-               ("tux", "Tuxedo", ("cost", 200)), ("chef", "Chef", ("cost", 150))],
+               ("tux", "Tuxedo", ("cost", 200)), ("chef", "Chef", ("cost", 150)),
+               ("unicorn", "Unicorn", ("cost", 350))],
     "eyes": [("dots", "Dots", None), ("round", "Round", None), ("visor", "Visor", ("level", 2)),
              ("cyclops", "Cyclops", ("level", 4)), ("hearts", "Hearts", ("badge", "quiz-whiz")),
              ("leds", "LED grid", ("level", 5)), ("happy", "Happy", ("badge", "finisher")),
@@ -290,6 +291,14 @@ AVATAR_OPTIONS = {
                   ("beanie", "Beanie", ("cost", 100)), ("party", "Party hat", ("cost", 80)),
                   ("viking", "Viking helmet", ("cost", 200)), ("sweatband", "Sweatband", ("cost", 80)),
                   ("medal", "Gold medal", ("rush", 1800)), ("helmet", "Racing helmet", ("circuit", 800))],
+    # Pets sit beside the robot. The look of each one (kind and colors) is in PETS in apps_script/client/lib/avatar.js.
+    "pet": [("none", "No pet", None),
+            ("dog-brown", "Brown puppy", ("cost", 200)), ("dog-golden", "Golden retriever", ("cost", 250)),
+            ("dog-spots", "Dalmatian", ("cost", 300)),
+            ("cat-orange", "Orange tabby", ("cost", 200)), ("cat-black", "Black cat", ("cost", 250)),
+            ("cat-gray", "Gray kitten", ("cost", 200)),
+            ("horse-brown", "Brown horse", ("cost", 300)), ("horse-white", "White pony", ("cost", 300)),
+            ("horse-black", "Black stallion", ("cost", 350))],
     "bg": [("sky", "Sky", None), ("mint", "Mint", None), ("sun", "Sunny", None), ("lilac", "Lilac", None),
            ("night", "Night", None), ("circuit", "Circuit board", ("level", 5)),
            ("stars", "Starfield", ("level", 10)),

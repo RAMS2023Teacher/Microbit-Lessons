@@ -20,7 +20,56 @@
     tank: { x: 20, y: 24, w: 60, h: 34, r: 7 },
     hover: { x: 26, y: 18, w: 48, h: 40, r: 16 },
   };
-  const DEFAULT = { body: 'box', color: 'teal', outfit: 'none', eyes: 'round', mouth: 'smile', face: 'none', antenna: 'ball', accessory: 'none', bg: 'sky' };
+  const DEFAULT = { body: 'box', color: 'teal', outfit: 'none', eyes: 'round', mouth: 'smile', face: 'none', antenna: 'ball', accessory: 'none', pet: 'none', bg: 'sky' };
+  // Pets: [kind, coat, darker shade (ears, mane, outline), light parts (muzzle, belly), extra]
+  const PETS = {
+    'dog-brown': ['dog', '#b7794a', '#7c4a21', '#f3dcc0'], 'dog-golden': ['dog', '#f2c14e', '#c98a1b', '#fdf0cf'],
+    'dog-spots': ['dog', '#f8fafc', '#1f2937', '#ffffff', 'spots'],
+    'cat-orange': ['cat', '#f59e42', '#c2590c', '#ffe8cc', 'stripes'], 'cat-black': ['cat', '#1f2937', '#0b1220', '#374151'],
+    'cat-gray': ['cat', '#9ca3af', '#6b7280', '#e5e7eb', 'stripes'],
+    'horse-brown': ['horse', '#a0623a', '#3f2a14', '#3f2a14'], 'horse-white': ['horse', '#f8fafc', '#94a3b8', '#f9a8d4'],
+    'horse-black': ['horse', '#1f2937', '#0b1220', '#0b1220'],
+  };
+  // A pet is drawn in a box 30 wide and 32 tall, then placed in the bottom left corner, in front of the robot.
+  function pet(id) {
+    const P = PETS[id];
+    if (!P) return '';
+    const [kind, coat, dark, light, extra] = P, ink = '#13203f', o = [];
+    if (kind === 'dog') {
+      o.push(`<path d="M22 26 q8 -2 6 -11" fill="none" stroke="${extra === 'spots' ? '#94a3b8' : dark}" stroke-width="3.2" stroke-linecap="round"/>` +
+        `<ellipse cx="15" cy="24" rx="9" ry="7.6" fill="${coat}" stroke="${dark}" stroke-width="1"/><ellipse cx="15" cy="26" rx="4.8" ry="4.6" fill="${light}"/>` +
+        `<ellipse cx="10.5" cy="30.6" rx="3.2" ry="1.7" fill="${coat}" stroke="${dark}" stroke-width=".8"/><ellipse cx="19.5" cy="30.6" rx="3.2" ry="1.7" fill="${coat}" stroke="${dark}" stroke-width=".8"/>` +
+        `<circle cx="15" cy="11" r="8.6" fill="${coat}" stroke="${dark}" stroke-width="1"/>` +
+        `<ellipse cx="6.6" cy="11.5" rx="3" ry="6.2" fill="${dark}" transform="rotate(14 6.6 11.5)"/><ellipse cx="23.4" cy="11.5" rx="3" ry="6.2" fill="${dark}" transform="rotate(-14 23.4 11.5)"/>` +
+        (extra === 'spots' ? `<g fill="#1f2937"><circle cx="19.5" cy="6.5" r="2"/><circle cx="10" cy="22" r="1.7"/><circle cx="21" cy="24" r="1.4"/><circle cx="12" cy="5.4" r="1"/></g>` : '') +
+        `<ellipse cx="15" cy="14.2" rx="4.6" ry="3.6" fill="${light}"${extra === 'spots' ? ' stroke="#cbd5e1" stroke-width=".6"' : ''}/><ellipse cx="15" cy="12.6" rx="1.9" ry="1.4" fill="${ink}"/>` +
+        `<path d="M15 14 v1.4 M15 15.4 q-1.6 1.6 -3 .3 M15 15.4 q1.6 1.6 3 .3" fill="none" stroke="${ink}" stroke-width=".8" stroke-linecap="round"/>` +
+        `<path d="M14 16.2 q1 2.6 2 0 z" fill="#f472b6"/>` +
+        `<circle cx="11.4" cy="9" r="1.3" fill="${ink}"/><circle cx="18.6" cy="9" r="1.3" fill="${ink}"/><circle cx="11.8" cy="8.6" r=".4" fill="#fff"/><circle cx="19" cy="8.6" r=".4" fill="#fff"/>`);
+    } else if (kind === 'cat') {
+      o.push(`<path d="M22 28 q8 0 6 -9 q-1 -4 1.5 -6" fill="none" stroke="${coat}" stroke-width="3.2" stroke-linecap="round"/>` +
+        `<ellipse cx="15" cy="24.4" rx="8" ry="7.4" fill="${coat}" stroke="${dark}" stroke-width="1"/><ellipse cx="15" cy="26.4" rx="4" ry="4.4" fill="${light}"/>` +
+        `<ellipse cx="11" cy="30.8" rx="2.8" ry="1.5" fill="${coat}" stroke="${dark}" stroke-width=".8"/><ellipse cx="19" cy="30.8" rx="2.8" ry="1.5" fill="${coat}" stroke="${dark}" stroke-width=".8"/>` +
+        `<path d="M6.6 9 L7 .8 L13.4 5 Z M23.4 9 L23 .8 L16.6 5 Z" fill="${coat}" stroke="${dark}" stroke-width="1" stroke-linejoin="round"/><path d="M8.2 6.6 L8.4 3.2 L11 5 Z M21.8 6.6 L21.6 3.2 L19 5 Z" fill="#f9a8d4"/>` +
+        `<ellipse cx="15" cy="11.6" rx="9" ry="7.8" fill="${coat}" stroke="${dark}" stroke-width="1"/>` +
+        (extra === 'stripes' ? `<path d="M15 4.2 v3 M12 4.8 l.6 2.6 M18 4.8 l-.6 2.6" stroke="${dark}" stroke-width="1.1" stroke-linecap="round"/>` : '') +
+        `<ellipse cx="11.2" cy="10.6" rx="1.9" ry="2.3" fill="#86efac"/><ellipse cx="18.8" cy="10.6" rx="1.9" ry="2.3" fill="#86efac"/>` +
+        `<ellipse cx="11.2" cy="10.6" rx=".7" ry="2" fill="${ink}"/><ellipse cx="18.8" cy="10.6" rx=".7" ry="2" fill="${ink}"/>` +
+        `<path d="M14 13.6 h2 l-1 1.2 z" fill="#f472b6"/><path d="M15 14.8 q-1.4 1.6 -2.8 .4 M15 14.8 q1.4 1.6 2.8 .4" fill="none" stroke="${id === 'cat-black' ? '#9ca3af' : ink}" stroke-width=".8" stroke-linecap="round"/>` +
+        `<path d="M9.4 14 l-6 -1 M9.4 15.2 l-6 .8 M20.6 14 l6 -1 M20.6 15.2 l6 .8" stroke="${id === 'cat-black' ? '#d1d5db' : ink}" stroke-width=".6" stroke-linecap="round"/>`);
+    } else {
+      // a horse, seen from the side, looking at the robot
+      o.push(`<path d="M5.5 16.5 q-5.5 3 -2.5 12.5" fill="none" stroke="${light === '#f9a8d4' ? '#f9a8d4' : dark}" stroke-width="3.2" stroke-linecap="round"/>` +
+        [6.2, 10.4, 18.6, 22.6].map((x, i) => `<rect x="${x}" y="20" width="2.8" height="10.6" rx="1.2" fill="${coat}" stroke="${dark}" stroke-width=".8"${i % 2 ? '' : ' opacity=".85"'}/><rect x="${x - 0.2}" y="29.4" width="3.2" height="2.2" rx=".8" fill="${ink}"/>`).join('') +
+        `<ellipse cx="15" cy="18.4" rx="10.4" ry="6" fill="${coat}" stroke="${dark}" stroke-width="1"/>` +
+        `<path d="M19.4 16.4 L22.6 4.6 L27.6 6.6 L25.8 19.6 Z" fill="${coat}" stroke="${dark}" stroke-width="1" stroke-linejoin="round"/>` +
+        `<path d="M22.2 2.6 L23.2 -.6 L25.2 2.8 Z" fill="${coat}" stroke="${dark}" stroke-width=".8" stroke-linejoin="round"/>` +
+        `<path d="M22 3 Q25 1.4 27.6 4 L30.4 9.6 Q30.6 11.8 28.6 12 L26.4 11.2 Q23.4 9.4 22.2 6.2 Z" fill="${coat}" stroke="${dark}" stroke-width="1" stroke-linejoin="round"/>` +
+        `<path d="M22.4 2.6 Q18 7 19.4 15.6" fill="none" stroke="${light === '#f9a8d4' ? '#f9a8d4' : dark}" stroke-width="3" stroke-linecap="round"/>` +
+        `<circle cx="26" cy="5.6" r=".95" fill="${coat === '#1f2937' ? '#fff' : ink}"/><circle cx="29.3" cy="10.4" r=".5" fill="${coat === '#1f2937' ? '#9ca3af' : ink}"/>`);
+    }
+    return `<g transform="translate(2 66)">${o.join('')}</g>`;
+  }
 
   // opts.noBg: just the robot, no background square (used by Robot Rush)
   function svg(spec, size, opts) {
@@ -80,6 +129,7 @@
       case 'cat': o.push(`<path d="M${tx + tw - 3} ${ty + th - 6} q16 3 13 -16 q-2 -8 5 -11" fill="none" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>`); break;
       case 'astronaut': o.push(`<rect x="${tx - 6}" y="${ty - 1}" width="${tw + 12}" height="${th - 5}" rx="5" fill="#9ca3af" stroke="#4b5563" stroke-width="1.6"/>`); break;
       case 'dino': o.push(`<path d="M${tx + tw - 3} ${ty + th - 14} L${tx + tw + 22} ${ty + th + 2} L${tx + tw - 3} ${ty + th - 2} Z" fill="#22c55e" stroke="#15803d" stroke-width="1.6" stroke-linejoin="round"/>`); break;
+      case 'unicorn': o.push(['#f472b6', '#a78bfa', '#38bdf8'].map((c, k) => `<path d="M${tx + tw - 3} ${ty + th - 9 + k * 3} q${17 - k * 2} ${2 - k} ${15 - k * 3} ${-17 + k * 4}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`).join('')); break;
     }
     o.push(`<rect x="${tx}" y="${H.y + H.h + 2}" width="${tw}" height="${a.body === 'tank' ? 22 : 30}" rx="7" fill="${F}" stroke="${dark}" stroke-width="2"/>`);
     o.push(`<rect x="44" y="${H.y + H.h + 8}" width="12" height="8" rx="2" fill="${ink}" opacity=".8"/><circle cx="47" cy="${H.y + H.h + 12}" r="1.4" fill="#4ade80"/><circle cx="53" cy="${H.y + H.h + 12}" r="1.4" fill="#f87171"/>`);
@@ -121,6 +171,9 @@
         `<path d="M43 ${ty} L50 ${ty + 18} L45 ${ty + 20} L40 ${ty + 3} Z M57 ${ty} L50 ${ty + 18} L55 ${ty + 20} L60 ${ty + 3} Z" fill="#1f2937" stroke="#000" stroke-width=".8"/>` +
         `<path d="M50 ${ty + 3} l-5 -3 v6 z M50 ${ty + 3} l5 -3 v6 z" fill="#111827"/><circle cx="50" cy="${ty + 10}" r=".9" fill="#111827"/><circle cx="50" cy="${ty + 14}" r=".9" fill="#111827"/>` +
         `<circle cx="${tx + tw - 7}" cy="${ty + 7}" r="2.2" fill="#ef4444"/>`); break;
+      case 'unicorn': o.push(suit('#fdf4ff', '#c084fc', '#fdf4ff') +
+        ['#f472b6', '#fb923c', '#facc15', '#4ade80', '#60a5fa'].map((c, k) => `<path d="M${50 - 10 + k * 1.9} ${ty + th * 0.72} a${10 - k * 1.9} ${10 - k * 1.9} 0 0 1 ${2 * (10 - k * 1.9)} 0" fill="none" stroke="${c}" stroke-width="1.9"/>`).join('') +
+        `<path d="M${tx + 6} ${ty + 5} l.8 1.7 1.9 .2 -1.4 1.2 .4 1.9 -1.7 -1 -1.7 1 .4 -1.9 -1.4 -1.2 1.9 -.2z" fill="#facc15"/>`); break;
       case 'chef': o.push(suit('#fff', '#94a3b8', '#fff') + `<path d="M44 ${ty} l6 6 l6 -6 z" fill="#ef4444"/>` +
         [44, 56].map((x) => [10, 16, 22].map((y) => `<circle cx="${x}" cy="${ty + y}" r="1.3" fill="#94a3b8"/>`).join('')).join('')); break;
     }
@@ -237,6 +290,17 @@
         `<circle cx="${cx}" cy="${H.y - 8}" r="3" fill="#fff"/><rect x="${cx - 1.8}" y="${H.y - 6}" width="3.6" height="2.4" fill="#fff"/><circle cx="${cx - 1}" cy="${H.y - 8.3}" r=".7" fill="#111827"/><circle cx="${cx + 1}" cy="${H.y - 8.3}" r=".7" fill="#111827"/>`); break;
       case 'dino': o.push(`<g fill="#f97316" stroke="#c2410c" stroke-width=".9" stroke-linejoin="round">` + [-2, -1, 0, 1, 2].map((k) => `<path d="M${cx + k * 8 - 4} ${H.y + 2} L${cx + k * 8} ${H.y - 8 + Math.abs(k) * 2} L${cx + k * 8 + 4} ${H.y + 2} Z"/>`).join('') + '</g>' +
         onHead(`<rect x="${H.x - 2}" y="${H.y - 2}" width="${H.w + 4}" height="7" fill="#4ade80"/><path d="M${H.x - 2} ${H.y + 5} H${H.x + H.w + 2}" stroke="#15803d" stroke-width="1.4"/>`)); break;
+      case 'unicorn': {
+        const e1 = H.x + H.w * 0.2, e2 = H.x + H.w * 0.8, mane = ['#f472b6', '#a78bfa', '#60a5fa', '#34d399', '#facc15'];
+        const hh = Math.min(21, H.y + 1), hk = hh / 21;        // the horn is shorter on a tall head, so it stays in the picture
+        o.push(mane.map((c, k) => `<circle cx="${H.x - 1.5 + (k % 2) * 1.5}" cy="${H.y + 5 + k * (H.h - 6) / 4.4}" r="5.4" fill="${c}"/>`).join('') +                  // the mane, down one side
+          `<path d="M${e1 - 5} ${H.y + 3} L${e1 - 2} ${H.y - 8} L${e1 + 5} ${H.y + 2} Z M${e2 + 5} ${H.y + 3} L${e2 + 2} ${H.y - 8} L${e2 - 5} ${H.y + 2} Z" fill="#fdf4ff" stroke="#c084fc" stroke-width="1"/>` +
+          `<path d="M${e1 - 2.4} ${H.y + 1} L${e1 - 1.6} ${H.y - 4} L${e1 + 2} ${H.y + 1} Z M${e2 + 2.4} ${H.y + 1} L${e2 + 1.6} ${H.y - 4} L${e2 - 2} ${H.y + 1} Z" fill="#f9a8d4"/>` +
+          `<path d="M${cx - 4.4} ${H.y + 2} L${cx} ${H.y - hh} L${cx + 4.4} ${H.y + 2} Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.1" stroke-linejoin="round"/>` +                   // the horn
+          `<path d="M${cx - 3.4} ${H.y - 3 * hk} l6 ${-3 * hk} M${cx - 2.4} ${H.y - 9 * hk} l4.2 ${-2.4 * hk} M${cx - 1.4} ${H.y - 14.5 * hk} l2.6 ${-1.6 * hk}" stroke="#ca8a04" stroke-width="1" stroke-linecap="round"/>` +
+          `<circle cx="${cx - 7}" cy="${H.y + 1}" r="4" fill="#f472b6"/><circle cx="${cx + 7}" cy="${H.y + 1}" r="4" fill="#a78bfa"/>`);                                      // the forelock
+        break;
+      }
       case 'chef': o.push(`<rect x="${cx - 13}" y="${H.y - 7}" width="26" height="9" rx="2" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>` +
         [[-9, -12, 7], [0, -16, 8], [9, -12, 7]].map(([dx, dy, r]) => `<circle cx="${cx + dx}" cy="${H.y + dy}" r="${r}" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>`).join('') +
         `<rect x="${cx - 12}" y="${H.y - 9}" width="24" height="5" fill="#fff"/>`); break;
@@ -263,6 +327,7 @@
       `<path d="M${H.x + 4} ${H.y + 6} a${H.w / 2 - 4} 15 0 0 1 ${H.w - 8} 0 z" fill="#9ca3af" stroke="#4b5563" stroke-width="1.2"/><rect x="${H.x + 3}" y="${H.y + 2}" width="${H.w - 6}" height="5" rx="2" fill="#ca8a04" stroke="#854d0e" stroke-width=".8"/>` +
       `<path d="M${cx - 2} ${H.y - 9} h4 v10 h-4z" fill="#ca8a04"/>`);
     if (a.accessory === 'sweatband') o.push(onHead(`<rect x="${H.x - 2}" y="${H.y + 3}" width="${H.w + 4}" height="6" fill="#fff"/><rect x="${H.x - 2}" y="${H.y + 5}" width="${H.w + 4}" height="2" fill="#ef4444"/>`));
+    if (!noBg) o.push(pet(a.pet));          // the pet sits in front, in the corner (not in the arcade, where the robot is a game piece)
     o.push('</g></svg>');
     return o.join('');
   }

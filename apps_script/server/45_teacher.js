@@ -179,7 +179,7 @@ function gradebookCell_(a, s) {
   var status = !x ? 'not-started' : x.pct === 100 ? 'complete' : 'in-progress';
   return { status: status, pct: x ? x.pct : 0, stage: x ? x.stage : 'mission', steps_done: x ? x.steps_done : 0,
            steps_total: x ? x.steps_total : 0, quiz_best: x ? x.quiz_best : null, quiz_total: x ? x.quiz_total : 0,
-           share: x ? x.share : '', shipped: !!(x && x.shipped), stars: x ? x.stars : 0, partner: (x && x.partner) || null,
+           share: x ? x.share : '', shipped: !!(x && x.shipped), stars: x ? x.stars : 0, partner: (x && x.partner) || null, partner2: (x && x.partner2) || null,
            review: (x && x.review) || null,
            late: !!(a.due && a.due < today && status !== 'complete' && !(x && x.review === 'submitted')) };   // shipped on time, waiting on the teacher: not late
 }
@@ -227,7 +227,7 @@ function studentDetail(cid, email) {
     var p = rec.progress[L.id] || null;
     return { id: L.id, number: L.number, title: L.title, icon: L.icon, assigned: !!assigned[L.id], pct: p ? percent_(p, L) : 0,
              stage: currentStage_(L, p), p: p, feedback: ((cfg.feedback[email] || {})[L.id]) || '',
-             partner: p && p.partner ? partnerName_(cfg, p.partner) : null,
+             partner: p && mates_(p).length ? andList_(mateNames_(cfg, p)) : null,
              review: reviewStatus_(p), graded: p && p.review && p.review.graded_at ? reviewForStudent_(L, p.review) : null,
              steps: L.build.map(function (S) { return { title: S.title, ask: S.ask || '', fields: S.fields || [] }; }),
              talk_q: L.mission.talk, quiz_total: L.quiz.length,

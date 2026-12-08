@@ -220,7 +220,7 @@
       `<a class="btn go makecode-btn" href="${E(d.makecode)}" target="_blank" rel="noopener">🧰 Open MakeCode ↗</a>` +
       (ML.teacher ? '' : `<div class="side-panel help-panel" id="help-box"></div>`) +
       (d.feedback ? `<div class="side-panel"><h3>💬 From your teacher</h3><div id="fb"></div></div>` : '') +
-      `<div class="side-panel" id="partner-panel" ${ML.teacher ? 'hidden' : ''}><h3>👥 Partner</h3><div id="partner-box"></div></div>` +
+      `<div class="side-panel" id="partner-panel" ${ML.teacher ? 'hidden' : ''}><h3>👥 Partner or group</h3><div id="partner-box"></div></div>` +
       `<div class="side-panel"><h3>🎁 Rewards</h3><div class="side-row">⭐ This lesson <b id="xp-side">${d.lesson_xp} XP</b></div>` +
       `<div class="side-row">🏅 Stars <span id="stars">${'★'.repeat(d.stars)}${'☆'.repeat(3 - d.stars)}</span></div>` +
       `<p class="muted small">Stars: perfect quiz · an extension · shipped.</p></div>` +
@@ -614,8 +614,9 @@
       if (partnerNow.status === 'paired') {
         const p = box.appendChild(el('p', ''));
         const nb = el('b', ''); nb.textContent = partnerNow.name; nb.setAttribute('translate', 'no');
-        if (shippedBy) { p.append('👥 '); p.appendChild(nb); p.append(' shipped it for both of you. You don\'t need your own link: it counts for you too.'); }
-        else { p.append('👥 You worked with '); p.appendChild(nb); p.append('. One share link counts for both of you, so only one of you needs to ship it.'); }
+        const trio = / and /.test(partnerNow.name);
+        if (shippedBy) { const sb = el('b', ''); sb.textContent = shippedBy; sb.setAttribute('translate', 'no'); p.append('👥 '); p.appendChild(sb); p.append(` shipped it for ${trio ? 'all three of you' : 'both of you'}. You don\'t need your own link: it counts for you too.`); }
+        else { p.append('👥 You worked with '); p.appendChild(nb); p.append(`. One share link counts for ${trio ? 'all three of you' : 'both of you'}, so only one of you needs to ship it.`); }
         box.className = 'ship-partner paired';
         return;
       }
@@ -624,19 +625,19 @@
       box.className = 'ship-partner';
       // Everyone answers this once before shipping, so a partner on a shared Chromebook is never left without the project
       const ask = box.appendChild(el('fieldset', 'sp-ask'));
-      ask.appendChild(el('legend', '', '👥 Did you work with a partner on this project?'));
+      ask.appendChild(el('legend', '', '👥 Did you work with a partner or a group on this project?'));
       const choice = (id, words) => {
         const lab = ask.appendChild(el('label', 'check'));
         const rb = lab.appendChild(el('input')); rb.type = 'radio'; rb.name = 'sp-who'; rb.id = id;
         lab.append(' ' + words);
         return rb;
       };
-      const solo = choice('sp-solo', 'No, just me'), cb = choice('sp-check', 'Yes, with a partner (we shared a Chromebook)');
+      const solo = choice('sp-solo', 'No, just me'), cb = choice('sp-check', 'Yes, with a partner or a group of 3 (we shared a Chromebook)');
       solo.checked = soloSaid();
       solo.addEventListener('change', () => { more.hidden = true; soloSaid(true); box.classList.remove('sp-need'); put('ship-missing', ''); });
       const more = box.appendChild(el('div', 'sp-more')); more.hidden = true;
       more.appendChild(el('p', 'small', 'Pick your partner. Your project, its share link and your teacher\'s review will count for both of you. ' +
-        'If your partner already shipped it from their Chromebook, that\'s all you need to do.'));
+        'If your partner already shipped it from their Chromebook, that\'s all you need to do. In a group of 3? Link one partner here, then add the third person in the Partner or group box.'));
       const row = more.appendChild(el('div', 'inline-form'));
       const pick = row.appendChild(el('select')); pick.id = 'sp-pick';
       pick.appendChild(el('option', '', 'Pick your partner…')).value = '';
@@ -667,16 +668,34 @@
       if (p.status === 'paired') {
         const t = box.appendChild(el('p', p.by_me ? '' : 'partner-note'));
         const nb = el('b', ''); nb.textContent = p.name; nb.setAttribute('translate', 'no');
-        if (p.by_me) { t.append('You picked '); t.appendChild(nb); t.append(' as your partner.'); }
+        const trio = / and /.test(p.name);          // two names: a group of three
+        if (trio) { t.append(p.by_me ? 'Your group: you, ' : '👋 You are in a group with '); t.appendChild(nb); if (!/\.$/.test(p.name)) t.append('.'); }
+        else if (p.by_me) { t.append('You picked '); t.appendChild(nb); t.append(' as your partner.'); }
         else { t.append('👋 '); t.appendChild(nb); t.append(' picked you as their partner for this lesson.'); }
-        box.appendChild(el('p', 'small', 'Everything in this lesson saves for both of you.'));
-        const stop = box.appendChild(el('button', 'btn small ghost', p.by_me ? 'Remove partner' : "Not my partner: remove"));
+        box.appendChild(el('p', 'small', trio ? 'Everything in this lesson saves for all three of you.' : 'Everything in this lesson saves for both of you.'));
+        if (p.can_add && (p.classmates || []).length) {       // a pair can grow into a group of three
+          const add = box.appendChild(el('div', 'partner-third'));
+          const pick3 = add.appendChild(el('select')); pick3.id = 'partner-third-pick'; pick3.setAttribute('aria-label', 'Add a third person');
+          pick3.appendChild(el('option', '', 'Group of 3? Add a third person…')).value = '';
+          p.classmates.forEach((m) => { const o = pick3.appendChild(el('option')); o.value = m.id; o.textContent = m.name; });
+          const go3 = add.appendChild(el('button', 'btn small', 'Add to our group'));
+          go3.type = 'button'; go3.id = 'partner-third-go';
+          go3.addEventListener('click', async () => {
+            if (!pick3.value) return;
+            const name = pick3.options[pick3.selectedIndex].textContent;
+            if (!confirm(`Add ${name} to your group? Your work on this lesson will save for all three of you.`)) return;
+            const r = await window.fetch(base + '/partner', { method: 'POST', body: JSON.stringify({ action: 'pair', partner_id: pick3.value }) }).then((x) => x.json());
+            if (r.status === 'paired') { drawPartner(r); ML.reload(`You, ${r.name} are a group now! Tap Continue to load your shared work.`); return; }
+            drawPartner(Object.assign({}, p, { error: r.error || 'Could not add them. Try again.' }));
+          });
+        }
+        const stop = box.appendChild(el('button', 'btn small ghost', trio ? 'Leave this group' : p.by_me ? 'Remove partner' : "Not my partner: remove"));
         stop.type = 'button';
         stop.id = 'partner-remove';
-        stop.addEventListener('click', () => { if (confirm(`Stop working with ${p.name}? Work you already did stays with both of you.`)) partner({ action: 'leave' }); });
+        stop.addEventListener('click', () => { if (confirm(`Stop working with ${p.name}? Work you already did stays with all of you.`)) partner({ action: 'leave' }); });
         if (!p.by_me && !partnerToasted) { partnerToasted = true; $('partner-panel').classList.add('partner-new'); }
       } else if ((p.classmates || []).length) {
-        box.appendChild(el('p', 'small', 'Sharing this Chromebook? Pick your partner so you both get the work and the XP.'));
+        box.appendChild(el('p', 'small', 'Sharing this Chromebook? Pick your partner so you both get the work and the XP. A group can have 3 people: add the third after the first.'));
         const pick = box.appendChild(el('select'));
         pick.appendChild(el('option', '', 'Pick your partner…')).value = '';
         p.classmates.forEach((m) => { const o = pick.appendChild(el('option')); o.value = m.id; o.textContent = m.name; });
@@ -687,7 +706,7 @@
           const name = pick.options[pick.selectedIndex].textContent;
           if (!confirm(`Work with ${name}? Your work on this lesson will save for both of you.`)) return;
           const r = await window.fetch(base + '/partner', { method: 'POST', body: JSON.stringify({ action: 'pair', partner_id: pick.value }) }).then((x) => x.json());
-          drawPartner(r);
+          drawPartner(r.status ? r : Object.assign({}, p, { error: r.error || 'Could not link you. Try again.' }));     // "their group is full": keep the list
           if (r.status === 'paired') ML.reload(`You and ${r.name} are partners now! Tap Continue to load your shared work.`);   // both students' work, merged
         });
       } else box.appendChild(el('p', 'muted small', 'No classmates to pick yet.'));

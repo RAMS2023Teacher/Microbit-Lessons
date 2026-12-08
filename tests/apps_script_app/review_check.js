@@ -201,8 +201,8 @@ assert.ok(cat.share === 'https://makecode.microbit.org/_BenCat12345' && cat.part
 assert.strictEqual(w.g.loadStudent_(BEN).progress[LID].partner, CAT);
 assert.strictEqual(pageData(CAT, '/lessons/' + LID).data.shipped_by, 'Ben K.');
 pw = w.call(T, 'reviewWork', [BEN, LID]);
-assert.ok(pw.partner === 'Cat L.' && !pw.classmates.length);
-assert.throws(() => w.call(T, 'linkPartners', [BEN, LID, DEE]), /already has a partner/);
+assert.ok(pw.partner === 'Cat L.' && pw.classmates.length && !pw.classmates.some((m) => m.id === CAT), 'a third person can still be added');
+assert.throws(() => w.call(T, 'linkPartners', [BEN, LID, CAT]), /already linked/);
 w.advance(61000);
 assert.strictEqual(w.call(T, 'reviewQueue', ['']).queue.filter((x) => [BEN, CAT].includes(x.email)).length, 1, 'still one project to review');
 r = w.call(T, 'gradeWork', [BEN, LID, { status: 'approved', scores: ALL4, feedback: 'Nice' }]);
@@ -220,6 +220,33 @@ w.call(T, 'linkPartners', [DEE, LID, EVE]);
 const eve = w.g.loadStudent_(EVE).progress[LID];
 assert.ok(eve.review.status === 'approved' && eve.completed_at && !eve.review.seen && eve.share === 'https://makecode.microbit.org/_DeeEve12345', JSON.stringify(eve));
 assert.ok(w.g.reviewNews_(w.g.loadStudent_(EVE)).length === 1, 'Eve gets the pop-up');
+
+// a group of three: the teacher adds a third person, one row in the queue, one review for all three
+const FAY = 'fay@students.school.org', GUS = 'gus@students.school.org', HAL = 'hal@students.school.org', IVY = 'ivy@students.school.org';
+[[FAY, 'Fay O.'], [GUS, 'Gus P.'], [HAL, 'Hal Q.'], [IVY, 'Ivy R.']].forEach(([e, n]) => w.call(e, 'joinClass', [cls.code, n]));
+upToShip(FAY);
+assert.ok(api(FAY, 'ship', shipBody('https://makecode.microbit.org/_FayGusHal123')).shipped);
+w.advance(61000);
+w.call(T, 'linkPartners', [FAY, LID, GUS]);
+pw = w.call(T, 'reviewWork', [FAY, LID]);
+assert.ok(pw.partner === 'Gus P.' && pw.classmates.some((m) => m.id === HAL));
+w.call(T, 'linkPartners', [FAY, LID, HAL]);
+pw = w.call(T, 'reviewWork', [FAY, LID]);
+assert.deepStrictEqual(pw.partner.split(' and ').sort(), ['Gus P.', 'Hal Q.']);
+assert.strictEqual(pw.classmates.length, 0, 'a group of three is full');
+assert.throws(() => w.call(T, 'linkPartners', [FAY, LID, IVY]), /full group/);
+assert.throws(() => w.call(T, 'linkPartners', [DEE, LID, GUS]), /more than 3/);
+const hal = w.g.loadStudent_(HAL).progress[LID], gus = w.g.loadStudent_(GUS).progress[LID];
+assert.deepStrictEqual([hal.partner, hal.partner2].sort(), [FAY, GUS].sort());
+assert.deepStrictEqual([gus.partner, gus.partner2].sort(), [FAY, HAL].sort());
+assert.ok(hal.share === 'https://makecode.microbit.org/_FayGusHal123' && hal.review.status === 'submitted');
+w.advance(61000);
+const trio = w.call(T, 'reviewQueue', ['']).queue.filter((x) => [FAY, GUS, HAL].includes(x.email));
+assert.strictEqual(trio.length, 1, 'three students, one project to review');
+assert.deepStrictEqual((trio[0].partner || '').split(' and ').length, 2);
+r = w.call(T, 'gradeWork', [GUS, LID, { status: 'approved', scores: ALL4, feedback: 'Great group work' }]);
+assert.strictEqual(r.students.length, 3);
+[FAY, GUS, HAL].forEach((e) => { api(e, 'mission', {}); assert.ok(w.g.loadStudent_(e).progress[LID].completed_at, e + ' finishes the lesson'); });
 
 // a teacher previewing a lesson can't ship or review anything by accident
 assert.ok(w.call(T, 'api', ['/api/review', JSON.stringify({ action: 'seen', lesson: LID })]).body.teacher);

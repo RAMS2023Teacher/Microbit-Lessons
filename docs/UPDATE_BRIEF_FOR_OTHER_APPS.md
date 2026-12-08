@@ -296,7 +296,12 @@ Check. Ship → reflection, share link, Ship. Any element can opt in with `data-
 - **The picked student is told who picked them**: a highlighted note "👋 Ben K. picked you as their partner for this
   lesson", and the panel flashes when the lesson opens. The picker sees "You picked Sam K. as your partner."
 - **Either student can remove the partnership.** It clears for both; work already done stays with both.
-- Store `partner` and `partner_by` (who picked) on that lesson's progress. Each student keeps their own first quiz
+- **Groups of three.** A pair can add one more classmate ("Group of 3? Add a third person…"), and a student working
+  alone can join a pair by picking either of them. A group is never more than three: a fourth person, or two pairs
+  trying to join, is refused with a message. Anyone can leave; the other two stay together. One shipped project
+  from a group is one row in the teacher's review list, and one review goes to all three. The teacher can also add
+  the second or third student from the review page.
+- Store `partner`, `partner2` (the second other person in a group of three) and `partner_by` (who picked) on that lesson's progress. Each student keeps their own first quiz
   try and their own feedback.
 
 ---

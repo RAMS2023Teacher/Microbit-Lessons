@@ -215,34 +215,61 @@ var API_ = {
   },
 
   partner: function (ctx, L, p, d) {
+    var me = ctx.rec.email;
     if (d.action === 'pair') {
-      var email = String(d.partner_id || '').toLowerCase();
-      if (p.partner) throw badRequest_('You already have a partner for this lesson.');
+      var email = String(d.partner_id || '').toLowerCase(), mine = mates_(p);
+      if (mine.indexOf(email) >= 0) return partnerState_(ctx, L, p);
+      if (mine.length >= GROUP_MAX_ - 1) throw badRequest_('Your group is full. A group can have ' + GROUP_MAX_ + ' people.');
       if (!classmates_(ctx).some(function (m) { return m.id === email; })) throw badRequest_('You can only partner with someone in your class.');
       var mate = partnerRecord_(ctx.cfg, email), theirs = mate.progress[L.id];
-      if (theirs && theirs.partner && theirs.partner !== ctx.rec.email) throw badRequest_('That classmate already has a partner for this lesson.');
-      mergeProgress_(p, theirs);
-      p.partner = email;
-      p.partner_by = ctx.rec.email;                // who picked whom: the other student is told, and either can undo it
-      finish_(ctx, L, p);                          // saves both files and gives XP to both
-    } else if (d.action === 'leave' && p.partner) {
-      var other = loadStudent_(p.partner);
-      if (other && other.progress[L.id] && other.progress[L.id].partner === ctx.rec.email) {
-        delete other.progress[L.id].partner;
-        delete other.progress[L.id].partner_by;
-        saveStudent_(other);
+      var group = groupOf_(me, mine, email, theirs);     // everyone who would be working together
+      if (group.length > GROUP_MAX_) {
+        throw badRequest_(mine.length ? 'That classmate already has a partner, and a group can have only ' + GROUP_MAX_ + ' people.'
+          : 'That classmate\'s group is full. A group can have ' + GROUP_MAX_ + ' people.');
       }
-      delete p.partner;
-      delete p.partner_by;
+      mergeProgress_(p, theirs);
+      setMates_(p, group.filter(function (e) { return e !== me; }));
+      p.partner_by = me;                           // who picked whom: the others are told, and any of them can undo it
+      ctx.new_group = true;                        // everyone in the new group gets the work, whoever they listed before
+      finish_(ctx, L, p);                          // saves every file and gives XP to everyone
+    } else if (d.action === 'leave' && mates_(p).length) {
+      mates_(p).forEach(function (e) {             // the others stay together
+        var other = loadStudent_(e), q = other && other.progress[L.id];
+        if (q && mates_(q).indexOf(me) >= 0) {
+          setMates_(q, mates_(q).filter(function (x) { return x !== me; }));
+          saveStudent_(other);
+        }
+      });
+      setMates_(p, []);
       saveStudent_(ctx.rec);
     }
     return partnerState_(ctx, L, p);
   },
 };
 
-// ---------------------------------------------------------------- partners (two classmates, one Chromebook)
+// ---------------------------------------------------------------- partners and groups of three (one Chromebook)
 // The signed-in student picks a classmate. There's no accept step: the partner is sitting right there.
-// Both students' progress for the lesson is combined, then every save is copied to the partner's file.
+// Their progress for the lesson is combined, then every save is copied to the others' files.
+// A lesson's progress lists the OTHER people in the group: p.partner, and p.partner2 for a group of three.
+var GROUP_MAX_ = 3;
+
+/** The classmates this student works with on a lesson: none, one, or two. */
+function mates_(p) {
+  return [p && p.partner, p && p.partner2].filter(function (e, i, all) { return !!e && all.indexOf(e) === i; });
+}
+function setMates_(p, list) {
+  if (list[0]) p.partner = list[0]; else { delete p.partner; delete p.partner_by; }
+  if (list[1]) p.partner2 = list[1]; else delete p.partner2;
+}
+/** Me, my partners, the classmate I'm adding and that classmate's partners: each email once. */
+function groupOf_(me, mine, email, theirs) {
+  var out = [];
+  [me].concat(mine, [email], mates_(theirs)).forEach(function (e) { if (out.indexOf(e) < 0) out.push(e); });
+  return out;
+}
+/** "Ava K." or "Ava K. and Ben T." */
+function andList_(names) { return names.join(' and '); }
+function mateNames_(cfg, p) { return mates_(p).map(function (e) { return partnerName_(cfg, e); }); }
 function classmates_(ctx, lid) {
   var sum = summary_(), seen = {}, out = [];
   studentClassIds_(ctx.rec, ctx.cfg).forEach(function (cid) {
@@ -299,23 +326,39 @@ function mergeProgress_(a, b) {
   return a;
 }
 
-/** After any save: copy this lesson's work to the partner's file. Returns the partner's name, or null. */
+/** After any save: copy this lesson's work to the files of everyone in the group. Returns their names, or null. */
 function mirrorToPartner_(ctx, L, p) {
-  if (!p.partner) return null;
-  var mate = partnerRecord_(ctx.cfg, p.partner), theirs = mate.progress[L.id];
-  if (theirs && theirs.partner && theirs.partner !== ctx.rec.email) { delete p.partner; delete p.partner_by; return null; }   // they paired with someone else
-  var copy = JSON.parse(JSON.stringify(p));
-  copy.partner = ctx.rec.email;
-  if (theirs && theirs.quiz_first) copy.quiz_first = theirs.quiz_first;      // each keeps their own first try (feedback report)
-  mate.progress[L.id] = copy;
-  syncRewards_(mate, ctx.cfg);
-  saveStudent_(mate);
-  return mate.name;
+  var list = mates_(p), me = ctx.rec.email;
+  if (!list.length) return null;
+  var recs = [];
+  list.forEach(function (e) {
+    var mate = partnerRecord_(ctx.cfg, e), theirs = mate.progress[L.id], tm = mates_(theirs);
+    if (!ctx.new_group && tm.length && tm.indexOf(me) < 0) return;           // they left to work with someone else
+    recs.push(mate);
+  });
+  var keep = recs.map(function (r) { return r.email; });
+  if (keep.length !== list.length) setMates_(p, keep);
+  recs.forEach(function (mate) {
+    var theirs = mate.progress[L.id], copy = JSON.parse(JSON.stringify(p));
+    setMates_(copy, [me].concat(keep).filter(function (e) { return e !== mate.email; }));
+    if (theirs && theirs.quiz_first) copy.quiz_first = theirs.quiz_first;    // each keeps their own first try (feedback report)
+    mate.progress[L.id] = copy;
+    syncRewards_(mate, ctx.cfg);
+    saveStudent_(mate);
+  });
+  return recs.length ? andList_(recs.map(function (r) { return r.name; })) : null;
 }
 
 function partnerState_(ctx, L, p) {
-  if (p.partner) return { status: 'paired', name: partnerName_(ctx.cfg, p.partner), by_me: !p.partner_by || p.partner_by === ctx.rec.email };
-  return { status: 'none', classmates: classmates_(ctx, L.id) };
+  var list = mates_(p);
+  if (!list.length) return { status: 'none', classmates: classmates_(ctx, L.id) };
+  var names = mateNames_(ctx.cfg, p);
+  var out = { status: 'paired', name: andList_(names), by_me: !p.partner_by || p.partner_by === ctx.rec.email };
+  if (list.length < GROUP_MAX_ - 1) {                                        // room for one more: who could join
+    out.can_add = true;
+    out.classmates = classmates_(ctx, L.id).filter(function (m) { return list.indexOf(m.id) < 0; });
+  }
+  return out;
 }
 
 function apiAvatar_(d) {

@@ -590,6 +590,7 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .screen-tile.zzz::after { top: 2px; right: 6px; }
 @keyframes zzz-float { 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .racer.zzz::after, .screen-tile.zzz::after { animation: none; } }
+.partner-third { display: grid; gap: 6px; margin: 8px 0; }
 .partner-note { background: #fff7d6; border: 2px solid #facc15; border-radius: 10px; padding: 6px 10px; }
 .side-panel.partner-new { outline: 4px solid #facc15; outline-offset: 3px; animation: btn-ready .5s cubic-bezier(.2,1.6,.4,1) 3; }
 

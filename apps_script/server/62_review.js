@@ -112,12 +112,12 @@ function reviewQueue_(cfg, cid, fresh) {
     classStudents_(cfg, sum, c).forEach(function (s) {
       Object.keys(s.lessons || {}).forEach(function (lid) {
         var x = s.lessons[lid], L = DATA.lessons[lid];
-        var key = lid + '|' + [s.email, x.partner || ''].sort().join('|');           // a pair shipped one project: list it once
+        var key = lid + '|' + [s.email].concat(mates_(x)).sort().join('|');           // a pair or a group shipped one project: list it once
         if (!L || x.review !== 'submitted' || seen[key]) return;
         seen[key] = 1;
         out.push({ email: s.email, name: s.name, avatar: s.avatar || null, class_id: c, class_name: cfg.classes[c].name, lesson_id: lid,
                    number: L.number, title: L.title, icon: L.icon, submitted_at: x.submitted_at || '', round: x.round || 1,
-                   partner: x.partner ? (sum.students[x.partner] || {}).name || x.partner.split('@')[0] : null });
+                   partner: mates_(x).length ? andList_(mates_(x).map(function (e) { return (sum.students[e] || {}).name || e.split('@')[0]; })) : null });
       });
     });
   });
@@ -137,16 +137,17 @@ function reviewWork(email, lid, light) {     // light: the page already has the 
   if (!rec || !rec.progress[lid]) throw new Error('No work saved for that lesson yet.');
   applyGrades_(rec);
   var p = rec.progress[lid], r = p.review || {}, ship = L.ship || {}, q = light ? [] : reviewQueue().queue;
-  var mate = p.partner || '';
-  var rest = q.filter(function (x) { return x.lesson_id !== lid || (x.email !== email && x.email !== mate); });
+  var group = mates_(p);
+  var rest = q.filter(function (x) { return x.lesson_id !== lid || (x.email !== email && group.indexOf(x.email) < 0); });
   return {
     student: { email: email, name: rec.name, avatar: avatarOf_(rec) },
     classes: studentClassIds_(rec, cfg).map(function (c) { return { id: c, name: cfg.classes[c].name }; }),
     lesson: { id: L.id, number: L.number, title: L.title, icon: L.icon, mission: L.mission.goal || '', editor: DATA.courses[L.course].editor },
     share: p.share || '', project: makecodeId_(p.share), status: reviewStatus_(p), review: r, round: r.round || (p.shipped_at ? 1 : 0),
     submitted_at: r.submitted_at || p.shipped_at || '', history: r.history || [],
-    partner: p.partner ? partnerName_(cfg, p.partner) : null,
-    classmates: p.partner ? [] : reviewClassmates_(cfg, rec),      // so the teacher can link a partner the pair forgot to
+    partner: group.length ? andList_(mateNames_(cfg, p)) : null,
+    // so the teacher can link a partner (or a third person) the students forgot to
+    classmates: group.length >= GROUP_MAX_ - 1 ? [] : reviewClassmates_(cfg, rec).filter(function (m) { return group.indexOf(m.id) < 0; }),
     checks: { steps_done: stepsDone_(L, p), steps_total: L.build.length, quiz_best: p.quiz_best == null ? null : p.quiz_best, quiz_total: L.quiz.length,
               quiz_first: p.quiz_first ? gradeQuiz_(L, p.quiz_first).score : null },
     extensions: (ship.extensions || []).map(function (e, i) { return { title: e.title, level: e.level, done: !!(p.ext || {})[i] }; }),
@@ -170,8 +171,9 @@ function reviewClassmates_(cfg, rec) {
   return out.sort(function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase()); });
 }
 
-/** The teacher links two students as partners for a lesson (they shared a Chromebook and only one of them shipped).
- *  The same as a student picking a partner: the work, the share link and any review count for both. */
+/** The teacher links a student to a classmate for a lesson (they shared a Chromebook and only one of them shipped).
+ *  The same as a student picking a partner: the work, the share link and any review count for everyone in the group.
+ *  A student who already has one partner can get a second: a group of three. */
 function linkPartners(email, lid, partnerEmail) {
   var cfg = teacher_(), L = DATA.lessons[lid];
   if (!L) throw new Error('No such lesson.');
@@ -180,22 +182,34 @@ function linkPartners(email, lid, partnerEmail) {
   if (!rec || !rec.progress[lid]) throw new Error('No work saved for that lesson yet.');
   applyGrades_(rec);
   var p = rec.progress[lid];
-  if (p.partner) throw new Error(rec.name + ' already has a partner for this lesson.');
+  var mine = mates_(p);
+  if (mine.indexOf(partnerEmail) >= 0) throw new Error('They are already linked for this lesson.');
+  if (mine.length >= GROUP_MAX_ - 1) throw new Error(rec.name + ' already has a full group for this lesson.');
   if (!reviewClassmates_(cfg, rec).some(function (m) { return m.id === partnerEmail; })) throw new Error('Pick a classmate from the same class.');
   var mate = loadStudentFresh_(partnerEmail) || partnerRecord_(cfg, partnerEmail);
   applyGrades_(mate);
   var theirs = mate.progress[lid];
-  if (theirs && theirs.partner && theirs.partner !== email) throw new Error(mate.name + ' already has a partner for this lesson.');
+  var group = groupOf_(email, mine, partnerEmail, theirs);
+  if (group.length > GROUP_MAX_) throw new Error('Together they would be more than ' + GROUP_MAX_ + '. ' + mate.name + ' already has a partner for this lesson.');
   mergeProgress_(p, theirs);
-  p.partner = partnerEmail;
+  setMates_(p, group.filter(function (e) { return e !== email; }));
   p.partner_by = email;
   p.updated_at = now_();
-  var copy = JSON.parse(JSON.stringify(p));                 // the partner gets the same work (as mirrorToPartner_ does)
-  copy.partner = email;
-  if (theirs && theirs.quiz_first) copy.quiz_first = theirs.quiz_first;
-  if (copy.review && copy.review.graded_at) copy.review.seen = '';      // the partner hasn't seen the result yet
-  mate.progress[lid] = copy;
-  [rec, mate].forEach(function (r) {
+  var members = [rec, mate];
+  group.forEach(function (e) {                              // the third person, if there is one
+    if (e === email || e === partnerEmail) return;
+    var r = loadStudentFresh_(e) || partnerRecord_(cfg, e);
+    applyGrades_(r);
+    members.push(r);
+  });
+  members.slice(1).forEach(function (r) {                   // the others get the same work (as mirrorToPartner_ does)
+    var old = r.progress[lid], copy = JSON.parse(JSON.stringify(p));
+    setMates_(copy, group.filter(function (e) { return e !== r.email; }));
+    if (old && old.quiz_first) copy.quiz_first = old.quiz_first;
+    if (copy.review && copy.review.graded_at && !(old && old.review && old.review.graded_at === copy.review.graded_at)) copy.review.seen = '';   // they haven't seen the result yet
+    r.progress[lid] = copy;
+  });
+  members.forEach(function (r) {
     syncRewards_(r, cfg);
     saveStudent_(r);
     var g = r.progress[lid].review;
@@ -224,10 +238,10 @@ function gradeWork(email, lid, d) {
   if (!rec || !rec.progress[lid]) throw new Error('No work saved for that lesson yet.');
   applyGrades_(rec);
   var who = [rec], p = rec.progress[lid];
-  if (p.partner) {                                                    // a pair shipped one project: the same decision for both
-    var mate = loadStudentFresh_(p.partner);
-    if (mate && mate.progress[lid] && mate.progress[lid].partner === email) { applyGrades_(mate); who.push(mate); }
-  }
+  mates_(p).forEach(function (e) {                                    // a pair or a group shipped one project: the same decision for all
+    var mate = loadStudentFresh_(e);
+    if (mate && mate.progress[lid] && mates_(mate.progress[lid]).indexOf(email) >= 0) { applyGrades_(mate); who.push(mate); }
+  });
   var at = now_();
   who.forEach(function (r) {
     var q = r.progress[lid], old = q.review || {};
