@@ -337,7 +337,7 @@ ship:
     - title: Drive your robot by radio
       level: Challenge
       goal: Put the receiver code on your robot's micro:bit so the remote drives the real robot.
-      where: In your Build a Robot project. Add `radio.set_group` and this receive event. Use your own drive functions.
+      where: In your Servo Motors project. Add `radio.set_group` and this receive event. Use your own drive functions.
       code: |
         radio.set_group(7)
 
@@ -352,7 +352,7 @@ ship:
                 stop()
         radio.on_received_string(on_received_string)
       new: "1-11"
-      hints: ["Use the function names you wrote in Build a Robot. Yours might be called something a little different.", "The remote micro:bit keeps the Step 9 program. The robot gets this one.", "Test with the robot's wheels off the table first!"]
+      hints: ["Use the function names you wrote in Servo Motors. Yours might be called something a little different.", "The remote micro:bit keeps the Step 9 program. The robot gets this one.", "Test with the robot's wheels off the table first!"]
     - title: Secret code
       level: Challenge
       goal: Scramble your messages so another group can't read them, then unscramble them on your partner's micro:bit.
@@ -381,7 +381,7 @@ teacher_notes: |
   * **Simulator:** a second micro:bit appears automatically as soon as the code uses `radio`. Both simulators run the same program.
   * **Most common bugs:** writing `on_button_pressed_a()` with parentheses inside `input.on_button_pressed(...)`; two functions with the same name; `=` instead of `==`; lowercase "f" vs "F".
   * **Step 8 (who else can read it)** is the digital citizenship moment. Push the point that a broadcast reaches anyone listening, and connect it to group chats, open Wi-Fi and screenshots.
-  * **Drive your robot by radio** needs the robot's drive functions from Build a Robot. Have students lift the robot off the table for the first test.
+  * **Drive your robot by radio** needs the robot's drive functions from Servo Motors. Have students lift the robot off the table for the first test.
   * **Message counter:** the logo touch event is micro:bit V2 only. V1 students can use a different event.
 
 standards:

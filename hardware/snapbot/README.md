@@ -69,7 +69,7 @@ Other numbers you might change: `wheel_d` (sets the skid's height so the deck si
 3. Feed each servo cable up through the slot beside it.
 4. **Battery:** push the battery pack between the corner pieces until both hooks click.
 5. Turn it over. Push the wheels onto the servo shafts.
-6. Stick the breadboard to the deck. Wire it the same way as in the Build a Robot lesson.
+6. Stick the breadboard to the deck. Wire it the same way as in the Servo Motors lesson.
 7. **Eyes (optional):** push the ultrasonic sensor's two round eyes through the bracket, then press the bracket's
    two tabs into the slots at the front of the deck.
 

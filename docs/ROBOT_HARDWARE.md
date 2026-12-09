@@ -17,14 +17,14 @@ every wiring step has a picture (`breadboard:`). Keyestudio sensor modules have 
 (ground, power, signal). With the breakout: **G → GND, V → 3V, S → the pin the code reads**. The micro:bit's pins are
 3 V only, so modules are powered from **3V**, never 5 V.
 
-**The robot lessons are the exception (December 2026).** Build a Robot, DC Motor Robot, Robot with Eyes and Final
+**The robot lessons are the exception (December 2026).** Servo Motors, DC Motor Robot, Robot with Eyes and Final
 Assembly put the micro:bit in the **KS4033 motor driver board** and wire nothing to a breadboard: servos plug onto
 the board's 5 V pins, DC motors and the battery go in its screw terminals, and sensors reach its 3 V pins with
 jumper wires that have a socket on each end. Their pictures use `board: driver` (see `docs/LESSONS.md`).
 
 | Part | Where it goes on the driver board | In code |
 |---|---|---|
-| Left servo (Build a Robot) | 3-wire plug on column **2** of the 5 V block (S, 5V, G) | `AnalogPin.P2` |
+| Left servo (Servo Motors) | 3-wire plug on column **2** of the 5 V block (S, 5V, G) | `AnalogPin.P2` |
 | Right servo | 3-wire plug on column **8** of the 5 V block | `AnalogPin.P8` |
 | Left DC motor (DC Motor Robot) | screw terminals **A1, A2** | P13 + P12 |
 | Right DC motor | screw terminals **B1, B2** | P15 + P16 |
@@ -60,7 +60,7 @@ Servos use 2 and 8 because, of the pins in the 5 V block (2-10), those are the o
   * `course/circuits.py` (`DRIVER_5V`, `DRIVER_3V`) and `apps_script/client/lib/driverboard.js` hold this layout.
     If a real board differs, change it in those two places and in the table above.
 * **(not confirmed) How much current the 5 V pins give.** Keyestudio publishes no number for the board's 5 V
-  regulator. Build a Robot powers two continuous servos from it. Test that on one robot before a class does it: a
+  regulator. Servo Motors powers two continuous servos from it. Test that on one robot before a class does it: a
   micro:bit that restarts when both wheels start means the regulator is not enough.
 * **Never join a 5V pin to a micro:bit pin**, and never power a sensor from the 5V row: its signal would be 5 V.
   The build stops if a wiring picture does either.

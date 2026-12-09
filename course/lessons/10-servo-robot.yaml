@@ -1,5 +1,5 @@
 id: servo-robot
-title: Build a Robot
+title: Servo Motors
 tagline: Build the body, plug in two servos, and write your own move commands
 minutes: 180          # about four class periods
 steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:

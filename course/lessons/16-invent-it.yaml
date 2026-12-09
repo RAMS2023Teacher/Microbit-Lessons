@@ -156,7 +156,7 @@ build:
       items:
         - {icon: "🔌", title: "Needs pins", text: "Wheels, the ultrasonic sensor (2 pins), the pulse sensor, the soil sensor, a kit sensor, an LED, headphones"}
         - {icon: "🆓", title: "Built in: no pins", text: "The light sensor, tilt, radio, the buttons and the LED display"}
-        - {icon: "⚠️", title: "A clash", text: "Build a Robot put a servo on P2. Distance Detector put Echo on P2 too."}
+        - {icon: "⚠️", title: "A clash", text: "Servo Motors put a servo on P2. Distance Detector put Echo on P2 too."}
         - {icon: "✅", title: "The fix", text: "Move one part to a free pin. Then change that pin in the part's function."}
     tip: "**Ask your teacher which pins are free** on your robot before you move a part. A sensor read with `pins.analog_read_pin` only works on P0, P1 or P2, so give that sensor its pin first. Sensors take power from the driver board's **3V** row, never its 5V row. Write **built in** for an ability that needs no pin."
     test:
@@ -217,7 +217,7 @@ build:
               carry_on()                              # ACT
           basic.pause(50)
     new: "6, 9, 12"
-    what: "`forward()` and `stop()` are **your** functions from Build a Robot or DC Motor Robot. They only work here once you have pasted them into section 2. A DC motor robot's moves take a speed, so write `forward(600)`. Does your robot's job need other moves, like a slow turn? Follow your pseudo-code."
+    what: "`forward()` and `stop()` are **your** functions from Servo Motors or DC Motor Robot. They only work here once you have pasted them into section 2. A DC motor robot's moves take a speed, so write `forward(600)`. Does your robot's job need other moves, like a slow turn? Follow your pseudo-code."
     tip: "**Wheels in the air first!** This program drives as soon as the robot has power. Hold the robot up, or it may drive off the table."
     stuck:
       - "**Red error mark on `forward()`?** That function isn't in this project yet. Paste every `def` above the lines that call it."
@@ -373,7 +373,7 @@ build:
       too_close = 30
 
       # 2. FUNCTIONS
-      # Ability: move (from Build a Robot)
+      # Ability: move (from Servo Motors)
       def forward():
           pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
           pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
@@ -560,7 +560,7 @@ teacher_notes: |
     that uses moving and two other abilities is a complete robot.
   * **Robots without a sensor part are fine.** Light level, tilt, the buttons and radio messages are all built-in
     senses, and a voice is an action. Voice + Remote control is a valid pair of abilities.
-  * **Pins:** clashes are certain, because each lesson started from its own pins. Build a Robot: servos on P2 and P8.
+  * **Pins:** clashes are certain, because each lesson started from its own pins. Servo Motors: servos on P2 and P8.
     DC Motor Robot: the driver board runs the motors from P12, P13, P15 and P16. Distance Detector: Trig P1, Echo P2
     (Robot with Eyes moves them to P15 and P14, or P14 and P2 on a DC robot). Heartbeat Monitor: P0. Plant Doctor:
     P1. Night Light's LED: P0. Headphones: P0, and tones come out on P0 even with a V2 speaker. Sensors read with

@@ -22,7 +22,7 @@ mission:
     caption: Every robot that reacts to the world runs a loop like this.
   you_need:
     - A partner
-    - Your robot from Build a Robot (with your move functions saved in MakeCode)
+    - Your robot from Servo Motors (with your move functions saved in MakeCode)
     - The ultrasonic sensor and its printed mount
     - 4 female-to-female jumper wires (a socket on both ends)
     - Your Distance Detector code (for the distance() function)
@@ -424,7 +424,7 @@ ship:
     - Name a real machine that uses a sensor to avoid bumping into things. How is it like your robot?
 
 teacher_notes: |
-  * **Wiring this lesson assumes.** The robot from Build a Robot: micro:bit in the Keyestudio KS4033 motor driver
+  * **Wiring this lesson assumes.** The robot from Servo Motors: micro:bit in the Keyestudio KS4033 motor driver
     board, servos on **P2 (left) and P8 (right)**. The sensor sits in its printed mount and four jumper wires with a
     socket on each end (female to female) go straight to the board's 3 V block: **VCC → a 3V pin, Trig → S of
     column 15, Echo → S of column 14, GND → a G pin**. No breadboard. Students with other pins write them in Step 1

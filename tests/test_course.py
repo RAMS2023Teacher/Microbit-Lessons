@@ -105,7 +105,7 @@ def test_motor_driver_board_pictures_are_checked():
 
 
 def test_robot_lessons_use_the_driver_board():
-    """Build a Robot, DC Motor Robot and Robot with Eyes wire to the motor driver board, with no breadboard picture."""
+    """Servo Motors, DC Motor Robot and Robot with Eyes wire to the motor driver board, with no breadboard picture."""
     from course import lessons
     for lid in ("servo-robot", "dc-robot", "robot-eyes"):
         boards = [s["breadboard"].get("board") for s in lessons.get(lid)["build"] if s.get("breadboard")]

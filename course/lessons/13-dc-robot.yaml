@@ -708,7 +708,7 @@ ship:
     - You tested which way each wheel turned instead of being told. What did you find, and what did you change to fix it?
 
 teacher_notes: |
-  * **This is the DC-motor way to "Make it move".** Build a Robot (servos) is the other one; a student does one or the
+  * **This is the DC-motor way to "Make it move".** Servo Motors is the other one; a student does one or the
     other. Both end with the same thing: a robot with reusable move functions (`forward`, `backward`, `turn_left`,
     `turn_right`, `stop`). Students only need lessons 1-4, so the square uses `side()` four times, not a `for` loop.
   * **Hardware facts this lesson relies on** (Keyestudio's KS4033 page, see `docs/ROBOT_HARDWARE.md`): the KS4033 is a

@@ -113,7 +113,7 @@ assert.ok(home.robot.stage === 1 && !home.robot.team.set && home.robot.challenge
   // stage 3: the plan. It needs Move, two more parts, a part the challenge can't do without, and what each part needs first
   r = robot();
   assert.ok(r.abilities.find((a) => a.id === 'environment').fit === 'core' && r.abilities.find((a) => a.id === 'voice').fit === 'also' && r.abilities.find((a) => a.id === 'night').fit === '');
-  assert.throws(() => w.call(SAM, 'planRobot', [[]]), /Every robot needs Make it move\. Choose Build a Robot or DC Motor Robot\./);
+  assert.throws(() => w.call(SAM, 'planRobot', [[]]), /Every robot needs Make it move\. Choose Servo Motors or DC Motor Robot\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'night-light']]), /Choose 1 more part\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'night-light', 'making-music']]), /Your challenge, Plant helper, needs Sense the environment\. Choose it too\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'environment-sensor', 'robot-eyes']]), /Dodge obstacles needs Make it see first\. Choose that too\./);
@@ -123,7 +123,7 @@ assert.ok(home.robot.stage === 1 && !home.robot.team.set && home.robot.challenge
   assert.ok(r.stage === 3 && r.plan.set && r.plan.left === 3 && r.plan.lessons.join() === 'servo-robot,distance-detector,night-light', JSON.stringify(r.plan));
   assert.ok(r.abilities.find((a) => a.id === 'move').planned && r.abilities.find((a) => a.id === 'move').lessons[0].planned && !r.abilities.find((a) => a.id === 'move').lessons[1].planned);
   const det = w.call(T, 'studentDetail', [cls.id, SAM]).student;
-  assert.ok(det.team === null && det.robot_plan.length === 3 && /Build a Robot/.test(det.robot_plan[0]), JSON.stringify(det.robot_plan));
+  assert.ok(det.team === null && det.robot_plan.length === 3 && /Servo Motors/.test(det.robot_plan[0]), JSON.stringify(det.robot_plan));
   // a new challenge that the plan can't do: the plan has to be fixed before it counts again
   r = w.call(SAM, 'pickRobotChallenge', ['plant-helper']).robot;
   assert.ok(!r.plan.set && /needs Sense the environment/.test(r.plan.problem) && r.stage === 3);

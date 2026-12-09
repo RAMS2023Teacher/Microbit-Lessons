@@ -100,7 +100,7 @@ The challenges are `ROBOT["challenges"]` in `course/rules.py`.
 
 | Robot ability | Lesson (finish any one) | Python idea | Hardware |
 |---|---|---|---|
-| 🦿 Make it move *(every robot needs this)* | 10 Build a Robot **or** 13 DC Motor Robot | functions for moves · functions with a speed input | 2 servos · 2 DC motors, both on the KS4033 driver board |
+| 🦿 Make it move *(every robot needs this)* | 10 Servo Motors **or** 13 DC Motor Robot | functions for moves · functions with a speed input | 2 servos · 2 DC motors, both on the KS4033 driver board |
 | 👀 Make it see | 8 Distance Detector | functions that return a value | ultrasonic sensor |
 | 🌙 See in the dark | 7 Night Light | sensor readings, thresholds | light sensor + LED |
 | ❤️ Sense people (medical robot) | 9 Heartbeat Monitor | signals, thresholds, counting | pulse sensor |
@@ -151,14 +151,14 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
 * The plan is `ROBOT` in `course/rules.py` (basics, abilities, what the final needs). The hardware facts the new
   lessons rely on, and which ones still need checking on a real board, are in `docs/ROBOT_HARDWARE.md`.
 
-**The robot lessons use the motor driver board, not a breadboard.** In Build a Robot, DC Motor Robot, Robot with Eyes
+**The robot lessons use the motor driver board, not a breadboard.** In Servo Motors, DC Motor Robot, Robot with Eyes
 and Final Assembly the micro:bit sits in the Keyestudio KS4033 board. Servos plug straight onto its pins (left servo
 P2, right servo P8), DC motors and the battery pack go in its screw terminals (motors on P13 + P12 and P15 + P16),
 and the ultrasonic sensor reaches its 3 V pins with four jumper wires (Trig P15, Echo P14). Each wiring step draws
 the board. The layout of the board's pins was read from Keyestudio's drawing and has not been checked on a real
 board: see `docs/ROBOT_HARDWARE.md`.
 
-**Students build the body.** Build a Robot and DC Motor Robot start with a part where students build the body from
+**Students build the body.** Servo Motors and DC Motor Robot start with a part where students build the body from
 VEX IQ and the printed mounts (`hardware/vexiq/`) and make the design choices themselves: which end is the front,
 where the wheels go, what the third point is, where the board and battery sit. Robot with Eyes has them choose
 where the sensor's mount goes, and Final Assembly has them give every new part a place.
