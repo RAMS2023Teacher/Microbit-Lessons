@@ -109,8 +109,16 @@ def test_unit_check(built):
 
 
 @needs_node
+def test_robot_team(built):
+    """The robot team: partners or three share one challenge and one plan, and their robot lessons save for all."""
+    r = subprocess.run(["node", str(ROOT / "tests/apps_script_app/robot_team_check.js"), str(built)],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+@needs_node
 def test_robot_course(built):
-    """7th grade: basics in order, then abilities in any order; the final assembly opens with Move plus two more."""
+    """7th grade: basics in order, then the robot build: team, challenge, lessons, design and build."""
     r = subprocess.run(["node", str(ROOT / "tests/apps_script_app/robot_check.js"), str(built)],
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr

@@ -15,8 +15,9 @@ COURSES = {
 DEFAULT_COURSE = "g7"
 
 # ---------------------------------------------------------------- 7th grade: build a robot, one ability at a time
-# Lessons 1-4 are the basics, in order. After that the student chooses: every other lesson gives their robot an
-# ability (ROBOT below), in any order. The final assembly opens once the robot can move and has two more abilities.
+# Lessons 1-4 are the basics, in order. Then the robot build, in four steps: team, challenge, lessons, design and build
+# (apps_script/server/32_robot.js). Every other lesson gives the robot an ability (ROBOT below); the student chooses
+# which ones to do. The final assembly opens once the robot can move and has two more abilities.
 # id, number, title, icon, banner color, Python idea, hardware, skill-tree position (column, row)
 COURSE = [
     ("name-badge",          1, "Name Badge",          "📛", "blue",   "Code runs in order · button events",   "Just the micro:bit",               (2, 0)),
@@ -75,10 +76,10 @@ ROBOT = {
          "lessons": ["robot-eyes"], "needs": ["move", "see"]},
     ],
     "final": {"lesson": "invent-it", "needs": ["move"], "more": 2},
-    # The challenges a student picks from once the final lesson is open (the home page's step 2). Their pick is the
-    # robot's job in Final Assembly. A student can pick a challenge when their robot has at least one of its "core"
-    # abilities and, counting core and "also" together, as many as final.more. Neither list = any abilities will do.
-    #   core: the challenge can't be done without one of these     also: other abilities that fit it
+    # The challenges a student (or team) picks from in step 2 of the robot build, before they choose their lessons.
+    # The pick is the robot's job in Final Assembly, and it guides step 3: the lessons they choose must give the robot
+    # at least one of the challenge's "core" abilities. Neither list = any abilities will do.
+    #   core: the challenge can't be done without one of these     also: other abilities that fit it (marked with a star)
     "challenges": [
         {"id": "night-guard", "icon": "🌙", "name": "Night guard",
          "task": "Patrol a room. Sound an alarm when something comes close or the lights go out.",

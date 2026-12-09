@@ -78,15 +78,23 @@ running the model in MakeCode needs a micro:bit V2.
 | 3 | Traffic Light | functions with `def` | 3 LEDs |
 | 4 | Reaction Game | variables, `if`/`else`, random | a push button |
 
-**Then the student chooses.** Every other lesson gives their robot an ability, in any order. The home page shows
-"🤖 Build your robot" as three steps, with the step the student is on marked "You are here":
+**Then the robot build.** It works like one long lesson with four steps. The home page shows the steps under
+"🤖 Build your robot", with the step the student is on marked "You are here", and one button for what to do now.
+Each step is done on the page `/robot`:
 
-1. **Learn the parts.** A picture of the robot (the same one as the class display) with a box for each part beside
-   it. A part is a grey outline until its lesson is done. Each box has the button for its lesson.
-2. **Get your challenge.** Once the robot can move and has two more parts, the student picks the job it will do:
-   Night guard, Plant helper, Rescue bot, Delivery bot, Robot pet, or their own. Only a challenge their robot's
-   parts fit can be picked. The pick shows on the teacher's page for that student. It is not graded.
-3. **Design and build.** A: design the body. B: Final Assembly, where the challenge is the robot's job.
+1. **Choose your team.** A partner, a group of three, or on their own. There is no accept step: the teammate is
+   sitting right there. A team builds one robot, so it shares one challenge and one set of lessons, and every robot
+   lesson saves for the whole team (the basics stay each student's own).
+2. **Pick your challenge.** The job the robot will do: Night guard, Plant helper, Rescue bot, Delivery bot, Robot
+   pet, or their own. It can change until the robot is assembled. It is not graded.
+3. **Choose your lessons.** Every other lesson gives the robot an ability. The student ticks the lessons they will
+   do: Make it move, at least two more parts, and one part the challenge can't be done without. ⭐ marks the parts
+   that fit the challenge. Then the page is a to-do list of those lessons, in any order.
+4. **Design and build.** Opens when every chosen lesson is turned in. A: design the body. B: Final Assembly, where
+   the challenge is the robot's job.
+
+The team, the challenge and the chosen lessons show on the teacher's page for that student. A teacher who opens
+`/robot` sees a preview with every step open; nothing is saved.
 
 The challenges are `ROBOT["challenges"]` in `course/rules.py`.
 

@@ -72,6 +72,7 @@ function api(path, bodyJson) {
     var ctx = student_();
     diagHold_(ctx.rec, ctx.cfg);                 // an open unit check comes first: no lesson work until it is handed in
     var p = ctx.rec.progress[L.id] || (ctx.rec.progress[L.id] = newProgress_(L));
+    if (/^(mission|step|quiz|ship)$/.test(m[2])) teamUp_(ctx, L, p);     // 👥 a robot team's first save on a robot lesson links them
     return { status: 200, body: API_[m[2]](ctx, L, p, body) };
   } catch (e) {
     if (e && e.check_due) return { status: e.status, body: { ok: false, error: e.message, check_due: true } };
@@ -111,6 +112,8 @@ var RUN_ = {
   classroomPush: function (a) { return classroomPush(a[0]); },
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
   pickRobotChallenge: function (a) { return pickRobotChallenge(a[0]); },
+  robotTeam: function (a) { return robotTeam(a[0], a[1]); },
+  planRobot: function (a) { return planRobot(a[0]); },
   submitDiagnostic: function (a) { return submitDiagnostic(a[0], a[1]); },
   setDiagnostic: function (a) { return setDiagnostic(a[0], a[1], a[2]); },
   resetDiagnostic: function (a) { return resetDiagnostic(a[0], a[1], a[2]); },
@@ -140,7 +143,7 @@ var RUN_ = {
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
 var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, postRobotBuild: 1, setRobotDue: 1, renameRobotBuild: 1, updateAssignment: 1, removeStudent: 1,
-                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1, setDiagnostic: 1 };
+                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1, setDiagnostic: 1, robotTeam: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
   if (!fn) return { status: 404, body: { ok: false, error: 'Maker Lab doesn\'t know "' + name + '". Reload the page; if it keeps happening, the files may be from different versions.' } };
@@ -241,6 +244,11 @@ var API_ = {
         }
       });
       setMates_(p, []);
+      delete p.team;
+      if (teamWaiting_(ctx, L, {})) p.team_off = true;      // on a robot team: this lesson stays theirs alone
+      saveStudent_(ctx.rec);
+    } else if (d.action === 'leave' && teamWaiting_(ctx, L, p)) {       // "I'm doing this one alone", before the team was linked
+      p.team_off = true;
       saveStudent_(ctx.rec);
     }
     return partnerState_(ctx, L, p);
@@ -349,11 +357,23 @@ function mirrorToPartner_(ctx, L, p) {
   return recs.length ? andList_(recs.map(function (r) { return r.name; })) : null;
 }
 
+/** On a robot lesson, the names of the robot team that will share it once the student starts (or '' for none). */
+function teamWaiting_(ctx, L, p) {
+  var T = ctx.rec.robot_team;
+  if (!T || !(T.mates || []).length || (p && (p.team_off || mates_(p).length)) || !robotTeamLesson_(L)) return '';
+  return andList_(T.mates.map(function (e) { return (T.names || {})[e] || partnerName_(ctx.cfg, e); }));
+}
+
 function partnerState_(ctx, L, p) {
   var list = mates_(p);
-  if (!list.length) return { status: 'none', classmates: classmates_(ctx, L.id) };
+  if (!list.length) {
+    var none = { status: 'none', classmates: classmates_(ctx, L.id) }, wait = teamWaiting_(ctx, L, p);
+    if (wait) none.team_wait = wait;                                          // their robot team joins on the first save
+    return none;
+  }
   var names = mateNames_(ctx.cfg, p);
   var out = { status: 'paired', name: andList_(names), by_me: !p.partner_by || p.partner_by === ctx.rec.email };
+  if (p.team) out.team = true;                                               // linked by their robot team, not picked in this lesson
   if (list.length < GROUP_MAX_ - 1) {                                        // room for one more: who could join
     out.can_add = true;
     out.classmates = classmates_(ctx, L.id).filter(function (m) { return list.indexOf(m.id) < 0; });

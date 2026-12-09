@@ -89,9 +89,13 @@ function studentPage_(me, path, preview) {
   if (path === '/me') return { name: 'profile', title: 'My robot', data: merge_(base, profileData_(rec, courseOf_(rec, cfg))) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
+  if (path === '/robot' && robotPlan_(courseOf_(rec, cfg))) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotFor_(rec, cfg, courseOf_(rec, cfg), true) }) };
   if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
-  if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], rec, cfg, base, false);
+  if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
+    if (!preview && DATA.lessons[m[1]]) teamOpen_(rec, cfg, DATA.lessons[m[1]]);      // 👥 a robot team shares its robot lessons
+    return lessonPage_(m[1], rec, cfg, base, false);
+  }
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
 }
 
@@ -122,6 +126,7 @@ function teacherPage_(path) {
   if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos }) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
+  if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
   if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: DATA.robot_body }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
     var map = mapData_(null, {}, DATA.courses[m[1]] ? m[1] : DATA.default_course);
@@ -189,10 +194,8 @@ function dashboardData_(rec, cfg) {
   var done = cards.filter(function (c) { return !c.soon && c.pct === 100; }).length;
   var reviews = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l] && ['submitted', 'returned'].indexOf(reviewStatus_(rec.progress[l])) >= 0; })
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
-  var robot = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg), (rec.robot_challenge || {}).id);
-  if (robot) robot.body = !!robotBody_(cid);                       // 🛠️ a "build the body" page to link to
+  var robot = robotFor_(rec, cfg, cid);                             // 🤖 the robot build: stage, team, challenge and plan
   var check = diagHome_(rec, cfg, cid);                             // 📊 a unit check to take now, or the student's growth after both
-  if (robot) robot.work = robotWorkFor_(rec, cfg, cid);            // the robot build's assignments in Google Classroom, if the teacher posted them
   return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, check: check, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }

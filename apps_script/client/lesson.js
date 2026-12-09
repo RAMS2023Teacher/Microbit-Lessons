@@ -27,6 +27,7 @@
       if (typeof r.lesson_xp === 'number') drawXp(r.lesson_xp, r.stars);
       if (r.arcade) { ML.arcadePill(r.arcade); arcadeOpen = r.arcade; }
       if (r.review && r.review.status && r.review.status !== (review || {}).status) review = Object.assign({}, review || {}, { status: r.review.status });
+      if (r.partner && partnerNow && partnerNow.status !== 'paired') partner();     // a robot team was linked by this save: show it
       return r;
     }
     const put = (id, t) => { const e = $(id); if (e) e.textContent = t; };   // a save can finish after the student moved on
@@ -669,7 +670,8 @@
         const t = box.appendChild(el('p', p.by_me ? '' : 'partner-note'));
         const nb = el('b', ''); nb.textContent = p.name; nb.setAttribute('translate', 'no');
         const trio = / and /.test(p.name);          // two names: a group of three
-        if (trio) { t.append(p.by_me ? 'Your group: you, ' : '👋 You are in a group with '); t.appendChild(nb); if (!/\.$/.test(p.name)) t.append('.'); }
+        if (p.team) { t.append('🤖 Your robot team: you and '); t.appendChild(nb); if (!/\.$/.test(p.name)) t.append('.'); }
+        else if (trio) { t.append(p.by_me ? 'Your group: you, ' : '👋 You are in a group with '); t.appendChild(nb); if (!/\.$/.test(p.name)) t.append('.'); }
         else if (p.by_me) { t.append('You picked '); t.appendChild(nb); t.append(' as your partner.'); }
         else { t.append('👋 '); t.appendChild(nb); t.append(' picked you as their partner for this lesson.'); }
         box.appendChild(el('p', 'small', trio ? 'Everything in this lesson saves for all three of you.' : 'Everything in this lesson saves for both of you.'));
@@ -689,11 +691,19 @@
             drawPartner(Object.assign({}, p, { error: r.error || 'Could not add them. Try again.' }));
           });
         }
-        const stop = box.appendChild(el('button', 'btn small ghost', trio ? 'Leave this group' : p.by_me ? 'Remove partner' : "Not my partner: remove"));
+        const stop = box.appendChild(el('button', 'btn small ghost', p.team ? 'Do this lesson on my own' : trio ? 'Leave this group' : p.by_me ? 'Remove partner' : "Not my partner: remove"));
         stop.type = 'button';
         stop.id = 'partner-remove';
         stop.addEventListener('click', () => { if (confirm(`Stop working with ${p.name}? Work you already did stays with all of you.`)) partner({ action: 'leave' }); });
-        if (!p.by_me && !partnerToasted) { partnerToasted = true; $('partner-panel').classList.add('partner-new'); }
+        if (!p.by_me && !p.team && !partnerToasted) { partnerToasted = true; $('partner-panel').classList.add('partner-new'); }
+      } else if (p.team_wait) {                               // on a robot team: the lesson is theirs together from the first save
+        const t = box.appendChild(el('p', ''));
+        const nb = el('b', ''); nb.textContent = p.team_wait; nb.setAttribute('translate', 'no');
+        t.append('🤖 Your robot team: you and '); t.appendChild(nb); if (!/\.$/.test(p.team_wait)) t.append('.');
+        box.appendChild(el('p', 'small', 'When you start this lesson, it saves for your whole team.'));
+        const solo = box.appendChild(el('button', 'btn small ghost', 'Do this lesson on my own'));
+        solo.type = 'button'; solo.id = 'partner-remove';
+        solo.addEventListener('click', () => { if (confirm('Do this lesson without your team? It will save for you only.')) partner({ action: 'leave' }); });
       } else if ((p.classmates || []).length) {
         box.appendChild(el('p', 'small', 'Sharing this Chromebook? Pick your partner so you both get the work and the XP. A group can have 3 people: add the third after the first.'));
         const pick = box.appendChild(el('select'));

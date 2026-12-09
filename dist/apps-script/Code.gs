@@ -672,14 +672,19 @@ function cleanAvatar_(rec, data, teacher) {
 }
 
 // ---------------------------------------------------------------- 🤖 the robot course: abilities and choice
-// A course with a `robot` plan (course/rules.py ROBOT) has a few basics in order, then the student chooses: every
-// other lesson gives their robot an ability, in any order. An ability is earned by finishing any ONE of its lessons.
-// The final lesson opens when the robot has the abilities in final.needs plus final.more others.
+// A course with a `robot` plan (course/rules.py ROBOT) has a few basics in order, then the robot build. The build works
+// like one long lesson with four stages (the page /robot, and the card on the student's home):
+//   1 Team       the student picks a partner or a group of three, or works alone       rec.robot_team
+//   2 Challenge  the team picks the job their robot will do                             rec.robot_challenge
+//   3 Lessons    the team chooses which lessons to do (each one adds a part), then does them   rec.robot_plan
+//   4 Build      they design the body, then the final lesson puts everything into one robot
+// A team shares one challenge and one plan, and every robot lesson saves for the whole team (teamUp_ below).
 //
-// A project that is shipped and waiting for the teacher counts for opening the next thing, so nobody is stuck
-// waiting for a review. Locks are a guide, not a wall: a lesson the teacher assigned, or one already started, is open.
-// A teacher can also open the robot build for a whole class (class.robot_open): then the basics aren't needed at all,
-// for a class that already covered them another way.
+// An ability is earned by finishing any ONE of its lessons. The final lesson opens when the robot has the abilities in
+// final.needs plus final.more others. A project that is shipped and waiting for the teacher counts for opening the
+// next thing, so nobody is stuck waiting for a review. Locks are a guide, not a wall: a lesson the teacher assigned, or
+// one already started, is open. A teacher can also open the robot build for a whole class (class.robot_open): then the
+// basics aren't needed at all, for a class that already covered them another way.
 
 function robotPlan_(cid) { return (DATA.courses[cid || DATA.default_course] || {}).robot || null; }
 
@@ -688,12 +693,46 @@ function robotOpenFor_(rec, cfg) {
   return !!rec && studentClassIds_(rec, cfg).some(function (c) { return !!cfg.classes[c].robot_open; });
 }
 
+/** What a student chose for their robot build, from their file: { team, challenge, plan }. */
+function robotBuild_(rec) {
+  var T = rec && rec.robot_team, P = rec && rec.robot_plan;
+  return { team: T ? { mates: (T.mates || []).slice(), names: T.names || {} } : null,
+           challenge: ((rec && rec.robot_challenge) || {}).id || '',
+           plan: P && P.lessons ? P.lessons.slice() : null };
+}
+
+/** Is this plan (a list of lesson ids) enough for a robot and for the challenge? '' when it is, else what to fix.
+ *  A plan needs every ability in final.needs, final.more others, one part the challenge can't do without, and
+ *  whatever its abilities need first. */
+function robotPlanProblem_(R, lessons, challengeId) {
+  var inPlan = {}, nameOf = {}, byId = {};
+  R.abilities.forEach(function (a) {
+    nameOf[a.id] = a.name; byId[a.id] = a;
+    inPlan[a.id] = a.lessons.some(function (id) { return lessons.indexOf(id) >= 0; });
+  });
+  var or = function (ids) { return ids.map(function (n) { return nameOf[n]; }).join(' or '); };
+  var need = R.final.needs.filter(function (n) { return !inPlan[n]; });
+  if (need.length) return 'Every robot needs ' + need.map(function (n) { return nameOf[n]; }).join(' and ') + '. Choose ' +
+    need.map(function (n) { return byId[n].lessons.map(function (id) { return DATA.lessons[id] ? DATA.lessons[id].title : id; }).join(' or '); }).join(' and ') + '.';
+  var others = R.abilities.filter(function (a) { return R.final.needs.indexOf(a.id) < 0 && inPlan[a.id]; }).length;
+  if (others < R.final.more) return 'Choose ' + (R.final.more - others) + ' more ' + (R.final.more - others === 1 ? 'part' : 'parts') + '. A robot needs ' +
+    or(R.final.needs) + ' and ' + R.final.more + ' other parts.';
+  var c = (R.challenges || []).filter(function (x) { return x.id === challengeId; })[0];
+  if (c && c.core.length && !c.core.some(function (n) { return inPlan[n]; })) return 'Your challenge, ' + c.name + ', needs ' + or(c.core) + '. Choose ' + (c.core.length > 1 ? 'one of them' : 'it') + ' too.';
+  for (var i = 0; i < R.abilities.length; i++) {
+    var a = R.abilities[i], miss = a.needs.filter(function (n) { return !inPlan[n]; });
+    if (inPlan[a.id] && miss.length) return a.name + ' needs ' + miss.map(function (n) { return nameOf[n]; }).join(' and ') + ' first. Choose ' + (miss.length > 1 ? 'those' : 'that') + ' too.';
+  }
+  return '';
+}
+
 /** Where a student's robot stands. prog: their progress by lesson id (or {} for a preview). skipBasics: the class's switch.
- *  pick: the id of the challenge the student chose (rec.robot_challenge), if any. */
-function robotState_(cid, prog, skipBasics, pick) {
+ *  build: what the student chose (robotBuild_), if anything. */
+function robotState_(cid, prog, skipBasics, build) {
   var R = robotPlan_(cid);
   if (!R) return null;
-  prog = prog || {};
+  prog = prog || {}; build = build || {};
+  var pick = build.challenge || '';
   var done = function (id) { var L = DATA.lessons[id]; return !!(L && complete_(L, prog[id])); };
   var sent = function (id) { return done(id) || reviewStatus_(prog[id]) === 'submitted'; };       // finished, or with the teacher
   var basicsLeft = skipBasics ? [] : R.basics.filter(function (id) { return DATA.lessons[id] && !sent(id); });
@@ -704,6 +743,17 @@ function robotState_(cid, prog, skipBasics, pick) {
     has[a.id] = a.lessons.some(sent);
   });
   var open = {}, why = {}, abilityOf = {};
+  // the plan: the lessons the student chose, and any robot lesson they already turned in
+  var chosen = (R.challenges || []).filter(function (c) { return c.id === pick; })[0] || null;
+  var planList = [], planned = {};
+  R.abilities.forEach(function (a) {
+    a.lessons.forEach(function (id) {
+      if (DATA.lessons[id] && (sent(id) || (build.plan && build.plan.indexOf(id) >= 0))) { planned[id] = true; planList.push(id); }
+    });
+  });
+  var planProblem = build.plan ? robotPlanProblem_(R, planList, pick) : '';
+  var planSet = !!build.plan && !planProblem;
+  var planLeft = planList.filter(function (id) { return !sent(id); });
   var basicsNote = function () {
     return 'Finish the basics first: ' + basicsLeft.map(function (id) { return DATA.lessons[id].title; }).join(', ') + '.';
   };
@@ -713,11 +763,13 @@ function robotState_(cid, prog, skipBasics, pick) {
     var note = basicsLeft.length ? basicsNote() : missing.length ? 'Your robot needs this first: ' + missing.map(function (n) { return nameOf[n]; }).join(' and ') + '.' : '';
     a.lessons.forEach(function (id) { open[id] = ok; why[id] = note; abilityOf[id] = { id: a.id, icon: a.icon, name: a.name }; });
     return { id: a.id, icon: a.icon, name: a.name, blurb: a.blurb, earned: earned[a.id], waiting: !earned[a.id] && has[a.id], open: ok, note: note,
-             required: R.final.needs.indexOf(a.id) >= 0,
+             required: R.final.needs.indexOf(a.id) >= 0, needs: a.needs.slice(),
+             fit: !chosen ? '' : chosen.core.indexOf(a.id) >= 0 ? 'core' : chosen.also.indexOf(a.id) >= 0 ? 'also' : '',
+             planned: a.lessons.some(function (id) { return planned[id]; }),
              lessons: a.lessons.filter(function (id) { return DATA.lessons[id]; }).map(function (id) {
                var L = DATA.lessons[id], p = prog[id];
                return { id: id, title: L.title, icon: L.icon, color: L.color, hardware: L.hardware, minutes: L.minutes, tagline: L.tagline || '',
-                        pct: p ? percent_(p, L) : 0, done: done(id), waiting: !done(id) && sent(id) };
+                        pct: p ? percent_(p, L) : 0, done: done(id), waiting: !done(id) && sent(id), planned: !!planned[id] };
              }) };
   });
   var needLeft = R.final.needs.filter(function (n) { return !has[n]; });
@@ -731,44 +783,213 @@ function robotState_(cid, prog, skipBasics, pick) {
   open[R.final.lesson] = finalOpen;
   why[R.final.lesson] = finalNote;
   var FL = DATA.lessons[R.final.lesson];
-  // 🎯 the challenges: one "fits" when the robot has one of its core abilities, and as many of its abilities as the final lesson asks for
+  // 🎯 the challenges, each with the parts it can use (core: it can't be done without one of these)
   var iconOf = {};
   R.abilities.forEach(function (a) { iconOf[a.id] = a.icon; });
   var challenges = (R.challenges || []).map(function (c) {
     var uses = c.core.concat(c.also).map(function (u, i) { return { id: u, icon: iconOf[u], name: nameOf[u], has: !!has[u], core: i < c.core.length }; });
-    var core = !c.core.length || uses.some(function (u) { return u.core && u.has; });
-    var short = uses.length ? Math.max(0, R.final.more - uses.filter(function (u) { return u.has; }).length) : 0;
-    return { id: c.id, icon: c.icon, name: c.name, task: c.task, uses: uses, fits: core && !short,
-             why: core && !short ? '' : !core ? 'Your robot needs ' + uses.filter(function (u) { return u.core; }).map(function (u) { return u.name; }).join(' or ') + ' for this one.'
-               : 'Learn ' + short + ' more of its parts to pick this one.' };
+    return { id: c.id, icon: c.icon, name: c.name, task: c.task, uses: uses,
+             needs: c.core.length ? c.core.map(function (n) { return nameOf[n]; }).join(' or ') : '' };
   });
-  var picked = challenges.some(function (c) { return c.id === pick; }) ? pick : '';
+  var picked = chosen ? pick : '';
+  var team = build.team ? { set: true, solo: !build.team.mates.length,
+                            mates: build.team.mates.map(function (e) { return { id: e, name: build.team.names[e] || e.split('@')[0] }; }) }
+                        : { set: false, solo: false, mates: [] };
+  var allDone = done(R.final.lesson);
+  // the stage the student is at: 0 the basics, 1 team, 2 challenge, 3 lessons, 4 design and build
+  var stage = allDone ? 4 : basicsLeft.length ? 0 : !team.set ? 1 : !picked ? 2 : !planSet || planLeft.length || !finalOpen ? 3 : 4;
   var needHave = R.final.needs.length - needLeft.length + Math.min(others, R.final.more);
-  return { challenges: challenges, challenge: picked, parts: { have: needHave, need: R.final.needs.length + R.final.more },
+  return { stage: stage, team: team, challenges: challenges, challenge: picked, parts: { have: needHave, need: R.final.needs.length + R.final.more },
+           plan: { set: planSet, problem: planProblem, lessons: planList, left: planLeft.length, more: R.final.more },
             basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
            count: R.abilities.filter(function (a) { return earned[a.id]; }).length,
-           final: { lesson: R.final.lesson, title: FL ? FL.title : '', icon: FL ? FL.icon : '🚀', open: finalOpen, note: finalNote, done: done(R.final.lesson),
+           final: { lesson: R.final.lesson, title: FL ? FL.title : '', icon: FL ? FL.icon : '🚀', open: finalOpen, note: finalNote, done: allDone,
                     pct: FL && prog[R.final.lesson] ? percent_(prog[R.final.lesson], FL) : 0, more: R.final.more,
                     needs: R.final.needs.map(function (n) { return nameOf[n]; }) } };
 }
 
-/** 🎯 A student picks the challenge their robot will do in the final lesson ('' takes the pick back). It can change
- *  until the final lesson is finished. The teacher's student view saves nothing. */
+/** A student's robot build, for their home and the /robot page. withClass: also the classmates they could team up with. */
+function robotFor_(rec, cfg, cid, withClass) {
+  var st = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg), robotBuild_(rec));
+  if (!st) return null;
+  st.body = !!robotBody_(cid);                                    // 🛠️ a "design the body" page to link to
+  st.work = robotWorkFor_(rec, cfg, cid);                         // the robot build's assignments in Google Classroom, if the teacher posted them
+  if (withClass) {
+    var mine = st.team.mates.map(function (m) { return m.id; });
+    st.team.classmates = mine.length >= GROUP_MAX_ - 1 ? [] : classmates_({ rec: rec, cfg: cfg }).filter(function (m) { return mine.indexOf(m.id) < 0; })
+      .map(function (m) { return { id: m.id, name: m.name }; });
+  }
+  return st;
+}
+
+/** The robot build as the teacher sees it: the first robot course, nothing chosen yet, every stage open to look at. */
+function robotPreview_() {
+  var cid = DATA.course_ids.filter(function (c) { return !!robotPlan_(c); })[0];
+  if (!cid) return null;
+  var st = robotState_(cid, {}, true, {});
+  st.body = !!robotBody_(cid);
+  st.team.classmates = [];
+  st.preview = true;
+  return st;
+}
+
+/** Every robot build action starts here: the student, their course's plan, and the build must be open for them. */
+function robotCtx_() {
+  var ctx = student_();
+  ctx.cid = courseOf_(ctx.rec, ctx.cfg);
+  ctx.R = robotPlan_(ctx.cid);
+  if (!ctx.R) throw new Error('This course has no robot build.');
+  diagHold_(ctx.rec, ctx.cfg);
+  ctx.st = robotState_(ctx.cid, ctx.rec.progress, robotOpenFor_(ctx.rec, ctx.cfg), robotBuild_(ctx.rec));
+  if (!ctx.st.basics_done) throw new Error('Finish the basics first. Then you can start your robot build.');
+  return ctx;
+}
+function robotDone_(ctx) { return { ok: true, robot: robotFor_(ctx.rec, ctx.cfg, ctx.cid, true) }; }
+
+/** The teammates who also list this student: a team is only a team while both sides say so. */
+function robotMates_(ctx) {
+  var me = ctx.rec.email, out = [];
+  ((ctx.rec.robot_team || {}).mates || []).forEach(function (e) {
+    var mate = loadStudent_(e);
+    if (mate && ((mate.robot_team || {}).mates || []).indexOf(me) >= 0) out.push(mate);
+  });
+  return out;
+}
+/** One robot, one challenge and one plan: what this student just chose is saved for their teammates too. */
+function robotShare_(ctx) {
+  robotMates_(ctx).forEach(function (mate) {
+    ['robot_challenge', 'robot_plan'].forEach(function (k) {
+      if (ctx.rec[k]) mate[k] = JSON.parse(JSON.stringify(ctx.rec[k])); else delete mate[k];
+    });
+    saveStudent_(mate);
+  });
+}
+
+/** 👥 Stage 1: the team. action 'add' (a classmate joins, with their teammates), 'solo' (working alone) or 'leave'.
+ *  There's no accept step, the same as partners in a lesson: the teammate is sitting right there. */
+function robotTeam(action, id) {
+  if (whoIs_().teacher) return { ok: true, teacher: true };
+  var ctx = robotCtx_(), me = ctx.rec.email, mine = ((ctx.rec.robot_team || {}).mates || []).slice();
+  var leave = function () {                         // the others stay together
+    mine.forEach(function (e) {
+      var mate = loadStudent_(e), T = mate && mate.robot_team;
+      if (!T || (T.mates || []).indexOf(me) < 0) return;
+      T.mates = T.mates.filter(function (x) { return x !== me; });
+      if (T.names) delete T.names[me];
+      saveStudent_(mate);
+    });
+  };
+  if (action === 'add') {
+    var email = String(id || '').toLowerCase();
+    if (mine.indexOf(email) < 0) {
+      if (mine.length >= GROUP_MAX_ - 1) throw new Error('Your team is full. A team can have ' + GROUP_MAX_ + ' people.');
+      if (!classmates_(ctx).some(function (m) { return m.id === email; })) throw new Error('You can only team up with someone in your class.');
+      var recs = {};
+      recs[me] = ctx.rec;
+      var load = function (e) { return recs[e] || (recs[e] = partnerRecord_(ctx.cfg, e)); };
+      var group = [me];
+      mine.concat([email], (load(email).robot_team || {}).mates || []).forEach(function (e) { if (group.indexOf(e) < 0) group.push(e); });
+      if (group.length > GROUP_MAX_) throw new Error(mine.length ? 'That classmate already has a team, and a team can have only ' + GROUP_MAX_ + ' people.'
+        : 'That classmate\'s team is full. A team can have ' + GROUP_MAX_ + ' people.');
+      // one robot: the team keeps the first challenge and plan that anyone on it already chose (mine first)
+      var keep = {};
+      group.forEach(function (e) {
+        var r = load(e);
+        ['robot_challenge', 'robot_plan'].forEach(function (k) { if (!keep[k] && r[k]) keep[k] = r[k]; });
+      });
+      group.forEach(function (e) {
+        var r = recs[e], names = {};
+        group.forEach(function (x) { if (x !== e) names[x] = recs[x].name || x.split('@')[0]; });
+        r.robot_team = { mates: group.filter(function (x) { return x !== e; }), names: names, by: me, at: now_() };
+        Object.keys(keep).forEach(function (k) { r[k] = JSON.parse(JSON.stringify(keep[k])); });
+        saveStudent_(r);
+      });
+    }
+  } else if (action === 'solo') {
+    leave();
+    ctx.rec.robot_team = { mates: [], names: {}, at: now_() };
+    saveStudent_(ctx.rec);
+  } else if (action === 'leave') {
+    leave();
+    delete ctx.rec.robot_team;
+    saveStudent_(ctx.rec);
+  } else throw new Error('Reload the page and try again.');
+  return robotDone_(ctx);
+}
+
+/** 🎯 Stage 2: the challenge the robot will do in the final lesson ('' takes the pick back). It can change until the
+ *  final lesson is finished. The whole team gets the same one. The teacher's student view saves nothing. */
 function pickRobotChallenge(id) {
   if (whoIs_().teacher) return { ok: true, teacher: true };
-  var ctx = student_(), cid = courseOf_(ctx.rec, ctx.cfg), R = robotPlan_(cid);
-  if (!R) throw new Error('This course has no robot build.');
-  diagHold_(ctx.rec, ctx.cfg);
+  var ctx = robotCtx_();
   id = String(id || '');
-  var st = robotState_(cid, ctx.rec.progress, robotOpenFor_(ctx.rec, ctx.cfg));
-  if (id && !st.challenges.some(function (c) { return c.id === id; })) throw new Error('That challenge isn\'t on the list. Reload the page and pick again.');
-  if (id && !st.final.open) throw new Error('Your robot needs more abilities before it gets a challenge.');
-  var c = st.challenges.filter(function (x) { return x.id === id; })[0];
-  if (c && !c.fits) throw new Error(c.why);
-  if (st.final.done) throw new Error('Your robot is already assembled, so its challenge can\'t change.');
+  if (id && !ctx.st.challenges.some(function (c) { return c.id === id; })) throw new Error('That challenge isn\'t on the list. Reload the page and pick again.');
+  if (ctx.st.final.done) throw new Error('Your robot is already assembled, so its challenge can\'t change.');
   if (id) ctx.rec.robot_challenge = { id: id, at: now_() }; else delete ctx.rec.robot_challenge;
   saveStudent_(ctx.rec);
-  return { ok: true, challenge: id };
+  robotShare_(ctx);
+  var out = robotDone_(ctx);
+  out.challenge = id;
+  return out;
+}
+
+/** 🧩 Stage 3: the lessons the team chose to do. Lessons already turned in always stay in the plan. */
+function planRobot(lessons) {
+  if (whoIs_().teacher) return { ok: true, teacher: true };
+  var ctx = robotCtx_(), R = ctx.R, all = {};
+  R.abilities.forEach(function (a) { a.lessons.forEach(function (l) { if (DATA.lessons[l]) all[l] = 1; }); });
+  var list = [];
+  (Array.isArray(lessons) ? lessons : []).forEach(function (l) { l = String(l); if (all[l] && list.indexOf(l) < 0) list.push(l); });
+  if (!ctx.st.challenge) throw new Error('Pick your challenge first.');
+  var sentIds = [];                             // already turned in: these count whether or not they are ticked
+  ctx.st.abilities.forEach(function (a) { a.lessons.forEach(function (l) { if (l.done || l.waiting) sentIds.push(l.id); }); });
+  var problem = robotPlanProblem_(R, list.concat(sentIds), ctx.st.challenge);
+  if (problem) throw new Error(problem);
+  ctx.rec.robot_plan = { lessons: list, at: now_() };
+  saveStudent_(ctx.rec);
+  robotShare_(ctx);
+  return robotDone_(ctx);
+}
+
+/** 👥 A robot team does every robot lesson together. Called when a student on a team opens a robot lesson someone has
+ *  started, and on their first save: the teammates become the lesson's group (p.partner, p.partner2), the same as if
+ *  they had picked each other in the lesson. Returns true when it linked them (the caller saves and mirrors).
+ *  Not for: the basics, a lesson with a partner already, or one the student chose to do alone (p.team_off). */
+function robotTeamLesson_(L) {
+  var R = robotPlan_(L.course);
+  return !!R && (R.final.lesson === L.id || R.abilities.some(function (a) { return a.lessons.indexOf(L.id) >= 0; }));
+}
+function teamUp_(ctx, L, p) {
+  var T = ctx.rec.robot_team, me = ctx.rec.email;
+  if (!T || !(T.mates || []).length || !p || p.team_off || mates_(p).length || !robotTeamLesson_(L)) return false;
+  var group = [];
+  robotMates_(ctx).forEach(function (mate) {
+    var q = mate.progress[L.id];
+    if (q && (q.team_off || mates_(q).some(function (x) { return x !== me && T.mates.indexOf(x) < 0; }))) return;   // they do this one another way
+    mergeProgress_(p, q);
+    group.push(mate.email);
+  });
+  if (!group.length) return false;
+  setMates_(p, group);
+  p.partner_by = me;
+  p.team = true;
+  ctx.new_group = true;
+  return true;
+}
+/** Opening a robot lesson: link the team when anyone on it has started the lesson, so the page shows the shared work. */
+function teamOpen_(rec, cfg, L) {
+  var T = rec.robot_team;
+  if (!T || !(T.mates || []).length || !robotTeamLesson_(L)) return;
+  var p = rec.progress[L.id];
+  if (p && (p.team_off || mates_(p).length)) return;
+  var ctx = { rec: rec, cfg: cfg, me: { email: rec.email } };
+  if (!p && !robotMates_(ctx).some(function (m) { return !!m.progress[L.id]; })) return;     // nobody has started: nothing to share yet
+  var made = !p;
+  if (made) p = rec.progress[L.id] = newProgress_(L);
+  if (!teamUp_(ctx, L, p)) { if (made) delete rec.progress[L.id]; return; }
+  mirrorToPartner_(ctx, L, p);
+  syncRewards_(rec, cfg);
+  saveStudent_(rec);
 }
 
 /** The abilities a student has turned in, in the order they first shipped them: [{ id, icon, name, at, lessons: [ids] }].
@@ -1498,6 +1719,7 @@ function api(path, bodyJson) {
     var ctx = student_();
     diagHold_(ctx.rec, ctx.cfg);                 // an open unit check comes first: no lesson work until it is handed in
     var p = ctx.rec.progress[L.id] || (ctx.rec.progress[L.id] = newProgress_(L));
+    if (/^(mission|step|quiz|ship)$/.test(m[2])) teamUp_(ctx, L, p);     // 👥 a robot team's first save on a robot lesson links them
     return { status: 200, body: API_[m[2]](ctx, L, p, body) };
   } catch (e) {
     if (e && e.check_due) return { status: e.status, body: { ok: false, error: e.message, check_due: true } };
@@ -1537,6 +1759,8 @@ var RUN_ = {
   classroomPush: function (a) { return classroomPush(a[0]); },
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
   pickRobotChallenge: function (a) { return pickRobotChallenge(a[0]); },
+  robotTeam: function (a) { return robotTeam(a[0], a[1]); },
+  planRobot: function (a) { return planRobot(a[0]); },
   submitDiagnostic: function (a) { return submitDiagnostic(a[0], a[1]); },
   setDiagnostic: function (a) { return setDiagnostic(a[0], a[1], a[2]); },
   resetDiagnostic: function (a) { return resetDiagnostic(a[0], a[1], a[2]); },
@@ -1566,7 +1790,7 @@ var RUN_ = {
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
 var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, postRobotBuild: 1, setRobotDue: 1, renameRobotBuild: 1, updateAssignment: 1, removeStudent: 1,
-                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1, setDiagnostic: 1 };
+                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1, setDiagnostic: 1, robotTeam: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
   if (!fn) return { status: 404, body: { ok: false, error: 'Maker Lab doesn\'t know "' + name + '". Reload the page; if it keeps happening, the files may be from different versions.' } };
@@ -1667,6 +1891,11 @@ var API_ = {
         }
       });
       setMates_(p, []);
+      delete p.team;
+      if (teamWaiting_(ctx, L, {})) p.team_off = true;      // on a robot team: this lesson stays theirs alone
+      saveStudent_(ctx.rec);
+    } else if (d.action === 'leave' && teamWaiting_(ctx, L, p)) {       // "I'm doing this one alone", before the team was linked
+      p.team_off = true;
       saveStudent_(ctx.rec);
     }
     return partnerState_(ctx, L, p);
@@ -1775,11 +2004,23 @@ function mirrorToPartner_(ctx, L, p) {
   return recs.length ? andList_(recs.map(function (r) { return r.name; })) : null;
 }
 
+/** On a robot lesson, the names of the robot team that will share it once the student starts (or '' for none). */
+function teamWaiting_(ctx, L, p) {
+  var T = ctx.rec.robot_team;
+  if (!T || !(T.mates || []).length || (p && (p.team_off || mates_(p).length)) || !robotTeamLesson_(L)) return '';
+  return andList_(T.mates.map(function (e) { return (T.names || {})[e] || partnerName_(ctx.cfg, e); }));
+}
+
 function partnerState_(ctx, L, p) {
   var list = mates_(p);
-  if (!list.length) return { status: 'none', classmates: classmates_(ctx, L.id) };
+  if (!list.length) {
+    var none = { status: 'none', classmates: classmates_(ctx, L.id) }, wait = teamWaiting_(ctx, L, p);
+    if (wait) none.team_wait = wait;                                          // their robot team joins on the first save
+    return none;
+  }
   var names = mateNames_(ctx.cfg, p);
   var out = { status: 'paired', name: andList_(names), by_me: !p.partner_by || p.partner_by === ctx.rec.email };
+  if (p.team) out.team = true;                                               // linked by their robot team, not picked in this lesson
   if (list.length < GROUP_MAX_ - 1) {                                        // room for one more: who could join
     out.can_add = true;
     out.classmates = classmates_(ctx, L.id).filter(function (m) { return list.indexOf(m.id) < 0; });
@@ -2066,6 +2307,8 @@ function studentDetail(cid, email) {
   var challenge = ((plan && plan.challenges) || []).filter(function (c) { return c.id === pick; })[0] || null;
   return { cls: cfg.classes[cid], student: { email: email, name: rec.name, xp: rec.xp || 0, level: levelInfo_(rec.xp || 0),
            challenge: challenge ? { icon: challenge.icon, name: challenge.name, task: challenge.task } : null,
+           team: rec.robot_team && (rec.robot_team.mates || []).length ? andList_(rec.robot_team.mates.map(function (e) { return (rec.robot_team.names || {})[e] || partnerName_(cfg, e); })) : null,
+           robot_plan: plan && rec.robot_plan ? (rec.robot_plan.lessons || []).filter(function (l) { return DATA.lessons[l]; }).map(function (l) { return DATA.lessons[l].icon + ' ' + DATA.lessons[l].title; }) : null,
            avatar: avatarOf_(rec), badges: badgeList_(rec).filter(function (b) { return b.earned; }) }, items: items };
 }
 
@@ -2981,9 +3224,13 @@ function studentPage_(me, path, preview) {
   if (path === '/me') return { name: 'profile', title: 'My robot', data: merge_(base, profileData_(rec, courseOf_(rec, cfg))) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
+  if (path === '/robot' && robotPlan_(courseOf_(rec, cfg))) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotFor_(rec, cfg, courseOf_(rec, cfg), true) }) };
   if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
-  if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], rec, cfg, base, false);
+  if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
+    if (!preview && DATA.lessons[m[1]]) teamOpen_(rec, cfg, DATA.lessons[m[1]]);      // 👥 a robot team shares its robot lessons
+    return lessonPage_(m[1], rec, cfg, base, false);
+  }
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
 }
 
@@ -3014,6 +3261,7 @@ function teacherPage_(path) {
   if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos }) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
+  if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
   if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: DATA.robot_body }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
     var map = mapData_(null, {}, DATA.courses[m[1]] ? m[1] : DATA.default_course);
@@ -3081,10 +3329,8 @@ function dashboardData_(rec, cfg) {
   var done = cards.filter(function (c) { return !c.soon && c.pct === 100; }).length;
   var reviews = Object.keys(rec.progress).filter(function (l) { return DATA.lessons[l] && ['submitted', 'returned'].indexOf(reviewStatus_(rec.progress[l])) >= 0; })
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
-  var robot = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg), (rec.robot_challenge || {}).id);
-  if (robot) robot.body = !!robotBody_(cid);                       // 🛠️ a "build the body" page to link to
+  var robot = robotFor_(rec, cfg, cid);                             // 🤖 the robot build: stage, team, challenge and plan
   var check = diagHome_(rec, cfg, cid);                             // 📊 a unit check to take now, or the student's growth after both
-  if (robot) robot.work = robotWorkFor_(rec, cfg, cid);            // the robot build's assignments in Google Classroom, if the teacher posted them
   return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, check: check, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
@@ -3918,7 +4164,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "1db97455d7";
-var BUILD_EXPECT = {"Assets": "e0a1a194bc", "Data": "85fc02412f"};
+var BUILD_ID = "83f5980f3e";
+var BUILD_EXPECT = {"Assets": "a2c3091adb", "Data": "85fc02412f"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];
