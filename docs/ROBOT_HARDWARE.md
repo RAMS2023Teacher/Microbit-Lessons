@@ -140,6 +140,40 @@ motion, crash, reed switch, vibration, knock; photocell, TEMT6000, sound, rotati
 UV, LM35. Leave out the flame sensor (needs a flame), the gas and alcohol sensors (heaters, 5 V), the relay, and
 everything that needs an extension.
 
+## The challenge courses (course decision, not run with a class yet)
+
+Step 2 of the robot build shows each challenge as a brief with a floor map (`ROBOT["challenges"]` in
+`course/rules.py`). Every course is masking tape on the floor plus things already in a classroom. The sizes say
+"about" on purpose: nobody has driven a class robot over them, so change a size that turns out too long or too tight.
+
+**Environment robot: which sensors are offered, and why the others are not.** The team picks one sensor with the
+challenge. Offered: soil humidity (taught by Plant Doctor), and water, steam, LM35, analog temperature and Hall
+magnetic (taught by Pick a Sensor). All are plain analog or digital reads at 3 V. Not offered:
+
+* **Gas (MQ-2):** it has a heater and Keyestudio lists "external power". Until someone works out how to power it
+  safely beside a micro:bit, it stays off the list, the same as in Pick a Sensor.
+* **DHT11 temperature and humidity, DS18B20:** each needs a MakeCode extension or a special protocol, which no
+  lesson teaches.
+* **Analog temperature (thermistor) is offered but less known:** Keyestudio gives no formula and does not say which
+  way the number moves. The brief tells students to test whether warmer is higher or lower. It is not on Pick a
+  Sensor's menu, so try it with that lesson's test program before a team chooses it.
+* **Steam sensor:** Keyestudio says more vapor gives a higher number. Whether a damp sponge is enough to set it off
+  is **not confirmed**: try it first.
+
+**The probe arm (a level-up, not built or tested).** The idea: a third servo holds the soil sensor and lowers it
+into the pot, so the robot takes the reading by itself. What is known and what is not:
+
+* The kit has a micro servo. Whether it is a 180° servo and what angles suit an arm are **not confirmed**: students
+  find the "up" and "down" angles by testing `pins.servo_write_pin`.
+* **Which pin.** A servo needs a column of the driver board's 5 V block. On a **DC motor robot**, column 8 is free
+  (column 2 too, unless the ultrasonic sensor's Echo is on it). On a **servo robot**, 2 and 8 drive the wheels. The
+  other columns are shared with the LED display or button A, except that column 9 is free on a micro:bit V2. So
+  the arm fits a DC motor robot most easily. None of this has been tried on a real board.
+* **Power.** Three servos on the board's 5 V regulator is more than the two that Servo Motors uses, and the
+  regulator's limit is not published. A micro:bit that restarts when the arm moves means it is too much.
+* **Holding the sensor.** There is no printed part for this yet. A mount needs the soil sensor's size and the
+  servo horn's shape, measured from the real parts.
+
 ## The robot's body (VEX IQ + printed mounts)
 
 The chassis is built from VEX IQ. 3D-printed plates with VEX IQ pin holes hold each micro:bit part; the files, the

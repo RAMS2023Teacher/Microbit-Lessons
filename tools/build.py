@@ -214,12 +214,35 @@ def robot_plan(cid, ids):
             problems.append(f"challenge {c['id']!r} lists fewer abilities than the final lesson asks for, so nobody could pick it")
     if len({c["id"] for c in R.get("challenges") or []}) != len(R.get("challenges") or []):
         problems.append("two challenges have the same id")
+    kinds = {"start": 3, "zone": 6, "wall": 6, "path": 2, "tape": 2, "thing": 5, "dim": 6, "ring": 4}
+    for c in R.get("challenges") or []:                    # the brief: a map, the steps and the three checks
+        where = f"challenge {c['id']!r}"
+        if not c.get("story") or not (c.get("course") or {}).get("caption") or not (c.get("course") or {}).get("items"):
+            problems.append(f"{where} needs a story and a course with a caption and items")
+        for it in (c.get("course") or {}).get("items") or []:
+            if kinds.get(it[0]) != len(it):
+                problems.append(f"{where}: the course item {it!r} isn't one of {sorted(kinds)} with the right number of values")
+        if not 3 <= len(c.get("steps") or []) <= 6 or len(c.get("pass_when") or []) != 3 or not c.get("setup"):
+            problems.append(f"{where} needs 3 to 6 steps, exactly 3 pass_when checks and a setup list")
+        texts = [c.get("story", "")] + list(c.get("steps") or []) + list(c.get("pass_when") or []) + list(c.get("level_up") or [])
+        for o in c.get("options") or []:
+            texts += [o.get("job", ""), o.get("station", "")]
+            if o.get("ability") not in (c.get("core") or []):
+                problems.append(f"{where}: the option {o.get('id')!r} needs an ability from the challenge's core list")
+        if len({o["id"] for o in c.get("options") or []}) != len(c.get("options") or []):
+            problems.append(f"{where}: two options have the same id")
+        for t in texts:
+            for sentence in re.split(r"(?<=[.?!])\s+", t):
+                if len(sentence.split()) > 26:
+                    problems.append(f"{where}: this sentence is over 26 words: {sentence!r}")
     if problems:
         raise SystemExit("rules.ROBOT problems:\n" + "\n".join("  " + p for p in problems))
     return {"basics": list(R["basics"]), "final": dict(R["final"]),
             "abilities": [{"id": a["id"], "icon": a["icon"], "name": a["name"], "blurb": a["blurb"], "lessons": list(a["lessons"]),
                            "needs": list(a.get("needs") or [])} for a in R["abilities"]],
-            "challenges": [{"id": c["id"], "icon": c["icon"], "name": c["name"], "task": c["task"], "core": list(c.get("core") or []), "also": list(c.get("also") or [])}
+            "challenges": [{"id": c["id"], "icon": c["icon"], "name": c["name"], "task": c["task"], "core": list(c.get("core") or []), "also": list(c.get("also") or []),
+                            "story": c["story"], "course": c["course"], "steps": list(c["steps"]), "pass_when": list(c["pass_when"]),
+                            "level_up": list(c.get("level_up") or []), "setup": list(c["setup"]), "options": list(c.get("options") or [])}
                            for c in R.get("challenges") or []]}
 
 

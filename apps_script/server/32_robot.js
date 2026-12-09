@@ -24,14 +24,21 @@ function robotOpenFor_(rec, cfg) {
 function robotBuild_(rec) {
   var T = rec && rec.robot_team, P = rec && rec.robot_plan;
   return { team: T ? { mates: (T.mates || []).slice(), names: T.names || {} } : null,
-           challenge: ((rec && rec.robot_challenge) || {}).id || '',
+           challenge: ((rec && rec.robot_challenge) || {}).id || '', option: ((rec && rec.robot_challenge) || {}).option || '',
            plan: P && P.lessons ? P.lessons.slice() : null };
+}
+
+/** The parts a challenge can't be done without. A challenge with options (the environment robot's sensors) needs the
+ *  one part its chosen option names. */
+function robotCore_(c, option) {
+  var o = ((c && c.options) || []).filter(function (x) { return x.id === option; })[0];
+  return !c ? [] : o ? [o.ability] : c.core;
 }
 
 /** Is this plan (a list of lesson ids) enough for a robot and for the challenge? '' when it is, else what to fix.
  *  A plan needs every ability in final.needs, final.more others, one part the challenge can't do without, and
  *  whatever its abilities need first. */
-function robotPlanProblem_(R, lessons, challengeId) {
+function robotPlanProblem_(R, lessons, challengeId, option) {
   var inPlan = {}, nameOf = {}, byId = {};
   R.abilities.forEach(function (a) {
     nameOf[a.id] = a.name; byId[a.id] = a;
@@ -45,7 +52,8 @@ function robotPlanProblem_(R, lessons, challengeId) {
   if (others < R.final.more) return 'Choose ' + (R.final.more - others) + ' more ' + (R.final.more - others === 1 ? 'part' : 'parts') + '. A robot needs ' +
     or(R.final.needs) + ' and ' + R.final.more + ' other parts.';
   var c = (R.challenges || []).filter(function (x) { return x.id === challengeId; })[0];
-  if (c && c.core.length && !c.core.some(function (n) { return inPlan[n]; })) return 'Your challenge, ' + c.name + ', needs ' + or(c.core) + '. Choose ' + (c.core.length > 1 ? 'one of them' : 'it') + ' too.';
+  var core = robotCore_(c, option);
+  if (core.length && !core.some(function (n) { return inPlan[n]; })) return 'Your challenge, ' + c.name + ', needs ' + or(core) + '. Choose ' + (core.length > 1 ? 'one of them' : 'it') + ' too.';
   for (var i = 0; i < R.abilities.length; i++) {
     var a = R.abilities[i], miss = a.needs.filter(function (n) { return !inPlan[n]; });
     if (inPlan[a.id] && miss.length) return a.name + ' needs ' + miss.map(function (n) { return nameOf[n]; }).join(' and ') + ' first. Choose ' + (miss.length > 1 ? 'those' : 'that') + ' too.';
@@ -72,13 +80,15 @@ function robotState_(cid, prog, skipBasics, build) {
   var open = {}, why = {}, abilityOf = {};
   // the plan: the lessons the student chose, and any robot lesson they already turned in
   var chosen = (R.challenges || []).filter(function (c) { return c.id === pick; })[0] || null;
+  var option = chosen && (chosen.options || []).some(function (o) { return o.id === build.option; }) ? build.option : '';
+  var core = robotCore_(chosen, option);
   var planList = [], planned = {};
   R.abilities.forEach(function (a) {
     a.lessons.forEach(function (id) {
       if (DATA.lessons[id] && (sent(id) || (build.plan && build.plan.indexOf(id) >= 0))) { planned[id] = true; planList.push(id); }
     });
   });
-  var planProblem = build.plan ? robotPlanProblem_(R, planList, pick) : '';
+  var planProblem = build.plan ? robotPlanProblem_(R, planList, pick, option) : '';
   var planSet = !!build.plan && !planProblem;
   var planLeft = planList.filter(function (id) { return !sent(id); });
   var basicsNote = function () {
@@ -91,7 +101,7 @@ function robotState_(cid, prog, skipBasics, build) {
     a.lessons.forEach(function (id) { open[id] = ok; why[id] = note; abilityOf[id] = { id: a.id, icon: a.icon, name: a.name }; });
     return { id: a.id, icon: a.icon, name: a.name, blurb: a.blurb, earned: earned[a.id], waiting: !earned[a.id] && has[a.id], open: ok, note: note,
              required: R.final.needs.indexOf(a.id) >= 0, needs: a.needs.slice(),
-             fit: !chosen ? '' : chosen.core.indexOf(a.id) >= 0 ? 'core' : chosen.also.indexOf(a.id) >= 0 ? 'also' : '',
+             fit: !chosen ? '' : core.indexOf(a.id) >= 0 ? 'core' : chosen.also.indexOf(a.id) >= 0 ? 'also' : '',
              planned: a.lessons.some(function (id) { return planned[id]; }),
              lessons: a.lessons.filter(function (id) { return DATA.lessons[id]; }).map(function (id) {
                var L = DATA.lessons[id], p = prog[id];
@@ -113,10 +123,17 @@ function robotState_(cid, prog, skipBasics, build) {
   // 🎯 the challenges, each with the parts it can use (core: it can't be done without one of these)
   var iconOf = {};
   R.abilities.forEach(function (a) { iconOf[a.id] = a.icon; });
+  var lessonsOf = {};
+  R.abilities.forEach(function (a) { lessonsOf[a.id] = a.lessons.filter(function (l) { return DATA.lessons[l]; }).map(function (l) { return DATA.lessons[l].title; }).join(' or '); });
   var challenges = (R.challenges || []).map(function (c) {
-    var uses = c.core.concat(c.also).map(function (u, i) { return { id: u, icon: iconOf[u], name: nameOf[u], has: !!has[u], core: i < c.core.length }; });
+    var mine = c.id === pick ? core : c.core;
+    var uses = c.core.concat(c.also).map(function (u, i) { return { id: u, icon: iconOf[u], name: nameOf[u], has: !!has[u], core: mine.indexOf(u) >= 0 }; });
     return { id: c.id, icon: c.icon, name: c.name, task: c.task, uses: uses,
-             needs: c.core.length ? c.core.map(function (n) { return nameOf[n]; }).join(' or ') : '' };
+             needs: mine.length ? mine.map(function (n) { return nameOf[n]; }).join(' or ') : '',
+             story: c.story || '', course: c.course || null, steps: c.steps || [], pass_when: c.pass_when || [], level_up: c.level_up || [], setup: c.setup || [],
+             options: (c.options || []).map(function (o) {
+               return { id: o.id, icon: o.icon, name: o.name, job: o.job, station: o.station, part: nameOf[o.ability], lesson: lessonsOf[o.ability] };
+             }) };
   });
   var picked = chosen ? pick : '';
   var team = build.team ? { set: true, solo: !build.team.mates.length,
@@ -126,7 +143,7 @@ function robotState_(cid, prog, skipBasics, build) {
   // the stage the student is at: 0 the basics, 1 team, 2 challenge, 3 lessons, 4 design and build
   var stage = allDone ? 4 : basicsLeft.length ? 0 : !team.set ? 1 : !picked ? 2 : !planSet || planLeft.length || !finalOpen ? 3 : 4;
   var needHave = R.final.needs.length - needLeft.length + Math.min(others, R.final.more);
-  return { stage: stage, team: team, challenges: challenges, challenge: picked, parts: { have: needHave, need: R.final.needs.length + R.final.more },
+  return { stage: stage, team: team, challenges: challenges, challenge: picked, option: option, parts: { have: needHave, need: R.final.needs.length + R.final.more },
            plan: { set: planSet, problem: planProblem, lessons: planList, left: planLeft.length, more: R.final.more },
             basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
            count: R.abilities.filter(function (a) { return earned[a.id]; }).length,
@@ -245,14 +262,19 @@ function robotTeam(action, id) {
 }
 
 /** 🎯 Stage 2: the challenge the robot will do in the final lesson ('' takes the pick back). It can change until the
- *  final lesson is finished. The whole team gets the same one. The teacher's student view saves nothing. */
-function pickRobotChallenge(id) {
+ *  final lesson is finished. The whole team gets the same one. A challenge with options (the environment robot's
+ *  sensors) is picked together with one of them. The teacher's student view saves nothing. */
+function pickRobotChallenge(id, option) {
   if (whoIs_().teacher) return { ok: true, teacher: true };
   var ctx = robotCtx_();
-  id = String(id || '');
-  if (id && !ctx.st.challenges.some(function (c) { return c.id === id; })) throw new Error('That challenge isn\'t on the list. Reload the page and pick again.');
+  id = String(id || ''); option = String(option || '');
+  var c = ctx.R.challenges.filter(function (x) { return x.id === id; })[0];
+  if (id && !c) throw new Error('That challenge isn\'t on the list. Reload the page and pick again.');
   if (ctx.st.final.done) throw new Error('Your robot is already assembled, so its challenge can\'t change.');
+  var opts = (c && c.options) || [];
+  if (opts.length && !opts.some(function (o) { return o.id === option; })) throw new Error('Choose your sensor first. Then pick the challenge.');
   if (id) ctx.rec.robot_challenge = { id: id, at: now_() }; else delete ctx.rec.robot_challenge;
+  if (id && opts.length) ctx.rec.robot_challenge.option = option;
   saveStudent_(ctx.rec);
   robotShare_(ctx);
   var out = robotDone_(ctx);
@@ -270,7 +292,7 @@ function planRobot(lessons) {
   if (!ctx.st.challenge) throw new Error('Pick your challenge first.');
   var sentIds = [];                             // already turned in: these count whether or not they are ticked
   ctx.st.abilities.forEach(function (a) { a.lessons.forEach(function (l) { if (l.done || l.waiting) sentIds.push(l.id); }); });
-  var problem = robotPlanProblem_(R, list.concat(sentIds), ctx.st.challenge);
+  var problem = robotPlanProblem_(R, list.concat(sentIds), ctx.st.challenge, ctx.st.option);
   if (problem) throw new Error(problem);
   ctx.rec.robot_plan = { lessons: list, at: now_() };
   saveStudent_(ctx.rec);

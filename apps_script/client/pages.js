@@ -94,10 +94,64 @@
       '<li><span class="todo-num">' + (R.body ? 'B' : 'A') + '</span><a class="banner mission-banner purple robot-final-banner" href="/lessons/' + E(F.lesson) + '"><div class="banner-icon">' + E(F.icon) + '</div><div class="grow"><small>Build and code it</small><h1>' + E(F.title) + '</h1>' +
       '<p>Put your parts into one robot with one program. Test it on your challenge.</p></div><span class="btn go big">' + (F.pct ? 'Keep going' : 'GO') + ' ▶</span></a></li></ol>';
   };
+  /** A challenge's course, seen from above (course/rules.py ROBOT challenges: "course"). */
+  var courseMap = function (c) {
+    var C = c.course;
+    if (!C) return '';
+    var T = function (x, y, text, cls) { return '<text x="' + x + '" y="' + y + '" class="' + (cls || 'cm-label') + '" text-anchor="middle">' + E(text) + '</text>'; };
+    var pts = function (list) { return list.map(function (q) { return q[0] + ',' + q[1]; }).join(' '); };
+    var out = C.items.map(function (it) {
+      var k = it[0];
+      if (k === 'tape') return '<polyline class="cm-tape" points="' + pts(it[1]) + '"/>';
+      if (k === 'ring') return '<circle class="cm-tape" cx="' + it[1] + '" cy="' + it[2] + '" r="' + it[3] + '"/>';
+      if (k === 'path') return '<polyline class="cm-path" points="' + pts(it[1]) + '" marker-end="url(#cm-arrow)"/>';
+      if (k === 'start') return '<rect class="cm-start" x="' + (it[1] - 22) + '" y="' + (it[2] - 14) + '" width="44" height="28" rx="5"/>' + T(it[1], it[2] + 3.5, 'START', 'cm-start-text');
+      if (k === 'zone') return '<rect class="cm-zone" x="' + it[1] + '" y="' + it[2] + '" width="' + it[3] + '" height="' + it[4] + '" rx="5"/>' + T(it[1] + it[3] / 2, it[2] - 4, it[5]);
+      if (k === 'wall') return '<rect class="cm-wall" x="' + it[1] + '" y="' + it[2] + '" width="' + it[3] + '" height="' + it[4] + '" rx="2"/>' + T(it[1] + it[3] / 2, it[2] + it[4] / 2 + 3.5, it[5], 'cm-wall-text');
+      if (k === 'thing') return T(it[1], it[2] + 8, it[3], 'cm-icon') + T(it[1], it[2] + 21, it[4]);
+      if (k === 'dim') {
+        var flat = it[2] === it[4];
+        return '<line class="cm-dim" x1="' + it[1] + '" y1="' + it[2] + '" x2="' + it[3] + '" y2="' + it[4] + '"/>' +
+          (flat ? '<line class="cm-dim" x1="' + it[1] + '" y1="' + (it[2] - 4) + '" x2="' + it[1] + '" y2="' + (it[2] + 4) + '"/><line class="cm-dim" x1="' + it[3] + '" y1="' + (it[4] - 4) + '" x2="' + it[3] + '" y2="' + (it[4] + 4) + '"/>' +
+                  '<rect class="cm-dim-bg" x="' + ((it[1] + it[3]) / 2 - 26) + '" y="' + (it[2] - 6) + '" width="52" height="12"/>' + T((it[1] + it[3]) / 2, it[2] + 3.5, it[5], 'cm-dim-text')
+                : '<line class="cm-dim" x1="' + (it[1] - 4) + '" y1="' + it[2] + '" x2="' + (it[1] + 4) + '" y2="' + it[2] + '"/><line class="cm-dim" x1="' + (it[3] - 4) + '" y1="' + it[4] + '" x2="' + (it[3] + 4) + '" y2="' + it[4] + '"/>' +
+                  '<text class="cm-dim-text" text-anchor="middle" transform="translate(' + (it[1] + 11) + ' ' + ((it[2] + it[4]) / 2) + ') rotate(-90)">' + E(it[5]) + '</text>');
+      }
+      return '';
+    }).join('');
+    return '<svg class="course-map" viewBox="0 0 320 200" role="img" aria-label="' + E('A map of the course, seen from above. ' + C.caption) + '">' +
+      '<defs><marker id="cm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="cm-arrow"/></marker></defs>' +
+      '<rect class="cm-floor" x="1" y="1" width="318" height="198" rx="10"/>' + out + '</svg>';
+  };
+  /** A challenge's brief: the story, the course, what the robot does and what counts as a pass.
+   *  choose: the team is deciding (a challenge with options shows them to pick from). Else the picked option is shown. */
+  var challengeBrief = function (R, c, choose) {
+    var mine = c.id === R.challenge, li = function (list) { return list.map(function (t) { return '<li>' + E(t) + '</li>'; }).join(''); };
+    var also = c.uses.filter(function (u) { return !u.core; });
+    var opt = mine ? c.options.filter(function (o) { return o.id === R.option; })[0] : null;
+    var h = '<div class="brief" data-id="' + E(c.id) + '"><div class="brief-head"><span class="challenge-icon">' + E(c.icon) + '</span><div class="grow"><h3>' + E(c.name) + '</h3><p>' + E(c.story) + '</p></div></div>' +
+      '<div class="brief-grid"><figure class="brief-map">' + courseMap(c) + '<figcaption>' + E(c.course ? c.course.caption : '') + '</figcaption></figure>' +
+      '<div class="brief-do"><h4>🤖 What your robot does</h4><ol>' + li(c.steps) + '</ol></div></div>' +
+      '<div class="brief-grid two"><div class="brief-pass"><h4>✅ You pass when</h4><ul class="plain">' + c.pass_when.map(function (t) { return '<li>☐ ' + E(t) + '</li>'; }).join('') + '</ul></div>' +
+      (c.level_up.length ? '<div class="brief-up"><h4>⭐ Level up, if you have time</h4><ul>' + li(c.level_up) + '</ul></div>' : '') + '</div>';
+    if (c.options.length && choose) {
+      h += '<fieldset class="brief-options"><legend>🔬 Choose your sensor</legend><p class="small">Your robot measures one thing at the test station. Pick the sensor it will use.</p>' +
+        c.options.map(function (o) {
+          return '<label class="brief-option"><input type="radio" name="brief-option" value="' + E(o.id) + '"' + (opt && opt.id === o.id ? ' checked' : '') + '> <span><b>' + E(o.icon) + ' ' + E(o.name) + '</b><span class="brief-job">' + E(o.job) + '</span>' +
+            '<small><b>At the station:</b> ' + E(o.station) + '</small><small><b>Lesson that teaches it:</b> ' + E(o.lesson) + '</small></span></label>';
+        }).join('') + '</fieldset>';
+    } else if (opt) {
+      h += '<div class="brief-sensor"><h4>🔬 Your sensor: ' + E(opt.icon) + ' ' + E(opt.name) + '</h4><p>' + E(opt.job) + ' <b>At the station:</b> ' + E(opt.station) + '</p></div>';
+    }
+    h += '<p class="brief-parts small">🧩 <b>Parts:</b> every robot needs Make it move.' + (c.needs ? ' This challenge needs <b>' + E(c.needs) + '</b>.' : ' This challenge can use any parts you choose.') +
+      (also.length ? ' It can also use ' + also.map(function (u) { return E(u.icon) + ' ' + E(u.name); }).join(', ') + '.' : '') + '</p>' +
+      '<details class="brief-setup"><summary>🧰 To set up this course</summary><ul>' + li(c.setup) + '</ul></details></div>';
+    return h;
+  };
   var challengeBox = function (R, change) {
     var c = pickedChallenge(R);
     return !c ? '' : '<div class="challenge-picked"><span class="challenge-icon">' + E(c.icon) + '</span><div class="grow"><small>Your challenge</small><b>' + E(c.name) + '</b>' +
-      '<p>' + E(c.task) + '</p></div>' + (change ? '<button class="linkish" type="button" data-act="go" data-view="2">Change challenge</button>' : '') + '</div>';
+      '<p>' + E(c.task) + '</p></div>' + (change ? '<button class="linkish" type="button" data-act="go" data-view="2">Change challenge</button>' : '<a class="challenge-see" href="/robot">See the course</a>') + '</div>';
   };
   /** The robot's picture, with the parts it has and the parts still planned. */
   var robotPicture = function (R) {
@@ -157,7 +211,7 @@
 
   // 🤖 /robot: the robot build, one stage at a time, like a lesson
   var robotPage = function () {
-    var R = d.robot, view = R.final.done ? 4 : Math.max(1, R.stage), editPlan = false, msg = '';
+    var R = d.robot, view = R.final.done ? 4 : Math.max(1, R.stage), editPlan = false, msg = '', brief = '';
     if (ML.teacher || ML.preview) R.preview = true;          // a teacher's view (or their student view): every step opens, nothing is saved
     var can = function (n) { return R.preview || (R.stage > 0 && (n <= R.stage || R.final.done)); };
     var stages = function () {
@@ -194,18 +248,25 @@
       return h + (T.set ? next(2, R.challenge ? 'Next: your challenge' : 'Next: pick your challenge') : '');
     };
     var challenge = function () {
-      var locked = R.final.done;
-      return '<h2>Step 2: Pick your challenge</h2><p><b>What job will your robot do?</b> Your challenge helps you choose your lessons in step 3. ' +
-        (locked ? 'Your robot is assembled, so its challenge can\'t change now.' : 'You can change it until your robot is assembled.') +
+      var locked = R.final.done, open = R.challenges.filter(function (c) { return c.id === brief; })[0];
+      var head = '<h2>Step 2: Pick your challenge</h2>';
+      if (open) {                                  // one challenge, in full: its course and what counts as a pass
+        var mine = open.id === R.challenge;
+        return head + '<p><button class="linkish" type="button" data-act="brief" data-id="">← All the challenges</button></p>' + challengeBrief(R, open, !locked) +
+          '<p class="robot-next">' + (mine && !open.options.length ? '<span class="ability-tag ok challenge-mine">✓ Your challenge</span> ' : '') +
+          (locked || (mine && !open.options.length) ? '' : '<button class="btn go big" type="button" data-act="challenge" data-id="' + E(open.id) + '">' + (mine ? 'Save my sensor' : 'Pick this challenge') + ' ▶</button> ') +
+          (R.challenge ? '<button type="button" class="btn' + (mine ? ' go big' : '') + '" data-act="go" data-view="3">' + (R.plan.set ? 'Next: your lessons' : 'Next: choose your lessons') + ' ▶</button>' : '') + '</p>';
+      }
+      return head + '<p><b>What job will your robot do?</b> Open a challenge to see its course and what your robot has to do. ' +
+        (locked ? 'Your robot is assembled, so its challenge can\'t change now.' : 'You can change your pick until your robot is assembled.') +
         (R.team.mates.length ? ' Your whole team gets the same challenge.' : '') + '</p>' +
         '<div class="challenge-grid">' + R.challenges.map(function (c) {
           var mine = c.id === R.challenge;
-          return '<div class="challenge-card fits' + (mine ? ' picked' : '') + '" data-id="' + E(c.id) + '"><div class="challenge-top"><span class="challenge-icon">' + E(c.icon) + '</span><b>' + E(c.name) + '</b></div>' +
-            '<p>' + E(c.task) + '</p>' +
-            (c.uses.length ? '<p class="challenge-uses"><small>' + (c.needs ? 'Needs <b>' + E(c.needs) + '</b>. Parts it can use:' : 'Parts it can use:') + '</small> <span class="use has" title="Make it move">🦿</span>' + c.uses.map(function (u) {
-              return '<span class="use has' + (u.core ? ' core' : '') + '" title="' + E(u.name) + '">' + E(u.icon) + '</span>';
-            }).join('') + '</p>' : '<p class="challenge-uses"><small>Uses any parts you choose.</small></p>') +
-            (mine ? '<span class="ability-tag ok challenge-mine">✓ Your challenge</span>' : locked ? '' : '<button class="btn small go" type="button" data-act="challenge" data-id="' + E(c.id) + '">Pick this challenge</button>') + '</div>';
+          return '<div class="challenge-card fits' + (mine ? ' picked' : '') + '" data-id="' + E(c.id) + '"><div class="challenge-top"><span class="challenge-icon">' + E(c.icon) + '</span><b>' + E(c.name) + '</b>' +
+            (mine ? '<span class="ability-tag ok challenge-mine">✓ Your challenge</span>' : '') + '</div>' +
+            '<p>' + E(c.task) + '</p><div class="challenge-map">' + courseMap(c) + '</div>' +
+            '<p class="challenge-uses"><small>' + (c.needs ? 'Needs <b>' + E(c.needs) + '</b>.' : 'Uses any parts you choose.') + '</small></p>' +
+            '<button class="btn small go" type="button" data-act="brief" data-id="' + E(c.id) + '">See this challenge ▶</button></div>';
         }).join('') + '</div>' + (R.challenge ? next(3, R.plan.set ? 'Next: your lessons' : 'Next: choose your lessons') : '');
     };
     // step 3, choosing: a tick box for each lesson, grouped by the part it adds
@@ -215,7 +276,8 @@
       return '<h2>Step 3: Choose your lessons</h2><p><b>Each lesson adds one part to your robot.</b> Tick the lessons you will do. You need <b>' + E(R.final.needs.join(' and ')) +
         '</b> and at least <b>' + R.plan.more + ' more parts</b>.' + (R.team.mates.length ? ' Your whole team does the same lessons.' : '') + '</p>' +
         (c ? '<div class="challenge-picked slim"><span class="challenge-icon">' + E(c.icon) + '</span><div class="grow"><small>Your challenge</small><b>' + E(c.name) + '</b>' +
-          '<p>' + (c.needs ? 'It needs <b>' + E(c.needs) + '</b>. ' : '') + '⭐ marks the parts that fit it.</p></div></div>' : '') +
+          '<p>' + (c.needs ? 'It needs <b>' + E(c.needs) + '</b>. ' : '') + '⭐ marks the parts that fit it.</p></div>' +
+          '<button class="linkish" type="button" data-act="go" data-view="2" data-brief="' + E(c.id) + '">See the course</button></div>' : '') +
         (R.plan.problem ? '<p class="missing plan-problem">' + E(R.plan.problem) + '</p>' : '') +
         '<div class="plan-list">' + list.map(function (a) {
           var tags = (a.earned ? '<span class="ability-tag ok">✓ built</span>' : a.waiting ? '<span class="ability-tag wait">⏳ with your teacher</span>' : '') +
@@ -270,8 +332,8 @@
         'Well done. You can still add more parts: choose more lessons in step 3.</p>' + buildTodo(R);
       if (R.stage < 4) return '<h2>Step 4: Design and build</h2><p><b>This step opens when your lessons are turned in.</b> First you design your robot\'s body. Then one last lesson puts every part into one robot, with one program.</p>' +
         (R.preview ? buildTodo(R) : '');
-      return '<h2>Step 4: Design and build</h2>' + challengeBox(R, true) +
-        '<p><b>Now make a robot that completes your challenge.</b> Do these in order.' + (R.team.mates.length ? ' Your team builds one robot together.' : '') + '</p>' + buildTodo(R);
+      return '<h2>Step 4: Design and build</h2><p><b>Now make a robot that completes your challenge.</b> Do these in order.' + (R.team.mates.length ? ' Your team builds one robot together.' : '') + '</p>' + buildTodo(R) +
+        '<h3 class="brief-title">🎯 Your challenge <button class="linkish" type="button" data-act="go" data-view="2">Change challenge</button></h3>' + (c ? challengeBrief(R, c, false) : '');
     };
     var draw = function (scroll) {
       var body = R.stage === 0 && !R.preview
@@ -306,7 +368,8 @@
       var b = ev.target.closest ? ev.target.closest('[data-act]') : null;
       if (!b || b.disabled) return;
       var act = b.getAttribute('data-act');
-      if (act === 'go') { view = Number(b.getAttribute('data-view')); editPlan = false; draw(true); }
+      if (act === 'go') { view = Number(b.getAttribute('data-view')); editPlan = false; brief = b.getAttribute('data-brief') || ''; draw(true); }
+      else if (act === 'brief') { brief = b.getAttribute('data-id'); draw(true); }
       else if (act === 'team-add') {
         var pick = document.getElementById('team-pick');
         if (!pick || !pick.value) { msg = 'Pick a classmate from the list first.'; draw(false); return; }
@@ -316,7 +379,11 @@
       }
       else if (act === 'team-solo') call(b, 'robotTeam', ['solo'], function () { view = 2; });
       else if (act === 'team-leave') { if (confirm('Leave this team? Work you already did together stays with all of you.')) call(b, 'robotTeam', ['leave']); }
-      else if (act === 'challenge') call(b, 'pickRobotChallenge', [b.getAttribute('data-id')], function () { view = 3; });
+      else if (act === 'challenge') {
+        var sensor = main.querySelector('input[name="brief-option"]:checked');
+        if (main.querySelector('input[name="brief-option"]') && !sensor) { msg = 'Choose your sensor first. Then pick the challenge.'; draw(false); return; }
+        call(b, 'pickRobotChallenge', [b.getAttribute('data-id'), sensor ? sensor.value : ''], function () { view = 3; brief = ''; });
+      }
       else if (act === 'plan-edit') { editPlan = true; draw(true); }
       else if (act === 'plan-cancel') { editPlan = false; draw(true); }
       else if (act === 'plan-save') {
@@ -1145,7 +1212,7 @@
       '<p class="muted">' + E(s.email) + ' · Level ' + s.level.level + ' (' + E(s.level.title) + ') · ' + s.xp + ' XP · ' +
       s.badges.map(function (b) { return E(b.icon); }).join(' ') + '</p>' +
       (s.team ? '<p class="small student-challenge student-team">👥 Robot team: with <b translate="no">' + E(s.team) + '</b></p>' : '') +
-      (s.challenge ? '<p class="small student-challenge">🎯 Robot challenge: <b>' + E(s.challenge.icon) + ' ' + E(s.challenge.name) + '</b>. ' + E(s.challenge.task) + '</p>' : '') +
+      (s.challenge ? '<p class="small student-challenge">🎯 Robot challenge: <b>' + E(s.challenge.icon) + ' ' + E(s.challenge.name) + '</b>' + (s.challenge.option ? ' with the <b>' + E(s.challenge.option) + '</b>' : '') + '. ' + E(s.challenge.task) + '</p>' : '') +
       (s.robot_plan && s.robot_plan.length ? '<p class="small student-challenge student-plan">🧩 Lessons they chose: ' + s.robot_plan.map(E).join(' · ') + '</p>' : '') + '</div>' +
       '<div class="inline-form"><input id="bx" type="number" min="0" max="200" placeholder="XP" style="width:80px"><input id="br" placeholder="Reason" maxlength="120">' +
       '<label class="small"><input type="checkbox" id="bp"> 🍎 Teacher\'s Pick</label><button class="btn small" id="bgo" type="button">Give</button></div></section>');

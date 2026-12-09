@@ -236,7 +236,8 @@ function studentDetail(cid, email) {
   var plan = robotPlan_(courseOfClass_(cfg, cid)), pick = (rec.robot_challenge || {}).id;
   var challenge = ((plan && plan.challenges) || []).filter(function (c) { return c.id === pick; })[0] || null;
   return { cls: cfg.classes[cid], student: { email: email, name: rec.name, xp: rec.xp || 0, level: levelInfo_(rec.xp || 0),
-           challenge: challenge ? { icon: challenge.icon, name: challenge.name, task: challenge.task } : null,
+           challenge: challenge ? { icon: challenge.icon, name: challenge.name, task: challenge.task,
+                                    option: ((challenge.options || []).filter(function (o) { return o.id === rec.robot_challenge.option; })[0] || {}).name || '' } : null,
            team: rec.robot_team && (rec.robot_team.mates || []).length ? andList_(rec.robot_team.mates.map(function (e) { return (rec.robot_team.names || {})[e] || partnerName_(cfg, e); })) : null,
            robot_plan: plan && rec.robot_plan ? (rec.robot_plan.lessons || []).filter(function (l) { return DATA.lessons[l]; }).map(function (l) { return DATA.lessons[l].icon + ' ' + DATA.lessons[l].title; }) : null,
            avatar: avatarOf_(rec), badges: badgeList_(rec).filter(function (b) { return b.earned; }) }, items: items };

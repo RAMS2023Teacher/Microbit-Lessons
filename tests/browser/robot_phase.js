@@ -100,11 +100,32 @@ const shots = process.argv[2] || '';
   assert.strictEqual(await tabs(), 'done,here,locked,locked');
   assert.match(await f.textContent('#robot-view'), /Step 2: Pick your challenge[\s\S]*Your whole team gets the same challenge/);
   assert.strictEqual(await f.locator('.challenge-card').count(), 6);
-  assert.strictEqual(await f.locator('.challenge-card [data-act="challenge"]').count(), 6);
+  assert.strictEqual(await f.locator('.challenge-card [data-act="brief"]').count(), 6);
+  assert.strictEqual(await f.locator('.challenge-card svg.course-map').count(), 6, 'every card shows its course');
   assert.match(await f.textContent('.challenge-card[data-id="night-guard"]'), /Needs Make it see or See in the dark/);
+  assert.strictEqual(await f.locator('[data-act="challenge"]').count(), 0, 'a challenge is picked from its own page, after reading it');
   await assert.rejects(run(SAM, 'pickRobotChallenge', ['nope']), /isn't on the list/);
   await shot('step-2-challenge', '#main');
-  await f.click('.challenge-card[data-id="night-guard"] [data-act="challenge"]'); await p.waitForTimeout(1200);
+  // a challenge in full: the story, the course, what the robot does and what counts as a pass
+  await f.click('.challenge-card[data-id="night-guard"] [data-act="brief"]'); await p.waitForTimeout(300);
+  assert.match(await f.textContent('.brief'), /Night guard[\s\S]*A museum closes for the night[\s\S]*What your robot does[\s\S]*Drive one lap around the treasure[\s\S]*You pass when[\s\S]*Level up/);
+  assert.strictEqual(await f.locator('.brief-pass li').count(), 3);
+  assert.match(await f.locator('.brief svg.course-map').getAttribute('aria-label'), /A map of the course, seen from above\. The museum/);
+  assert.match(await f.textContent('.brief svg.course-map'), /START[\s\S]*the treasure[\s\S]*about 1 m/);
+  assert.match(await f.textContent('.brief-setup'), /To set up this course[\s\S]*Masking tape/);
+  await shot('step-2-brief', '#main');
+  await f.click('[data-act="brief"][data-id=""]'); await p.waitForTimeout(300);
+  assert.strictEqual(await f.locator('.challenge-card').count(), 6, 'back to all the challenges');
+  // the environment robot is picked with a sensor
+  await f.click('.challenge-card[data-id="plant-helper"] [data-act="brief"]'); await p.waitForTimeout(300);
+  assert.strictEqual(await f.locator('.brief-option').count(), 6);
+  assert.match(await f.textContent('.brief-options'), /Choose your sensor[\s\S]*Soil humidity sensor[\s\S]*Lesson that teaches it: Plant Doctor[\s\S]*Hall magnetic sensor[\s\S]*Lesson that teaches it: Pick a Sensor/);
+  await f.click('[data-act="challenge"]'); await p.waitForTimeout(300);
+  assert.match(await f.textContent('.robot-msg'), /Choose your sensor first/);
+  await shot('step-2-environment', '#main');
+  await f.click('[data-act="brief"][data-id=""]'); await p.waitForTimeout(300);
+  await f.click('.challenge-card[data-id="night-guard"] [data-act="brief"]'); await p.waitForTimeout(300);
+  await f.click('[data-act="challenge"]'); await p.waitForTimeout(1200);
 
   // ---- step 3, choosing: a tick box for each lesson. The list checks itself as they tick
   assert.strictEqual(await tabs(), 'done,done,here,locked');
@@ -183,7 +204,8 @@ const shots = process.argv[2] || '';
   if (shots) await p.screenshot({ path: `${shots}/phase-4-home.png`, fullPage: true });
   f = await robot();
   assert.strictEqual(await tabs(), 'done,done,done,here');
-  assert.match(await f.textContent('#robot-view'), /Step 4: Design and build[\s\S]*Your team builds one robot together/);
+  assert.match(await f.textContent('#robot-view'), /Step 4: Design and build[\s\S]*Your team builds one robot together[\s\S]*Your challenge[\s\S]*Night guard[\s\S]*You pass when/);
+  assert.strictEqual(await f.locator('#robot-view .brief svg.course-map').count(), 1, 'the course is on the page while they build');
   await shot('step-4-build', '#main');
   // the teacher sees the team, the challenge and the lessons on the student's page
   await p.goto(`${T}?as=${TEACH}&p=${encodeURIComponent('/teacher/classes/' + cls.id + '/students/' + SAM)}`); await p.waitForTimeout(1500);
@@ -192,22 +214,29 @@ const shots = process.argv[2] || '';
   assert.match(await fr().textContent('.student-plan'), /Lessons they chose:[\s\S]*Servo Motors[\s\S]*Distance Detector[\s\S]*Making Music/);
   // changing the challenge: back to step 2, and the team gets the new one
   f = await robot();
-  await f.click('.challenge-picked [data-act="go"]'); await p.waitForTimeout(300);
+  await f.click('.brief-title [data-act="go"]'); await p.waitForTimeout(300);
   assert.match(await f.textContent('.challenge-card.picked'), /Night guard[\s\S]*✓ Your challenge/);
-  await f.click('.challenge-card[data-id="delivery-bot"] [data-act="challenge"]'); await p.waitForTimeout(1200);
+  await f.click('.challenge-card[data-id="delivery-bot"] [data-act="brief"]'); await p.waitForTimeout(300);
+  await f.click('[data-act="challenge"]'); await p.waitForTimeout(1200);
   assert.match(await f.textContent('#robot-view'), /You turned in every lesson you chose/);
   await f.click('.robot-next button'); await p.waitForTimeout(300);
-  assert.match(await f.textContent('.challenge-picked'), /Delivery bot/);
+  assert.match(await f.textContent('.brief h3'), /Delivery bot/);
   f = await home(AVA);
   assert.match(await f.textContent('.robot-now'), /Step 4: Design and build[\s\S]*Delivery bot/);
-  // a challenge their lessons can't do sends them back to choose (Plant helper needs a soil sensor)
+  // a challenge their lessons can't do sends them back to choose (the soil sensor needs Plant Doctor)
   f = await robot();
   await f.click('#robot-stages .stage[data-view="2"]'); await p.waitForTimeout(300);
-  await f.click('.challenge-card[data-id="plant-helper"] [data-act="challenge"]'); await p.waitForTimeout(1200);
-  assert.match(await f.textContent('.plan-problem'), /Your challenge, Plant helper, needs Sense the environment\. Choose it too\./);
+  await f.click('.challenge-card[data-id="plant-helper"] [data-act="brief"]'); await p.waitForTimeout(300);
+  await f.check('.brief-option input[value="soil"]');
+  await f.click('[data-act="challenge"]'); await p.waitForTimeout(1200);
+  assert.match(await f.textContent('.plan-problem'), /Your challenge, Environment robot, needs Sense the environment\. Choose it too\./);
   assert.strictEqual(await tabs(), 'done,done,here,locked');
-  await f.click('#robot-stages .stage[data-view="2"]'); await p.waitForTimeout(300);
-  await f.click('.challenge-card[data-id="delivery-bot"] [data-act="challenge"]'); await p.waitForTimeout(1200);
+  await f.click('.challenge-picked [data-act="go"]'); await p.waitForTimeout(300);          // "See the course" opens the challenge they picked
+  assert.match(await f.textContent('.brief h3'), /Environment robot/);
+  assert.strictEqual(await f.locator('.brief-option input[value="soil"]').isChecked(), true);
+  await f.click('[data-act="brief"][data-id=""]'); await p.waitForTimeout(300);
+  await f.click('.challenge-card[data-id="delivery-bot"] [data-act="brief"]'); await p.waitForTimeout(300);
+  await f.click('[data-act="challenge"]'); await p.waitForTimeout(1200);
 
   // ---- the robot is assembled
   await finish(SAM, 'invent-it');
@@ -220,7 +249,8 @@ const shots = process.argv[2] || '';
   f = await robot();
   assert.match(await f.textContent('#robot-view'), /Your robot is assembled!/);
   await f.click('#robot-stages .stage[data-view="2"]'); await p.waitForTimeout(300);
-  assert.strictEqual(await f.locator('.challenge-card [data-act="challenge"]').count(), 0, 'the challenge can\'t change now');
+  await f.click('.challenge-card[data-id="night-guard"] [data-act="brief"]'); await p.waitForTimeout(300);
+  assert.strictEqual(await f.locator('[data-act="challenge"]').count(), 0, 'the challenge can\'t change now');
 
   // ---- working alone: one button, then straight to the challenge
   f = await robot(BEN);
@@ -248,7 +278,12 @@ const shots = process.argv[2] || '';
   assert.ok(await f.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'no sideways scrolling on a narrow screen');
   await shot('phase-narrow');
   f = await robot(BEN);
-  await f.click('.challenge-card[data-id="own"] [data-act="challenge"]'); await p.waitForTimeout(1200);
+  await f.click('.challenge-card[data-id="plant-helper"] [data-act="brief"]'); await p.waitForTimeout(300);
+  assert.ok(await f.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'a challenge fits a narrow screen');
+  await shot('step-2-narrow', '#main');
+  await f.check('.brief-option input[value="magnet"]');
+  await f.click('[data-act="challenge"]'); await p.waitForTimeout(1200);
+  assert.match(await f.textContent('.plan-ability[data-ability="custom"]'), /⭐ your challenge needs this/);
   assert.ok(await f.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'the lesson chooser fits a narrow screen');
   await shot('step-3-narrow', '#main');
 

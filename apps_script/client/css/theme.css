@@ -913,6 +913,55 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .challenge-mine { margin-top: auto; align-self: flex-start; font-size: .85rem; padding: 3px 12px; }
 .challenge-uses .use.core { border-color: var(--gold-edge); background: #fff8d9; }
 .challenge-picked.slim { padding: 8px 12px; }
+/* a challenge's brief: the course map, what the robot does, what counts as a pass */
+.course-map { display: block; width: 100%; height: auto; }
+.cm-floor { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+.cm-tape { fill: none; stroke: #3b82f6; stroke-width: 4; stroke-linejoin: round; }
+.cm-path { fill: none; stroke: #1b2350; stroke-width: 2.5; stroke-dasharray: 7 5; stroke-linejoin: round; }
+.cm-arrow { fill: #1b2350; }
+.cm-start { fill: #bbf7d0; stroke: #15803d; stroke-width: 2; }
+.cm-start-text { font: 900 9px var(--body); fill: #14532d; }
+.cm-zone { fill: #fef9c3; stroke: #ca8a04; stroke-width: 2; stroke-dasharray: 5 4; }
+.cm-wall { fill: #475569; stroke: #1e293b; stroke-width: 1.5; }
+.cm-wall-text { font: 800 9px var(--body); fill: #fff; }
+.cm-label { font: 800 8.5px var(--body); fill: #1b2350; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; }
+.cm-icon { font-size: 22px; }
+.cm-dim { stroke: #64748b; stroke-width: 1.2; }
+.cm-dim-bg { fill: #f8fafc; }
+.cm-dim-text { font: 700 8px var(--body); fill: #475569; }
+.challenge-map { border-radius: 10px; overflow: hidden; }
+.challenge-card .challenge-mine { margin: 0 0 0 auto; font-size: .72rem; }
+.challenge-see { font-weight: 800; white-space: nowrap; }
+.brief { border: 3px solid var(--outline); border-radius: 16px; padding: 14px 16px; background: #fff; display: grid; gap: 12px; }
+.brief-head { display: flex; gap: 12px; align-items: center; }
+.brief-head .challenge-icon { font-size: 2.6rem; }
+.brief-head h3 { margin: 0; font: 1.4rem var(--display); }
+.brief-head p { margin: 2px 0 0; }
+.brief h4 { margin: 0 0 6px; font-size: 1rem; }
+.brief-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.brief-grid.two { grid-template-columns: 1fr 1fr; }
+.brief-map { margin: 0; }
+.brief-map figcaption { font-size: .85rem; color: var(--ink-2); margin-top: 4px; font-weight: 700; }
+.brief-do ol, .brief-up ul, .brief-setup ul { margin: 0; padding-left: 1.3rem; display: grid; gap: 4px; }
+.brief-do, .brief-pass, .brief-up { border-radius: 12px; padding: 10px 12px; background: var(--panel-2); }
+.brief-pass { background: var(--good-soft); }
+.brief-pass ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-weight: 700; }
+.brief-up { background: #fff8d9; }
+.brief-parts { margin: 0; }
+.brief-options { border: 3px solid var(--outline); border-radius: 14px; padding: 10px 12px; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.brief-options legend { font: 1.1rem var(--display); padding: 0 6px; }
+.brief-options > p { grid-column: 1 / -1; margin: 0; }
+.brief-option { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+.brief-option input { flex: none; width: 1.3rem; height: 1.3rem; margin-top: 2px; accent-color: var(--go); }
+.brief-job { display: block; font-weight: 700; }
+.brief-option small { display: block; color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
+.brief-option:has(input:checked) { background: var(--good-soft); border-color: var(--good); }
+.brief-sensor { border-radius: 12px; padding: 10px 12px; background: var(--brand-soft); }
+.brief-sensor p { margin: 0; }
+.brief-setup summary { cursor: pointer; font-weight: 800; color: var(--c-blue); }
+.brief-setup ul { margin-top: 6px; }
+.brief-title { margin: 18px 0 8px; font: 1.25rem var(--display); display: flex; gap: 12px; align-items: baseline; }
+.brief-title .linkish { font: 700 .9rem var(--body); }
 .plan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin: 10px 0; }
 .plan-ability { border: 2px solid var(--line); border-radius: 14px; background: #fff; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 .plan-ability.fits { border-color: var(--gold-edge); background: #fffdf2; }
@@ -932,6 +981,7 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 @media (max-width: 980px) {
   .robot-steps { grid-template-columns: 1fr 1fr; }
   .robot-pic { flex-direction: column; align-items: flex-start; }
+  .brief-grid, .brief-grid.two { grid-template-columns: 1fr; }
   .robot-step:not(:last-child)::after { content: none; }
 }
 .robot-strip { padding: 12px 16px; margin: 0 0 16px; }

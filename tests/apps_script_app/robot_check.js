@@ -100,22 +100,33 @@ assert.ok(home.robot.stage === 1 && !home.robot.team.set && home.robot.challenge
   assert.ok(ch('night-guard').needs === 'Make it see or See in the dark' && ch('own').needs === '' && !ch('night-guard').uses.find((u) => u.id === 'see').has);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'night-light', 'making-music']]), /Pick your challenge first/);
   assert.throws(() => w.call(SAM, 'pickRobotChallenge', ['no-such']), /isn't on the list/);
-  r = w.call(SAM, 'pickRobotChallenge', ['plant-helper']);
-  assert.ok(r.challenge === 'plant-helper' && r.robot.stage === 3 && !r.robot.plan.set);
-  assert.strictEqual(w.g.loadStudent_(SAM).robot_challenge.id, 'plant-helper');
-  assert.strictEqual(w.call(T, 'studentDetail', [cls.id, SAM]).student.challenge.name, 'Plant helper');
+  // every challenge has a brief: a story, a course map, the steps and three checks for a pass
+  r.challenges.forEach((c) => assert.ok(c.story && c.course.caption && c.course.items.length >= 3 && c.steps.length >= 3 && c.pass_when.length === 3 && c.setup.length, c.id));
+  // the environment robot is picked with the sensor it will use
+  assert.deepStrictEqual(ch('plant-helper').options.map((o) => o.id), ['soil', 'water', 'steam', 'heat', 'thermistor', 'magnet']);
+  assert.ok(ch('plant-helper').options[0].lesson === 'Plant Doctor' && ch('plant-helper').options[5].lesson === 'Pick a Sensor' && ch('plant-helper').options[5].part === 'Your own sensor');
+  assert.throws(() => w.call(SAM, 'pickRobotChallenge', ['plant-helper']), /Choose your sensor first/);
+  assert.throws(() => w.call(SAM, 'pickRobotChallenge', ['plant-helper', 'laser']), /Choose your sensor first/);
+  r = w.call(SAM, 'pickRobotChallenge', ['plant-helper', 'magnet']);
+  assert.ok(r.robot.option === 'magnet' && r.robot.challenges.find((c) => c.id === 'plant-helper').needs === 'Your own sensor');
+  assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'environment-sensor', 'making-music']]), /Your challenge, Environment robot, needs Your own sensor\. Choose it too\./);
+  r = w.call(SAM, 'pickRobotChallenge', ['plant-helper', 'soil']);
+  assert.ok(r.challenge === 'plant-helper' && r.robot.option === 'soil' && r.robot.stage === 3 && !r.robot.plan.set);
+  assert.ok(w.g.loadStudent_(SAM).robot_challenge.id === 'plant-helper' && w.g.loadStudent_(SAM).robot_challenge.option === 'soil');
+  assert.strictEqual(w.call(T, 'studentDetail', [cls.id, SAM]).student.challenge.name, 'Environment robot');
+  assert.strictEqual(w.call(T, 'studentDetail', [cls.id, SAM]).student.challenge.option, 'Soil humidity sensor');
   assert.strictEqual(w.call(SAM, 'pickRobotChallenge', ['']).robot.stage, 2, 'taking the pick back');
   assert.strictEqual(w.call(T, 'studentDetail', [cls.id, SAM]).student.challenge, null);
-  w.call(SAM, 'pickRobotChallenge', ['plant-helper']);
+  w.call(SAM, 'pickRobotChallenge', ['plant-helper', 'soil']);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(w.call(T, 'pickRobotChallenge', ['own']))), { ok: true, teacher: true }, 'the teacher\'s student view saves nothing');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(w.call(T, 'planRobot', [[]]))), { ok: true, teacher: true });
   assert.deepStrictEqual(JSON.parse(JSON.stringify(w.call(T, 'robotTeam', ['solo']))), { ok: true, teacher: true });
   // stage 3: the plan. It needs Move, two more parts, a part the challenge can't do without, and what each part needs first
   r = robot();
-  assert.ok(r.abilities.find((a) => a.id === 'environment').fit === 'core' && r.abilities.find((a) => a.id === 'voice').fit === 'also' && r.abilities.find((a) => a.id === 'night').fit === '');
+  assert.ok(r.abilities.find((a) => a.id === 'environment').fit === 'core' && r.abilities.find((a) => a.id === 'custom').fit === '' && r.abilities.find((a) => a.id === 'voice').fit === 'also' && r.abilities.find((a) => a.id === 'night').fit === '');
   assert.throws(() => w.call(SAM, 'planRobot', [[]]), /Every robot needs Make it move\. Choose Servo Motors or DC Motor Robot\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'night-light']]), /Choose 1 more part\./);
-  assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'night-light', 'making-music']]), /Your challenge, Plant helper, needs Sense the environment\. Choose it too\./);
+  assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'night-light', 'making-music']]), /Your challenge, Environment robot, needs Sense the environment\. Choose it too\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'environment-sensor', 'robot-eyes']]), /Dodge obstacles needs Make it see first\. Choose that too\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'no-such-lesson', 'name-badge']]), /Choose 2 more parts\./, 'only robot lessons count');
   w.call(SAM, 'pickRobotChallenge', ['night-guard']);
@@ -125,7 +136,7 @@ assert.ok(home.robot.stage === 1 && !home.robot.team.set && home.robot.challenge
   const det = w.call(T, 'studentDetail', [cls.id, SAM]).student;
   assert.ok(det.team === null && det.robot_plan.length === 3 && /Servo Motors/.test(det.robot_plan[0]), JSON.stringify(det.robot_plan));
   // a new challenge that the plan can't do: the plan has to be fixed before it counts again
-  r = w.call(SAM, 'pickRobotChallenge', ['plant-helper']).robot;
+  r = w.call(SAM, 'pickRobotChallenge', ['plant-helper', 'soil']).robot;
   assert.ok(!r.plan.set && /needs Sense the environment/.test(r.plan.problem) && r.stage === 3);
   r = w.call(SAM, 'pickRobotChallenge', ['night-guard']).robot;
   assert.ok(r.plan.set && r.plan.problem === '');

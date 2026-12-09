@@ -85,8 +85,12 @@ Each step is done on the page `/robot`:
 1. **Choose your team.** A partner, a group of three, or on their own. There is no accept step: the teammate is
    sitting right there. A team builds one robot, so it shares one challenge and one set of lessons, and every robot
    lesson saves for the whole team (the basics stay each student's own).
-2. **Pick your challenge.** The job the robot will do: Night guard, Plant helper, Rescue bot, Delivery bot, Robot
-   pet, or their own. It can change until the robot is assembled. It is not graded.
+2. **Pick your challenge.** The job the robot will do: Night guard, Environment robot, Rescue bot, Delivery bot,
+   Robot pet, or their own. Each challenge opens as a brief: a story, a map of the course seen from above, what the
+   robot does step by step, three "you pass when" checks, harder extras, and what to put on the floor. The
+   Environment robot is picked together with one sensor from the kit (soil humidity, water level, steam, two kinds
+   of temperature, Hall magnetic); the sensor decides which lesson the team needs. The pick can change until the
+   robot is assembled. It is not graded.
 3. **Choose your lessons.** Every other lesson gives the robot an ability. The student ticks the lessons they will
    do: Make it move, at least two more parts, and one part the challenge can't be done without. ⭐ marks the parts
    that fit the challenge. Then the page is a to-do list of those lessons, in any order.
@@ -96,7 +100,8 @@ Each step is done on the page `/robot`:
 The team, the challenge and the chosen lessons show on the teacher's page for that student. A teacher who opens
 `/robot` sees a preview with every step open; nothing is saved.
 
-The challenges are `ROBOT["challenges"]` in `course/rules.py`.
+The challenges, their courses and the sensor list are `ROBOT["challenges"]` in `course/rules.py`. The courses are a
+first design and have not been run with a class: see "The challenge courses" in `docs/ROBOT_HARDWARE.md`.
 
 | Robot ability | Lesson (finish any one) | Python idea | Hardware |
 |---|---|---|---|

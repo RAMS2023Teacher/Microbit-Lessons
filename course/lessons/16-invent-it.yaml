@@ -10,7 +10,7 @@ mission:
   goal: |
     Your robot learned its abilities **one at a time**, each in its own program. Now you assemble them
     into **one robot** with **one program** that senses, decides and acts by itself. Its **job** is the
-    challenge you picked on your Home page. Then test it and present it.
+    challenge you picked in **Build your robot**. Then test it on your course and present it.
   picture:
     type: flow
     steps:
@@ -62,14 +62,14 @@ build:
     say: |
       Abilities alone don't make a robot useful. A **job** does: one task it does for someone.
 
-      Your robot's job is the **challenge you picked** on your Home page. If you have not picked one, pick it now.
+      Your robot's job is the **challenge you picked** in **Build your robot**. Open it now to see your course and its three checks.
 
       Engineers start with a **design brief**. It is a short plan that says who the robot helps, what it senses and what it does about it. Keep the job small, and fill in the brief below.
     picture:
       type: compare
       items:
         - {icon: "🌙", title: "Night guard", text: "Patrols, and sounds an alarm when something comes close or the lights go out."}
-        - {icon: "🌱", title: "Plant helper", text: "Tests the soil, and calls for help when a plant is dry."}
+        - {icon: "🌱", title: "Environment robot", text: "Drives to a test station, takes a reading with its sensor and reports what it found."}
         - {icon: "🚑", title: "Rescue bot", text: "Drives to a person, then checks a pulse or signals for help."}
         - {icon: "📦", title: "Delivery bot or robot pet", text: "Carries things and stops for obstacles, or reacts when you tilt it, come close or call it."}
       caption: The challenges. If you picked "Your own challenge", your own idea is the job.

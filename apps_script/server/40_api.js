@@ -111,7 +111,7 @@ var RUN_ = {
   classroomPackage: function (a) { return classroomPackage(a[0], a[1], a[2]); },
   classroomPush: function (a) { return classroomPush(a[0]); },
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
-  pickRobotChallenge: function (a) { return pickRobotChallenge(a[0]); },
+  pickRobotChallenge: function (a) { return pickRobotChallenge(a[0], a[1]); },
   robotTeam: function (a) { return robotTeam(a[0], a[1]); },
   planRobot: function (a) { return planRobot(a[0]); },
   submitDiagnostic: function (a) { return submitDiagnostic(a[0], a[1]); },
