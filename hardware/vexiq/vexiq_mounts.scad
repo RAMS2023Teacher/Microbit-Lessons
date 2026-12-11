@@ -4,6 +4,8 @@
 //   fit_test         PRINT THIS FIRST: a 1 x 4 strip with four hole sizes, to find the one your VEX pins click into
 //   gear_mount       a yellow geared ("TT") motor                      (print 2)
 //   servo_mount      a micro servo (SG90 / FS90R)                      (print 2)
+//   rs_servo_mount   a standard-size servo: RadioShack 2730766
+//   s3003_servo_mount  a standard-size servo: Futaba S3003
 //   dc_mount         a small DC motor with no gearbox (130 size)       (print 2)
 //   microbit_mount   a micro:bit on its own: tuck the gold edge in, push the top down, click
 //   board_mount      any circuit board (set board_w and board_l): a tray with corner fences and posts for a rubber band
@@ -49,6 +51,23 @@ servo_thick = 12.4;        // the thin side of the case
 servo_below_ears = 15.9;   // from the bottom of the case to the underside of the mounting ears
 ear_t = 2.5;               // thickness of the ears
 ear_len = 4.8;             // how far each ear sticks out past the case
+
+/* [Standard-size servos: RadioShack 2730766 and Futaba S3003] */
+// The servo drops through a window in the plate, shaft up, and hangs by its two mounting ears. Only the length and the
+// thickness of the case matter, not its height or where the ears are.
+rs_len = 38.6;             // RadioShack 2730766: the long side of the case   (38.6 x 18.8 are the sizes on its box,
+rs_thick = 18.8;           // ...and the thin side                               not measured from a servo: measure yours)
+s3003_len = 40.4;          // Futaba S3003: the long side of the case         (sellers list it between 39.9 and 40.5 long
+s3003_thick = 20.0;        // ...and the thin side                               and 19.7 to 20.1 thick: measure yours)
+big_fit = 0.3;             // room each side between the case and the window
+big_ear = 7.6;             // how far each ear reaches past the end of the case (a guess: no pin holes are put under the ears)
+big_screw_span = 49;       // between the screw holes at one end and the other, centre to centre (a usual size, not
+big_screw_across = 10;     // measured), and between the two holes in one ear. The plate has short slots, not round holes,
+big_screw_slack = 3;       // so any span from big_screw_span - slack to + slack lines up
+big_screw_w = 1.8;         // width of the screw slots: 1.8 for the small screws that come with a servo (they cut their
+                           // own thread). Use 3.4 for M3 bolts with nuts
+tie_w = 2.0;               // the four slots for two small zip ties (one over each ear), if you have no screws
+tie_len = 3.6;
 
 /* [DC motor: 130 size] */
 motor_w = 20.1;            // across the two ROUND sides of the motor   (these three are Mabuchi's sizes for the
@@ -250,6 +269,36 @@ module servo_ghost() {
     translate([s_gx0() + 0.2, -ear_len, 0]) cube([ear_t, servo_len + 2 * ear_len, servo_thick]);
     translate([s_gx1() + 4, servo_len - 6, servo_thick / 2]) rotate([0, 90, 0]) cylinder(d = 5, h = 8);
   }
+}
+
+// ------------------------------------------------------------------ standard-size servo (6 x 4 holes)
+// A plate with a window. The servo drops in from above, shaft up, until its two ears rest on the plate. Hold it with
+// the servo's own four screws (the short slots), or with one small zip tie over each ear (the slots beside the ears).
+// The body hangs below the plate, so pin the plate across two beams with a gap between them.
+function b_W() = 6 * pitch;
+function b_L() = 4 * pitch;
+module big_servo_mount(len, thick) {
+  cx = b_W() / 2; cy = b_L() / 2; hl = len / 2 + big_fit; ht = thick / 2 + big_fit;
+  sx = big_screw_span / 2; tx = hl + big_ear / 2;
+  difference() {
+    vex_plate(6, 4, [[cx - hl - big_ear, cx + hl + big_ear, cy - ht, cy + ht]]);
+    translate([cx - hl, cy - ht, -1]) cube([2 * hl, 2 * ht, plate_t + 2]);                                      // the window
+    for (dx = [-1, 1], dy = [-1, 1]) {
+      translate([cx + dx * sx, cy + dy * big_screw_across / 2, -1]) hull()                                     // the screw slots
+        for (k = [-1, 1]) translate([k * big_screw_slack / 2, 0, 0]) cylinder(d = big_screw_w, h = plate_t + 2, $fn = 20);
+      translate([cx + dx * tx - tie_len / 2, cy + dy * (ht + 0.5 + tie_w / 2) - tie_w / 2, -1]) cube([tie_len, tie_w, plate_t + 2]);   // the zip tie slots
+    }
+  }
+}
+module rs_servo_mount() { big_servo_mount(rs_len, rs_thick); }
+module s3003_servo_mount() { big_servo_mount(s3003_len, s3003_thick); }
+module big_servo_ghost(len, thick) {      // the height, the ears and the shaft are by eye
+  cx = b_W() / 2; cy = b_L() / 2;
+  color("dimgray", 0.75) {
+    translate([cx - len / 2, cy - thick / 2, plate_t - 26]) cube([len, thick, 36]);
+    translate([cx - len / 2 - big_ear, cy - thick / 2, plate_t + 0.05]) cube([len + 2 * big_ear, thick, 2.5]);
+  }
+  color("white") translate([cx + len / 2 - 10, cy, plate_t + 10]) cylinder(d = 6, h = 5);
 }
 
 // ------------------------------------------------------------------ small DC motor, no gearbox (5 x 2 holes)
@@ -466,6 +515,8 @@ module one(p) {
   if (p == "fit_test") fit_test();
   else if (p == "gear_mount") gear_mount();
   else if (p == "servo_mount") servo_mount();
+  else if (p == "rs_servo_mount") rs_servo_mount();
+  else if (p == "s3003_servo_mount") s3003_servo_mount();
   else if (p == "dc_mount") dc_mount();
   else if (p == "microbit_mount") microbit_mount();
   else if (p == "board_mount") board_mount();
@@ -499,6 +550,8 @@ module eyes_ghost() {        // the sensor, behind the face (above it, the way t
 module ghost(p) {
   if (p == "gear_mount") gear_ghost();
   else if (p == "servo_mount") servo_ghost();
+  else if (p == "rs_servo_mount") big_servo_ghost(rs_len, rs_thick);
+  else if (p == "s3003_servo_mount") big_servo_ghost(s3003_len, s3003_thick);
   else if (p == "dc_mount") dc_ghost();
   else if (p == "microbit_mount") microbit_ghost();
   else if (p == "board_mount") { if (board_plug) driver_ghost(); else tray_ghost(board_w, board_l, board_t, board_up, "firebrick"); }

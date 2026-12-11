@@ -26,6 +26,8 @@ its **🛠️ Design your robot's body** page. The files and the steps for addin
 | `vexiq_gear_mount_mirror.stl` | The mirror image, for the other side of the robot | 3 × 3 | 12 g |
 | `vexiq_servo_mount.stl` | A micro servo (SG90 / FS90R) | 3 × 4 | 15 g |
 | `vexiq_servo_mount_mirror.stl` | The mirror image, for the other side of the robot | 3 × 4 | 15 g |
+| `vexiq_rs_servo_mount.stl` | A standard-size servo: RadioShack 2730766 | 6 × 4 | 21 g |
+| `vexiq_s3003_servo_mount.stl` | A standard-size servo: Futaba S3003 | 6 × 4 | 21 g |
 | `vexiq_dc_mount.stl` | A small DC motor with no gearbox (130 size). Print 2 | 5 × 2 | 14 g |
 | `vexiq_microbit_mount.stl` | A micro:bit on its own | 5 × 4 | 27 g |
 | `vexiq_board_mount.stl` | The Keyestudio KS4033 motor driver board (70 × 58 mm). Any other board: see below | 7 × 6 | 52 g |
@@ -91,6 +93,30 @@ can go on either side. Use the mirror file for the second motor if you want both
 
 The servo lies on its side. Its two mounting ears drop into the grooves of the two blocks, and the hook clicks over
 the end of the case. The shaft points out over the edge of the plate.
+
+### Standard-size servos (RadioShack 2730766 and Futaba S3003)
+
+![Standard-size servo mount](pictures/big-servo-mount.png)
+
+A flat plate with a window in the middle. The two files are the same except for the size of the window.
+
+1. Feed the servo's wire down through the window, then lower the servo in, shaft up, until its two ears rest on
+   the plate.
+2. Hold it down one of two ways:
+   * **Screws:** the four short slots beside the window take the small screws that come with a servo. They cut their
+     own thread in the plastic. The slots are 3 mm long, so the holes do not have to line up exactly.
+   * **Zip ties:** no screws? Each ear has a small slot on either side of it. Put one small zip tie (2.5 mm wide) up
+     through one slot, over the ear and down through the other.
+3. The servo's body hangs about 26 mm below the plate, so the plate cannot lie flat on a beam. Pin it **across two
+   beams with a gap between them**: one beam under each long row of six holes, three holes apart. The four holes at
+   the ends, beside the ears, are free too.
+
+Both of these are sold as standard servos: the kind that turns to an angle and holds it (for an arm, a gripper or a
+gate). That kind does not spin all the way round, so it cannot drive wheels the way the small FS90R servos do. This
+was not checked on the school's servos: try one before planning a robot around it.
+
+**Not printed or tried yet, and drawn without either servo in hand.** See *What has not been checked* before
+printing more than one.
 
 ### Small DC motor (no gearbox)
 
@@ -179,6 +205,11 @@ to change:
 | `bb_grow` | How much bigger than that a breadboard can be | 2.2 |
 | `motor_w`, `motor_flat`, `motor_len` | The small DC motor: across the round sides, across the flat sides, and its length | 20.1, 15.1, 25.0 |
 | `clip_grip` | How hard the arms squeeze the small DC motor | 0.25 |
+| `rs_len`, `rs_thick` | RadioShack 2730766 servo: the long and the thin side of its case | 38.6, 18.8 |
+| `s3003_len`, `s3003_thick` | Futaba S3003 servo: the long and the thin side of its case | 40.4, 20.0 |
+| `big_fit` | Room each side between a standard-size servo and its window | 0.3 |
+| `big_screw_span`, `big_screw_across` | The servo's screw holes: end to end, and the two in one ear | 49, 10 |
+| `big_screw_w` | Width of the screw slots. 3.4 for M3 bolts with nuts | 1.8 |
 | `board_w`, `board_l` | The circuit board the tray holds | 70, 58 |
 | `board_plug` | `true` for a board with a micro:bit socket across one end (the KS4033) | true |
 | `bat_l`, `bat_w`, `bat_h` | The battery pack | 62.5, 58, 15.5 |
@@ -193,7 +224,16 @@ openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
 ## What has not been checked
 
 * **Which pieces were printed.** The teacher reports the mounts print and work. This file does not record which of
-  the eleven pieces were tried, so treat any piece you have not printed yourself as untested.
+  the pieces were tried, so treat any piece you have not printed yourself as untested.
+* **The two standard-size servo mounts (11 December 2026) have not been printed, and neither servo was measured.**
+  The RadioShack window uses the case size printed on the servo's box, 38.6 × 18.8 mm, as given by the teacher. The
+  Futaba S3003 window uses 40.4 × 20.0 mm: sellers list the case anywhere from 39.9 to 40.5 mm long and 19.7 to
+  20.1 mm thick, and Futaba's own drawing could not be opened from where this was designed. Each window is 0.3 mm
+  bigger than that on every side. **The screw holes were not measured for either servo.** The slots are placed for
+  holes 49 mm apart end to end and 10 mm apart across an ear, which is usual for a servo this size, and each slot
+  takes anything from 46 to 52 mm. How far the ears stick out (about 7.6 mm) and how far the body hangs below them
+  (about 26 mm) are also usual sizes, not measured ones. Print one, drop a servo in and check that the screws line up
+  before printing more. If they do not, the zip tie slots still hold it, or change `big_screw_span`.
 * **The VEX IQ sizes** (holes 12.7 mm apart and 4.2 mm across, 4.57 mm of plastic for the pin to snap through, a
   5.0 mm recess on each face) come from VEX's published "3D Print Dimensions" sheet as quoted in search results. The
   sheet itself could not be opened from where this was designed. The fit test is there to catch any error.
