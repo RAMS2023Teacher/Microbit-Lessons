@@ -20,9 +20,9 @@ mission:
     caption: A traffic light is a loop of three steps.
   you_need:
     - A partner
-    - A micro:bit in a breakout board, on a breadboard
-    - 3 LEDs (red, yellow, green) and 3 resistors (220 Ω)
-    - 4 male-to-male jumper wires (a pin on both ends)
+    - A micro:bit in a breakout board, on a breadboard {1}
+    - 3 LEDs (red, yellow, green) and 3 resistors (220 Ω) {3}
+    - 4 male-to-male jumper wires (a pin on both ends) {2}
     - A Chromebook with MakeCode open
   learn:
     - "**functions**: give a name to a group of lines with `def`"

@@ -26,9 +26,9 @@ const shots = process.argv[2] || '';
   await run(SAM, 'pickRobotChallenge', ['own']);
   await run(SAM, 'planRobot', [['servo-robot', 'night-light', 'making-music']]);
   await p.goto(`${T}?as=${SAM}`); await p.waitForTimeout(1500);
-  const link = fr().locator('#robot-card a.robot-body-link');
-  assert.match(await fr().textContent('.robot-body-note'), /Lessons with wheels need a body/);
-  assert.match(await link.getAttribute('href'), /robot-body$/);
+  // the lessons are bench lessons: nothing about the body yet. The link comes with Final Assembly, in step 4
+  assert.strictEqual(await fr().locator('#robot-card a.robot-body-link').count(), 0);
+  assert.match(await fr().textContent('#robot-card'), /Each lesson teaches one part on a test stand/);
   if (shots) await fr().locator('#robot-card').screenshot({ path: `${shots}/robot-body-1-card.png` });
 
   // the page
@@ -62,9 +62,9 @@ const shots = process.argv[2] || '';
   assert.match(await fr().locator('.need-list').innerHTML(), /Design the body<\/a>/);
   // the lessons page has the button too
   await p.goto(`${T}?as=${SAM}&p=${encodeURIComponent('/lessons')}`); await p.waitForTimeout(1500);
-  assert.strictEqual(await fr().locator('a.robot-body-banner').count(), 1);
+  assert.strictEqual(await fr().locator('.lesson-group + p a[href*="robot-body"]').count(), 1);
   await p.goto(`${T}?as=${SIX}&p=${encodeURIComponent('/lessons')}`); await p.waitForTimeout(1500);
-  assert.strictEqual(await fr().locator('a.robot-body-banner').count(), 0, 'not in a course without a robot');
+  assert.strictEqual(await fr().locator('a[href*="robot-body"]').count(), 0, 'not in a course without a robot');
 
   // a course without a robot has no body page
   await p.goto(`${T}?as=${SIX}&p=${encodeURIComponent('/robot-body')}`); await p.waitForTimeout(1200);

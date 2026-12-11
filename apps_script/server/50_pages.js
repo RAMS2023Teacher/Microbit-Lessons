@@ -79,12 +79,13 @@ function studentPage_(me, path, preview) {
                                                 arcade_state: arcadeState_(rec, cfg), spendable: spendable_(rec),
                                                 course: courseOf_(rec, cfg), editor: DATA.courses[courseOf_(rec, cfg)].editor,
                                                 review_news: preview ? [] : reviewNews_(rec),
-                                                check_watch: !preview && !!diagPlan_(courseOf_(rec, cfg)) };   // ask now and then whether a unit check opened
+                                                // ask now and then whether a unit check opened; after the "after" check there is nothing left to open (diagDue_)
+                                                check_watch: !preview && !!diagPlan_(courseOf_(rec, cfg)) && !(rec.diag || {}).post };
   var m, due = preview ? '' : diagDue_(rec, cfg);
   // 📊 an open unit check comes before everything else: whatever page was asked for, the student gets the check
   if (due) return { name: 'check', title: 'Unit check', hold: true, data: merge_(base, { check: merge_(diagPage_(rec, cfg, due, false), { hold: true }) }) };
   if (path === '/' || path === '/dashboard') return { name: 'dashboard', title: 'Home', data: merge_(base, dashboardData_(rec, cfg)) };
-  if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, catalogData_(rec, courseOf_(rec, cfg))) };
+  if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, catalogData_(rec, courseOf_(rec, cfg), cfg)) };
   if (path === '/map') return { name: 'map', title: 'Skill tree', data: merge_(base, { map: mapData_(rec, assignedIds_(rec, cfg), courseOf_(rec, cfg), robotOpenFor_(rec, cfg)) }) };
   if (path === '/me') return { name: 'profile', title: 'My robot', data: merge_(base, profileData_(rec, courseOf_(rec, cfg))) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
@@ -94,7 +95,13 @@ function studentPage_(me, path, preview) {
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
     if (!preview && DATA.lessons[m[1]]) teamOpen_(rec, cfg, DATA.lessons[m[1]]);      // 👥 a robot team shares its robot lessons
-    return lessonPage_(m[1], rec, cfg, base, false);
+    var pg = lessonPage_(m[1], rec, cfg, base, false);
+    // 👥 who they work with comes with the page, so the lesson doesn't ask the server a second time as it opens
+    if (!preview && pg.name === 'lesson') {
+      try { pg.data.partner = partnerState_({ me: me, rec: rec, cfg: cfg }, DATA.lessons[m[1]], rec.progress[m[1]] || newProgress_(DATA.lessons[m[1]])); }
+      catch (e) { /* the page asks for it itself */ }
+    }
+    return pg;
   }
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
 }
@@ -119,7 +126,7 @@ function teacherPage_(path) {
   if ((m = /^\/teacher\/classes\/(\w+)\/google-classroom$/.exec(path))) return { name: 'google', title: 'Google Classroom', data: merge_(base, merge_(gradebook(m[1]), { gc: classroomPush(m[1]) })) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, merge_(arcadeData_(null, cfg, true), { avatar: DATA.default_avatar })) };
   if ((m = /^\/teacher\/review(?:\/(\w+))?$/.exec(path))) return { name: 'review-queue', title: 'Review', data: merge_(base, merge_(reviewQueue(m[1] || ''), { classes: Object.keys(cfg.classes).map(function (c) { return { id: c, name: cfg.classes[c].name }; }), cid: m[1] || '' })) };
-  if ((m = /^\/teacher\/review\/([\w-]+)\/(.+)$/.exec(path))) return { name: 'review', title: 'Review', mainClass: 'container wide', data: merge_(base, reviewWork(decodeURIComponent(m[2]), m[1])) };
+  if ((m = /^\/teacher\/review\/([\w-]+)\/([^\/]+)(?:\/in\/(\w+))?$/.exec(path))) return { name: 'review', title: 'Review', mainClass: 'container wide', data: merge_(base, reviewWork(decodeURIComponent(m[2]), m[1], false, m[3] || '')) };
   if (path === '/teacher/reports') return { name: 'reports', title: 'Problem reports', data: merge_(base, bugList()) };
   if ((m = /^\/teacher\/feedback(?:\/(\w+))?$/.exec(path))) return { name: 'feedback', title: 'Lesson feedback', data: merge_(base, feedbackReport(m[1])) };
   if (path === '/teacher/standards') return { name: 'standards', title: 'Standards', data: merge_(base, standardsData_()) };
@@ -144,6 +151,16 @@ function classPicker_(cfg) {
     .sort(function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase(), undefined, { numeric: true }); });
 }
 
+/** The class bar on a teacher's class pages: every class, how much is waiting for review, and whether it has a unit check. */
+function classBar_() {
+  try {
+    var cfg = config_();
+    return classPicker_(cfg).map(function (c) {
+      return { id: c.id, name: c.name, waiting: reviewQueue_(cfg, c.id, false).queue.length, check: !!diagPlan_(courseOfClass_(cfg, c.id)) };
+    });
+  } catch (e) { return []; }
+}
+
 function classroomImportData_() {
   try { return classroomCourses(); } catch (e) { return { courses: [], classes: [], problem: e.message }; }
 }
@@ -165,10 +182,14 @@ function courseCards_(rec, cid) {
   });
 }
 
-function catalogData_(rec, cid) {
-  var robot = robotState_(cid, rec ? rec.progress : {});
-  return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; return c; }), course_name: DATA.courses[cid].name,
-    body: !!robotBody_(cid) };
+function catalogData_(rec, cid, cfg) {
+  var robot = robotState_(cid, rec ? rec.progress : {}, !!(rec && cfg && robotOpenFor_(rec, cfg)), rec ? robotBuild_(rec) : null);
+  var R = robotPlan_(cid), sent = function (id) { return !!rec && reviewStatus_(rec.progress[id]) === 'submitted'; };
+  // 🤖 a robot course: which lessons are this student's own (the basics, the ones they chose, the final assembly)
+  var group = !robot || !rec ? null : { basics: R.basics.slice(), plan: robot.plan.set ? robot.plan.lessons.filter(function (id) { return robot.plan.queue.indexOf(id) < 0; }).concat(robot.plan.queue) : [], final: R.final.lesson,
+                                         stage: robot.stage, next: robot.plan.next, final_open: robot.final.open };
+  return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; c.waiting = sent(c.id); return c; }), course_name: DATA.courses[cid].name,
+    body: !!robotBody_(cid), robot_group: group };
 }
 /** The teacher sees every course. */
 function allCourses_() {
@@ -253,6 +274,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
                                 ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),
                                 shipped_by: p && rec && p.shipped_by && p.shipped_by !== rec.email ? partnerName_(cfg, p.shipped_by) : null,
                                 review: p && p.review ? reviewForStudent_(L, p.review) : (p && p.shipped_at ? { status: 'approved', legacy: true } : null),
+                                next: rec && !teacher ? lessonNext_(rec, cfg, L) : null,          // 👉 where to go when this lesson is turned in
                                 video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
                                 key: teacher ? { quiz: L.quiz.map(function (q) { return q.choices[q.answer]; }), notes: L.teacher_notes || '',
                                                  standards: L.standards_full || [] } : null }) };
@@ -354,13 +376,17 @@ function plainPage_(title, body) {
 }
 
 // ---------------------------------------------------------------- the HTML around every page
-/** The site's CSS and JavaScript, stored gzip-compressed in Assets.gs. */
+/** The site's CSS and JavaScript, stored gzip-compressed in Assets.gs (web-safe base64 of the gzipped text).
+ *  The CSS is unpacked here for every page. The JavaScript is NOT: the page carries it still packed (about a
+ *  quarter of the size) and the browser unpacks it. Only a browser that can't do that asks for it unpacked (codeApi_). */
 var ASSET_CACHE_ = {};
 function asset_(name) {
   if (ASSET_CACHE_[name] !== undefined) return ASSET_CACHE_[name];
-  var blob = Utilities.newBlob(Utilities.base64Decode(ASSETS_GZ[name]), 'application/x-gzip');
-  return (ASSET_CACHE_[name] = JSON.parse(Utilities.ungzip(blob).getDataAsString('UTF-8')));
+  var blob = Utilities.newBlob(Utilities.base64DecodeWebSafe(ASSETS_GZ[name]), 'application/x-gzip');
+  return (ASSET_CACHE_[name] = Utilities.ungzip(blob).getDataAsString('UTF-8'));
 }
+/** POST /api/code: the site's JavaScript as plain text, for a browser that could not unpack the copy in the page. */
+function codeApi_() { return { ok: true, build: BUILD_ID, code: asset_('app') }; }
 
 /** Text as web-safe base64: only letters, digits, - and _, so Apps Script can't mistake any of it for a comment. */
 function safe64_(text) {
@@ -376,12 +402,20 @@ var CRASH_SCRIPT_ = '<script>window.addEventListener("error",function(e){var b=d
   'font:14px system-ui,sans-serif;white-space:pre-wrap";(document.body||document.documentElement).appendChild(b);' +
   'b.textContent="Something went wrong on this page. Please send this to your teacher:"}' +
   'b.textContent+=String.fromCharCode(10)+(e.message||"error")+(e.lineno?" (line "+e.lineno+")":"")});</script>';
-var LOADER_SCRIPT_ = '<script>(function(){var t=document.getElementById("ml-code");' +
-  'function d(s){var b=atob(s.split("-").join("+").split("_").join(String.fromCharCode(47)));' +
-  'var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++){u[i]=b.charCodeAt(i)}return new TextDecoder().decode(u)}' +
-  'var parts=t.textContent.split(".");for(var j=0;j<parts.length;j++){if(!parts[j])continue;' +
-  'var s=document.createElement("script");s.textContent=d(parts[j]);document.body.appendChild(s)}' +
-  'if(window.MLStart){window.MLStart()}})();</script>';
+// #ml-code holds this page's setup (window.ML) as web-safe base64. #ml-gz holds the site's JavaScript, gzipped, as
+// web-safe base64: the browser unpacks it (DecompressionStream) and runs it. If it can't, it asks the server for the
+// plain code (api "/api/code"). No "//" or "/*" may appear in this script: Apps Script would cut it as a comment.
+var LOADER_SCRIPT_ = '<script>(function(){var t=document.getElementById("ml-code"),z=document.getElementById("ml-gz");' +
+  'function u8(s){var b=atob(s.split("-").join("+").split("_").join(String.fromCharCode(47)));' +
+  'var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++){u[i]=b.charCodeAt(i)}return u}' +
+  'function run(c){var s=document.createElement("script");s.textContent=c;document.body.appendChild(s)}' +
+  'function start(){if(window.MLStart){window.MLStart()}}' +
+  'var parts=t.textContent.split(".");for(var j=0;j<parts.length;j++){if(parts[j]){run(new TextDecoder().decode(u8(parts[j])))}}' +
+  'if(!z){start();return}' +
+  'function plain(){google.script.run.withSuccessHandler(function(r){if(r&&r.body&&r.body.code){run(r.body.code);start()}})' +
+  '.withFailureHandler(function(){document.getElementById("main").textContent="Maker Lab could not load. Reload the page."}).api("' + '/' + 'api' + '/' + 'code","{}")}' +
+  'try{new Response(new Blob([u8(z.textContent)]).stream().pipeThrough(new DecompressionStream("gzip"))).text()' +
+  '.then(function(c){run(c);start()},plain)}catch(e){plain()}})();</script>';
 
 function json_(v) { return JSON.stringify(v).replace(/</g, '\\u003c'); }
 
@@ -391,20 +425,22 @@ var FONTS_HTML_ = '<link rel="preconnect" href="https://fonts.googleapis.com"><l
 
 /** What the browser knows about a page (window.ML): where it is, who is looking, the menu, and the page's data. */
 function shell_(me, page) {
+  // A teacher's menu: the three everyday pages, then the rest under "More" (a third value puts an item there)
   var nav = me.teacher
-    ? [['/', 'My classes'], ['/teacher/review', reviewNavLabel_()], ['/lessons', 'Lessons'], ['/map', 'Skill trees'], ['/teacher/standards', 'Standards'], ['/teacher/feedback', 'Feedback'], ['/teacher/reports', 'Reports'], ['/teacher/videos', 'Videos'], ['/arcade', '🎮 Arcade']]
+    ? [['/', 'My classes'], ['/teacher/review', reviewNavLabel_()], ['/lessons', 'Lessons'], ['/map', 'Skill trees', 1], ['/teacher/standards', 'Standards', 1], ['/teacher/feedback', 'Feedback', 1], ['/teacher/reports', 'Reports', 1], ['/teacher/videos', 'Videos', 1], ['/arcade', '🎮 Arcade', 1]]
     : [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.preview) nav = [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.hold) nav = [];                       // a required unit check: nothing else to go to until it is handed in
   return { base: appUrl_(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav, hold: !!page.hold,
-           preview: page.preview || null, data: page.data || {}, build: BUILD_ID };
+           preview: page.preview || null, data: page.data || {}, build: BUILD_ID,
+           classes: me.teacher && !page.preview && !page.hold ? classBar_() : null };
 }
 
 function render_(me, page) {
   var ml = shell_(me, page);
   var globals = page.globals || {}, setup = 'window.ML=' + json_(ml) + ';';
   Object.keys(globals).forEach(function (k) { setup += 'window.' + k + '=' + json_(globals[k]) + ';'; });
-  var code = [safe64_(setup), safe64_(asset_('app'))];
+  var code = [safe64_(setup)];
   var out = ['<!doctype html><html lang="en"><head><base target="_top"><meta charset="utf-8">', FONTS_HTML_,
     '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="apps-script">',
     '<style>', asset_('styles'), '</style></head><body class="apps-script ' + (page.bodyClass || '') + '">', CRASH_SCRIPT_,
@@ -412,7 +448,7 @@ function render_(me, page) {
     '<main class="', page.mainClass || 'container', '" id="main">',
     page.html || '<p class="muted" style="padding:24px">Loading Maker Lab…</p><noscript>Maker Lab needs JavaScript turned on.</noscript>', '</main>',
     '<footer class="footer">micro:bit Maker Lab · <button type="button" class="linklike" id="footer-bug">🐞 Report a problem</button></footer>',
-    '<div id="ml-code" hidden>', code.join('.'), '</div>', LOADER_SCRIPT_, '</body></html>'];
+    '<div id="ml-code" hidden>', code.join('.'), '</div><div id="ml-gz" hidden>', ASSETS_GZ.app, '</div>', LOADER_SCRIPT_, '</body></html>'];
   return withIcon_(HtmlService.createHtmlOutput(out.join(''))
     .setTitle((page.title ? page.title + ' · ' : '') + APP_NAME)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1'));

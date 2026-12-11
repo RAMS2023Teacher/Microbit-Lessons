@@ -133,6 +133,7 @@ function makeWorld(dist, opts) {
         return iso.slice(0, 19);
       },
       base64Decode: (s) => Array.from(Buffer.from(s, 'base64')),
+      base64DecodeWebSafe: (s) => Array.from(Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64')),
       base64EncodeWebSafe: (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_'),
       newBlob: (bytes, type, name) => Object.assign(blob(bytes, type), { name }),
       ungzip: (b) => blob(zlib.gunzipSync(b.bytes)),

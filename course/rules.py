@@ -15,9 +15,10 @@ COURSES = {
 DEFAULT_COURSE = "g7"
 
 # ---------------------------------------------------------------- 7th grade: build a robot, one ability at a time
-# Lessons 1-4 are the basics, in order. Then the robot build, in four steps: team, challenge, lessons, design and build
-# (apps_script/server/32_robot.js). Every other lesson gives the robot an ability (ROBOT below); the student chooses
-# which ones to do. The final assembly opens once the robot can move and has two more abilities.
+# Lessons 1-4 are the basics, in order. Then the robot build, in four steps: team, challenge, learn the parts, assemble
+# (apps_script/server/32_robot.js). Every other lesson teaches one part on a test stand and gives the robot an ability
+# (ROBOT below); the student chooses which ones to do. No lesson builds the robot: its body is built once, in the
+# final assembly, which opens once the team's motors work and it has two more abilities.
 # id, number, title, icon, banner color, Python idea, hardware, skill-tree position (column, row)
 COURSE = [
     ("name-badge",          1, "Name Badge",          "📛", "blue",   "Code runs in order · button events",   "Just the micro:bit",               (2, 0)),
@@ -30,12 +31,12 @@ COURSE = [
     ("distance-detector",   8, "Distance Detector",   "🦇", "orange", "Functions that return a value",        "Ultrasonic sensor",                (0, 4)),
     ("heartbeat-monitor",   9, "Heartbeat Monitor",   "❤️", "red",    "Signals, thresholds and counting",     "Pulse sensor",                     (1, 5)),
     ("servo-robot",        10, "Servo Motors",       "🤖", "green",  "Functions for moves",                  "2 servos + the motor driver board", (1, 4)),
-    ("robot-eyes",         11, "Robot with Eyes",     "👀", "teal",   "Sense → decide → act",                 "Robot + ultrasonic sensor",        (0, 5)),
+    ("robot-eyes",         11, "Robot with Eyes",     "👀", "teal",   "Sense → decide → act",                 "Your motors + ultrasonic sensor",  (0, 5)),
     ("radio-messenger",    12, "Radio Messenger",     "📡", "pink",   "Events: on radio received",            "Two micro:bits",                   (3, 6)),
-    ("dc-robot",           13, "DC Motor Robot",      "🏎️", "orange", "Functions with a speed input",         "2 DC motors + the motor driver board", (3, 4)),
+    ("dc-robot",           13, "DC Motors",           "🏎️", "orange", "Functions with a speed input",         "2 DC motors + the motor driver board", (3, 4)),
     ("environment-sensor", 14, "Plant Doctor",        "🌱", "green",  "Analog readings and calibration",      "Soil moisture sensor",             (3, 5)),
     ("pick-a-sensor",      15, "Pick a Sensor",       "🧰", "gold",   "Digital or analog? Reading a new part", "Your choice from the sensor kit",  (4, 5)),
-    ("invent-it",          16, "Final Assembly",      "🚀", "purple", "Put it all together",                  "Your robot + every part you chose", (2, 7)),
+    ("invent-it",          16, "Final Assembly",      "🚀", "purple", "Put it all together",                  "The robot body + every part you chose", (2, 7)),
 ]
 # The lines drawn on the skill tree (and, for the basics, what must be finished first). After the basics, what opens
 # a lesson is ROBOT below; these only say where its path starts.
@@ -275,6 +276,23 @@ WIRES = {
                       "use": "Joins two pins, like a pin on a sensor and a pin on the robot's board."},
 }
 
+# 🧰 The numbered parts stations in the classroom, by course. The room's station signs and bin labels use the same
+# numbers and names. A line of a lesson's `you_need` list ends with the station its part comes from:
+#   - 2 male-to-male jumper wires (a pin on both ends) {2}
+# and the lesson shows that number in front of the part. Two stations: {2, 4}. A course with no stations shows none.
+STATIONS = {
+    "g7": [
+        {"id": "1", "name": "micro:bit Kits"},
+        {"id": "2", "name": "Wires"},
+        {"id": "3", "name": "Small Parts"},
+        {"id": "4", "name": "Sensors and Sound"},
+        {"id": "5", "name": "Motors and Power"},
+        {"id": "6", "name": "Body Shop"},
+        {"id": "7", "name": "Test Zone and Props"},
+        {"id": "G", "name": "Team Garage"},
+    ],
+}
+
 PLANS = {"g7": (COURSE, REQUIRES), "g6": (COURSE_6, REQUIRES_6)}
 
 # ---------------------------------------------------------------- XP
@@ -322,7 +340,7 @@ BADGES = [
     ("game-maker", "🎮", "Game Maker", "Complete Dodge the Drop.", ["lesson", "dodge-the-drop"]),
     ("echo-hunter", "🦇", "Echo Hunter", "Complete Distance Detector.", ["lesson", "distance-detector"]),
     ("heart-hacker", "❤️", "Heart Hacker", "Complete Heartbeat Monitor.", ["lesson", "heartbeat-monitor"]),
-    ("robot-builder", "🤖", "Robot Builder", "Make your robot move: complete Servo Motors or DC Motor Robot.", ["any_lesson", ["servo-robot", "dc-robot"]]),
+    ("robot-builder", "🤖", "Robot Builder", "Make wheels move: complete Servo Motors or DC Motors.", ["any_lesson", ["servo-robot", "dc-robot"]]),
     ("quiz-whiz", "🧠", "Quiz Whiz", "Get a perfect quiz score.", ["perfect", 1]),
     ("sharpshooter", "🎯", "Sharpshooter", "Get 3 quizzes perfect on the first try.", ["first_try", 3]),
     ("remixer", "🎨", "Remixer", "Add 5 extensions to your projects.", ["extensions", 5]),

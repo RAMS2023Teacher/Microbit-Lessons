@@ -19,8 +19,9 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A **real** micro:bit and USB cable (the simulator has no pulse sensor)
-    - A Pulse Sensor and 3 alligator clip wires (a clip on both ends)
+    - A **real** micro:bit and USB cable (the simulator has no pulse sensor) {1}
+    - 3 alligator clip wires (a clip on both ends) {2}
+    - A Pulse Sensor {4}
   learn:
     - "**analog signals**: a sensor reading that can be any number from 0 to 1023"
     - "**thresholds**: a line that turns a wave into yes / no"

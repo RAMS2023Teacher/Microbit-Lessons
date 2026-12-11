@@ -19,8 +19,10 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A micro:bit and USB cable
-    - Headphones and 2 alligator clip wires, with a clip on both ends (or a micro:bit V2, which has a speaker)
+    - A micro:bit and USB cable {1}
+    - 2 alligator clip wires, with a clip on both ends {2}
+    - Headphones {4}
+    - Have a micro:bit V2? It has a speaker, so you can skip the headphones and the clip wires
   learn:
     - "**frequency** sets the pitch of a sound"
     - "**for loops** repeat a set number of times"

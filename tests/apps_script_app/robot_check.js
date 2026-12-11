@@ -124,7 +124,7 @@ assert.ok(home.robot.stage === 1 && !home.robot.team.set && home.robot.challenge
   // stage 3: the plan. It needs Move, two more parts, a part the challenge can't do without, and what each part needs first
   r = robot();
   assert.ok(r.abilities.find((a) => a.id === 'environment').fit === 'core' && r.abilities.find((a) => a.id === 'custom').fit === '' && r.abilities.find((a) => a.id === 'voice').fit === 'also' && r.abilities.find((a) => a.id === 'night').fit === '');
-  assert.throws(() => w.call(SAM, 'planRobot', [[]]), /Every robot needs Make it move\. Choose Servo Motors or DC Motor Robot\./);
+  assert.throws(() => w.call(SAM, 'planRobot', [[]]), /Every robot needs Make it move\. Choose Servo Motors or DC Motors\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'night-light']]), /Choose 1 more part\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'night-light', 'making-music']]), /Your challenge, Environment robot, needs Sense the environment\. Choose it too\./);
   assert.throws(() => w.call(SAM, 'planRobot', [['servo-robot', 'environment-sensor', 'robot-eyes']]), /Dodge obstacles needs Make it see first\. Choose that too\./);
@@ -236,37 +236,55 @@ assert.strictEqual(pageData(SIX, '/map').map.robot, null);
 const cat = pageData(SAM, '/lessons');
 assert.strictEqual(cat.course.find((c) => c.id === 'making-music').ability.name, 'Give it a voice');
 
-// The robot lessons use the motor driver board and the printed mounts: the pictures reach the lesson page.
+// The motor lessons are bench lessons on the motor driver board: no body, so no mounts. Final Assembly builds the body.
 const sv = pageData(T, '/lessons/servo-robot');
-assert.strictEqual(sv.lesson.build[5].breadboard.board, 'driver');
-assert.ok(sv.lesson.build[5].breadboard.steps[0].add.some((x) => x.to === 'kb.S2') && !JSON.stringify(sv.lesson.build).includes('mb.P1'));
-assert.deepStrictEqual(sv.lesson.build[1].picture.show, ['servo-mount']);
-assert.deepStrictEqual(Object.keys(sv.mounts).sort(), ['battery-mount', 'board-mount', 'servo-mount']);
-assert.ok(sv.mounts['servo-mount'].picture.startsWith('data:image/webp') && sv.mounts['servo-mount'].how);
-assert.strictEqual(pageData(T, '/lessons/dc-robot').lesson.build[5].breadboard.board, 'driver');
+assert.strictEqual(sv.lesson.build[1].breadboard.board, 'driver');
+assert.ok(sv.lesson.build[1].breadboard.steps[0].add.some((x) => x.to === 'kb.S2') && !JSON.stringify(sv.lesson.build).includes('mb.P1'));
+assert.deepStrictEqual(Object.keys(sv.mounts), [], 'no body in Servo Motors');
+assert.strictEqual(sv.lesson.build[2].title, 'Build a test stand');
+const dcp = pageData(T, '/lessons/dc-robot');
+assert.strictEqual(dcp.lesson.build[2].breadboard.board, 'driver');
+assert.deepStrictEqual(Object.keys(dcp.mounts), [], 'no body in DC Motors');
+assert.ok(!/mount/i.test(JSON.stringify(pageData(T, '/lessons/robot-eyes').lesson.build.map((b) => b.title))), 'the eyes are mounted in Final Assembly');
+const fa = pageData(T, '/lessons/invent-it');
+assert.deepStrictEqual(Object.keys(fa.mounts).sort(), ['battery-mount', 'board-mount', 'breadboard-mount', 'eyes-mount', 'gear-mount', 'servo-mount']);
+assert.ok(fa.mounts['servo-mount'].picture.startsWith('data:image/webp') && fa.mounts['servo-mount'].how);
+assert.deepStrictEqual(fa.lesson.build.filter((b) => /Build the body/.test(b.part)).map((b) => b.title),
+  ['Make your design choices', 'Pin on the motor mounts', 'Mount the board and the battery', 'Give every part a place', 'Test the body', 'First drive: tune it on the floor']);
+assert.deepStrictEqual(fa.lesson.build[6].picture.show, ['servo-mount', 'gear-mount']);
 assert.deepStrictEqual(Object.keys(pageData(T, '/lessons/name-badge').mounts), []);
 
-// Steps were added to those lessons. Answers saved before follow their steps, and a finished build stays finished.
+// Those lessons changed twice: steps were added, then the body steps moved to Final Assembly. Answers saved before
+// follow their steps, a finished build stays finished, and the answers of a step that was taken out are kept aside.
 const SV = D.lessons['servo-robot'];
-assert.strictEqual(JSON.stringify(SV.layout), JSON.stringify({ v: 2, moves: [[4, 5, 6, 7, 8, 9, 10, 11, 12, 13]] }));
+assert.strictEqual(JSON.stringify(SV.layout), JSON.stringify({ v: 3, moves: [[4, 5, 6, 7, 8, 9, 10, 11, 12, 13], [-1, -1, -1, -1, 0, 1, 3, 4, 5, 6, -1, -1, 7, 8]] }));
 const mid = { steps: { 0: { done: true, answer: 'a0' }, 1: { done: true, fields: ['P1', 'P2'] }, 2: { done: false, answer: 'half' } }, step_at: 2 };
 w.g.fixLayout_(SV, mid);
-assert.ok(mid.layout === 2 && mid.steps[4].answer === 'a0' && mid.steps[5].fields[0] === 'P1' && mid.steps[6].answer === 'half' && !mid.steps[0] && mid.step_at === 6);
+assert.ok(mid.layout === 3 && mid.steps[0].answer === 'a0' && mid.steps[1].fields[0] === 'P1' && mid.steps[3].answer === 'half' && !mid.steps[2] && mid.step_at === 3, JSON.stringify(mid));
 assert.strictEqual(w.g.stepsDone_(SV, mid), 2);
 const old = { steps: {}, step_at: 9 };
 for (let i = 0; i < 10; i++) old.steps[i] = { done: true, answer: 'x' + i };
 w.g.fixLayout_(SV, old);
-assert.ok(w.g.stepsDone_(SV, old) === SV.build.length && old.steps[0].carried && old.steps[13].answer === 'x9' && old.step_at === 13);
+assert.ok(w.g.stepsDone_(SV, old) === SV.build.length && old.steps[2].carried && old.steps[8].answer === 'x9' && old.step_at === 8, JSON.stringify(old));
+assert.strictEqual(old.steps_removed['2:10'].answer, 'x6', 'the turn-timing answer is kept, not deleted');
 const once = JSON.stringify(old);
 w.g.fixLayout_(SV, old);
 assert.strictEqual(JSON.stringify(old), once);                                   // nothing moves twice
-assert.ok(w.g.newProgress_(SV).layout === 2 && w.g.newProgress_(D.lessons['name-badge']).layout === undefined);
+// a student who had built the body and was timing a turn: the body answers are kept aside, and they land on the square
+const built = { layout: 2, steps: { 0: { done: true, fields: ['front'] }, 1: { done: true }, 2: { done: true }, 3: { done: true }, 4: { done: true, answer: 'three wires' } }, step_at: 10 };
+w.g.fixLayout_(SV, built);
+assert.ok(built.layout === 3 && built.steps[0].answer === 'three wires' && built.steps_removed['2:0'].fields[0] === 'front' && built.step_at === 7 && w.g.stepsDone_(SV, built) === 1, JSON.stringify(built));
+assert.ok(w.g.newProgress_(SV).layout === 3 && w.g.newProgress_(D.lessons['name-badge']).layout === undefined);
+const FA = D.lessons['invent-it'], plan = { layout: 2, steps: {}, step_at: 6 };           // was on "Stage 1: make it move"
+for (let i = 0; i < 6; i++) plan.steps[i] = { done: true, answer: 'p' + i };
+w.g.fixLayout_(FA, plan);
+assert.ok(plan.layout === 3 && plan.steps[8].answer === 'p5' && !plan.steps[5] && plan.step_at === 11 && FA.build[11].title === 'Stage 1: make it move' && w.g.stepsDone_(FA, plan) === 6, JSON.stringify(plan));
 const before = w.g.loadStudent_(SIX);                                            // through storage: a record saved before the change
 before.progress['dc-robot'] = { steps: { 0: { done: true, answer: 'spins' } }, step_at: 0, started_at: 'then', updated_at: 'then' };
 w.g.saveStudent_(before);
 const after = w.g.loadStudent_(SIX).progress['dc-robot'];
-assert.ok(after.layout === 2 && after.steps[3].answer === 'spins' && !after.steps[0] && after.step_at === 3);
+assert.ok(after.layout === 3 && after.steps[0].answer === 'spins' && !after.steps[3] && after.step_at === 0, JSON.stringify(after));
 const fresh = w.g.loadStudentFresh_(SIX).progress['dc-robot'];
-assert.ok(fresh.layout === 2 && fresh.steps[3].answer === 'spins');
+assert.ok(fresh.layout === 3 && fresh.steps[0].answer === 'spins');
 
 console.log('robot course checks passed');

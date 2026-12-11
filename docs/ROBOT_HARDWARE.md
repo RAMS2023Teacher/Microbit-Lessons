@@ -17,7 +17,7 @@ every wiring step has a picture (`breadboard:`). Keyestudio sensor modules have 
 (ground, power, signal). With the breakout: **G → GND, V → 3V, S → the pin the code reads**. The micro:bit's pins are
 3 V only, so modules are powered from **3V**, never 5 V.
 
-**The robot lessons are the exception (December 2026).** Servo Motors, DC Motor Robot, Robot with Eyes and Final
+**The robot lessons are the exception (December 2026).** Servo Motors, DC Motors, Robot with Eyes and Final
 Assembly put the micro:bit in the **KS4033 motor driver board** and wire nothing to a breadboard: servos plug onto
 the board's 5 V pins, DC motors and the battery go in its screw terminals, and sensors reach its 3 V pins with
 jumper wires that have a socket on each end. Their pictures use `board: driver` (see `docs/LESSONS.md`).
@@ -26,7 +26,7 @@ jumper wires that have a socket on each end. Their pictures use `board: driver` 
 |---|---|---|
 | Left servo (Servo Motors) | 3-wire plug on column **2** of the 5 V block (S, 5V, G) | `AnalogPin.P2` |
 | Right servo | 3-wire plug on column **8** of the 5 V block | `AnalogPin.P8` |
-| Left DC motor (DC Motor Robot) | screw terminals **A1, A2** | P13 + P12 |
+| Left DC motor (DC Motors) | screw terminals **A1, A2** | P13 + P12 |
 | Right DC motor | screw terminals **B1, B2** | P15 + P16 |
 | Battery pack | screw terminals **VM** (red) and **G** (black) | |
 | Ultrasonic sensor on a servo robot | VCC → a 3V pin, Trig → S of **15**, Echo → S of **14**, GND → a G pin | `DigitalPin.P15`, `P14` |
@@ -35,7 +35,7 @@ jumper wires that have a socket on each end. Their pictures use `board: driver` 
 Servos use 2 and 8 because, of the pins in the 5 V block (2-10), those are the only two free on every micro:bit:
 3, 4, 6, 7, 9 and 10 are shared with the LED display (9 only on a V1) and 5 is button A.
 
-## KS4033 motor driver board (DC Motor Robot)
+## KS4033 motor driver board (DC Motors)
 
 * A DRV8833 board the micro:bit **plugs straight into**. Motor supply VM: DC 5-10.8 V. Up to 700 mA per motor.
   It has its own 3.3 V and 5 V regulators.

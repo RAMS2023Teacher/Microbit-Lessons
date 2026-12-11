@@ -1,135 +1,45 @@
 id: servo-robot
 title: Servo Motors
-tagline: Build the body, plug in two servos, and write your own move commands
-minutes: 180          # about four class periods
+tagline: Plug in two servos, test them on a stand, and write your own move commands
+minutes: 90           # about two class periods
 steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
   - [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  - [0, 0, 0, 0, 1, 2, 4, 5, 6, 7, 0, 0, 8, 9]      # the body steps moved to Final Assembly; the square became one step
 
 mission:
   big_question: "How do simple moves add up to complex behavior?"
   goal: |
-    Build your robot's body from VEX IQ and **3D printed mounts**, and make your own design choices. Plug two
-    **continuous servos** into the motor driver board and make the robot drive. You'll write your own move commands
-    (`forward()`, `turn_left()` and more), then program the robot to **drive a square**.
+    A **continuous servo** is one kind of motor that can drive a robot. Plug two of them into the motor driver
+    board and test them on a **test stand**. You'll write your own move commands (`forward()`, `turn_left()` and
+    more) and a `square()` routine. No robot body yet: you build that in **Final Assembly**, with every part you learned.
   picture:
     type: flow
     steps:
-      - {icon: "🛠️", label: Build the body}
       - {icon: "🔌", label: Plug in the servos}
+      - {icon: "🧪", label: Build a test stand}
       - {icon: "🧩", label: Make move functions}
-      - {icon: "🟦", label: Drive a square}
-    caption: Your plan for this project.
+      - {icon: "🔁", label: Code a routine}
+    caption: Your plan for this lesson.
   you_need:
     - A partner
-    - VEX IQ beams, plates and pins, and two wheels that fit your servos
-    - "Printed mounts: two servo mounts (one is a mirror image), the motor driver board mount and the battery pack mount"
-    - Two continuous servos
-    - The motor driver board (Keyestudio KS4033), a micro:bit and a USB cable
-    - The battery pack (charged or fresh batteries), two rubber bands and a small screwdriver
-    - "Want ideas first? [Design the body](/robot-body) has a starter robot and every mount"
-    - Some floor space or a big table, and a tape mark to start from
+    - A micro:bit and a USB cable {1}
+    - The motor driver board (Keyestudio KS4033) {5}
+    - Two continuous servos, and two wheels that fit them {5}
+    - The battery pack (charged or fresh batteries) and a small screwdriver {5}
+    - A book or a small box for your test stand, and a little tape {7}
+    - "Curious about the body? [Design the body](/robot-body) shows the mounts your servos will click into later"
   learn:
-    - "**design choices**: you decide the robot's shape, then test it"
     - "**continuous servos** spin like motors; the number sets speed and direction"
+    - "a **test stand**: test a part by itself before it goes into a robot"
     - "**functions** (`def`) give a name to a group of moves"
     - "**variables** let you tune your robot in one place"
   talk: Robots in factories and warehouses repeat the same moves all day. Name one move a robot (or a person) does again and again. What smaller steps is it made of?
 
 build:
-  - part: "Part 1: Build the body"
-    title: Make your design choices
-    say: |
-      Your robot starts as a pile of parts, and **you** decide its shape. Engineers call each decision a **design choice**.
-
-      Three choices come first. Which end is the **front**? Do the two **wheels** go at the front, the middle or the back? What **third point** touches the floor, so the robot can't tip over?
-
-      Talk over each choice with your partner. Sketch your robot from above, then write your choices below.
-    picture:
-      type: compare
-      items:
-        - {icon: "⬆️", title: "Wheels at the front", text: "The back end slides on a skid."}
-        - {icon: "↔️", title: "Wheels in the middle", text: "It spins in a small space. It needs a skid at each end."}
-        - {icon: "⬇️", title: "Wheels at the back", text: "The front end slides on a skid."}
-      caption: A skid is a smooth VEX part that slides along the floor, like a third leg.
-    tip: "[Design the body](/robot-body) has a starter robot you can open and spin. It is one idea, not the answer."
-    test:
-      - We sketched our robot from above
-      - We agree on the front, the wheels and the third point
-    fields: ["Our robot's front is", "Our wheels go at the (front, middle or back)", "Our third point is"]
-    ask: A robot with only two wheels would tip over. Why does a third point touching the floor fix that?
-
-  - part: "Part 1: Build the body"
-    title: Pin on the servo mounts
-    say: |
-      A **mount** is a 3D printed plate with VEX IQ pin holes. It lets a part that isn't VEX, like a servo, pin onto your robot.
-
-      The **servo mount** holds one servo on its side. It comes in two mirror-image shapes, one for each side of the robot.
-
-      Build a frame from VEX parts. Pin a servo mount to each side with two or more pins. Click the servos in and fit the wheels.
-    picture:
-      type: mounts
-      show: [servo-mount]
-    tip: "**Pin the mount on first.** Some pin holes end up under the servo, so you can't reach them once it is clicked in."
-    stuck:
-      - "**The servo won't click in?** It lies on its side. Its two ears drop into the grooves, then the hook clicks over the end."
-      - "**One wheel ends up inside the frame?** That side needs the mirror-image mount."
-      - "**A pin is very tight, or falls out?** Tell your teacher. Printed holes can come out a little different."
-    test:
-      - Each servo mount is held by two pins or more and does not wiggle
-      - Both servos are clicked in, with a wheel on each
-      - Nothing touches either wheel
-    fields: ["How many holes apart are our two wheels?"]
-    ask: You chose how far apart the wheels are. What do you think would change if they were closer together?
-
-  - part: "Part 1: Build the body"
-    title: Mount the board and the battery
-    say: |
-      Two more mounts hold the robot's brain and its power. The **board mount** holds the motor driver board, and the **battery mount** holds the battery pack.
-
-      Where they go is your choice. The battery pack is the heaviest part, and weight near the wheels helps them grip. You must still reach the buttons and the battery switch.
-
-      Pin both mounts on with four or more pins each. Then fit the board and the battery pack.
-    picture:
-      type: mounts
-      show: [board-mount, battery-mount]
-    tip: "**Leave room for the micro:bit.** It plugs into one end of the board and lies flat, sticking out past the mount."
-    stuck:
-      - "**Which way does the board go?** Its cut corner fits the mount's stepped corner. Then stretch a rubber band over each end, from post to post."
-      - "**The battery pack won't stay in?** Push it down between the corners until both hooks click."
-      - "**No room for both?** One mount can go under the frame, or you can make the frame longer."
-    test:
-      - Each mount is held by four pins or more
-      - The board is under its rubber bands, and the battery pack has clicked in
-      - I can reach the battery switch, and the micro:bit has room to stick out
-    fields: ["Where we put the battery pack, and why"]
-    ask: What might go wrong if the heavy battery pack sat high up, or far from the wheels?
-
-  - part: "Part 1: Build the body"
-    title: Test the body
-    say: |
-      Engineers test a build before they trust it. A part that is loose now will fall off in the middle of a drive.
-
-      Three quick tests find most problems: a **shake test**, a **wheel test** and a **level test**. When one fails, change the body and test again.
-
-      Shake your robot gently. Look closely at each wheel. Then set it on the table and look from the side. Fix whatever fails.
-    picture:
-      type: compare
-      items:
-        - {icon: "🫨", title: "Shake test", text: "Nothing wiggles or falls off."}
-        - {icon: "🛞", title: "Wheel test", text: "Nothing touches or rubs on a wheel."}
-        - {icon: "📏", title: "Level test", text: "Both wheels and the third point touch the table."}
-    tip: "Changing your design after a test is not a mistake. It is what engineers do, and it is called **iteration**."
-    test:
-      - Nothing wiggled or fell off in the shake test
-      - Nothing touches or rubs on either wheel
-      - The robot sits on its two wheels and its third point, and does not rock
-    fields: ["One thing we changed after testing"]
-    ask: Which test found a problem, and what did you change to fix it?
-
-  - part: "Part 2: Power it up"
+  - part: "Part 1: Power it up"
     title: How a continuous servo works
     say: |
-      A **servo** is a small motor that the micro:bit controls with a number. Your robot has two, one for each wheel.
+      A **servo** is a small motor that the micro:bit controls with a number. A robot uses two, one for each wheel.
 
       A normal servo turns to an **angle** and stops. Yours are **continuous** servos, which spin all the way around like wheels. The number sets **speed and direction**.
 
@@ -144,7 +54,7 @@ build:
       - I found each servo's plug and its three wires
     ask: If 90 means stop, what do you think 120 means? What about 60?
 
-  - part: "Part 2: Power it up"
+  - part: "Part 1: Power it up"
     title: Plug in the servos
     say: |
       A servo's plug has three wires. Two bring **power**, and one carries the **signal** from the micro:bit that says how to spin.
@@ -182,8 +92,7 @@ build:
       caption: "Each servo plug covers one column of three pins. Left servo on column 2, right servo on column 8, battery on VM and G."
     tip: "**A plug put on backward** sends power down the wrong wire. Check that brown or black is on **G** before you switch on."
     stuck:
-      - "**Left and right** are as if you were sitting on the robot, facing forward."
-      - "**The plug won't reach the board?** Turn the board mount around or move it closer. Changing the body is allowed!"
+      - "**Which servo is left?** You choose. Mark one **L** and one **R** with a bit of tape, so they never get mixed up."
       - "**There are two blocks of pins.** Servos go on the block with a **5V** row, not the one with a 3V row."
     test:
       - The left servo's plug is on column 2 and the right servo's is on column 8
@@ -191,12 +100,37 @@ build:
       - Battery red goes to VM and black to G, and my teacher checked it
     fields: ["Left servo pin", "Right servo pin"]
 
-  - part: "Part 2: Power it up"
+  - part: "Part 1: Power it up"
+    title: Build a test stand
+    say: |
+      Engineers try a part on a **test stand** before it goes into a machine.
+
+      Your stand is a book. The servos lie on it **back to back**, the way they will sit on a robot, with each wheel past the edge so it can spin.
+
+      Push a wheel onto each servo and lay them on the book. Sit behind your stand, with servo L on your left.
+    picture:
+      type: compare
+      items:
+        - {icon: "📕", title: "A book", text: "The servos lie on top, back to back."}
+        - {icon: "🛞", title: "Wheels in the air", text: "Each wheel hangs past the edge of the book."}
+        - {icon: "🏷️", title: "Tape flags", text: "A bit of tape on each wheel shows which way it turns."}
+      caption: Your test stand. You sit behind it, as if you were riding the robot.
+    tip: "A wheel rolls a robot **forward** when its top moves **away from you**."
+    stuck:
+      - "**A servo slides off the book?** Tape it down, or let your partner hold it."
+      - "**A cable is too short?** Move the driver board closer to the book."
+    test:
+      - Both servos lie back to back, with servo L on my left
+      - Both wheels hang in the air and can spin freely
+      - Each wheel has a tape flag
+    ask: Why test the servos on a stand first, instead of building the whole robot and testing it then?
+
+  - part: "Part 1: Power it up"
     title: Spin one wheel
     say: |
       `pins.servo_write_pin` sends a number to a servo. It needs the servo's pin and the number. This test tries 180, 0 and 90.
 
-      The simulator can't drive a robot, so test on the real one. **Hold the robot up** so the wheels spin in the air.
+      The simulator can't spin a real servo, so every test happens on your **test stand**.
 
       Make a **New Project** named **Robot** in Python and type this. Download it, switch the batteries on, and press A and B while watching the left wheel.
     code: |
@@ -209,7 +143,7 @@ build:
               pins.servo_write_pin(AnalogPin.P2, 90)
           basic.pause(20)
     what: Holding A sends 180, holding B sends 0, and letting go sends 90.
-    tip: "**Safety:** test with the wheels off the table, or your robot may drive off the edge!"
+    tip: "**Keep both wheels in the air.** A wheel that touches the table drags its servo away."
     stuck:
       - "**Nothing spins?** Is the battery pack switched on? Is the left servo's plug on column 2, with brown or black on G?"
       - "**The right wheel spins instead?** The two plugs are swapped. Switch off, then swap them."
@@ -217,9 +151,9 @@ build:
       - A spins the left wheel one way
       - B spins it the other way
       - Letting go (almost) stops it
-    ask: Which number made the left wheel roll the robot forward, 180 or 0?
+    ask: A wheel rolls a robot **forward** when its top moves away from you. Which number did that for the left wheel, 180 or 0?
 
-  - part: "Part 2: Power it up"
+  - part: "Part 1: Power it up"
     title: Find your stop numbers
     say: |
       Real servos aren't perfect. Yours might creep at 90 and really stop at 88 or 93. Each servo has its own **stop number**.
@@ -243,14 +177,14 @@ build:
     fields: ["Left stop number", "Right stop number"]
     ask: Why is it useful to keep the stop numbers in variables instead of typing them everywhere?
 
-  - part: "Part 3: Make your own moves"
+  - part: "Part 2: Make your own moves"
     title: Your first function, forward()
     say: |
-      The two servos face **opposite ways**, one on each side. So to roll forward, the two wheels must spin opposite ways too.
+      On a robot the two servos sit **back to back**, as on your stand. So to roll forward, the wheels must spin opposite ways.
 
-      A **function** wraps those two servo lines up under one name. `def forward():` teaches the micro:bit this command, and `forward()` runs it.
+      A **function** wraps two servo lines up under one name. `def forward():` teaches the micro:bit this command, and `forward()` runs it.
 
-      Add the highlighted lines, with your own stop numbers in lines 1 and 2. Download it and press A, first holding the robot up, then on the floor.
+      Add the highlighted lines, with your own stop numbers in lines 1 and 2. Download it and press A. Watch the top of each wheel.
     code: |
       left_stop = 90
       right_stop = 90
@@ -273,20 +207,20 @@ build:
           basic.pause(20)
     new: "3-11, 13-19"
     what: "`def forward():` **defines** the function: it teaches the micro:bit a new command. Nothing happens until you **call** it with `forward()`. With a stop of 90 and a speed of 90, the left wheel gets 180 and the right wheel gets 0."
-    tip: "If the robot goes **backward**, swap `+` and `-` in forward(). Your servos are mounted the other way around."
+    tip: "**Forward** means the top of each wheel moves **away from you**. Both tops come toward you? Swap `+` and `-` in forward(). Only one does? Check that the servos lie back to back, with servo L on your left."
     test:
       - Pressing A spins both wheels for 1 second, then they stop
-      - On the floor, the robot rolls forward (not backward or in a circle)
+      - The tops of both wheels move away from me. That is forward
     ask: What is the difference between defining a function and calling it?
 
-  - part: "Part 3: Make your own moves"
+  - part: "Part 2: Make your own moves"
     title: Backward and turns
     say: |
       To go **backward**, spin both wheels the other way. To **turn in place**, spin both servos the same way, so one side rolls forward and the other rolls back.
 
       Each new function is just two servo lines with different plus and minus signs, as the picture shows.
 
-      Add the three new functions under `stop()`. Change the loop so A goes backward and B turns right, then download and test on the floor.
+      Add the three new functions under `stop()`. Change the loop so A goes backward and B turns right, then download and test on your stand.
     picture:
       type: compare
       items:
@@ -321,54 +255,18 @@ build:
     new: "1-11, 15-22"
     what: Keep your variables, forward() and stop() at the top. These three new functions go right under them. Each one is just two servo lines with a different plus or minus.
     test:
-      - A makes the robot back up
-      - B makes the robot spin to the right in place
+      - A rolls both wheels backward (their tops come toward me)
+      - B rolls the left wheel forward and the right wheel backward. On a robot, that is a spin to the right
     ask: Look at turn_left and turn_right. What is the only thing that changes between them?
 
-  - part: "Part 3: Make your own moves"
-    title: Time a 90° turn
+  - part: "Part 3: A routine"
+    title: "A routine: the square"
     say: |
-      Your robot can't measure angles. It can only turn for an amount of **time**, so a quarter turn means finding the right number of milliseconds.
+      Breaking a big job into steps is called **decomposition**. A square is one side, done four times: forward, stop, turn right, stop.
 
-      A `turn_time` variable at the top keeps that number in one place, where it's easy to tune.
+      `square()` calls your move functions, and a **for loop** repeats the side 4 times. A robot can't measure angles, so it turns for a **time**, kept in `turn_time`.
 
-      Add `turn_time` and change the B part of the loop as shown. Download and press B. If it turns too far, make the number smaller; too little, make it bigger.
-    code: |
-      left_stop = 90
-      right_stop = 90
-      speed = 90
-      turn_time = 500
-
-      # ...your functions stay here...
-
-      while True:
-          if input.button_is_pressed(Button.A):
-              forward()
-              basic.pause(1000)
-              stop()
-          elif input.button_is_pressed(Button.B):
-              turn_right()
-              basic.pause(turn_time)
-              stop()
-          basic.pause(20)
-    new: "4, 14"
-    tip: Put a piece of tape on the floor along the robot's side. After the turn, the robot should point straight across the tape.
-    stuck:
-      - Turns are different every time? Fresh batteries help. Weak batteries make the robot slower.
-      - Carpet and smooth floors need different times. Always tune on the floor you'll use.
-    test:
-      - Pressing B turns the robot about 90 degrees
-    fields: ["My turn_time"]
-    ask: Why might your turn_time be different from your neighbor's, even with the same code?
-
-  - part: "Part 4: Drive a square"
-    title: Plan the square
-    say: |
-      Big problems are easier when you **break them into steps**. Programmers call this **decomposition**. A square is just four sides that are all the same.
-
-      Each side is four moves: drive forward, stop, turn right, stop. Do those moves four times, and you're back where you started.
-
-      With your partner, walk a square on the floor and say each move out loud. Then write the moves for **one side** below, in order.
+      Add `turn_time` at the top and `square()` under your other functions. Change the loop so A runs it, then download.
     picture:
       type: flow
       steps:
@@ -379,20 +277,9 @@ build:
       loop: true
       loop_label: 4 times
       caption: One side of the square, repeated 4 times.
-    test:
-      - We wrote the moves for one side of the square
-    fields: ["Move 1", "Move 2", "Move 3", "Move 4"]
-    ask: Why do we stop between moves instead of going straight from forward into a turn?
-
-  - part: "Part 4: Drive a square"
-    title: Code the square
-    say: |
-      Now `square()` turns your plan into code. A function can call other functions, so `square()` is built from `forward()`, `stop()` and `turn_right()`.
-
-      A **for loop** repeats one side 4 times, like the loops in your music lesson. The short pauses let the robot settle, so each turn stays even.
-
-      Add `square()` under your other functions and change the loop so A drives the square. Set the robot on its tape mark and press A.
     code: |
+      turn_time = 500
+
       def square():
           for i in range(4):
               forward()
@@ -409,21 +296,25 @@ build:
           if input.button_is_pressed(Button.A):
               square()
           basic.pause(20)
-    new: "1-10, 14-15"
-    what: "A function can call other functions! `square()` calls forward(), stop() and turn_right(). The short `basic.pause(200)` stops let the robot settle so the turns stay even."
+    new: "1, 3-12, 17"
+    what: "`turn_time` goes at the top with your stop numbers. 500 is only a guess: on a stand you can't see how far a robot would turn. You will **tune** it on the floor in Final Assembly, once your robot has a body."
+    stuck:
+      - "**Red error mark on `square()`?** Every `def` must be above the `while True` loop."
+      - "**It never stops?** Check that both `stop()` lines are inside the for loop, lined up under `forward()`."
     test:
-      - Pressing A makes the robot drive four sides and four turns
-      - The robot ends close to where it started
-    ask: How close to the start did your robot finish? What would you change to make it closer?
+      - Pressing A runs the same four moves, four times
+      - Both wheels are still at the end
+    fields: ["The four moves of one side, in order"]
+    ask: Why is square() built from forward(), stop() and turn_right(), instead of eight servo lines?
 
-  - part: "Part 4: Drive a square"
+  - part: "Part 3: A routine"
     title: "Checkpoint: the whole program"
     say: |
-      Your robot program is finished. Check it against this one, which shows every function in one place. Your stop numbers and turn time will be your own.
+      Your move program is finished. Check it against this one. Your stop numbers are your own.
 
-      **Share**, at the top of MakeCode, makes a link to your project. Your teacher opens that link to see your code.
+      **Share**, at the top of MakeCode, makes a link your teacher can open. Your servos, board and battery pack stay **plugged together**: they are your **drive kit** for Final Assembly.
 
-      Compare your program line by line, then drive the square once more. Click **Share**, then **Share Project**, and copy the link for **Ship it**.
+      Compare your program line by line and run the square again. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Switch the battery pack off.
     code_is: check
     code: |
       left_stop = 90
@@ -469,11 +360,12 @@ build:
           basic.pause(20)
     stuck:
       - "**Functions must come before the code that calls them.** Keep every `def` above the `while True` loop."
-      - "**Robot drives in a curve:** one servo is faster. Try a smaller speed (like 60), or re-check your stop numbers."
-      - "**Robot twitches or the micro:bit restarts:** the batteries are weak, or a battery wire is loose in its screw terminal."
+      - "**One wheel looks faster than the other?** That is normal. You will tune it on the floor in Final Assembly."
+      - "**A servo twitches or the micro:bit restarts:** the batteries are weak, or a battery wire is loose in its screw terminal."
     test:
-      - My program matches, and the robot drives a square
+      - My program matches, and A runs the square on my test stand
       - I shared my project in MakeCode and copied the link
+      - Our drive kit is in our team's bin, switched off and still plugged together
 
 quiz:
   - question: You send a continuous servo the number 90. What does it do?
@@ -487,7 +379,7 @@ quiz:
   - question: Why does forward() send opposite numbers to the two servos?
     choices: ["The servos face opposite ways on the robot", "One servo is broken", "To make the robot turn", "To save battery"]
     answer: 0
-    why: The servos are mirror images, one on each side. To roll the same way, they have to spin opposite ways.
+    why: The servos sit back to back, one on each side. To roll the same way, they have to spin opposite ways.
   - question: Your robot turns too far. What should you change?
     choices: ["Make turn_time smaller", "Make turn_time bigger", "Change the stop numbers", "Use turn_left instead"]
     answer: 0
@@ -539,7 +431,7 @@ ship:
                 turn_right()
                 basic.pause(turn_time * ___)
                 stop()
-      hints: ["How many sides does a triangle have?", "120 degrees is 120 ÷ 90 = about 1.33 times a right-angle turn.", "Tune it on the floor, just like before."]
+      hints: ["How many sides does a triangle have?", "120 degrees is 120 ÷ 90 = about 1.33 times a right-angle turn.", "On a stand you can only check the pattern. Tune the turn on the floor once your robot is built."]
     - title: Choose the speed
       level: Medium
       goal: Shake the micro:bit to switch between slow and fast. Show S or F so you know which.
@@ -565,19 +457,25 @@ ship:
             stop()
             basic.pause(200)
             # now turn, and drive the short side...
-      hints: ["Draw the letter on paper first. Write each move and its time.", "Tape a marker to the back of the robot to really draw it!", "Some letters need 45° turns: try turn_time / 2."]
+      hints: ["Draw the letter on paper first. Write each move and its time.", "Once your robot is built, tape a marker to its back to really draw the letter!", "Some letters need 45° turns: try turn_time / 2."]
   reflect:
     - In your own words, what is a function? Give an example from your robot code.
-    - What was the hardest thing to get right on the real robot, and how did you fix it?
+    - What was the hardest thing to get right with the real servos, and how did you fix it?
 
 teacher_notes: |
+  * **No robot body in this lesson.** Students learn the servo as a part: they plug two servos into the driver board,
+    test them on a **test stand** (a book, with the wheels hanging past its edges) and write their move functions.
+    The body is built once, in **Final Assembly**, after every lesson the team chose. The team keeps its board, servos
+    and battery pack plugged together as a **drive kit** in its bin until then.
+  * **The test stand has not been tried with a class.** If the servos slide about, tape them to the book or have a
+    partner hold them. A servo already clicked into a printed mount can stand on the mount instead.
   * **Wiring this lesson assumes.** The micro:bit is plugged into the Keyestudio KS4033 motor driver board. Each servo's
     plug goes straight onto the board's 5 V pins: **left servo on column 2, right servo on column 8** (rows S, 5V, G).
     The battery pack goes on the screw terminals, **red to VM and black to G**. There is no breadboard, breakout board
-    or jumper wire. If your robots use other pins, students write them in Step 6 and use them in the code.
+    or jumper wire. If your boards use other pins, students write them in Step 2 and use them in the code.
   * **Why pins 2 and 8:** the 5 V block has pins 2 to 10. Pins 3, 4, 6, 7, 9 and 10 are shared with the LED display
     and pin 5 is button A, so 2 and 8 are the only two that are free on every micro:bit.
-  * **NOT confirmed. Please check these on one robot before class:**
+  * **NOT confirmed. Please check these on one board before class:**
     * **Where the pins are.** The layout in the picture was read from Keyestudio's drawing of the board, not from a
       real board: a block of nine columns (2-10) with rows S, 5V and G, and G nearest the board's edge. If your board
       is labelled differently, go by its labels and tell students which way round the plug goes.
@@ -586,21 +484,18 @@ teacher_notes: |
       If it still happens, the servos need their own power and this wiring step has to change.
     * **Whether the micro:bit stays on** from the battery pack once the USB is unplugged. If it doesn't, give the
       micro:bit its own battery pack.
-  * **Part 1 is the body.** Students build it from VEX IQ and the printed mounts (`hardware/vexiq/`): two servo
-    mounts (one of them the mirror file), the board mount and the battery mount per robot. The front, where the
-    wheels go, the third point, the wheel spacing and where the board and battery sit are **their choices**; there
-    is no one right robot. No step depends on a hole position, because the starter model on the Design the body page
-    has never been built. Robots already built? Students do Part 1 as a check and write down the choices that were made.
   * **Continuous servos:** 90 stops, 0 and 180 are full speed in opposite directions. Most stop somewhere from
-    88 to 93; Step 8 has students find each servo's own stop number.
-  * **Direction:** if a robot drives backward in Step 9, its servos are mounted the other way; swapping `+` and `-`
-    in the move functions fixes it.
-  * **Timing:** about four periods. Day 1: Part 1 (the body). Day 2: Part 2 (plugging in, stop numbers). Day 3:
-    Part 3 (functions, turn timing). Day 4: the square and an extension.
-  * **Batteries** are the #1 cause of weird behavior (restarts, slow turns). Keep spares.
-  * **Safety:** battery pack off while plugging things in; test with wheels in the air first; keep robots away from
-    table edges.
-  * The simulator can't drive the robot. Students must download to a real micro:bit.
+    88 to 93; Step 5 has students find each servo's own stop number.
+  * **Direction:** "forward" on the stand means the top of the wheel moves away from the student, who sits behind the
+    stand with servo L on their left. If both wheels run backward in Step 6, swapping `+` and `-` in the move functions
+    fixes it. A robot built the other way round later needs the same swap.
+  * **`turn_time` is a guess here.** Nobody can see a quarter turn on a stand. Students tune it on the floor in Final
+    Assembly, where the first drive is this lesson's square.
+  * **Timing:** about two periods. Day 1: Part 1 (plugging in, one wheel, stop numbers). Day 2: Parts 2 and 3
+    (functions, the square) and an extension.
+  * **Batteries** are the #1 cause of weird behavior (restarts, twitching). Keep spares.
+  * **Safety:** battery pack off while plugging things in; wheels in the air; keep fingers and hair away from them.
+  * The simulator can't spin a servo. Students must download to a real micro:bit.
 
 standards:
   - code: 6-8.CT.d.2
@@ -608,4 +503,4 @@ standards:
   - code: 6-8.CT.b.3
     how: Students break driving a square into sides and moves, and code a sub-solution (function) for each part.
   - code: 6-8.CS.a.5
-    how: Students build a two-servo robot from VEX IQ and printed mounts, connect it to a motor driver board and program it to drive a square route.
+    how: Students connect two servos and a battery pack to a motor driver board, test each one on a test stand and program them to run a square routine.

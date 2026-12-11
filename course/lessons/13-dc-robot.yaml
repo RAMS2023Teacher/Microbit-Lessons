@@ -1,122 +1,50 @@
 id: dc-robot
-title: DC Motor Robot
-tagline: Build the body, connect two motors, and write move commands that take a speed
-minutes: 135         # about three class periods
+title: DC Motors
+tagline: Connect two motors, test them on a stand, and write move commands that take a speed
+minutes: 110         # two to three class periods
 steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
   - [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+  - [0, 0, 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 0, 12, 13]      # the body steps moved to Final Assembly; driving straight is tuned there
 
 mission:
   big_question: "How can one function do many jobs just by changing its input?"
   goal: |
-    Build your robot's body from VEX IQ and **3D printed mounts**, and make your own design choices. It drives
-    with two **DC motors** and a **motor driver board**. You'll test which way
-    each wheel turns, then write your own move commands with a **speed input**, like `forward(600)` and
-    `turn_left(400)`. Then you'll tune your robot to drive straight and program it to **drive a square**.
+    A **DC motor** is one kind of motor that can drive a robot. Connect two of them to the **motor driver board**
+    and test them on a **test stand**. You'll find out which way each wheel turns, then write your own move
+    commands with a **speed input**, like `forward(600)`. No robot body yet: you build that in **Final Assembly**.
   picture:
     type: flow
     steps:
-      - {icon: "🛠️", label: Build the body}
       - {icon: "🔌", label: Connect the motors}
+      - {icon: "🧪", label: Build a test stand}
       - {icon: "🧩", label: Make move functions}
-      - {icon: "🟦", label: Drive a square}
-    caption: Your plan for this project.
+      - {icon: "🔁", label: Code a routine}
+    caption: Your plan for this lesson.
   you_need:
     - A partner
-    - VEX IQ beams, plates and pins
-    - "Printed mounts: two geared motor mounts (one is a mirror image), the motor driver board mount and the battery pack mount"
-    - Two yellow geared DC motors with wheels
-    - The motor driver board (Keyestudio KS4033) and a micro:bit
-    - The battery pack (charged or fresh batteries), two rubber bands and a small screwdriver
-    - "Want ideas first? [Design the body](/robot-body) has a starter robot and every mount"
-    - A USB cable and a Chromebook with MakeCode open
-    - Some floor space, and tape to mark a start line
+    - A Chromebook with MakeCode open
+    - A micro:bit and a USB cable {1}
+    - The motor driver board (Keyestudio KS4033) {5}
+    - Two yellow geared DC motors with wheels {5}
+    - The battery pack (charged or fresh batteries) and a small screwdriver {5}
+    - A book or a small box for your test stand, and a little tape {7}
+    - "Curious about the body? [Design the body](/robot-body) shows the mounts your motors will click into later"
   learn:
-    - "**design choices**: you decide the robot's shape, then test it"
     - "**DC motors**: more power means more speed, and flipping the current flips the spin"
     - "a **motor driver board** lets small pin signals switch big battery power"
+    - "a **test stand**: test a part by itself before it goes into a robot"
     - "**parameters**: a function with an input, like `forward(speed)`"
-    - "**calibration**: test, measure, then correct"
   talk: A fan, an electric scooter and a toy car all have DC motors. Pick one. What does it need to control about its motor (speed, direction or both)? How does the person using it tell it?
 
 build:
-  - part: "Part 1: Build the body"
-    title: Make your design choices
-    say: |
-      Your robot starts as a pile of parts, and **you** decide its shape. Engineers call each decision a **design choice**.
-
-      Three choices come first. Which end is the **front**? Do the two **wheels** go at the front, the middle or the back? What **third point** touches the floor, so the robot can't tip over?
-
-      Talk over each choice with your partner. Sketch your robot from above, then write your choices below.
-    picture:
-      type: compare
-      items:
-        - {icon: "⬆️", title: "Wheels at the front", text: "The back end slides on a skid."}
-        - {icon: "↔️", title: "Wheels in the middle", text: "It spins in a small space. It needs a skid at each end."}
-        - {icon: "⬇️", title: "Wheels at the back", text: "The front end slides on a skid."}
-      caption: A skid is a smooth VEX part that slides along the floor, like a third leg.
-    tip: "[Design the body](/robot-body) has a starter robot you can open and spin. It is one idea, not the answer."
-    test:
-      - We sketched our robot from above
-      - We agree on the front, the wheels and the third point
-    fields: ["Our robot's front is", "Our wheels go at the (front, middle or back)", "Our third point is"]
-    ask: A robot with only two wheels would tip over. Why does a third point touching the floor fix that?
-
-  - part: "Part 1: Build the body"
-    title: Pin on the motor mounts
-    say: |
-      A **mount** is a 3D printed plate with VEX IQ pin holes. It lets a part that isn't VEX, like a motor, pin onto your robot.
-
-      The **geared motor mount** holds one yellow motor. It comes in two mirror-image shapes, one for each side of the robot.
-
-      Build a frame from VEX parts. Pin a motor mount to each side with two or more pins. Push the motors in and fit the wheels.
-    picture:
-      type: mounts
-      show: [gear-mount]
-    tip: "**Pin the mount on first.** Some pin holes end up under the motor, so you can't reach them once it is clicked in."
-    stuck:
-      - "**The motor won't click in?** Push it straight down. Four fingers click over it, and the wheel shaft sticks out past the edge."
-      - "**One wheel ends up inside the frame?** That side needs the mirror-image mount."
-      - "**A pin is very tight, or falls out?** Tell your teacher. Printed holes can come out a little different."
-    test:
-      - Each motor mount is held by two pins or more and does not wiggle
-      - Both motors are clicked in, with a wheel on each
-      - Nothing touches either wheel
-    fields: ["How many holes apart are our two wheels?"]
-    ask: You chose how far apart the wheels are. What do you think would change if they were closer together?
-
-  - part: "Part 1: Build the body"
-    title: Mount the board and the battery
-    say: |
-      Two more mounts hold the robot's brain and its power. The **board mount** holds the motor driver board, and the **battery mount** holds the battery pack.
-
-      Where they go is your choice. The battery pack is the heaviest part, and weight near the wheels helps them grip. Keep its switch within reach.
-
-      Pin both mounts on with four or more pins each. Fit the board and the battery pack, then test your build.
-    picture:
-      type: mounts
-      show: [board-mount, battery-mount]
-    tip: "**Leave room for the micro:bit.** It plugs into one end of the board and lies flat, sticking out past the mount."
-    stuck:
-      - "**A test fails?** Change the body and test again. Engineers call that **iteration**, and it is not a mistake."
-      - "**Which way does the board go?** Its cut corner fits the mount's stepped corner. Then stretch a rubber band over each end, from post to post."
-      - "**The battery pack won't stay in?** Push it down between the corners until both hooks click."
-      - "**No room for both?** One mount can go under the frame, or you can make the frame longer."
-    test:
-      - The board is under its rubber bands, and the battery pack has clicked in
-      - I can reach the battery switch, and the micro:bit has room to stick out
-      - "**Shake test:** I shook the robot gently, and nothing wiggled or fell off"
-      - "**Level test:** on the table, both wheels and the third point touch"
-    fields: ["Where we put the battery pack, and why", "One thing we changed after testing"]
-    ask: What might go wrong if the heavy battery pack sat high up, or far from the wheels?
-
-  - part: "Part 2: Meet the motors"
+  - part: "Part 1: Meet the motors"
     title: What a DC motor does
     say: |
       A **DC motor** is the simplest kind of motor. Give it electricity and it spins until the power is gone.
 
       Two things control it. **More power** makes it spin faster. Sending the current through it **the other way** makes it spin backward. A servo, the other robot motor, has a controller built in. A DC motor does not.
 
-      Find the two motors on your robot. Then find the two wires on each one.
+      Pick up your two motors. Find the two wires on each one.
     picture:
       type: compare
       items:
@@ -127,7 +55,7 @@ build:
       - I found both motors and the two wires on each one
     ask: A DC motor has only two wires. What two things about its spin will your code have to control?
 
-  - part: "Part 2: Meet the motors"
+  - part: "Part 1: Meet the motors"
     title: Why the micro:bit needs a driver board
     say: |
       A micro:bit pin can light an LED, but a motor needs far more current than a pin can supply. That power comes from the **battery pack**.
@@ -145,7 +73,7 @@ build:
       - I found the micro:bit slot and the six screw terminals: G, VM, A1, A2, B1, B2
     ask: Why can't you wire a motor straight to a micro:bit pin, the way you wired an LED?
 
-  - part: "Part 2: Meet the motors"
+  - part: "Part 1: Meet the motors"
     title: Connect the motors and the battery
     say: |
       The micro:bit **plugs straight into** the driver board, so its pins need no jumper wires. Only the motors and the battery pack get connected.
@@ -181,9 +109,9 @@ build:
         - {type: wire, color: black, from: batt.minus, to: kb.G}
       check: [[left.a, kb.A2], [left.b, kb.A1], [right.a, kb.B2], [right.b, kb.B1], [batt.plus, kb.VM], [batt.minus, mb.GND]]
       caption: "The micro:bit sits in the board's slot, so it has no wires. Left motor on A1 and A2, right motor on B1 and B2, battery on VM and G."
-    tip: "**Check with your teacher** that this matches your robot. If your robot is already wired, check each connection against the list instead."
+    tip: "**Check with your teacher** that this matches your board. If your motors are already wired, check each connection against the list instead."
     stuck:
-      - "**Left and right** are as if you were sitting on the robot, facing forward. Not sure which end is the front? Ask your teacher."
+      - "**Which motor is left?** You choose. Mark one **L** and one **R** with a bit of tape, so they never get mixed up."
       - "Your board may look a little different from the picture. Go by the **labels printed beside the terminals**."
       - "A wire that pulls out was not under the screw. Loosen the screw more, push the wire further in, and tighten it again."
     test:
@@ -191,32 +119,57 @@ build:
       - The left motor is on motor A and the right motor is on motor B
       - Battery red goes to VM and black to G, and my teacher checked it
 
-  - part: "Part 3: One wheel"
+  - part: "Part 2: One wheel"
+    title: Build a test stand
+    say: |
+      Engineers try a part on a **test stand** before it goes into a machine.
+
+      Your stand is a book. The motors lie on it **back to back**, the way they will sit on a robot, with each wheel past the edge so it can spin.
+
+      Lay both motors on the book, wheels pointing out. Sit behind your stand, with motor L on your left.
+    picture:
+      type: compare
+      items:
+        - {icon: "📕", title: "A book", text: "The motors lie on top, back to back."}
+        - {icon: "🛞", title: "Wheels in the air", text: "Each wheel hangs past the edge of the book."}
+        - {icon: "🏷️", title: "Tape flags", text: "A bit of tape on each wheel shows which way it turns."}
+      caption: Your test stand. You sit behind it, as if you were riding the robot.
+    tip: "A wheel rolls a robot **forward** when its top moves **away from you**."
+    stuck:
+      - "**A motor slides off the book?** Tape it down, or let your partner hold it."
+      - "**A wire is too short?** Move the driver board closer to the book."
+    test:
+      - Both motors lie back to back, with motor L on my left
+      - Both wheels hang in the air and can spin freely
+      - Each wheel has a tape flag
+    ask: Why test the motors on a stand first, instead of building the whole robot and testing it then?
+
+  - part: "Part 2: One wheel"
     title: Spin one wheel
     say: |
       Motor A listens to two pins, **P13** and **P12**. Hold one at 0 and send a number to the other, and the motor spins.
 
-      Which wheel, and which way? Find out by testing. **Prop the robot up** so its wheels are in the air.
+      Which wheel, and which way? Find out by testing on your stand.
 
       Make a **New Project** named **DC Robot** in Python and type this. Plug in the USB, click **Download**, then switch the battery pack on. Write what you see.
     code: |
       pins.digital_write_pin(DigitalPin.P12, 0)
       pins.analog_write_pin(AnalogPin.P13, 600)
     what: "Line 1 holds pin P12 at 0. Line 2 sends the number 600 to pin P13. The wheel keeps spinning until you switch the battery pack off, so switch it off when you have your answers."
-    tip: "**Safety:** test with the wheels off the table, or your robot may drive off the edge! The simulator can't spin a real motor, so every test in this lesson is on the real robot."
+    tip: "**Keep both wheels in the air.** A wheel that touches the table drags its motor away. The simulator can't spin a real motor, so every test is on your stand."
     stuck:
       - "**Nothing turns?** Is the battery pack switched on? Is the micro:bit pushed all the way into the board?"
       - "**The right wheel turned?** Switch the battery off and swap where the two motors connect, so this code turns the left wheel."
       - "**The wheel hums but doesn't turn?** Change 600 to 800 and download again."
-      - "**Forward or backward?** Forward means the top of the wheel moves toward the front of the robot."
+      - "**Forward or backward?** Forward means the top of the wheel moves away from you."
     test:
       - One wheel spins when the battery pack is on
       - This code turns my left wheel (I swapped the motors if it didn't)
       - I wrote down which way my left wheel rolls
     fields: ["Which wheel turned first?", "My left wheel rolls (forward or backward)"]
-    ask: The code never says left or forward. How did you find out what pins P13 and P12 do on your robot?
+    ask: The code never says left or forward. How did you find out what pins P13 and P12 do?
 
-  - part: "Part 3: One wheel"
+  - part: "Part 2: One wheel"
     title: How fast?
     say: |
       The number you send is the motor's **power**. It can be anything from **0** to **1023**. A bigger number gives the motor more power, so the wheel spins faster.
@@ -244,7 +197,7 @@ build:
     fields: ["Slowest number that still turns the wheel"]
     ask: At very small numbers the motor gets some power, but the wheel stays still. What do you think is holding it back?
 
-  - part: "Part 3: One wheel"
+  - part: "Part 2: One wheel"
     title: Backward and stop
     say: |
       The two pins also set the **direction**. Put the 0 on P12 and the number on P13, and the wheel spins one way. Swap those jobs, and the current flows the other way, so the wheel spins backward. A **0 on both pins** stops it.
@@ -275,14 +228,14 @@ build:
       - The wheel stops by itself at the end
     ask: "Predict: what will the wheel do if you delete lines 5 and 6? Then try it. Were you right?"
 
-  - part: "Part 4: Your own move commands"
+  - part: "Part 3: Your own move commands"
     title: A function with an input
     say: |
       A **function** can hold your two pin lines, as in Traffic Light. This one has something new: an **input**.
 
       The name in the brackets, `speed`, is a **parameter**. It is a variable that gets its value when you call the function. `left_forward(500)` runs the function with `speed` set to 500.
 
-      Replace your code with this. If your wheel rolled backward in Step 7, swap `P12` and `P13` inside the function. Download it and press **A**.
+      Replace your code with this. If your wheel rolled backward in Step 5, swap `P12` and `P13` inside the function. Download it and press **A**.
     code_is: replace
     code: |
       def left_forward(speed):
@@ -298,13 +251,13 @@ build:
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "1-3, 6-10"
     what: "`def left_forward(speed):` defines the function and names its input. Each call puts a different number into `speed`: 500, then 1000, then 0. A speed of 0 stops the wheel."
-    tip: "Keep the robot propped up: one spinning wheel would swing it around. If the wheel doesn't move at 500, use a number above your slowest number from Step 8."
+    tip: "If the wheel doesn't move at 500, use a number above your slowest number from Step 6."
     test:
       - Pressing A spins the left wheel slowly, then fast, then it stops
       - The left wheel rolls forward both times
     ask: left_forward(500) and left_forward(1000) run the same two lines. What is different each time?
 
-  - part: "Part 4: Your own move commands"
+  - part: "Part 3: Your own move commands"
     title: Finish the motor functions
     say: |
       Each wheel needs a forward function and a backward one. `left_back` is your `left_forward` with the two pin names swapped. The right motor is motor **B**, which listens to **P15** and **P16**.
@@ -339,7 +292,7 @@ build:
           left_back(0)
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "5-7, 9-11, 13-15, 18-24"
-    tip: "A wheel's two functions must always be **opposites**. If you swapped `P12` and `P13` in `left_forward`, swap them in `left_back` too. Keep the robot propped up for this test."
+    tip: "A wheel's two functions must always be **opposites**. If you swapped `P12` and `P13` in `left_forward`, swap them in `left_back` too."
     stuck:
       - "**The right wheel doesn't move?** Check that the right motor's wires are in motor B, and that you typed P15 and P16."
       - "Swapping a motor's two wires on the board also flips its direction. Switch the battery pack off first."
@@ -347,16 +300,16 @@ build:
       - Pressing A rolls the right wheel forward, then the left wheel backward
       - I wrote down which pin gets the speed in each forward function
     fields: ["left_forward: pin that gets the speed", "right_forward: pin that gets the speed"]
-    ask: Look at how the two motors sit on your robot. Why might the right motor need its pins the other way around from the left one?
+    ask: Look at how the two motors lie on your stand, back to back. Why might the right motor need its pins the other way around from the left one?
 
-  - part: "Part 4: Your own move commands"
+  - part: "Part 3: Your own move commands"
     title: forward() and stop()
     say: |
       Now build whole-robot moves out of your motor functions. `forward(speed)` calls both forward functions and **passes its speed along** to them. `stop()` writes 0 to all four pins.
 
       Only the new code is shown. Your four motor functions stay above it, because Python must read a function before it can call it.
 
-      Add the highlighted code and change the button code. Download it, unplug the USB, set the robot on the floor and press **A**.
+      Add the highlighted code and change the button code. Download it and press **A**. Watch the top of each wheel.
     code: |
       def forward(speed):
           left_forward(speed)
@@ -375,23 +328,23 @@ build:
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "1-3, 5-9, 12-14"
     what: "`forward(600)` sets `speed` to 600, then hands that 600 to `left_forward` and `right_forward`. `stop()` needs no input, but it still needs its brackets."
-    tip: "**Safety:** drive on the floor, not on a table. Your robot doesn't know where the edge is!"
+    tip: "**Forward** means the top of each wheel moves **away from you**."
     stuck:
-      - "**The micro:bit goes dark when you unplug the USB?** Check that the battery pack is switched on. Still dark? Ask your teacher."
-      - "**The robot spins or backs up?** One wheel is going the wrong way. Go back to Step 11 and test each wheel again."
+      - "**One wheel rolls backward?** Go back to Step 9 and test each wheel again."
+      - "**Nothing turns?** Is the battery pack switched on?"
     test:
-      - On the floor, pressing A drives the robot forward for 1 second, then it stops
-      - Both wheels roll forward (the robot doesn't spin or back up)
+      - Pressing A spins both wheels for 1 second, then they stop
+      - The tops of both wheels move away from me. That is forward
     ask: When you call forward(600), what value does speed have inside left_forward? How did it get there?
 
-  - part: "Part 4: Your own move commands"
+  - part: "Part 3: Your own move commands"
     title: Back and spins
     say: |
       To go **back**, both wheels roll backward. To **spin in place**, the wheels roll opposite ways: one forward and one backward. Spinning is how this robot turns left and right.
 
       Each new move is just two motor calls, as the picture shows.
 
-      Add the three new functions above your button code. Change the button code so **A** backs up and **B** spins right. Download it and test on the floor.
+      Add the three new functions above your button code. Change the button code so **A** backs up and **B** spins right. Download it and test on your stand.
     picture:
       type: compare
       items:
@@ -426,52 +379,19 @@ build:
     new: "1-3, 5-7, 9-11, 14, 19-23"
     what: Keep your motor functions, `forward` and `stop` above this code. Button B gets its own event with its own name, `on_button_pressed_b`.
     test:
-      - A makes the robot back up
-      - B spins the robot to the right, in place
+      - A rolls both wheels backward (their tops come toward me)
+      - B rolls the left wheel forward and the right wheel backward. On a robot, that is a spin to the right
       - I changed B to turn_left and tested that too
     ask: Look at turn_left and turn_right. What is the only thing that changes between them?
 
-  - part: "Part 5: Drive"
-    title: Drive straight
+  - part: "Part 4: A routine"
+    title: "A routine: the square"
     say: |
-      No two motors are exactly alike. One usually spins a little faster, so the robot **curves** instead of driving straight.
+      A square is one side, done four times: forward, stop, spin right, stop. `side()` does one side, and the button code calls it four times. Breaking a job up like this is called **decomposition**.
 
-      The fix is **calibration**: measure the error, then correct it. Two variables hold a little extra speed, one for each wheel.
+      Three **tuning numbers** go at the top. `turn_time` is how long a quarter turn takes. The two extras can give a slower wheel a boost.
 
-      Add the highlighted lines and drive along a tape line. If the robot curves left, add 20 to `left_extra`. If it curves right, add 20 to `right_extra`. Repeat until it stays near the line.
-    code: |
-      left_extra = 0
-      right_extra = 0
-
-      def forward(speed):
-          left_forward(speed + left_extra)
-          right_forward(speed + right_extra)
-
-      def on_button_pressed_a():
-          forward(600)
-          basic.pause(2000)
-          stop()
-      input.on_button_pressed(Button.A, on_button_pressed_a)
-    new: "1-2, 5-6, 9-10"
-    what: "The two variables go at the very top of your program. A robot that curves left has a slower left wheel, so `left_extra` gives that wheel a boost every time `forward` runs."
-    tip: "Only one of your two numbers should be above 0. Keep `speed` plus the extra at 1023 or less, because 1023 is the biggest number a pin takes."
-    stuck:
-      - "**Different every time?** Weak batteries make the motors slower and less even. Try fresh ones."
-      - "Start the same way each time: wheels on the tape line, robot pointing straight along it."
-    test:
-      - My robot drives for 2 seconds and stays close to the line
-      - I wrote my two numbers below
-    fields: ["My left_extra", "My right_extra"]
-    ask: Why might your two numbers be different from your neighbor's, even with exactly the same code?
-
-  - part: "Part 5: Drive"
-    title: Drive a square
-    say: |
-      A square is the same job four times: drive one side, then make a quarter turn. `side()` does one side, and the button code calls it four times.
-
-      Your robot can't measure angles. It turns for an amount of **time**, kept in the variable `turn_time`.
-
-      Add `turn_time`, `side()` and the new button code, then press **A** on the floor. If the corners turn too far, make `turn_time` smaller. Not far enough? Make it bigger.
+      Add the highlighted lines, then download and press **A**. Watch the wheels on your stand.
     picture:
       type: flow
       steps:
@@ -483,7 +403,13 @@ build:
       loop_label: 4 times
       caption: One side of the square, done 4 times.
     code: |
+      left_extra = 0
+      right_extra = 0
       turn_time = 400
+
+      def forward(speed):
+          left_forward(speed + left_extra)
+          right_forward(speed + right_extra)
 
       def side():
           forward(600)
@@ -501,26 +427,25 @@ build:
           side()
           side()
       input.on_button_pressed(Button.A, on_button_pressed_a)
-    new: "1, 3-11, 14-17"
-    what: "`turn_time` goes at the top with your other variables, and `side()` goes under your move functions. The short `basic.pause(200)` after each `stop()` lets the robot settle, so every turn starts from a standstill."
-    tip: Put a piece of tape on the floor where the robot starts. After four sides it should be back on the tape, pointing the same way.
+    new: "1-3, 6-7, 9-17, 20-23"
+    what: "The three numbers go at the very top of your program, and `side()` goes under your move functions. On a stand you can't see a robot curve or turn too far, so the numbers are guesses. You will **calibrate** them on the floor in Final Assembly: measure the error, then correct it."
     stuck:
-      - "**Turns are different every time?** Fresh batteries help. Weak batteries make the robot slower."
-      - Carpet and smooth floors need different times. Always tune on the floor you'll use.
+      - "**Red error mark on `side()`?** Every `def` must be above the button code that calls it."
+      - "**You have two `forward` functions now?** Change your old one. Don't add a second."
     test:
-      - Pressing A drives four sides and four turns
-      - The robot ends close to where it started
-    fields: ["My turn_time"]
-    ask: How close to the start did your robot finish? What would you change to make it closer?
+      - Pressing A runs the same four moves, four times
+      - Both wheels are still at the end
+    fields: ["The four moves of one side, in order"]
+    ask: Both extras are 0 now. Which wheel would get faster if you changed left_extra to 40?
 
-  - part: "Part 5: Drive"
+  - part: "Part 4: A routine"
     title: "Checkpoint: the whole program"
     say: |
-      Your robot program is finished. Check it against this one, which shows every function in one place. Your pin names, extra speeds and turn time may be different.
+      Your move program is finished. Check it against this one. Your pin names may be different.
 
-      **Share**, at the top of MakeCode, makes a link to your project. Your teacher opens that link to see your code.
+      **Share**, at the top of MakeCode, makes a link your teacher can open. Your motors, board and battery pack stay **connected**: they are your **drive kit** for Final Assembly.
 
-      Compare your program line by line, then drive the square once more. Click **Share**, then **Share Project**, and copy the link for **Ship it**.
+      Compare your program line by line and run the square again. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Switch the battery pack off.
     code_is: check
     code: |
       left_extra = 0
@@ -584,11 +509,12 @@ build:
     stuck:
       - "**Functions must come before the code that calls them.** Keep every `def` above your button code."
       - "**A wheel goes the wrong way:** its two functions have the pins the wrong way around. Swap the two pin names in both of them."
-      - "**The robot drives in a curve:** tune `left_extra` and `right_extra` again (Step 14)."
-      - "**The robot twitches, or the micro:bit restarts:** the batteries are weak, or a motor wire is loose."
+      - "**One wheel looks faster than the other?** That is normal. You will tune `left_extra` and `right_extra` on the floor in Final Assembly."
+      - "**A motor twitches, or the micro:bit restarts:** the batteries are weak, or a motor wire is loose."
     test:
-      - My program matches, and the robot drives a square
+      - My program matches, and A runs the square on my test stand
       - I shared my project in MakeCode and copied the link
+      - Our drive kit is in our team's bin, switched off and still connected
 
 quiz:
   - question: Why does the micro:bit need a motor driver board to run a DC motor?
@@ -664,7 +590,7 @@ ship:
                 speed = speed + 50
             stop()
       new: "1-7"
-      hints: ["You've used `while True`, which never stops. `while speed < 900:` repeats its lines only as long as speed is less than 900.", "Each trip through the loop adds 50 to speed, so the loop ends by itself.", "Start at your slowest number from Step 5 instead of 400.", "Can you write slow_down() too? Start fast and take 50 away each trip."]
+      hints: ["You've used `while True`, which never stops. `while speed < 900:` repeats its lines only as long as speed is less than 900.", "Each trip through the loop adds 50 to speed, so the loop ends by itself.", "Start at your slowest number from Step 6 instead of 400.", "Can you write slow_down() too? Start fast and take 50 away each trip."]
     - title: Figure 8
       level: Medium
       goal: Drive a curve by giving the two wheels different speeds. Then join two curves into a figure 8.
@@ -709,44 +635,48 @@ ship:
 
 teacher_notes: |
   * **This is the DC-motor way to "Make it move".** Servo Motors is the other one; a student does one or the
-    other. Both end with the same thing: a robot with reusable move functions (`forward`, `backward`, `turn_left`,
-    `turn_right`, `stop`). Students only need lessons 1-4, so the square uses `side()` four times, not a `for` loop.
+    other. Both end with the same thing: a **drive kit** (board, motors and battery pack, connected) and reusable
+    move functions (`forward`, `backward`, `turn_left`, `turn_right`, `stop`). Students only need lessons 1-4, so the
+    square uses `side()` four times, not a `for` loop.
+  * **No robot body in this lesson.** Students learn the motor as a part and test it on a **test stand** (a book,
+    with the wheels hanging past its edges). The body is built once, in **Final Assembly**, after every lesson the
+    team chose. The test stand has not been tried with a class: if the motors slide about, tape them to the book or
+    have a partner hold them. A motor already clicked into a printed mount can stand on the mount instead.
   * **Hardware facts this lesson relies on** (Keyestudio's KS4033 page, see `docs/ROBOT_HARDWARE.md`): the KS4033 is a
     DRV8833 board that the micro:bit plugs straight into. **Motor A is P13 + P12 and motor B is P15 + P16.** Motor
     supply (VM) is DC 5-10.8 V, so use a battery pack in that range. Up to 700 mA per motor. The board has its own
     3.3 V and 5 V regulators.
   * **NOT confirmed. Please check these on a real board before class:**
-    * **Which way each motor turns for which pin.** Students test it (Steps 7 and 11) and fix it by swapping the two pin
+    * **Which way each motor turns for which pin.** Students test it (Steps 5 and 9) and fix it by swapping the two pin
       names in that wheel's functions, or by swapping the motor's two wires. Never tell them the answer in advance.
     * **Which connector is motor A and which is B**, and how they are labelled on the board. The lesson calls them
-      A1/A2 and B1/B2, the names Keyestudio uses. Step 7 has students find out which wheel P13 + P12 turns.
+      A1/A2 and B1/B2, the names Keyestudio uses. Step 5 has students find out which wheel P13 + P12 turns.
     * **The code itself.** Keyestudio shows its example only as a picture. This lesson uses the usual DRV8833 rule:
       a number from 0 to 1023 on one pin of the pair with `pins.analog_write_pin` and 0 on the other; swap them to
       reverse; 0 on both to stop. Run the Checkpoint program on one robot first.
     * **Power:** the lesson puts the battery pack's red wire on **VM** and its black wire on **G**, the labels on
       Keyestudio's drawing of the board. Check them on your board, and check which way the micro:bit faces in the
-      slot. Also check that the micro:bit stays on from the battery pack once the USB is unplugged (Step 12 needs
-      that). If it doesn't, give the micro:bit its own battery pack.
+      slot. Also check that the micro:bit stays on from the battery pack once the USB is unplugged (the robot needs
+      that in Final Assembly). If it doesn't, give the micro:bit its own battery pack.
     * **The wiring picture** shows the board the way Keyestudio draws it: the micro:bit at one end, the six screw
       terminals (G, VM, A1, A2, B1, B2) at the other. It was drawn from that drawing, not from a real board.
-  * **Wiring assumed:** left motor on A, right motor on B. Decide which end of the chassis is the front and tell the
-    class. You can pre-wire the robots; students then check the connections in Step 6 instead of making them.
+  * **Wiring assumed:** left motor on A, right motor on B. "Forward" on the stand means the top of the wheel moves
+    away from the student, who sits behind the stand with motor L on their left. You can pre-wire the boards;
+    students then check the connections in Step 3 instead of making them.
   * **Why the 0 comes first:** each motor function writes the 0 with `digital_write_pin` before it sends the speed to
     the other pin, so only two pins are ever in analog (PWM) mode. The micro:bit can run only a few PWM pins at once,
     so keep that order if you rewrite the functions.
-  * **Speeds:** each robot has a slowest number that still turns the wheel (Step 8). Below it the motor hums and
+  * **Speeds:** each robot has a slowest number that still turns the wheel (Step 6). Below it the motor hums and
     stalls; don't let students leave a motor stalled. `speed` plus `left_extra` or `right_extra` must stay at 1023 or less.
-  * **Part 1 is the body.** Students build it from VEX IQ and the printed mounts (`hardware/vexiq/`): two geared
-    motor mounts (one of them the mirror file), the board mount and the battery mount per robot. The front, where the
-    wheels go, the third point, the wheel spacing and where the board and battery sit are **their choices**; there
-    is no one right robot. No step depends on a hole position, because the starter model on the Design the body page
-    has never been built. Robots already built? Students do Part 1 as a check and write down the choices that were made.
-  * **Timing:** about three periods. Day 1: Part 1 (the body). Day 2: Parts 2-3 and the first function. Day 3: the
-    move functions, calibration, the square and an extension.
+  * **The three tuning numbers are guesses here** (`left_extra`, `right_extra`, `turn_time`). Nobody can see a curve
+    or a quarter turn on a stand. Students calibrate them on the floor in Final Assembly, where the first drive is
+    this lesson's square.
+  * **Timing:** two to three periods. Day 1: Parts 1-2 (connecting, the stand, one wheel). Day 2: the motor and move
+    functions. Then the square and an extension.
   * **Batteries** are the #1 cause of weird behavior (curving, uneven turns, restarts). Keep spares.
-  * **Safety:** battery pack off while connecting wires; wheels in the air for every one-wheel test (Steps 7-11); from
-    Step 12 on, drive on the floor, never on a table.
-  * The simulator can't drive the robot. Students must download to a real micro:bit, with the USB plugged in.
+  * **Safety:** battery pack off while connecting wires; wheels in the air for every test; keep fingers and hair
+    away from them.
+  * The simulator can't spin a motor. Students must download to a real micro:bit, with the USB plugged in.
   * Students turn in their MakeCode **share link** in Ship it.
 
 standards:
@@ -757,4 +687,4 @@ standards:
   - code: 6-8.CS.a.4
     how: Students explain why a motor (an actuator) needs a driver board between it and the micro:bit, and control two motors through it.
   - code: 6-8.CT.d.6
-    how: Students test which way each wheel turns, fix it in code, and calibrate straight driving and turns by testing again and again.
+    how: Students test which way each wheel turns on a test stand, fix it in code, and test again after every change.

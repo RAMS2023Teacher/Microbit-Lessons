@@ -235,7 +235,11 @@ function studentDetail(cid, email) {
   });
   var plan = robotPlan_(courseOfClass_(cfg, cid)), pick = (rec.robot_challenge || {}).id;
   var challenge = ((plan && plan.challenges) || []).filter(function (c) { return c.id === pick; })[0] || null;
-  return { cls: cfg.classes[cid], student: { email: email, name: rec.name, xp: rec.xp || 0, level: levelInfo_(rec.xp || 0),
+  // ◀ ▶ on the student page: the students before and after this one, in gradebook order
+  var mates = classStudents_(cfg, summary_(), cid), at = -1, near = function (x) { return x ? { email: x.email, name: x.name } : null; };
+  mates.forEach(function (x, i) { if (x.email === email) at = i; });
+  return { cls: cfg.classes[cid], around: at < 0 ? null : { n: at + 1, of: mates.length, prev: near(mates[at - 1]), next: near(mates[at + 1]) },
+           student: { email: email, name: rec.name, xp: rec.xp || 0, level: levelInfo_(rec.xp || 0),
            challenge: challenge ? { icon: challenge.icon, name: challenge.name, task: challenge.task,
                                     option: ((challenge.options || []).filter(function (o) { return o.id === rec.robot_challenge.option; })[0] || {}).name || '' } : null,
            team: rec.robot_team && (rec.robot_team.mates || []).length ? andList_(rec.robot_team.mates.map(function (e) { return (rec.robot_team.names || {})[e] || partnerName_(cfg, e); })) : null,

@@ -251,4 +251,46 @@ assert.strictEqual(r.students.length, 3);
 // a teacher previewing a lesson can't ship or review anything by accident
 assert.ok(w.call(T, 'api', ['/api/review', JSON.stringify({ action: 'seen', lesson: LID })]).body.teacher);
 
+// 📨 reviewing one class at a time: "Review" on a class shows that class, and "next" stays inside it
+{
+  const w2 = makeWorld(dist), T2 = w2.owner, api2 = (who, action, body) => w2.call(who, 'api', [`/api/lessons/${LID}/${action}`, JSON.stringify(body || {})]).body;
+  w2.call(T2, 'setup');
+  const A = w2.call(T2, 'createClass', ['Period 3', 'g7']), B = w2.call(T2, 'createClass', ['Period 5', 'g7']);
+  const kids = { a1: A, a2: A, b1: B, b2: B };
+  Object.keys(kids).forEach((k, i) => {
+    const e = k + '@students.school.org';
+    w2.call(e, 'joinClass', [kids[k].code, k.toUpperCase() + ' Kid']);
+    api2(e, 'mission', { talk: 'We talked.' });
+    L.build.forEach((st, j) => api2(e, 'step', { i: j, tests: st.test.map((_, n) => n), answer: st.ask ? 'my answer' : '', fields: st.fields.map(() => '7') }));
+    api2(e, 'quiz', { answers: L.quiz.map((q) => q.answer) });
+    w2.advance(1000);                                    // period 3 ships first, so it is the oldest work
+    assert.ok(api2(e, 'ship', { share: 'https://makecode.microbit.org/_Scope' + (1000 + i), ext: [0], reflect: L.ship.reflect.map(() => 'I learned.'), partner_none: true, submit: true }).shipped);
+  });
+  w2.advance(61000);
+  const all = w2.call(T2, 'reviewQueue', ['']), onlyB = w2.call(T2, 'reviewQueue', [B.id]);
+  assert.strictEqual(all.queue.length, 4);
+  assert.deepStrictEqual(onlyB.queue.map((x) => x.class_id), [B.id, B.id], 'a class\'s queue holds only that class');
+  assert.deepStrictEqual([onlyB.counts[A.id], onlyB.counts[B.id], onlyB.total], [2, 2, 4]);
+  // opened from period 5: the next project is the other period 5 one, never the older period 3 work
+  let rv = w2.call(T2, 'reviewWork', ['b1@students.school.org', LID, false, B.id]);
+  assert.deepStrictEqual([rv.scope.name, rv.next.email, rv.next.left, rv.waiting_all], ['Period 5', 'b2@students.school.org', 1, 4]);
+  rv = w2.call(T2, 'reviewWork', ['b2@students.school.org', LID, false, B.id]);
+  assert.strictEqual(rv.rest.length, 1);
+  assert.strictEqual(rv.rest[0].email, 'b1@students.school.org');
+  // with no class it is every class, oldest first, as before; a class that isn't there is treated as "all"
+  rv = w2.call(T2, 'reviewWork', ['b1@students.school.org', LID, false, '']);
+  assert.ok(rv.scope === null && rv.next.email === 'a1@students.school.org' && rv.next.left === 3);
+  assert.strictEqual(w2.call(T2, 'reviewWork', ['b1@students.school.org', LID, false, 'nope']).scope, null);
+  // the page address carries the class, and the menu data has every class's count for the class bar
+  const html = w2.page(T2, '/teacher/review/' + LID + '/' + encodeURIComponent('b1@students.school.org') + '/in/' + B.id).getContent();
+  const setup = Buffer.from(/<div id="ml-code" hidden>([^<]*)<\/div>/.exec(html)[1].split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+  const ml = JSON.parse(setup.slice('window.ML='.length, setup.lastIndexOf(';')));
+  assert.strictEqual(ml.data.scope.id, B.id);
+  assert.deepStrictEqual(ml.classes.map((c) => [c.name, c.waiting]), [['Period 3', 2], ['Period 5', 2]]);
+  assert.deepStrictEqual(ml.nav.filter((n) => !n[2]).map((n) => n[0]), ['/', '/teacher/review', '/lessons'], 'three everyday pages; the rest are under More');
+  // ◀ ▶ on a student's page: the students before and after, in gradebook order
+  const sd = w2.call(T2, 'studentDetail', [A.id, 'a2@students.school.org']);
+  assert.deepStrictEqual([sd.around.n, sd.around.of, sd.around.prev.email, sd.around.next], [2, 2, 'a1@students.school.org', null]);
+}
+
 console.log('review checks passed');

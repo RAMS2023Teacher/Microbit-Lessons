@@ -52,6 +52,19 @@ Maker Lab was audited against the reliability guide written after the Scratch Qu
   redraws in place, instead of loading the whole site again. Lessons, the Arcade, the class display, unit checks and
   student view always load in full. It falls back to a full load if Google's history service is missing, the
   answer is not what it expects, or a new version has been deployed since the page was opened.
+- **The page's code is sent packed.** The client code and styles (about 580 KB) are gzipped when the site is built
+  (`pack_text` in `tools/build.py`) and sent inside the page as text (`#ml-gz`, about 220 KB). Measured on the
+  local test server, a student's home page went from about 955,000 characters to about 421,000. The
+  browser unpacks it with `DecompressionStream`; a browser without it asks the server for the plain code
+  (`/api/code`). This has been tested in Chromium against the local test server, not timed in a real deployment.
+- **One read of the settings per request.** The settings file's text is kept for the length of a request
+  (`MEMO_.configText`), so a page that asks for the settings several times parses the same text instead of reading
+  the cache again.
+- **A lesson opens with one request, not two.** Who the student works with comes with the lesson page
+  (`data.partner`) instead of a second request as the page opens.
+- **Less background asking.** A student who has handed in the "after" unit check no longer asks every 45 seconds
+  whether a check has opened. "Your data" on My classes (which asks Drive for folders and backups) loads only when
+  "Settings and data" is opened.
 
 ## Tests
 

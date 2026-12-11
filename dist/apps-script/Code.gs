@@ -61,6 +61,7 @@ function retry_(fn) {
 function withLock_(fn) {
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (e) { throw busy_(); }
+  MEMO_.configText = null;                       // someone else may have saved the settings while we waited
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
@@ -154,15 +155,17 @@ function writeNamed_(key, value) {
 function emptyConfig_() {
   return { v: 1, classes: {}, assignments: [], videos: {}, feedback: {}, bonuses: {}, picks: {}, removed: {}, rosters: {}, next_id: 1 };
 }
+// One request asks for the settings several times (the page, the menu's review count, the tab icon). The text is
+// fetched once per request and every caller gets its own copy to change. Inside withLock_ it is always read again.
 function config_() {
-  var c = cacheGet_('config');
-  if (c) { var cached = JSON.parse(c); cached.rosters = cached.rosters || {}; return cached; }
+  var c = MEMO_.configText || cacheGet_('config');
+  if (c) { MEMO_.configText = c; var cached = JSON.parse(c); cached.rosters = cached.rosters || {}; return cached; }
   var cfg = readNamed_('config', null) || emptyConfig_();
   cfg.rosters = cfg.rosters || {};              // added with the Google Classroom import
   cacheConfig_(cfg);
   return cfg;
 }
-function cacheConfig_(cfg) { cachePut_('config', JSON.stringify(cfg), 600); }
+function cacheConfig_(cfg) { var text = JSON.stringify(cfg); MEMO_.configText = text; cachePut_('config', text, 600); }
 function saveConfig_(cfg) {
   writeNamed_('config', cfg);
   cacheConfig_(cfg);
@@ -348,16 +351,28 @@ var STAGES_ = [['mission', 'Mission', '🎯'], ['build', 'Build', '🛠️'], ['
 var SHARE_RE_ = /^https:\/\/(makecode\.microbit\.org|makecode\.com)\/[\w\-#?=&%.\/]+$/i;
 
 /** A lesson whose build steps moved (L.layout, from `steps_moved:` in the lesson file): a student's saved answers
- *  follow their steps to the new numbers. A build that was finished stays finished: the added steps count as done. */
+ *  follow their steps to the new numbers. A build that was finished stays finished: the added steps count as done.
+ *  A step that was taken out (-1 in the map) doesn't count either way. */
 function fixLayout_(L, p) {
   if (!L || !p || !L.layout || (p.layout || 1) >= L.layout.v) return p;
   for (var v = p.layout || 1; v < L.layout.v; v++) {
     var map = L.layout.moves[v - 1], old = p.steps || {}, steps = {}, finished = true;
-    var count = v + 1 < L.layout.v ? Math.max.apply(null, L.layout.moves[v]) + 1 : L.build.length;      // steps in the next layout
-    map.forEach(function (to, i) { if (old[i]) steps[to] = old[i]; if (!old[i] || !old[i].done) finished = false; });
+    var count = v + 1 < L.layout.v ? L.layout.moves[v].length : L.build.length;      // steps in the next layout
+    map.forEach(function (to, i) {
+      if (to < 0) {                                  // the step was taken out: its answers are kept aside, never deleted
+        if (old[i]) { p.steps_removed = p.steps_removed || {}; p.steps_removed[v + ':' + i] = old[i]; }
+        return;
+      }
+      if (old[i]) steps[to] = old[i];
+      if (!old[i] || !old[i].done) finished = false;
+    });
     if (finished) for (var k = 0; k < count; k++) if (!steps[k]) steps[k] = { done: true, carried: true };
     p.steps = steps;
-    if (typeof p.step_at === 'number') p.step_at = map[Math.max(0, Math.min(p.step_at, map.length - 1))];
+    if (typeof p.step_at === 'number') {             // where they were: that step, or the next one that is still there
+      var at = Math.max(0, Math.min(p.step_at, map.length - 1));
+      while (at < map.length - 1 && map[at] < 0) at++;
+      p.step_at = Math.max(0, map[at]);
+    }
   }
   p.layout = L.layout.v;
   return p;
@@ -676,8 +691,9 @@ function cleanAvatar_(rec, data, teacher) {
 // like one long lesson with four stages (the page /robot, and the card on the student's home):
 //   1 Team       the student picks a partner or a group of three, or works alone       rec.robot_team
 //   2 Challenge  the team picks the job their robot will do                             rec.robot_challenge
-//   3 Lessons    the team chooses which lessons to do (each one adds a part), then does them   rec.robot_plan
-//   4 Build      they design the body, then the final lesson puts everything into one robot
+//   3 Lessons    the team chooses which lessons to do, then does them. Each lesson teaches one part on a test stand,
+//                with no robot body, and adds that part to the robot                       rec.robot_plan
+//   4 Assemble   one last lesson: build the body, put every part on it, one program, the challenge
 // A team shares one challenge and one plan, and every robot lesson saves for the whole team (teamUp_ below).
 //
 // An ability is earned by finishing any ONE of its lessons. The final lesson opens when the robot has the abilities in
@@ -782,6 +798,15 @@ function robotState_(cid, prog, skipBasics, build) {
                         pct: p ? percent_(p, L) : 0, done: done(id), waiting: !done(id) && sent(id), planned: !!planned[id] };
              }) };
   });
+  // 👉 the order to do the chosen lessons in: one already started, then the motors (every robot needs them), then the
+  // rest; a lesson that isn't open yet goes last. The first one is "do this now" on the student's home.
+  var queue = [];
+  abilities.forEach(function (a, ai) {
+    a.lessons.forEach(function (l) {
+      if (l.planned && !l.done && !l.waiting) queue.push({ id: l.id, rank: (a.open ? 0 : 1000) + (l.pct ? 0 : 100) + (a.required ? 0 : a.needs.length ? 20 : 10) + ai / 100 });
+    });
+  });
+  queue.sort(function (x, y) { return x.rank - y.rank; });
   var needLeft = R.final.needs.filter(function (n) { return !has[n]; });
   var others = R.abilities.filter(function (a) { return R.final.needs.indexOf(a.id) < 0 && has[a.id]; }).length;
   var moreLeft = Math.max(0, R.final.more - others);
@@ -817,12 +842,34 @@ function robotState_(cid, prog, skipBasics, build) {
   var stage = allDone ? 4 : basicsLeft.length ? 0 : !team.set ? 1 : !picked ? 2 : !planSet || planLeft.length || !finalOpen ? 3 : 4;
   var needHave = R.final.needs.length - needLeft.length + Math.min(others, R.final.more);
   return { stage: stage, team: team, challenges: challenges, challenge: picked, option: option, parts: { have: needHave, need: R.final.needs.length + R.final.more },
-           plan: { set: planSet, problem: planProblem, lessons: planList, left: planLeft.length, more: R.final.more },
+           plan: { set: planSet, problem: planProblem, lessons: planList, left: planLeft.length, more: R.final.more,
+                   queue: queue.map(function (q) { return q.id; }), next: queue.length && queue[0].rank < 1000 ? queue[0].id : '' },
             basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
            count: R.abilities.filter(function (a) { return earned[a.id]; }).length,
            final: { lesson: R.final.lesson, title: FL ? FL.title : '', icon: FL ? FL.icon : '🚀', open: finalOpen, note: finalNote, done: allDone,
                     pct: FL && prog[R.final.lesson] ? percent_(prog[R.final.lesson], FL) : 0, more: R.final.more,
                     needs: R.final.needs.map(function (n) { return nameOf[n]; }) } };
+}
+
+/** After a lesson: the one place to go next, so nobody has to hunt for it: { href, label, icon, small }, or null.
+ *  A robot course: the next lesson the team chose, then the final assembly. Any other course: the next lesson in order. */
+function lessonNext_(rec, cfg, L) {
+  var cid = L.course, R = robotPlan_(cid), prog = (rec && rec.progress) || {};
+  var sent = function (id) { var X = DATA.lessons[id]; return !X || id === L.id || complete_(X, prog[id]) || reviewStatus_(prog[id]) === 'submitted'; };
+  var to = function (id, small) { var X = DATA.lessons[id]; return { href: '/lessons/' + id, label: X.title, icon: X.icon, small: small }; };
+  var build = function (label, small) { return { href: '/robot', label: label, icon: '🤖', small: small }; };
+  var inOrder = function (ids) { ids = ids.filter(function (id) { return !sent(id); }); return ids.length ? to(ids[0], 'Your next lesson') : null; };
+  if (!R) return inOrder(DATA.courses[cid].plan.map(function (c) { return c.id; }));
+  var open = robotOpenFor_(rec, cfg), basics = open ? null : inOrder(R.basics);
+  if (basics) return basics;
+  if (L.id === R.final.lesson) return build('See my finished robot', 'Robot build');
+  var st = robotState_(cid, prog, open, robotBuild_(rec));
+  if (!st.team.set) return build('Start my robot build', 'The basics are done. Next: choose your team');
+  if (!st.challenge) return build('Pick my challenge', 'Robot build, step 2');
+  if (!st.plan.set) return build('Choose my lessons', 'Robot build, step 3');
+  var left = st.plan.queue.filter(function (id) { return !sent(id); });
+  if (left.length) return to(left[0], 'Your next robot lesson');
+  return sent(R.final.lesson) && R.final.lesson !== L.id ? build('Open my robot build', 'Robot build') : to(R.final.lesson, 'Your lessons are turned in. Now assemble your robot');
 }
 
 /** A student's robot build, for their home and the /robot page. withClass: also the classmates they could team up with. */
@@ -1726,6 +1773,7 @@ function api(path, bodyJson) {
     if (path === '/api/idle') return { status: 200, body: idleApi_(body) };
     if (path === '/api/review') return { status: 200, body: reviewApi_(body) };
     if (path === '/api/check') return { status: 200, body: checkApi_() };
+    if (path === '/api/code') return { status: 200, body: codeApi_() };
     if (path === '/api/avatar') return apiAvatar_(body);
     if (/^\/api\/(shop\/buy|arcade\/start|arcade\/finish)$/.test(path)) {
       if (!whoIs_().teacher) { var held = student_(); diagHold_(held.rec, held.cfg); }
@@ -2327,7 +2375,11 @@ function studentDetail(cid, email) {
   });
   var plan = robotPlan_(courseOfClass_(cfg, cid)), pick = (rec.robot_challenge || {}).id;
   var challenge = ((plan && plan.challenges) || []).filter(function (c) { return c.id === pick; })[0] || null;
-  return { cls: cfg.classes[cid], student: { email: email, name: rec.name, xp: rec.xp || 0, level: levelInfo_(rec.xp || 0),
+  // ◀ ▶ on the student page: the students before and after this one, in gradebook order
+  var mates = classStudents_(cfg, summary_(), cid), at = -1, near = function (x) { return x ? { email: x.email, name: x.name } : null; };
+  mates.forEach(function (x, i) { if (x.email === email) at = i; });
+  return { cls: cfg.classes[cid], around: at < 0 ? null : { n: at + 1, of: mates.length, prev: near(mates[at - 1]), next: near(mates[at + 1]) },
+           student: { email: email, name: rec.name, xp: rec.xp || 0, level: levelInfo_(rec.xp || 0),
            challenge: challenge ? { icon: challenge.icon, name: challenge.name, task: challenge.task,
                                     option: ((challenge.options || []).filter(function (o) { return o.id === rec.robot_challenge.option; })[0] || {}).name || '' } : null,
            team: rec.robot_team && (rec.robot_team.mates || []).length ? andList_(rec.robot_team.mates.map(function (e) { return (rec.robot_team.names || {})[e] || partnerName_(cfg, e); })) : null,
@@ -3237,12 +3289,13 @@ function studentPage_(me, path, preview) {
                                                 arcade_state: arcadeState_(rec, cfg), spendable: spendable_(rec),
                                                 course: courseOf_(rec, cfg), editor: DATA.courses[courseOf_(rec, cfg)].editor,
                                                 review_news: preview ? [] : reviewNews_(rec),
-                                                check_watch: !preview && !!diagPlan_(courseOf_(rec, cfg)) };   // ask now and then whether a unit check opened
+                                                // ask now and then whether a unit check opened; after the "after" check there is nothing left to open (diagDue_)
+                                                check_watch: !preview && !!diagPlan_(courseOf_(rec, cfg)) && !(rec.diag || {}).post };
   var m, due = preview ? '' : diagDue_(rec, cfg);
   // 📊 an open unit check comes before everything else: whatever page was asked for, the student gets the check
   if (due) return { name: 'check', title: 'Unit check', hold: true, data: merge_(base, { check: merge_(diagPage_(rec, cfg, due, false), { hold: true }) }) };
   if (path === '/' || path === '/dashboard') return { name: 'dashboard', title: 'Home', data: merge_(base, dashboardData_(rec, cfg)) };
-  if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, catalogData_(rec, courseOf_(rec, cfg))) };
+  if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, catalogData_(rec, courseOf_(rec, cfg), cfg)) };
   if (path === '/map') return { name: 'map', title: 'Skill tree', data: merge_(base, { map: mapData_(rec, assignedIds_(rec, cfg), courseOf_(rec, cfg), robotOpenFor_(rec, cfg)) }) };
   if (path === '/me') return { name: 'profile', title: 'My robot', data: merge_(base, profileData_(rec, courseOf_(rec, cfg))) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
@@ -3252,7 +3305,13 @@ function studentPage_(me, path, preview) {
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
     if (!preview && DATA.lessons[m[1]]) teamOpen_(rec, cfg, DATA.lessons[m[1]]);      // 👥 a robot team shares its robot lessons
-    return lessonPage_(m[1], rec, cfg, base, false);
+    var pg = lessonPage_(m[1], rec, cfg, base, false);
+    // 👥 who they work with comes with the page, so the lesson doesn't ask the server a second time as it opens
+    if (!preview && pg.name === 'lesson') {
+      try { pg.data.partner = partnerState_({ me: me, rec: rec, cfg: cfg }, DATA.lessons[m[1]], rec.progress[m[1]] || newProgress_(DATA.lessons[m[1]])); }
+      catch (e) { /* the page asks for it itself */ }
+    }
+    return pg;
   }
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
 }
@@ -3277,7 +3336,7 @@ function teacherPage_(path) {
   if ((m = /^\/teacher\/classes\/(\w+)\/google-classroom$/.exec(path))) return { name: 'google', title: 'Google Classroom', data: merge_(base, merge_(gradebook(m[1]), { gc: classroomPush(m[1]) })) };
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, merge_(arcadeData_(null, cfg, true), { avatar: DATA.default_avatar })) };
   if ((m = /^\/teacher\/review(?:\/(\w+))?$/.exec(path))) return { name: 'review-queue', title: 'Review', data: merge_(base, merge_(reviewQueue(m[1] || ''), { classes: Object.keys(cfg.classes).map(function (c) { return { id: c, name: cfg.classes[c].name }; }), cid: m[1] || '' })) };
-  if ((m = /^\/teacher\/review\/([\w-]+)\/(.+)$/.exec(path))) return { name: 'review', title: 'Review', mainClass: 'container wide', data: merge_(base, reviewWork(decodeURIComponent(m[2]), m[1])) };
+  if ((m = /^\/teacher\/review\/([\w-]+)\/([^\/]+)(?:\/in\/(\w+))?$/.exec(path))) return { name: 'review', title: 'Review', mainClass: 'container wide', data: merge_(base, reviewWork(decodeURIComponent(m[2]), m[1], false, m[3] || '')) };
   if (path === '/teacher/reports') return { name: 'reports', title: 'Problem reports', data: merge_(base, bugList()) };
   if ((m = /^\/teacher\/feedback(?:\/(\w+))?$/.exec(path))) return { name: 'feedback', title: 'Lesson feedback', data: merge_(base, feedbackReport(m[1])) };
   if (path === '/teacher/standards') return { name: 'standards', title: 'Standards', data: merge_(base, standardsData_()) };
@@ -3302,6 +3361,16 @@ function classPicker_(cfg) {
     .sort(function (a, b) { return a.name.toLowerCase().localeCompare(b.name.toLowerCase(), undefined, { numeric: true }); });
 }
 
+/** The class bar on a teacher's class pages: every class, how much is waiting for review, and whether it has a unit check. */
+function classBar_() {
+  try {
+    var cfg = config_();
+    return classPicker_(cfg).map(function (c) {
+      return { id: c.id, name: c.name, waiting: reviewQueue_(cfg, c.id, false).queue.length, check: !!diagPlan_(courseOfClass_(cfg, c.id)) };
+    });
+  } catch (e) { return []; }
+}
+
 function classroomImportData_() {
   try { return classroomCourses(); } catch (e) { return { courses: [], classes: [], problem: e.message }; }
 }
@@ -3323,10 +3392,14 @@ function courseCards_(rec, cid) {
   });
 }
 
-function catalogData_(rec, cid) {
-  var robot = robotState_(cid, rec ? rec.progress : {});
-  return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; return c; }), course_name: DATA.courses[cid].name,
-    body: !!robotBody_(cid) };
+function catalogData_(rec, cid, cfg) {
+  var robot = robotState_(cid, rec ? rec.progress : {}, !!(rec && cfg && robotOpenFor_(rec, cfg)), rec ? robotBuild_(rec) : null);
+  var R = robotPlan_(cid), sent = function (id) { return !!rec && reviewStatus_(rec.progress[id]) === 'submitted'; };
+  // 🤖 a robot course: which lessons are this student's own (the basics, the ones they chose, the final assembly)
+  var group = !robot || !rec ? null : { basics: R.basics.slice(), plan: robot.plan.set ? robot.plan.lessons.filter(function (id) { return robot.plan.queue.indexOf(id) < 0; }).concat(robot.plan.queue) : [], final: R.final.lesson,
+                                         stage: robot.stage, next: robot.plan.next, final_open: robot.final.open };
+  return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; c.waiting = sent(c.id); return c; }), course_name: DATA.courses[cid].name,
+    body: !!robotBody_(cid), robot_group: group };
 }
 /** The teacher sees every course. */
 function allCourses_() {
@@ -3411,6 +3484,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
                                 ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),
                                 shipped_by: p && rec && p.shipped_by && p.shipped_by !== rec.email ? partnerName_(cfg, p.shipped_by) : null,
                                 review: p && p.review ? reviewForStudent_(L, p.review) : (p && p.shipped_at ? { status: 'approved', legacy: true } : null),
+                                next: rec && !teacher ? lessonNext_(rec, cfg, L) : null,          // 👉 where to go when this lesson is turned in
                                 video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
                                 key: teacher ? { quiz: L.quiz.map(function (q) { return q.choices[q.answer]; }), notes: L.teacher_notes || '',
                                                  standards: L.standards_full || [] } : null }) };
@@ -3512,13 +3586,17 @@ function plainPage_(title, body) {
 }
 
 // ---------------------------------------------------------------- the HTML around every page
-/** The site's CSS and JavaScript, stored gzip-compressed in Assets.gs. */
+/** The site's CSS and JavaScript, stored gzip-compressed in Assets.gs (web-safe base64 of the gzipped text).
+ *  The CSS is unpacked here for every page. The JavaScript is NOT: the page carries it still packed (about a
+ *  quarter of the size) and the browser unpacks it. Only a browser that can't do that asks for it unpacked (codeApi_). */
 var ASSET_CACHE_ = {};
 function asset_(name) {
   if (ASSET_CACHE_[name] !== undefined) return ASSET_CACHE_[name];
-  var blob = Utilities.newBlob(Utilities.base64Decode(ASSETS_GZ[name]), 'application/x-gzip');
-  return (ASSET_CACHE_[name] = JSON.parse(Utilities.ungzip(blob).getDataAsString('UTF-8')));
+  var blob = Utilities.newBlob(Utilities.base64DecodeWebSafe(ASSETS_GZ[name]), 'application/x-gzip');
+  return (ASSET_CACHE_[name] = Utilities.ungzip(blob).getDataAsString('UTF-8'));
 }
+/** POST /api/code: the site's JavaScript as plain text, for a browser that could not unpack the copy in the page. */
+function codeApi_() { return { ok: true, build: BUILD_ID, code: asset_('app') }; }
 
 /** Text as web-safe base64: only letters, digits, - and _, so Apps Script can't mistake any of it for a comment. */
 function safe64_(text) {
@@ -3534,12 +3612,20 @@ var CRASH_SCRIPT_ = '<script>window.addEventListener("error",function(e){var b=d
   'font:14px system-ui,sans-serif;white-space:pre-wrap";(document.body||document.documentElement).appendChild(b);' +
   'b.textContent="Something went wrong on this page. Please send this to your teacher:"}' +
   'b.textContent+=String.fromCharCode(10)+(e.message||"error")+(e.lineno?" (line "+e.lineno+")":"")});</script>';
-var LOADER_SCRIPT_ = '<script>(function(){var t=document.getElementById("ml-code");' +
-  'function d(s){var b=atob(s.split("-").join("+").split("_").join(String.fromCharCode(47)));' +
-  'var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++){u[i]=b.charCodeAt(i)}return new TextDecoder().decode(u)}' +
-  'var parts=t.textContent.split(".");for(var j=0;j<parts.length;j++){if(!parts[j])continue;' +
-  'var s=document.createElement("script");s.textContent=d(parts[j]);document.body.appendChild(s)}' +
-  'if(window.MLStart){window.MLStart()}})();</script>';
+// #ml-code holds this page's setup (window.ML) as web-safe base64. #ml-gz holds the site's JavaScript, gzipped, as
+// web-safe base64: the browser unpacks it (DecompressionStream) and runs it. If it can't, it asks the server for the
+// plain code (api "/api/code"). No "//" or "/*" may appear in this script: Apps Script would cut it as a comment.
+var LOADER_SCRIPT_ = '<script>(function(){var t=document.getElementById("ml-code"),z=document.getElementById("ml-gz");' +
+  'function u8(s){var b=atob(s.split("-").join("+").split("_").join(String.fromCharCode(47)));' +
+  'var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++){u[i]=b.charCodeAt(i)}return u}' +
+  'function run(c){var s=document.createElement("script");s.textContent=c;document.body.appendChild(s)}' +
+  'function start(){if(window.MLStart){window.MLStart()}}' +
+  'var parts=t.textContent.split(".");for(var j=0;j<parts.length;j++){if(parts[j]){run(new TextDecoder().decode(u8(parts[j])))}}' +
+  'if(!z){start();return}' +
+  'function plain(){google.script.run.withSuccessHandler(function(r){if(r&&r.body&&r.body.code){run(r.body.code);start()}})' +
+  '.withFailureHandler(function(){document.getElementById("main").textContent="Maker Lab could not load. Reload the page."}).api("' + '/' + 'api' + '/' + 'code","{}")}' +
+  'try{new Response(new Blob([u8(z.textContent)]).stream().pipeThrough(new DecompressionStream("gzip"))).text()' +
+  '.then(function(c){run(c);start()},plain)}catch(e){plain()}})();</script>';
 
 function json_(v) { return JSON.stringify(v).replace(/</g, '\\u003c'); }
 
@@ -3549,20 +3635,22 @@ var FONTS_HTML_ = '<link rel="preconnect" href="https://fonts.googleapis.com"><l
 
 /** What the browser knows about a page (window.ML): where it is, who is looking, the menu, and the page's data. */
 function shell_(me, page) {
+  // A teacher's menu: the three everyday pages, then the rest under "More" (a third value puts an item there)
   var nav = me.teacher
-    ? [['/', 'My classes'], ['/teacher/review', reviewNavLabel_()], ['/lessons', 'Lessons'], ['/map', 'Skill trees'], ['/teacher/standards', 'Standards'], ['/teacher/feedback', 'Feedback'], ['/teacher/reports', 'Reports'], ['/teacher/videos', 'Videos'], ['/arcade', '🎮 Arcade']]
+    ? [['/', 'My classes'], ['/teacher/review', reviewNavLabel_()], ['/lessons', 'Lessons'], ['/map', 'Skill trees', 1], ['/teacher/standards', 'Standards', 1], ['/teacher/feedback', 'Feedback', 1], ['/teacher/reports', 'Reports', 1], ['/teacher/videos', 'Videos', 1], ['/arcade', '🎮 Arcade', 1]]
     : [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.preview) nav = [['/', 'Home'], ['/lessons', 'Lessons'], ['/map', 'Skill tree'], ['/me', 'My robot'], ['/arcade', '🎮 Arcade']];
   if (page.hold) nav = [];                       // a required unit check: nothing else to go to until it is handed in
   return { base: appUrl_(), page: page.name, path: page.path || '/', teacher: me.teacher && !page.preview, nav: nav, hold: !!page.hold,
-           preview: page.preview || null, data: page.data || {}, build: BUILD_ID };
+           preview: page.preview || null, data: page.data || {}, build: BUILD_ID,
+           classes: me.teacher && !page.preview && !page.hold ? classBar_() : null };
 }
 
 function render_(me, page) {
   var ml = shell_(me, page);
   var globals = page.globals || {}, setup = 'window.ML=' + json_(ml) + ';';
   Object.keys(globals).forEach(function (k) { setup += 'window.' + k + '=' + json_(globals[k]) + ';'; });
-  var code = [safe64_(setup), safe64_(asset_('app'))];
+  var code = [safe64_(setup)];
   var out = ['<!doctype html><html lang="en"><head><base target="_top"><meta charset="utf-8">', FONTS_HTML_,
     '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="apps-script">',
     '<style>', asset_('styles'), '</style></head><body class="apps-script ' + (page.bodyClass || '') + '">', CRASH_SCRIPT_,
@@ -3570,7 +3658,7 @@ function render_(me, page) {
     '<main class="', page.mainClass || 'container', '" id="main">',
     page.html || '<p class="muted" style="padding:24px">Loading Maker Lab…</p><noscript>Maker Lab needs JavaScript turned on.</noscript>', '</main>',
     '<footer class="footer">micro:bit Maker Lab · <button type="button" class="linklike" id="footer-bug">🐞 Report a problem</button></footer>',
-    '<div id="ml-code" hidden>', code.join('.'), '</div>', LOADER_SCRIPT_, '</body></html>'];
+    '<div id="ml-code" hidden>', code.join('.'), '</div><div id="ml-gz" hidden>', ASSETS_GZ.app, '</div>', LOADER_SCRIPT_, '</body></html>'];
   return withIcon_(HtmlService.createHtmlOutput(out.join(''))
     .setTitle((page.title ? page.title + ' · ' : '') + APP_NAME)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1'));
@@ -3777,7 +3865,18 @@ function reviewApi_(d) {
 
 // ---------------------------------------------------------------- teacher
 /** Everything waiting for review, oldest first, from every class (or one class). */
-function reviewQueue(cid) { return reviewQueue_(teacher_(), cid, true); }
+function reviewQueue(cid) {
+  var cfg = teacher_(), out = reviewQueue_(cfg, cid, true);
+  out.counts = reviewCounts_(cfg);
+  out.total = reviewQueue_(cfg, '', false).queue.length;
+  return out;
+}
+/** How many projects wait in each class: { class id: n }. (A pair's project counts once in a class.) */
+function reviewCounts_(cfg) {
+  var n = {};
+  Object.keys(cfg.classes).forEach(function (c) { n[c] = reviewQueue_(cfg, c, false).queue.length; });
+  return n;
+}
 function reviewQueue_(cfg, cid, fresh) {
   var sum = summary_(fresh), out = [], seen = {};
   Object.keys(cfg.classes).forEach(function (c) {
@@ -3803,13 +3902,14 @@ function reviewCount_() {
 }
 
 /** One project to review: the share link, what they wrote, the rubric and the lesson's standards. */
-function reviewWork(email, lid, light) {     // light: the page already has the queue (it loads the next project itself)
+function reviewWork(email, lid, light, cid) {     // light: the page already has the queue (it loads the next project itself)
   var cfg = teacher_(), L = DATA.lessons[lid];
+  cid = cid && cfg.classes[cid] ? String(cid) : '';       // 📨 reviewing one class: "next" stays inside that class
   if (!L) throw new Error('No such lesson.');
   var rec = loadStudentFresh_(email);
   if (!rec || !rec.progress[lid]) throw new Error('No work saved for that lesson yet.');
   applyGrades_(rec);
-  var p = rec.progress[lid], r = p.review || {}, ship = L.ship || {}, q = light ? [] : reviewQueue().queue;
+  var p = rec.progress[lid], r = p.review || {}, ship = L.ship || {}, q = light ? [] : reviewQueue_(cfg, cid, true).queue;
   var group = mates_(p);
   var rest = q.filter(function (x) { return x.lesson_id !== lid || (x.email !== email && group.indexOf(x.email) < 0); });
   return {
@@ -3826,6 +3926,8 @@ function reviewWork(email, lid, light) {     // light: the page already has the 
     extensions: (ship.extensions || []).map(function (e, i) { return { title: e.title, level: e.level, done: !!(p.ext || {})[i] }; }),
     reflect: (ship.reflect || []).map(function (qq, i) { return { q: qq, a: (p.reflect || [])[i] || '' }; }),
     rubric: rubric_(L), standards: L.standards_full || [],
+    scope: cid ? { id: cid, name: cfg.classes[cid].name } : null,
+    waiting_all: light ? 0 : reviewQueue_(cfg, '', false).queue.length,         // in every class, this project included
     next: rest.length ? { email: rest[0].email, lesson_id: rest[0].lesson_id, left: rest.length } : null,
     rest: rest.map(function (x) { return { email: x.email, lesson_id: x.lesson_id }; }),
   };
@@ -4187,7 +4289,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "7d21da5dbe";
-var BUILD_EXPECT = {"Assets": "783f08dd28", "Data": "c19c888c9b"};
+var BUILD_ID = "4c537f723d";
+var BUILD_EXPECT = {"Assets": "51e74fefb7", "Data": "32c4878aa5"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

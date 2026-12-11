@@ -37,6 +37,7 @@ function retry_(fn) {
 function withLock_(fn) {
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (e) { throw busy_(); }
+  MEMO_.configText = null;                       // someone else may have saved the settings while we waited
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
@@ -130,15 +131,17 @@ function writeNamed_(key, value) {
 function emptyConfig_() {
   return { v: 1, classes: {}, assignments: [], videos: {}, feedback: {}, bonuses: {}, picks: {}, removed: {}, rosters: {}, next_id: 1 };
 }
+// One request asks for the settings several times (the page, the menu's review count, the tab icon). The text is
+// fetched once per request and every caller gets its own copy to change. Inside withLock_ it is always read again.
 function config_() {
-  var c = cacheGet_('config');
-  if (c) { var cached = JSON.parse(c); cached.rosters = cached.rosters || {}; return cached; }
+  var c = MEMO_.configText || cacheGet_('config');
+  if (c) { MEMO_.configText = c; var cached = JSON.parse(c); cached.rosters = cached.rosters || {}; return cached; }
   var cfg = readNamed_('config', null) || emptyConfig_();
   cfg.rosters = cfg.rosters || {};              // added with the Google Classroom import
   cacheConfig_(cfg);
   return cfg;
 }
-function cacheConfig_(cfg) { cachePut_('config', JSON.stringify(cfg), 600); }
+function cacheConfig_(cfg) { var text = JSON.stringify(cfg); MEMO_.configText = text; cachePut_('config', text, 600); }
 function saveConfig_(cfg) {
   writeNamed_('config', cfg);
   cacheConfig_(cfg);

@@ -167,7 +167,7 @@
   function draw(b, o) {
     var same = b.ml.path === ML.path, y = window.pageYOffset || 0;
     leaving.splice(0).forEach(function (fn) { try { fn(); } catch (e) { /* a stopped timer is all we wanted */ } });
-    ['page', 'path', 'teacher', 'nav', 'hold', 'preview', 'data'].forEach(function (k) { ML[k] = b.ml[k]; });
+    ['page', 'path', 'teacher', 'nav', 'hold', 'preview', 'data', 'classes'].forEach(function (k) { ML[k] = b.ml[k]; });
     var old = document.getElementById('main'), fresh = document.createElement('main');      // a new element: the old page's listeners go with the old one
     fresh.id = 'main'; fresh.className = b.mainClass || 'container';
     old.parentNode.replaceChild(fresh, old);
@@ -240,10 +240,15 @@
     var bar = document.getElementById('topbar'), d = ML.data || {}, h = [];
     if (!bar) return;
     h.push('<a class="brand" href="/" translate="no"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Maker Lab</a><nav>');
+    var more = [], moreHere = false;
     (ML.nav || []).forEach(function (n) {
       var here = n[0] === ML.path || (n[0] !== '/' && ML.path.indexOf(n[0]) === 0);
-      h.push('<a href="' + n[0] + '"' + (here ? ' class="here"' : '') + '>' + ML.esc(n[1]) + '</a>');
+      var a = '<a href="' + n[0] + '"' + (here ? ' class="here"' : '') + '>' + ML.esc(n[1]) + '</a>';
+      if (n[2]) { more.push(a); moreHere = moreHere || here; } else h.push(a);
     });
+    // the pages a teacher opens less often, folded under one button so the menu stays on one line
+    if (more.length) h.push('<span class="nav-more"><button type="button" id="nav-more" class="nav-more-btn' + (moreHere ? ' here' : '') +
+      '" aria-haspopup="true" aria-expanded="false" aria-controls="nav-more-menu">More ▾</button><span class="nav-more-menu" id="nav-more-menu" hidden>' + more.join('') + '</span></span>');
     if (!ML.teacher && d.level && !ML.hold) {
       h.push('<a class="usermenu-lite" href="/me" title="My robot &amp; badges"><span class="nav-avatar" data-avatar="' + ML.avatarAttr(d.avatar) +
         '" data-size="30"></span><span class="nav-xp"><b id="nav-level">Lv ' + d.level.level + '</b><span class="nav-xp-bar"><i id="nav-xp-fill" style="width:' +
@@ -254,6 +259,18 @@
     bar.innerHTML = h.join('');
     var pb = document.getElementById('prefs-open');
     if (window.MLPrefs) pb.addEventListener('click', function () { window.MLPrefs.open(); }); else pb.remove();
+    var mb = document.getElementById('nav-more'), mm = document.getElementById('nav-more-menu');
+    if (mb) {
+      var shut = function () { mm.hidden = true; mb.setAttribute('aria-expanded', 'false'); };
+      mb.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!mm.hidden) return shut();
+        mm.hidden = false; mb.setAttribute('aria-expanded', 'true');
+      });
+      mm.addEventListener('click', function (e) { if (e.target.closest('a')) shut(); });
+      bar.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mm.hidden) { shut(); mb.focus(); } });
+      if (!topbar.wired) { topbar.wired = true; document.addEventListener('click', function () { var m = document.getElementById('nav-more-menu'), b = document.getElementById('nav-more'); if (m && !m.hidden) { m.hidden = true; b.setAttribute('aria-expanded', 'false'); } }); }
+    }
     var st = document.getElementById('sound-toggle');
     var drawSound = function () { var off = window.SFX && window.SFX.muted(); st.textContent = off ? '🔇' : '🔊'; st.setAttribute('aria-label', off ? 'Turn sound on' : 'Turn sound off'); };
     if (window.SFX) { drawSound(); st.addEventListener('click', function () { window.SFX.toggle(); drawSound(); }); } else st.remove();
@@ -319,8 +336,8 @@
   if (fb) { if (window.MLBugs) fb.addEventListener('click', function () { window.MLBugs.open(); }); else fb.remove(); }
   if (ML.data && ML.data.arcade_state && ML.path !== '/arcade') ML.arcadePill(ML.data.arcade_state);
   fixLinks(document);
-  window.addEventListener('load', function () {
-    if (window.showRewards && ML.data && ML.data.rewards) window.showRewards(ML.data.rewards);
-  });
+  var firstRewards = function () { if (window.showRewards && ML.data && ML.data.rewards) window.showRewards(ML.data.rewards); };
+  if (document.readyState === 'complete') setTimeout(firstRewards, 0);        // the code is unpacked after the page loads
+  else window.addEventListener('load', firstRewards);
   window.ML = ML;
 })();

@@ -16,7 +16,7 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A micro:bit and USB cable (or just the simulator)
+    - A micro:bit and USB cable (or just the simulator) {1}
   learn:
     - "**while loops** repeat as long as something is True"
     - "the **accelerometer** senses tilt"

@@ -1,34 +1,39 @@
 id: invent-it        # keep this id: students' saved progress is keyed on it. The lesson is now "Final Assembly".
 title: Final Assembly
-tagline: Put every ability into one robot that does a real job
-minutes: 135         # about three class periods
+tagline: Build the body, then put every ability into one robot that does a real job
+minutes: 240         # about five class periods
 steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
   - [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13]
+  - [1, 2, 3, 4, 5, 9, 12, 13, 14, 15, 16, 17, 18]      # the body is built here now: five steps went in
 
 mission:
   big_question: "How do separate abilities become one robot that does a job?"
   goal: |
-    Your robot learned its abilities **one at a time**, each in its own program. Now you assemble them
-    into **one robot** with **one program** that senses, decides and acts by itself. Its **job** is the
+    Your robot learned its abilities **one at a time**, on a test stand. Now you build its **body** and assemble
+    everything into **one robot** with **one program** that senses, decides and acts by itself. Its **job** is the
     challenge you picked in **Build your robot**. Then test it on your course and present it.
   picture:
     type: flow
     steps:
-      - {icon: "🧰", label: "Take stock"}
       - {icon: "📝", label: "Plan the job"}
+      - {icon: "🛠️", label: "Build the body"}
       - {icon: "🔩", label: "Assemble in stages"}
       - {icon: "🧪", label: "Mission runs"}
       - {icon: "🎤", label: "Present it"}
-    caption: Your plan for the three days.
+    caption: Your plan for the week.
   you_need:
     - A partner
-    - Your robot, able to move, with fresh or charged batteries
-    - The parts for the other abilities your robot has earned (sensors, wires, headphones)
-    - "Printed mounts and VEX IQ parts to hold each new part. [Design the body](/robot-body) shows every mount"
-    - Female-to-female jumper wires (a socket on both ends)
+    - "Your drive kit: the board, both motors and the battery pack, still connected {G}"
+    - The parts for the other abilities your robot has earned (sensors, wires, headphones) {2, 4}
+    - Female-to-female jumper wires (a socket on both ends) {2}
+    - Fresh or charged batteries, and two rubber bands {5}
+    - VEX IQ beams, plates and pins {6}
+    - "Printed mounts: two motor mounts (one is a mirror image), the board mount, the battery mount and one for each sensor. [Design the body](/robot-body) shows every mount {6}"
+    - Floor space, tape for a start mark, and props for your robot's job (a box, a plant, a flashlight) {7}
     - Your old MakeCode projects. They hold the code for each ability
-    - Floor space, and props for your robot's job (a box, a plant, a flashlight)
   learn:
+    - "**design choices**: you decide the robot's shape, then test it"
+    - "**calibration**: measure the error, then correct it"
     - "**sense → decide → act**: one loop that runs the whole robot"
     - "**functions** as building blocks: the main loop just calls them"
     - "assembling in **stages**: one change, one test"
@@ -46,7 +51,7 @@ build:
     picture:
       type: compare
       items:
-        - {icon: "🦿", title: "Move", text: "Servo robot: forward(), backward(), turn_right(), stop(). DC motor robot: the same names with a speed, like forward(600) and turn_right(600)."}
+        - {icon: "🦿", title: "Move", text: "Servos: forward(), backward(), turn_right(), stop(). DC motors: the same names with a speed, like forward(600) and turn_right(600)."}
         - {icon: "🔢", title: "Senses that give a number", text: "distance() in cm, input.light_level(), input.acceleration() for tilt, measure() for a pulse"}
         - {icon: "✅", title: "Senses that say True or False", text: "is_dry() from Plant Doctor, sensed() from Pick a Sensor"}
         - {icon: "📣", title: "Ways to act and talk", text: "music.play_tone for a voice, radio messages, avoid() to dodge"}
@@ -165,37 +170,161 @@ build:
     fields: ["Left wheel pin(s)", "Right wheel pin(s)", "Ability 2 pin(s)", "Ability 3 pin(s)"]
     ask: Did two of your parts want the same pin? Which part did you move, and what will you change in its code?
 
-  - part: "Part 1: Plan"
+  - part: "Part 2: Build the body"
+    title: Make your design choices
+    say: |
+      Until now your motors ran on a test stand. Your robot's body starts as a pile of parts, and **you** decide its shape. Engineers call each decision a **design choice**.
+
+      Three choices come first. Which end is the **front**? Do the two **wheels** go at the front, the middle or the back? What **third point** touches the floor, so the robot can't tip over?
+
+      Sketch your robot from above, then write your choices below.
+    picture:
+      type: compare
+      items:
+        - {icon: "⬆️", title: "Wheels at the front", text: "The back end slides on a skid."}
+        - {icon: "↔️", title: "Wheels in the middle", text: "It spins in a small space. It needs a skid at each end."}
+        - {icon: "⬇️", title: "Wheels at the back", text: "The front end slides on a skid."}
+      caption: A skid is a smooth VEX part that slides along the floor, like a third leg.
+    tip: "[Design the body](/robot-body) has a starter robot you can open and spin. It is one idea, not the answer."
+    stuck:
+      - "**Is your robot's body built already?** Check it against the tests in this part, tick them, and write down the choices that were made."
+    test:
+      - We sketched our robot from above
+      - We agree on the front, the wheels and the third point
+    fields: ["Our robot's front is", "Our wheels go at the (front, middle or back)", "Our third point is"]
+    ask: A robot with only two wheels would tip over. Why does a third point touching the floor fix that?
+
+  - part: "Part 2: Build the body"
+    title: Pin on the motor mounts
+    say: |
+      A **mount** is a 3D printed plate with VEX IQ pin holes. It lets a part that isn't VEX pin onto your robot.
+
+      Each motor in your drive kit gets one: a **servo mount** or a **geared motor mount**. Both come in two mirror-image shapes, one for each side.
+
+      Switch the battery pack off. Build a VEX frame and pin a motor mount to each side with two or more pins. Click your motors in.
+    picture:
+      type: mounts
+      show: [servo-mount, gear-mount]
+      caption: Use the pair that fits your motors.
+    tip: "**Pin the mount on first.** Some pin holes end up under the motor, so you can't reach them once it is clicked in."
+    stuck:
+      - "**The servo won't click in?** It lies on its side. Its two ears drop into the grooves, then the hook clicks over the end."
+      - "**The yellow motor won't click in?** Push it straight down. Four fingers click over it, and the wheel shaft sticks out past the edge."
+      - "**One wheel ends up inside the frame?** That side needs the mirror-image mount."
+      - "**A wire is in the way?** You may unplug a motor to mount it. Plug it back exactly where it was, the same way round."
+      - "**A pin is very tight, or falls out?** Tell your teacher. Printed holes can come out a little different."
+    test:
+      - Each motor mount is held by two pins or more and does not wiggle
+      - Both motors are clicked in, with a wheel on each
+      - Nothing touches either wheel
+    fields: ["How many holes apart are our two wheels?"]
+    ask: You chose how far apart the wheels are. What do you think would change if they were closer together?
+
+  - part: "Part 2: Build the body"
+    title: Mount the board and the battery
+    say: |
+      Two more mounts hold the robot's brain and its power. The **board mount** holds the motor driver board, and the **battery mount** holds the battery pack.
+
+      Where they go is your choice. The battery pack is the heaviest part, and weight near the wheels helps them grip. You must still reach the buttons and the battery switch.
+
+      Pin both mounts on with four or more pins each. Then fit the board and the battery pack.
+    picture:
+      type: mounts
+      show: [board-mount, battery-mount]
+    tip: "**Leave room for the micro:bit.** It plugs into one end of the board and lies flat, sticking out past the mount."
+    stuck:
+      - "**Which way does the board go?** Its cut corner fits the mount's stepped corner. Then stretch a rubber band over each end, from post to post."
+      - "**The battery pack won't stay in?** Push it down between the corners until both hooks click."
+      - "**No room for both?** One mount can go under the frame, or you can make the frame longer."
+      - "**A motor wire won't reach the board?** Turn the board mount around or move it closer."
+    test:
+      - Each mount is held by four pins or more
+      - The board is under its rubber bands, and the battery pack has clicked in
+      - I can reach the battery switch, and the micro:bit has room to stick out
+    fields: ["Where we put the battery pack, and why"]
+    ask: What might go wrong if the heavy battery pack sat high up, or far from the wheels?
+
+  - part: "Part 2: Build the body"
     title: Give every part a place
     say: |
-      Each new part also needs a **place** on the body. A sensor must point at what it senses, and its wires must stay clear of the wheels.
+      Each sensor and part also needs a **place** on the body. A sensor must point at what it senses, and its wires must stay clear of the wheels.
 
       A printed mount holds some parts. Others can sit on a small breadboard in its mount, or be held by VEX parts. That choice is yours.
 
-      Sketch your robot from above and mark each new part. Build those places now, then run the shake test again.
+      Mark each sensor and part on your sketch. Then build those places.
     picture:
       type: mounts
       show: [eyes-mount, breadboard-mount]
       caption: Two of the mounts. Design the body shows them all.
-    tip: "**Only build the places today.** The parts get wired one at a time, in Part 2."
+    tip: "**Only build the places today.** The parts get wired one at a time, in Part 3."
     stuck:
       - "**No mount for your part?** Build a holder from VEX beams and pins, or use a rubber band. Engineers invent holders all the time."
       - "**A wire won't reach?** Move the part closer to the board, or turn the board around."
+      - "**The ultrasonic eyes** must look straight ahead, not at the floor, with no wheel or wire in front of them."
     test:
-      - Every new part has a place on our sketch
+      - Every sensor and part has a place on our sketch
       - Each sensor points at what it senses
-      - Nothing is in the way of the wheels, and nothing falls off in the shake test
-    fields: ["First new part, and where it goes", "Second new part, and where it goes"]
+      - Nothing is in the way of the wheels
+    fields: ["First part, and where it goes", "Second part, and where it goes"]
     ask: Which part was hardest to place? Why did you put it where you did?
 
-  - part: "Part 2: Assemble"
+  - part: "Part 2: Build the body"
+    title: Test the body
+    say: |
+      Engineers test a build before they trust it. A part that is loose now will fall off in the middle of a drive.
+
+      Three quick tests find most problems: a **shake test**, a **wheel test** and a **level test**. When one fails, change the body and test again.
+
+      Shake your robot gently. Look closely at each wheel. Then set it on the table and look from the side. Fix whatever fails.
+    picture:
+      type: compare
+      items:
+        - {icon: "🫨", title: "Shake test", text: "Nothing wiggles or falls off."}
+        - {icon: "🛞", title: "Wheel test", text: "Nothing touches or rubs on a wheel."}
+        - {icon: "📏", title: "Level test", text: "Both wheels and the third point touch the table."}
+    tip: "Changing your design after a test is not a mistake. It is what engineers do, and it is called **iteration**."
+    test:
+      - Nothing wiggled or fell off in the shake test
+      - Nothing touches or rubs on either wheel
+      - The robot sits on its two wheels and its third point, and does not rock
+    fields: ["One thing we changed after testing"]
+    ask: Which test found a problem, and what did you change to fix it?
+
+  - part: "Part 2: Build the body"
+    title: "First drive: tune it on the floor"
+    say: |
+      Your move program ran on a stand, where nobody could see a curve or a turn. Now its numbers get **calibrated**: measure the error, then correct it.
+
+      Your motor project still runs the square when you press A. A good square ends where it started.
+
+      Open that project and download it. Start on a tape mark and press A. Change **one** number, then drive again.
+    picture:
+      type: compare
+      items:
+        - {icon: "↪️", title: "Corners too wide or too tight", text: "Change turn_time. Turns too far: make it smaller. Not far enough: bigger."}
+        - {icon: "〰️", title: "It curves on the straights", text: "Servos: check your stop numbers, or try a speed of 60. DC motors: add 20 to left_extra if it curves left, or to right_extra if it curves right."}
+        - {icon: "⬇️", title: "It drives backward", text: "Servos: swap + and - in your move functions. DC motors: swap the two pin names in that wheel's functions."}
+      caption: What you see on the floor, and the number to change.
+    tip: "**Drive on the floor, never on a table.** Your robot doesn't know where the edge is. Tune on the floor your course will be on: carpet and smooth floors need different numbers."
+    stuck:
+      - "**Different every time?** Weak batteries make a robot slower and less even. Try fresh ones."
+      - "**The micro:bit goes dark when you unplug the USB?** Check that the battery pack is switched on. Still dark? Ask your teacher."
+      - "**DC motors:** only one of your two extras should be above 0. Keep the speed plus the extra at 1023 or less."
+    test:
+      - Our robot drives four sides and four turns on the floor
+      - It ends close to where it started
+      - We changed one number at a time
+    fields: ["Our turn_time", "Our other tuning numbers"]
+    ask: Why might your numbers be different from another team's, even with the same code?
+
+  - part: "Part 3: Assemble"
     title: "Stage 1: make it move"
     say: |
       Engineers assemble in **stages**: add one part, test it, and only then add the next. When something breaks, the newest part is the first suspect.
 
       Stage 1 is moving only. Your move functions replace the icons, and button A stays as the pretend sensor.
 
-      Paste your settings and move functions from your old robot project into this one. Make `react()` and `carry_on()` call your moves, then download and test with the wheels in the air.
+      Paste your tuned settings and move functions from your motor project into this one. Make `react()` and `carry_on()` call your moves, then download and test with the wheels in the air.
     code: |
       # 1. SETTINGS: paste your numbers here (like your turn time)
 
@@ -217,7 +346,7 @@ build:
               carry_on()                              # ACT
           basic.pause(50)
     new: "6, 9, 12"
-    what: "`forward()` and `stop()` are **your** functions from Servo Motors or DC Motor Robot. They only work here once you have pasted them into section 2. A DC motor robot's moves take a speed, so write `forward(600)`. Does your robot's job need other moves, like a slow turn? Follow your pseudo-code."
+    what: "`forward()` and `stop()` are **your** functions from Servo Motors or DC Motors. They only work here once you have pasted them into section 2. A DC motor robot's moves take a speed, so write `forward(600)`. Does your robot's job need other moves, like a slow turn? Follow your pseudo-code."
     tip: "**Wheels in the air first!** This program drives as soon as the robot has power. Hold the robot up, or it may drive off the table."
     stuck:
       - "**Red error mark on `forward()`?** That function isn't in this project yet. Paste every `def` above the lines that call it."
@@ -229,7 +358,7 @@ build:
       - It also works on the floor
     ask: Why keep button A as a pretend sensor for now, instead of adding your real sensor right away?
 
-  - part: "Part 2: Assemble"
+  - part: "Part 3: Assemble"
     title: "Stage 2: add your first ability"
     say: |
       Now one real ability replaces the pretend button. A **sense** goes on the SENSE line, and the `if` decides with its answer. An ability that **acts**, like a voice, goes inside `react()`.
@@ -260,7 +389,7 @@ build:
     fields: ["What we added", "How we tested it"]
     ask: What reading or answer makes your robot react? How did you choose it?
 
-  - part: "Part 2: Assemble"
+  - part: "Part 3: Assemble"
     title: "Stage 3: add your second ability"
     say: |
       One more ability finishes the robot. A second **sense** gets its own SENSE line and an `elif`, so the robot can choose between three things.
@@ -299,7 +428,7 @@ build:
     fields: ["What we added", "What we tested again"]
     ask: "Where did your second ability go: a SENSE line and an elif, or inside a reaction? Why there?"
 
-  - part: "Part 2: Assemble"
+  - part: "Part 3: Assemble"
     title: "Debug it: three usual suspects"
     say: |
       Parts that worked alone can misbehave together. Three causes come up again and again: two parts on one **pin**, a long **pause** that leaves the robot blind, and weak **batteries**.
@@ -324,7 +453,7 @@ build:
     fields: ["The problem", "What caused it", "What we changed"]
     ask: Why is it a bad idea to change three things before you test again?
 
-  - part: "Part 3: Mission"
+  - part: "Part 4: Mission"
     title: Mission runs
     say: |
       A robot that works once might have been lucky. A job only counts when the robot does it **every** time, so engineers repeat their tests.
@@ -339,7 +468,7 @@ build:
     fields: ["Run 1", "Run 2", "Run 3", "The one thing we improved"]
     ask: Did your improvement help? How do you know?
 
-  - part: "Part 3: Mission"
+  - part: "Part 4: Mission"
     title: Get ready to present
     say: |
       Engineers present their work so that other people can use it and learn from it. Your presentation is **one minute** long.
@@ -352,7 +481,7 @@ build:
       - We can name each ability and the function that runs it
     ask: What was the hardest thing about putting your robot together, and how did you solve it?
 
-  - part: "Part 3: Mission"
+  - part: "Part 4: Mission"
     title: "Checkpoint: one robot's whole program"
     say: |
       This is the whole program of **one example robot**, a night guard that moves, sees and has a voice. Your robot has other abilities, so your code will differ.
@@ -551,17 +680,25 @@ ship:
     - If your robot earned one more ability, which should it be, and how would its job change?
 
 teacher_notes: |
-  * **Who is here:** this lesson opens when a robot can move and has at least two other abilities. Every student arrives
+  * **This is where the robot gets built.** The lessons before it are bench lessons: motors and sensors are learned
+    one part at a time on a test stand, and each team keeps its board, motors and battery pack connected as a
+    **drive kit**. Part 2 builds the body around that kit (VEX IQ and the printed mounts in `hardware/vexiq/`: two
+    motor mounts, one of them the mirror file, the board mount and the battery mount per robot). The front, where
+    the wheels go, the third point and where each part sits are **the students' choices**; there is no one right
+    robot. No step depends on a hole position, because the starter model on the Design the body page has never been
+    built. A robot that was built in an earlier version of the motor lessons is checked against Part 2's tests instead.
+  * **Who is here:** this lesson opens when a team's motors work and it has at least two other abilities. Every student arrives
     with a different set, so the steps name no parts. They ask for "your ability" and "your function". The code blocks
     in stages 2 and 3 and the checkpoint are **examples** (a robot that can see); nobody's program should match them.
-  * **Timing:** three periods. Day 1: Part 1, the plan. Check each pair's design brief, pseudo-code and pin map
-    **before** they touch a wire. Day 2: Part 2, assembly in stages. Day 3: mission runs and presentations.
+  * **Timing:** about five periods. Day 1: Part 1, the plan. Check each pair's design brief, pseudo-code and pin map
+    **before** they build. Days 2-3: Part 2, the body and the first drive (the square from the motor lesson, tuned
+    on the floor). Day 4: Part 3, assembly in stages. Day 5: mission runs and presentations.
   * **Keep jobs small.** The most common problem is a job that is too big. One loop with one `if` / `elif` / `else`
     that uses moving and two other abilities is a complete robot.
   * **Robots without a sensor part are fine.** Light level, tilt, the buttons and radio messages are all built-in
     senses, and a voice is an action. Voice + Remote control is a valid pair of abilities.
   * **Pins:** clashes are certain, because each lesson started from its own pins. Servo Motors: servos on P2 and P8.
-    DC Motor Robot: the driver board runs the motors from P12, P13, P15 and P16. Distance Detector: Trig P1, Echo P2
+    DC Motors: the driver board runs the motors from P12, P13, P15 and P16. Distance Detector: Trig P1, Echo P2
     (Robot with Eyes moves them to P15 and P14, or P14 and P2 on a DC robot). Heartbeat Monitor: P0. Plant Doctor:
     P1. Night Light's LED: P0. Headphones: P0, and tones come out on P0 even with a V2 speaker. Sensors read with
     `pins.analog_read_pin` (pulse, soil, analog kit sensors) only work on P0, P1 or P2, so place those first.
@@ -574,7 +711,7 @@ teacher_notes: |
     board's edge, so a sensor there takes its signal from that pin and its power from any 3V and G pin. Pins 3, 4,
     6, 7, 9 and 10 are shared with the LED display, 5 and 11 are the buttons, and 19 and 20 are used inside the
     micro:bit: leave them alone. Check all of this on one board before day 2.
-  * **A place for every part** (Part 1's last step): the printed mounts hold the ultrasonic sensor, a breadboard, a
+  * **A place for every part** (in Part 2): the printed mounts hold the ultrasonic sensor, a breadboard, a
     micro:bit and a small motor. Anything else is held by VEX parts or a rubber band, and that is a fair design choice.
   * **Batteries:** start assembly day with fresh or charged batteries. More parts draw more power, and weak
     batteries look like code bugs: restarts, slow wheels, turns that change. Swap batteries before debugging code.
@@ -588,8 +725,8 @@ teacher_notes: |
     example code calls the servo names; DC students use their own.
   * **Copying code between projects:** students open the old project from MakeCode's Home screen, copy the settings
     and functions, and paste them into the new project. Have them paste one ability per stage, not everything at once.
-  * **Safety:** stage 1 drives as soon as the robot has power. Wheels in the air first, robots on the floor, power
-    off before moving wires. The Press A to start extension is worth recommending to everyone.
+  * **Safety:** from the first drive on, robots run on the floor, never on a table. Stage 1 drives as soon as the
+    robot has power: wheels in the air first. Power off before moving wires. The Press A to start extension is worth recommending to everyone.
   * **Grading:** every robot differs, so grade with the rubric, not against the example program. The blanks (design
     brief, pin map, mission runs) and the share link show the process.
   * **Presentation day:** one minute per pair: the robot's name, its job, its abilities, and one thing that was hard.

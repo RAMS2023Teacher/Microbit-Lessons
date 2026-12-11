@@ -16,7 +16,7 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A micro:bit and USB cable (or just the simulator)
+    - A micro:bit and USB cable (or just the simulator) {1}
   learn:
     - "code runs **in order**, top to bottom"
     - "**events**: code that waits for a button press"

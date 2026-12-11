@@ -3,8 +3,9 @@
 // like one long lesson with four stages (the page /robot, and the card on the student's home):
 //   1 Team       the student picks a partner or a group of three, or works alone       rec.robot_team
 //   2 Challenge  the team picks the job their robot will do                             rec.robot_challenge
-//   3 Lessons    the team chooses which lessons to do (each one adds a part), then does them   rec.robot_plan
-//   4 Build      they design the body, then the final lesson puts everything into one robot
+//   3 Lessons    the team chooses which lessons to do, then does them. Each lesson teaches one part on a test stand,
+//                with no robot body, and adds that part to the robot                       rec.robot_plan
+//   4 Assemble   one last lesson: build the body, put every part on it, one program, the challenge
 // A team shares one challenge and one plan, and every robot lesson saves for the whole team (teamUp_ below).
 //
 // An ability is earned by finishing any ONE of its lessons. The final lesson opens when the robot has the abilities in
@@ -109,6 +110,15 @@ function robotState_(cid, prog, skipBasics, build) {
                         pct: p ? percent_(p, L) : 0, done: done(id), waiting: !done(id) && sent(id), planned: !!planned[id] };
              }) };
   });
+  // 👉 the order to do the chosen lessons in: one already started, then the motors (every robot needs them), then the
+  // rest; a lesson that isn't open yet goes last. The first one is "do this now" on the student's home.
+  var queue = [];
+  abilities.forEach(function (a, ai) {
+    a.lessons.forEach(function (l) {
+      if (l.planned && !l.done && !l.waiting) queue.push({ id: l.id, rank: (a.open ? 0 : 1000) + (l.pct ? 0 : 100) + (a.required ? 0 : a.needs.length ? 20 : 10) + ai / 100 });
+    });
+  });
+  queue.sort(function (x, y) { return x.rank - y.rank; });
   var needLeft = R.final.needs.filter(function (n) { return !has[n]; });
   var others = R.abilities.filter(function (a) { return R.final.needs.indexOf(a.id) < 0 && has[a.id]; }).length;
   var moreLeft = Math.max(0, R.final.more - others);
@@ -144,12 +154,34 @@ function robotState_(cid, prog, skipBasics, build) {
   var stage = allDone ? 4 : basicsLeft.length ? 0 : !team.set ? 1 : !picked ? 2 : !planSet || planLeft.length || !finalOpen ? 3 : 4;
   var needHave = R.final.needs.length - needLeft.length + Math.min(others, R.final.more);
   return { stage: stage, team: team, challenges: challenges, challenge: picked, option: option, parts: { have: needHave, need: R.final.needs.length + R.final.more },
-           plan: { set: planSet, problem: planProblem, lessons: planList, left: planLeft.length, more: R.final.more },
+           plan: { set: planSet, problem: planProblem, lessons: planList, left: planLeft.length, more: R.final.more,
+                   queue: queue.map(function (q) { return q.id; }), next: queue.length && queue[0].rank < 1000 ? queue[0].id : '' },
             basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
            count: R.abilities.filter(function (a) { return earned[a.id]; }).length,
            final: { lesson: R.final.lesson, title: FL ? FL.title : '', icon: FL ? FL.icon : '🚀', open: finalOpen, note: finalNote, done: allDone,
                     pct: FL && prog[R.final.lesson] ? percent_(prog[R.final.lesson], FL) : 0, more: R.final.more,
                     needs: R.final.needs.map(function (n) { return nameOf[n]; }) } };
+}
+
+/** After a lesson: the one place to go next, so nobody has to hunt for it: { href, label, icon, small }, or null.
+ *  A robot course: the next lesson the team chose, then the final assembly. Any other course: the next lesson in order. */
+function lessonNext_(rec, cfg, L) {
+  var cid = L.course, R = robotPlan_(cid), prog = (rec && rec.progress) || {};
+  var sent = function (id) { var X = DATA.lessons[id]; return !X || id === L.id || complete_(X, prog[id]) || reviewStatus_(prog[id]) === 'submitted'; };
+  var to = function (id, small) { var X = DATA.lessons[id]; return { href: '/lessons/' + id, label: X.title, icon: X.icon, small: small }; };
+  var build = function (label, small) { return { href: '/robot', label: label, icon: '🤖', small: small }; };
+  var inOrder = function (ids) { ids = ids.filter(function (id) { return !sent(id); }); return ids.length ? to(ids[0], 'Your next lesson') : null; };
+  if (!R) return inOrder(DATA.courses[cid].plan.map(function (c) { return c.id; }));
+  var open = robotOpenFor_(rec, cfg), basics = open ? null : inOrder(R.basics);
+  if (basics) return basics;
+  if (L.id === R.final.lesson) return build('See my finished robot', 'Robot build');
+  var st = robotState_(cid, prog, open, robotBuild_(rec));
+  if (!st.team.set) return build('Start my robot build', 'The basics are done. Next: choose your team');
+  if (!st.challenge) return build('Pick my challenge', 'Robot build, step 2');
+  if (!st.plan.set) return build('Choose my lessons', 'Robot build, step 3');
+  var left = st.plan.queue.filter(function (id) { return !sent(id); });
+  if (left.length) return to(left[0], 'Your next robot lesson');
+  return sent(R.final.lesson) && R.final.lesson !== L.id ? build('Open my robot build', 'Robot build') : to(R.final.lesson, 'Your lessons are turned in. Now assemble your robot');
 }
 
 /** A student's robot build, for their home and the /robot page. withClass: also the classmates they could team up with. */

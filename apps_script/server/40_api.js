@@ -57,6 +57,7 @@ function api(path, bodyJson) {
     if (path === '/api/idle') return { status: 200, body: idleApi_(body) };
     if (path === '/api/review') return { status: 200, body: reviewApi_(body) };
     if (path === '/api/check') return { status: 200, body: checkApi_() };
+    if (path === '/api/code') return { status: 200, body: codeApi_() };
     if (path === '/api/avatar') return apiAvatar_(body);
     if (/^\/api\/(shop\/buy|arcade\/start|arcade\/finish)$/.test(path)) {
       if (!whoIs_().teacher) { var held = student_(); diagHold_(held.rec, held.cfg); }

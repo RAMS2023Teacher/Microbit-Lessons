@@ -262,12 +262,19 @@
     }
 
     // ------------------------------------------------------------ Mission
+    // 🧰 The parts list. In a course whose room has numbered parts stations (rules.STATIONS), each part shows its station.
+    function needList(m) {
+      if (!m.stations) return `<ul class="need-list">${m.you_need.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+      const chip = (s) => `<span class="stn" title="${E('Station ' + s + ': ' + (m.station_names[s] || ''))}"><span class="sr-only">Station </span>${E(s)}</span>`;
+      return `<ul class="need-list by-station">${m.you_need.map((x, i) => `<li><span class="stns">${(m.stations[i] || []).map(chip).join('')}</span><span>${x}</span></li>`).join('')}</ul>` +
+        `<p class="need-key muted small">🔢 The number is the <b>parts station</b> in the room where you find that part. Put it back there when you finish.</p>`;
+    }
     function drawMission() {
       const m = L.mission, box = $('stage-view');
       box.innerHTML = `<section class="panel" data-readable><div class="step-head"><h2>🎯 Your mission</h2><button type="button" class="read-aloud" data-read title="Read to me">🔊</button></div>` +
         (m.big_question ? `<p class="big-q">❓ <b>Big question:</b> ${E(m.big_question)}</p>` : '') + `<div class="goal">${m.goal}</div>${picture(m.picture)}` +
         (m.learn.length ? `<div class="panel-soft box-new"><h3>✨ You'll learn</h3><ul class="learn-list">${m.learn.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '') +
-        `<div class="panel-soft box-what"><h3>🧰 You'll need</h3><ul class="need-list">${m.you_need.map((x) => `<li>${x}</li>`).join('')}</ul></div>` +
+        `<div class="panel-soft box-what"><h3>🧰 You'll need</h3>${needList(m)}</div>` +
         (d.video ? `<div class="panel-soft"><h3>🎬 Watch first</h3><div class="video-box" id="video"></div></div>` : '') +
         `<div class="panel-soft box-ask"><h3>💬 Talk it over with your partner</h3><p>${m.talk}</p>` +
         `<label class="ask-box"><span class="muted small">Write what you decided:</span><textarea id="talk" rows="3"></textarea></label></div>` +
@@ -566,24 +573,29 @@
       const rows = reviewRows(rv);
       return fb + (rows ? `<ul class="plain rb-rows">${rows}</ul>` : '');
     }
+    // 👉 where to go when this lesson is turned in (server: lessonNext_), so nobody has to hunt for the next thing
+    function nextButton() {
+      const n = d.next;
+      return !n ? '' : `<p class="next-step"><a class="btn go" href="${E(n.href)}"><small>${E(n.small || 'Next')}</small><b>${E(n.icon || '')} ${E(n.label)} ▶</b></a></p>`;
+    }
     function reviewBanner(st) {
       const rv = review || {};
       if (st === 'approved' && rv.legacy) return `<div class="shipped" id="shipped">📦 <b>Shipped!</b> This lesson is complete.</div>`;
       if (st === 'approved') return `<div class="review-note approved" id="shipped"><h3>✅ Approved! This lesson is complete.</h3>` +
         (rv.max ? `<p class="rb-score">Score <b>${rv.total} of ${rv.max}</b></p>` : '') + teacherSays(rv) +
-        `<p class="small"><a href="/map">See what you unlocked on the skill tree →</a></p></div>`;
+        nextButton() + `<p class="small"><a href="/map">See what you unlocked on the skill tree →</a></p></div>`;
       if (st === 'returned') return `<div class="review-note returned" id="shipped"><h3>🔧 Your teacher asked for changes</h3>` + teacherSays(rv) +
         `<ol class="do-list small"><li>Fix it in MakeCode.</li><li>Click <b>Share</b> again and copy the <b>new</b> link (the old link still shows your old code).</li>` +
         `<li>Paste it below and press <b>Ship it again</b>.</li></ol></div>`;
       if (st === 'submitted') return `<div class="review-note submitted" id="shipped"><h3>📨 Sent to your teacher</h3>` +
-        `<p>Waiting for review. You'll get a pop-up when your teacher has looked at it. You can start your next lesson while you wait.</p>` +
+        `<p>Waiting for review. You'll get a pop-up when your teacher has looked at it. You can start your next lesson while you wait.</p>` + nextButton() +
         `<p class="small muted">Changed something? Share again in MakeCode, paste the new link and press <b>Update what I sent</b>.</p></div>`;
       if (st === 'draft') return `<div class="review-note draft" id="shipped">✏️ You changed something, so it isn't with your teacher right now. Fix what's missing and ship it again.</div>`;
       return `<p class="muted">When you ship it, your teacher reviews your project. The lesson is complete once they approve it.</p>`;
     }
     function sent() {
       const go = $('stage-view').querySelector('.review-note');
-      if (go) go.insertAdjacentHTML('beforeend', `<p><a class="btn small" href="/">Start my next lesson ▶</a></p>`);
+      if (go && !go.querySelector('.next-step')) go.insertAdjacentHTML('beforeend', nextButton() || `<p><a class="btn small" href="/">Back to Home ▶</a></p>`);
       const n = $('shipped');
       if (n && n.scrollIntoView) n.scrollIntoView({ block: 'center', behavior: window.MLPrefs && window.MLPrefs.reducedMotion() ? 'auto' : 'smooth' });
     }
@@ -725,7 +737,7 @@
 
     drawStages();
     show(view);
-    if (!ML.teacher) partner();
+    if (!ML.teacher) { if (d.partner) drawPartner(d.partner); else partner(); }      // it usually comes with the page (50_pages.js)
 
     // ------------------------------------------------------------ ✋ I'm stuck: rings on the teacher's class display
     let helpOn = !!d.help, helpTimer = null;

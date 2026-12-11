@@ -11,7 +11,7 @@ const w = makeWorld(dist), T = w.owner, LID = 'dodge-the-drop', st = w.state.sta
 const api = (who, action, body) => w.call(who, 'api', [`/api/lessons/${LID}/${action}`, JSON.stringify(body || {})]);
 const page = (who, p) => w.call(who, 'api', ['/api/page', JSON.stringify({ path: p })]);
 const ml = (who, p) => {                                   // window.ML as a full page load sets it
-  const h = w.page(who, p).getContent(), m = /<div id="ml-code" hidden>([^<.]*)\./.exec(h);
+  const h = w.page(who, p).getContent(), m = /<div id="ml-code" hidden>([^<.]*)/.exec(h);
   const setup = Buffer.from(m[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
   return JSON.parse(setup.replace(/^window\.ML=/, '').replace(/;$/, ''));
 };
@@ -148,5 +148,15 @@ assert.strictEqual(page(kids[1], '/').status, 503);
 assert.strictEqual(page(T, '/').status, 503);
 w.state.fail.open = false;
 assert.strictEqual(page(kids[1], '/').status, 200);
+
+// a lesson opens with one request: who the student works with comes with the page (the same answer the old second request gave)
+const lp = ml(kids[1], '/lessons/' + LID).data;
+assert.ok(lp.partner && lp.partner.status === 'none' && lp.partner.classmates.length > 0, 'partner state is in the lesson page');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(lp.partner)), JSON.parse(JSON.stringify(w.call(kids[1], 'api', [`/api/lessons/${LID}/partner`, '{}']).body)));
+assert.strictEqual(ml(T, '/lessons/' + LID).data.partner, undefined, 'a teacher previewing has no partner');
+// the page's code travels packed: under half of its plain size, even as text
+const html = w.page(kids[1], '/').getContent(), gz = /<div id="ml-gz" hidden>([^<]*)</.exec(html);
+assert.ok(gz && gz[1].length > 20000, 'the packed code is in the page');
+assert.ok(gz[1].length < w.call(kids[1], 'api', ['/api/code', '{}']).body.code.length / 2, 'packed is much smaller than plain');
 
 console.log('speed checks passed');

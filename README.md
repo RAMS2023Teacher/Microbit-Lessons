@@ -21,6 +21,9 @@ in the teacher's school Google account, and student work stays in the teacher's 
 
 - **📨 Review** in the teacher's top bar lists shipped projects, oldest first (a project from a pair or a group of three shows once).
   The gradebook marks them 📨 and links each one; the home page shows how many are waiting.
+- **One class at a time.** The review page has a tab for each class with its count. Start from a class's tab (or from
+  that class's gradebook, class bar or card on My classes) and "next" stays inside that class until it is done; then
+  the page offers the other classes. "All classes" works through everything, oldest first.
 - The review page shows the student's **shared MakeCode project embedded in the page** (Code + simulator, or the
   simulator alone, plus *Open in MakeCode ↗*), what Maker Lab checked (build steps, quiz, extensions they ticked),
   their reflection, the lesson's standards, and earlier reviews.
@@ -37,6 +40,12 @@ in the teacher's school Google account, and student work stays in the teacher's 
   gets the same project, share link, review and grade without shipping anything. If a pair forgot, **👥 add a partner**
   on the review page links them afterwards.
 - Work shipped before reviews existed stays complete. The code: `apps_script/server/62_review.js`, `lib/review.js`.
+
+**Getting around as a teacher.** The top bar has My classes, Review and Lessons; everything else is under **More**.
+Each class card on My classes has shortcuts to that class's Review, Class display, Unit check and Student view. Every
+page about a class starts with a **class bar**: a class switcher (it keeps you on the same kind of page) and one
+click to the gradebook, review, unit check, Google Classroom, display and student view. A student's page has ◀ ▶ to
+the students before and after. Tab icon, backups and "Getting started" are folded under "Settings and data".
 
 Around that: XP, levels, badges and a robot avatar; a skill tree; partners on one Chromebook (work saves to both);
 a teacher gradebook with each student's stage, quiz score and project link; a projector **Class display**;
@@ -91,11 +100,17 @@ Each step is done on the page `/robot`:
    Environment robot is picked together with one sensor from the kit (soil humidity, water level, steam, two kinds
    of temperature, Hall magnetic); the sensor decides which lesson the team needs. The pick can change until the
    robot is assembled. It is not graded.
-3. **Choose your lessons.** Every other lesson gives the robot an ability. The student ticks the lessons they will
+3. **Learn your parts.** Every other lesson teaches one part of the robot. The student ticks the lessons they will
    do: Make it move, at least two more parts, and one part the challenge can't be done without. ⭐ marks the parts
-   that fit the challenge. Then the page is a to-do list of those lessons, in any order.
-4. **Design and build.** Opens when every chosen lesson is turned in. A: design the body. B: Final Assembly, where
-   the challenge is the robot's job.
+   that fit the challenge. After that the page shows **one** lesson in a big "Do this lesson now" box (one they have
+   started, else the motors, else the next on the list) with the rest as a checklist under it. These are **bench
+   lessons**: the parts are wired and tested on a test stand, and no lesson builds the robot.
+4. **Assemble your robot.** Opens when every chosen lesson is turned in. One lesson, Final Assembly: build the body,
+   put every part on it, tune the driving on the floor, and code the challenge.
+
+Students always have one next thing to do: the home page and `/robot` show it in a yellow box, the Lessons page
+groups lessons into "Your robot lessons", "Then: assemble your robot" and folded lists for the rest, and the screen
+after a lesson is turned in has one button to the next lesson (`lessonNext_` in `32_robot.js`).
 
 The team, the challenge and the chosen lessons show on the teacher's page for that student. A teacher who opens
 `/robot` sees a preview with every step open; nothing is saved.
@@ -105,7 +120,7 @@ first design and have not been run with a class: see "The challenge courses" in 
 
 | Robot ability | Lesson (finish any one) | Python idea | Hardware |
 |---|---|---|---|
-| 🦿 Make it move *(every robot needs this)* | 10 Servo Motors **or** 13 DC Motor Robot | functions for moves · functions with a speed input | 2 servos · 2 DC motors, both on the KS4033 driver board |
+| 🦿 Make it move *(every robot needs this)* | 10 Servo Motors **or** 13 DC Motors | functions for moves · functions with a speed input | 2 servos · 2 DC motors, both on the KS4033 driver board |
 | 👀 Make it see | 8 Distance Detector | functions that return a value | ultrasonic sensor |
 | 🌙 See in the dark | 7 Night Light | sensor readings, thresholds | light sensor + LED |
 | ❤️ Sense people (medical robot) | 9 Heartbeat Monitor | signals, thresholds, counting | pulse sensor |
@@ -156,17 +171,25 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
 * The plan is `ROBOT` in `course/rules.py` (basics, abilities, what the final needs). The hardware facts the new
   lessons rely on, and which ones still need checking on a real board, are in `docs/ROBOT_HARDWARE.md`.
 
-**The robot lessons use the motor driver board, not a breadboard.** In Servo Motors, DC Motor Robot, Robot with Eyes
+**The robot lessons use the motor driver board, not a breadboard.** In Servo Motors, DC Motors, Robot with Eyes
 and Final Assembly the micro:bit sits in the Keyestudio KS4033 board. Servos plug straight onto its pins (left servo
 P2, right servo P8), DC motors and the battery pack go in its screw terminals (motors on P13 + P12 and P15 + P16),
 and the ultrasonic sensor reaches its 3 V pins with four jumper wires (Trig P15, Echo P14). Each wiring step draws
 the board. The layout of the board's pins was read from Keyestudio's drawing and has not been checked on a real
 board: see `docs/ROBOT_HARDWARE.md`.
 
-**Students build the body.** Servo Motors and DC Motor Robot start with a part where students build the body from
-VEX IQ and the printed mounts (`hardware/vexiq/`) and make the design choices themselves: which end is the front,
-where the wheels go, what the third point is, where the board and battery sit. Robot with Eyes has them choose
-where the sensor's mount goes, and Final Assembly has them give every new part a place.
+**The parts are learned on the bench; the body is built once, in Final Assembly.** Servo Motors, DC Motors and Robot
+with Eyes are done on a **test stand**: the motors are taped to a book with the wheels hanging past the edge, so a
+team can see which way each wheel turns without a robot driving off the desk. The team keeps the board, motors and
+battery pack connected as its **drive kit** in the Team Garage. Final Assembly then has a part "Build the body":
+students make the design choices themselves (which end is the front, where the wheels go, what the third point is,
+where the board and battery sit), pin the printed mounts (`hardware/vexiq/`) to VEX IQ, give every part a place, and
+tune straight lines and turns on the floor. The test stand is a course decision that has not been tried with a
+class yet; the teacher notes in those lessons say so.
+
+**Parts stations.** Every line of a 7th grade lesson's "You need" list ends with a numbered chip for the parts
+station it comes from (1 micro:bit Kits … 7 Test Zone and Props, G Team Garage), the same numbers as the room's
+signs. The stations are `STATIONS` in `course/rules.py`; see "Parts stations" in `docs/LESSONS.md`.
 
 Plant Doctor and Pick a Sensor read their sensor on P1. Final Assembly has students draw a pin map and move a part
 when two would share a pin.

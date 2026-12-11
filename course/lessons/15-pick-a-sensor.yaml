@@ -21,10 +21,10 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A **real** micro:bit in its breakout board, on a breadboard, and a USB cable
-    - One sensor module from the class kit
-    - 3 male-to-female jumper wires (a pin on one end, a socket on the other)
-    - Something to set your sensor off (your hand, a magnet, a flashlight, a clap...)
+    - A **real** micro:bit in its breakout board, on a breadboard, and a USB cable {1}
+    - 3 male-to-female jumper wires (a pin on one end, a socket on the other) {2}
+    - One sensor module from the class kit {4}
+    - Something to set your sensor off (your hand, a magnet, a flashlight, a clap...) {7}
   learn:
     - "**digital** sensors say 0 or 1; **analog** sensors give a number from 0 to 1023"
     - "**test, don't assume**: find out what a new part's numbers mean"

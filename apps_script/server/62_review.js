@@ -104,7 +104,18 @@ function reviewApi_(d) {
 
 // ---------------------------------------------------------------- teacher
 /** Everything waiting for review, oldest first, from every class (or one class). */
-function reviewQueue(cid) { return reviewQueue_(teacher_(), cid, true); }
+function reviewQueue(cid) {
+  var cfg = teacher_(), out = reviewQueue_(cfg, cid, true);
+  out.counts = reviewCounts_(cfg);
+  out.total = reviewQueue_(cfg, '', false).queue.length;
+  return out;
+}
+/** How many projects wait in each class: { class id: n }. (A pair's project counts once in a class.) */
+function reviewCounts_(cfg) {
+  var n = {};
+  Object.keys(cfg.classes).forEach(function (c) { n[c] = reviewQueue_(cfg, c, false).queue.length; });
+  return n;
+}
 function reviewQueue_(cfg, cid, fresh) {
   var sum = summary_(fresh), out = [], seen = {};
   Object.keys(cfg.classes).forEach(function (c) {
@@ -130,13 +141,14 @@ function reviewCount_() {
 }
 
 /** One project to review: the share link, what they wrote, the rubric and the lesson's standards. */
-function reviewWork(email, lid, light) {     // light: the page already has the queue (it loads the next project itself)
+function reviewWork(email, lid, light, cid) {     // light: the page already has the queue (it loads the next project itself)
   var cfg = teacher_(), L = DATA.lessons[lid];
+  cid = cid && cfg.classes[cid] ? String(cid) : '';       // 📨 reviewing one class: "next" stays inside that class
   if (!L) throw new Error('No such lesson.');
   var rec = loadStudentFresh_(email);
   if (!rec || !rec.progress[lid]) throw new Error('No work saved for that lesson yet.');
   applyGrades_(rec);
-  var p = rec.progress[lid], r = p.review || {}, ship = L.ship || {}, q = light ? [] : reviewQueue().queue;
+  var p = rec.progress[lid], r = p.review || {}, ship = L.ship || {}, q = light ? [] : reviewQueue_(cfg, cid, true).queue;
   var group = mates_(p);
   var rest = q.filter(function (x) { return x.lesson_id !== lid || (x.email !== email && group.indexOf(x.email) < 0); });
   return {
@@ -153,6 +165,8 @@ function reviewWork(email, lid, light) {     // light: the page already has the 
     extensions: (ship.extensions || []).map(function (e, i) { return { title: e.title, level: e.level, done: !!(p.ext || {})[i] }; }),
     reflect: (ship.reflect || []).map(function (qq, i) { return { q: qq, a: (p.reflect || [])[i] || '' }; }),
     rubric: rubric_(L), standards: L.standards_full || [],
+    scope: cid ? { id: cid, name: cfg.classes[cid].name } : null,
+    waiting_all: light ? 0 : reviewQueue_(cfg, '', false).queue.length,         // in every class, this project included
     next: rest.length ? { email: rest[0].email, lesson_id: rest[0].lesson_id, left: rest.length } : null,
     rest: rest.map(function (x) { return { email: x.email, lesson_id: x.lesson_id }; }),
   };

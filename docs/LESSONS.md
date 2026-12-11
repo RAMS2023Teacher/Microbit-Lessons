@@ -16,11 +16,11 @@ mission:
   big_question: How do games keep running until something happens?   # ≤ 15 words: the enduring understanding, shown as the class display's question of the day
   goal: What they'll build, in 2-3 sentences (≤ 70 words)
   picture: {type: leds, frames: [...]}       # optional: any visual (leds, part, circuit, compare...)
-  you_need: [A partner, A micro:bit and USB cable]
+  you_need: [A partner, "A micro:bit and USB cable {1}"]   # {1}: the parts station it comes from (see below)
   learn: ["**while loops** repeat as long as something is True"]
   talk: A question to talk over with their partner (they write what they decided)
 
-build:                          # 3-16 steps, one per screen
+build:                          # 3-18 steps, one per screen
   - part: "Part 1: Warm-ups"    # optional group label (shown above the title, and as a divider in the step dots)
     title: A loop that counts
     say: |                      # the instruction: 2-3 short paragraphs, the idea first, the thing to do last (see below)
@@ -74,6 +74,28 @@ rubric:                         # optional: the teacher's review rubric (default
     label: It works
     levels: ["Doesn't run", "Runs, parts missing", "Does what the mission asks", "Works smoothly"]   # exactly 4, from 1 to 4
 ```
+
+
+### Parts stations (`you_need`)
+
+A classroom can keep its parts at numbered stations (`STATIONS` in `course/rules.py`, by course; the 7th grade room
+has stations 1 to 7 and G, the Team Garage). End a `you_need` line with the station the part comes from and the
+lesson shows that number in front of the part:
+
+```yaml
+you_need:
+  - A partner
+  - A micro:bit in its breakout board, on a breadboard {1}
+  - 2 male-to-male jumper wires (a pin on both ends) {2}
+  - The parts for your robot's other abilities (sensors, wires) {2, 4}
+```
+
+* One part per line where the parts come from different stations, so every number is clear.
+* A line with no tag (a partner, a Chromebook, saved code) shows no number.
+* The build stops if a tag names a station the course does not have, or if a lesson of a course that has stations
+  tags nothing. A course with no entry in `STATIONS` (6th grade) uses plain lists.
+* The room's signs and bin labels use the same numbers and names. Change a station's name in `STATIONS` and in
+  the printed room setup pack together.
 
 ## What the code box is for (`code_is`)
 
@@ -233,6 +255,9 @@ build as it was, the number that step has now:
 steps_moved:
   - [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]     # the old build had 10 steps; four new ones went in front
 ```
+
+Write **0** for a step that was taken out. Its saved answers are not thrown away: they are set aside in the student's
+file (`steps_removed`) and no longer count toward the lesson.
 
 Saved answers then follow their steps the next time each student's work is opened. A student who had finished every
 old step keeps a finished build (the new steps count as done). Add another line for each later change; never edit an

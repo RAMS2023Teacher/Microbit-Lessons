@@ -68,6 +68,7 @@ const serve = (port, env) => new Promise((ok) => {
     assert.ok(await marked());
     // the menu: Lessons, Standards, Review are all in place
     for (const [label, want] of [['Lessons', /Lessons|7th/], ['Standards', /DLCS standards/], ['Feedback', /feedback/i], ['My classes', /My classes/]]) {
+      if (await f.locator(`#nav-more-menu a:text-is("${label}")`).count()) await f.click('#nav-more');     // the less used pages are under "More"
       await f.click(`#topbar nav a:text-is("${label}")`);
       await f.waitForFunction((t) => document.querySelector('#topbar nav a.here') && document.querySelector('#topbar nav a.here').textContent === t, label);
       assert.match(await f.textContent('#main'), want);

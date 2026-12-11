@@ -203,6 +203,35 @@ def check_wires(where: str, step: dict) -> list[str]:
     return errs
 
 
+NEED_STATION = re.compile(r"\s*\{([^{}]*)\}\s*$")
+
+
+def need_item(text) -> tuple[str, list[str]]:
+    """One line of `you_need`: the text without its station tag, and the station ids from the tag ("... {2, 4}")."""
+    text = str(text)
+    m = NEED_STATION.search(text)
+    if not m:
+        return text, []
+    return text[:m.start()], [x.strip() for x in m.group(1).split(",") if x.strip()]
+
+
+def check_need(lesson: dict) -> list[str]:
+    """Station tags name real stations of the lesson's course, and a course with stations tags at least one part."""
+    known = [s["id"] for s in rules.STATIONS.get(lesson.get("course"), [])]
+    errs, tagged = [], 0
+    for line in (lesson.get("mission") or {}).get("you_need") or []:
+        text, ids = need_item(line)
+        tagged += bool(ids)
+        bad = [i for i in ids if i not in known]
+        if bad:
+            errs.append(f"mission: you_need line {text!r} names station {bad} (this course's stations: {known or 'none'})")
+        if not text.strip():
+            errs.append("mission: a you_need line is only a station tag")
+    if known and not tagged:
+        errs.append("mission: no you_need line says which parts station it comes from (end a line with {1}, {2}...)")
+    return errs
+
+
 def validate(lesson: dict) -> list[str]:
     errs = []
     plan = plan_by_id()
@@ -214,16 +243,18 @@ def validate(lesson: dict) -> list[str]:
     for key in ("big_question", "goal", "you_need", "talk"):
         if not m.get(key):
             errs.append(f"mission: add '{key}'")
+    errs += check_need(lesson)
     if words(m.get("big_question")) > 15:
         errs.append("mission: keep the big_question (the class display's question of the day) to 15 words")
     if words(m.get("goal")) > 70:
         errs.append("mission: keep the goal under 70 words")
     steps = lesson.get("build") or []
-    if not 3 <= len(steps) <= 16:
-        errs.append("build: use 3-16 steps")
+    if not 3 <= len(steps) <= 18:
+        errs.append("build: use 3-18 steps")
     moves = lesson.get("steps_moved") or []      # earlier layouts of the build: where each of their steps is now (docs/LESSONS.md)
-    if not isinstance(moves, list) or any(not isinstance(m, list) or not m or any(not isinstance(t, int) or t < 1 for t in m) or len(set(m)) != len(m) for m in moves):
-        errs.append("steps_moved: a list of lists of step numbers (1 = the first step), none repeated")
+    kept = lambda m: [t for t in m if t]           # 0 = that step was taken out
+    if not isinstance(moves, list) or any(not isinstance(m, list) or not m or any(not isinstance(t, int) or t < 0 for t in m) or not kept(m) or len(set(kept(m))) != len(kept(m)) for m in moves):
+        errs.append("steps_moved: a list of lists of step numbers (1 = the first step, 0 = taken out), none repeated")
     elif moves and max(moves[-1]) > len(steps):
         errs.append(f"steps_moved: the last list names step {max(moves[-1])}, but the build has {len(steps)} steps")
     elif any(max(a) > len(b) for a, b in zip(moves, moves[1:])):

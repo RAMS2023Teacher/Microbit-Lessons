@@ -37,7 +37,8 @@
   };
   var meter = function (pct) { return '<span class="meter" title="' + pct + '% done"><i style="width:' + pct + '%"></i></span>'; };
 
-  var reviewUrl = function (lid, email) { return '/teacher/review/' + encodeURIComponent(lid) + '/' + encodeURIComponent(email); };
+  // cid: review inside one class, so "next" and "back" stay in that class
+  var reviewUrl = function (lid, email, cid) { return '/teacher/review/' + encodeURIComponent(lid) + '/' + encodeURIComponent(email) + (cid ? '/in/' + encodeURIComponent(cid) : ''); };
   var whenSent = function (iso) {
     if (!iso) return '';
     var t = new Date(iso), mins = Math.round((Date.now() - t.getTime()) / 60000);
@@ -49,13 +50,13 @@
   // 🤖 The robot build (server: 32_robot.js). It works like one long lesson with four stages:
   //   1 Choose your team      a partner, a group of three, or on your own
   //   2 Pick your challenge   the job the robot will do
-  //   3 Choose your lessons   each lesson adds one part; the student picks them, then does them
-  //   4 Design and build      design the body, then the final lesson puts everything into one robot
+  //   3 Learn your parts      the student picks lessons, then does them. Each teaches one part on a test stand (no body)
+  //   4 Assemble your robot   one last lesson: build the body, put every part on it, code the challenge
   // The home page shows the four steps and what to do now (robotCard). The page /robot is where each step is done.
   var ROBOT_STEPS = [[1, '👥', 'Choose your team', 'Pick a partner or a group of 3, or work alone.'],
                      [2, '🎯', 'Pick your challenge', 'Choose the job your robot will do.'],
-                     [3, '🧩', 'Choose your lessons', 'Each lesson adds one part to your robot.'],
-                     [4, '🛠️', 'Design and build', 'Design the body. Then build and code your robot.']];
+                     [3, '🧩', 'Learn your parts', 'Each lesson teaches one part on a test stand.'],
+                     [4, '🛠️', 'Assemble your robot', 'Build the body, add your parts and code its job.']];
   var N = function (name) { return '<b translate="no">' + E(name) + '</b>'; };
   var teamNames = function (R) { return R.team.mates.map(function (m) { return m.name; }).join(' and '); };
   var pickedChallenge = function (R) { return R.challenges.filter(function (c) { return c.id === R.challenge; })[0] || null; };
@@ -72,27 +73,34 @@
     if (n === 3) return R.plan.set ? sent + ' of ' + plan.length + ' lessons done' : '';
     return R.final.done ? 'Robot assembled!' : '';
   };
-  /** The lessons the student chose, as a to-do list. */
+  /** The lessons the student chose: the one to do now as a big button, then the whole list in the order to do them. */
   var lessonTodo = function (R) {
-    return '<ol class="plan-todo">' + plannedLessons(R).map(function (x) {
-      var a = x.a, l = x.l, state = l.done ? 'done' : l.waiting ? 'waiting' : !a.open ? 'locked' : l.pct ? 'going' : 'open';
+    var plan = plannedLessons(R), by = {}, order = [];
+    plan.forEach(function (x) { by[x.l.id] = x; });
+    plan.forEach(function (x) { if (x.l.done || x.l.waiting) order.push(x); });            // turned in first, like a checklist
+    (R.plan.queue || []).forEach(function (id) { if (by[id]) order.push(by[id]); });
+    plan.forEach(function (x) { if (order.indexOf(x) < 0) order.push(x); });
+    var now = by[R.plan.next];
+    var banner = !now ? '' : '<a class="banner mission-banner ' + E(now.l.color) + ' robot-next-lesson" href="/lessons/' + E(now.l.id) + '"><div class="banner-icon">' + E(now.l.icon) + '</div>' +
+      '<div class="grow"><small>👉 Do this lesson now · ' + E(now.a.name) + '</small><h1>' + E(now.l.title) + '</h1><p>' + E(now.l.tagline || now.l.hardware) + '</p></div>' +
+      '<span class="btn go big">' + (now.l.pct ? 'Keep going ' + now.l.pct + '%' : 'GO') + ' ▶</span></a>';
+    return banner + '<ol class="plan-todo">' + order.map(function (x) {
+      var a = x.a, l = x.l, isNow = now && l.id === now.l.id, state = l.done ? 'done' : l.waiting ? 'waiting' : !a.open ? 'locked' : l.pct ? 'going' : 'open';
       var right = l.done ? '<span class="ability-tag ok">✓ built</span>' : l.waiting ? '<span class="ability-tag wait">⏳ with your teacher</span>' :
         !a.open ? '<small class="todo-lock">🔒 ' + E(a.note) + '</small>' :
-        '<a class="btn small go" href="/lessons/' + E(l.id) + '">' + (l.pct ? 'Keep going ' + l.pct + '%' : 'GO') + ' ▶</a>';
-      return '<li class="plan-row ' + state + '" data-lesson="' + E(l.id) + '"><span class="todo-icon">' + E(a.icon) + '</span><div class="grow">' +
-        (l.done || l.waiting ? '<a href="/lessons/' + E(l.id) + '"><b>' + E(l.title) + '</b></a>' : '<b>' + E(l.title) + '</b>') +
+        isNow ? '<span class="ability-tag now">👉 now</span>' :
+        '<a class="btn small ghost" href="/lessons/' + E(l.id) + '">' + (l.pct ? 'Keep going ' + l.pct + '%' : 'Start') + ' ▶</a>';
+      return '<li class="plan-row ' + state + (isNow ? ' now' : '') + '" data-lesson="' + E(l.id) + '"><span class="todo-icon">' + E(a.icon) + '</span><div class="grow">' +
+        (l.done || l.waiting || isNow ? '<a href="/lessons/' + E(l.id) + '"><b>' + E(l.title) + '</b></a>' : '<b>' + E(l.title) + '</b>') +
         '<small>' + E(a.name) + ' · ' + E(l.hardware) + '</small></div>' + right + '</li>';
     }).join('') + '</ol>';
   };
-  var bodyNote = function (R) {
-    return R.body ? '<p class="small muted robot-body-note">🛠️ Lessons with wheels need a body: <a class="robot-body-link" href="/robot-body">see how to design one</a></p>' : '';
-  };
-  /** Step 4's two jobs: design the body, then the final lesson. */
+  /** Step 4 is one lesson: Final Assembly builds the body, puts every part on it and codes the challenge. */
   var buildTodo = function (R) {
     var F = R.final;
-    return '<ol class="robot-todo">' + (R.body ? '<li><span class="todo-num">A</span>' + bodyBanner('Design mission · no code') + '</li>' : '') +
-      '<li><span class="todo-num">' + (R.body ? 'B' : 'A') + '</span><a class="banner mission-banner purple robot-final-banner" href="/lessons/' + E(F.lesson) + '"><div class="banner-icon">' + E(F.icon) + '</div><div class="grow"><small>Build and code it</small><h1>' + E(F.title) + '</h1>' +
-      '<p>Put your parts into one robot with one program. Test it on your challenge.</p></div><span class="btn go big">' + (F.pct ? 'Keep going' : 'GO') + ' ▶</span></a></li></ol>';
+    return '<a class="banner mission-banner purple robot-final-banner" href="/lessons/' + E(F.lesson) + '"><div class="banner-icon">' + E(F.icon) + '</div><div class="grow"><small>' + (F.done ? 'Done' : '👉 Do this lesson now') + '</small><h1>' + E(F.title) + '</h1>' +
+      '<p>Build the body, put your parts on it and write one program. Then test it on your challenge.</p></div><span class="btn go big">' + (F.done ? 'Open' : F.pct ? 'Keep going ' + F.pct + '%' : 'GO') + ' ▶</span></a>' +
+      (R.body ? '<p class="small muted robot-body-note">🛠️ Want ideas for the body? <a class="robot-body-link" href="/robot-body">See a starter robot and every mount</a></p>' : '');
   };
   /** A challenge's course, seen from above (course/rules.py ROBOT challenges: "course"). */
   var courseMap = function (c) {
@@ -177,7 +185,7 @@
   var robotCard = function (R) {
     var F = R.final, stage = R.stage;
     var h = ['<section class="card robot-card" id="robot-card" data-stage="' + (F.done ? 'done' : stage) + '"><h2>🤖 Build your robot</h2>' +
-      '<p class="robot-lead">You build your robot in four steps. Do them in order.</p>'];
+      '<p class="robot-lead">Four steps, in order. The yellow box shows what to do now.</p>'];
     h.push('<ol class="robot-steps">' + ROBOT_STEPS.map(function (s) {
       var n = s[0], cls = F.done || n < stage ? 'done' : n === stage ? 'now' : 'later', state = stepState(R, n);
       return '<li class="robot-step ' + cls + '" data-step="' + n + '"' + (cls === 'now' ? ' aria-current="step"' : '') + '><span class="step-num">' + (cls === 'done' ? '✓' : n) + '</span>' +
@@ -198,12 +206,12 @@
     } else if (stage === 2) {
       h.push('<h3>Step 2: Pick your challenge</h3><p><b>What job will your robot do?</b> Your challenge helps you choose your lessons in step 3.</p>' + open('Pick my challenge'));
     } else if (stage === 3 && !R.plan.set) {
-      h.push('<h3>Step 3: Choose your lessons</h3>' + challengeBox(R, false) + '<p><b>Which parts will your robot have?</b> Each lesson adds one part. Choose the lessons you will do.</p>' + open('Choose my lessons'));
+      h.push('<h3>Step 3: Learn your parts</h3>' + challengeBox(R, false) + '<p><b>Which parts will your robot have?</b> Each lesson teaches one part. Choose the lessons you will do.</p>' + open('Choose my lessons'));
     } else if (stage === 3) {
-      h.push('<h3>Step 3: Do your lessons</h3><p><b>Do the lessons you chose, in any order.</b> Step 4 opens when they are all turned in.</p>' + lessonTodo(R) + bodyNote(R) +
+      h.push('<h3>Step 3: Learn your parts</h3><p><b>One lesson at a time.</b> Each lesson teaches one part on a test stand. You build the robot itself in step 4, when every lesson is turned in.</p>' + lessonTodo(R) +
         '<p class="small"><a class="robot-open" href="/robot">Open my robot build</a> to change your lessons or your challenge.</p>');
     } else {
-      h.push('<h3>Step 4: Design and build</h3>' + challengeBox(R, false) + '<p><b>Now make a robot that completes your challenge.</b> Do these in order.</p>' + buildTodo(R));
+      h.push('<h3>Step 4: Assemble your robot</h3>' + challengeBox(R, false) + '<p><b>Your lessons are turned in. Now build the robot that does your challenge.</b> It is all in one lesson.</p>' + buildTodo(R));
     }
     h.push('</div>' + robotWork(R) + robotPicture(R) + '</section>');
     return h.join('');
@@ -273,7 +281,7 @@
     var chooser = function () {
       var c = pickedChallenge(R), rank = function (a) { return a.required ? 0 : a.fit === 'core' ? 1 : a.fit === 'also' ? 2 : 3; };
       var list = R.abilities.slice().sort(function (x, y) { return rank(x) - rank(y); });
-      return '<h2>Step 3: Choose your lessons</h2><p><b>Each lesson adds one part to your robot.</b> Tick the lessons you will do. You need <b>' + E(R.final.needs.join(' and ')) +
+      return '<h2>Step 3: Learn your parts</h2><p><b>First, choose your lessons. Each one teaches one part of your robot.</b> Tick the lessons you will do. You need <b>' + E(R.final.needs.join(' and ')) +
         '</b> and at least <b>' + R.plan.more + ' more parts</b>.' + (R.team.mates.length ? ' Your whole team does the same lessons.' : '') + '</p>' +
         (c ? '<div class="challenge-picked slim"><span class="challenge-icon">' + E(c.icon) + '</span><div class="grow"><small>Your challenge</small><b>' + E(c.name) + '</b>' +
           '<p>' + (c.needs ? 'It needs <b>' + E(c.needs) + '</b>. ' : '') + '⭐ marks the parts that fit it.</p></div>' +
@@ -320,19 +328,19 @@
     var lessons = function () {
       if (!R.plan.set || editPlan) return chooser();
       var plan = plannedLessons(R), sent = plan.filter(function (x) { return x.l.done || x.l.waiting; }).length, all = sent === plan.length;
-      return '<h2>Step 3: Do your lessons</h2><p><b>' + (all ? 'You turned in every lesson you chose.' : 'Do the lessons you chose, in any order.') + '</b> Each one adds a part to your robot. ' +
-        (all ? '' : 'Step 4 opens when they are all turned in.') + '</p>' +
-        '<p class="robot-count">' + meter(Math.round(100 * sent / Math.max(1, plan.length))) + ' <b>' + sent + ' of ' + plan.length + '</b> lessons done</p>' + lessonTodo(R) + bodyNote(R) +
+      return '<h2>Step 3: Learn your parts</h2><p><b>' + (all ? 'You turned in every lesson you chose.' : 'One lesson at a time.') + '</b> Each lesson teaches one part on a test stand. ' +
+        (all ? '' : 'You build the robot itself in step 4, when every lesson is turned in.') + '</p>' +
+        '<p class="robot-count">' + meter(Math.round(100 * sent / Math.max(1, plan.length))) + ' <b>' + sent + ' of ' + plan.length + '</b> lessons done</p>' + lessonTodo(R) +
         '<p class="small"><button class="linkish" type="button" data-act="plan-edit">' + (all ? 'Add more lessons' : 'Change my lessons') + '</button></p>' +
-        (R.stage >= 4 ? next(4, 'Next: design and build') : '');
+        (R.stage >= 4 ? next(4, 'Next: assemble your robot') : '');
     };
     var build = function () {
       var F = R.final, c = pickedChallenge(R);
       if (F.done) return '<h2>' + E(F.icon) + ' Your robot is assembled!</h2><p>' + (c ? 'It completed its challenge: <b>' + E(c.icon) + ' ' + E(c.name) + '</b>. ' : '') +
         'Well done. You can still add more parts: choose more lessons in step 3.</p>' + buildTodo(R);
-      if (R.stage < 4) return '<h2>Step 4: Design and build</h2><p><b>This step opens when your lessons are turned in.</b> First you design your robot\'s body. Then one last lesson puts every part into one robot, with one program.</p>' +
+      if (R.stage < 4) return '<h2>Step 4: Assemble your robot</h2><p><b>This step opens when your lessons are turned in.</b> One last lesson builds your robot\'s body, puts every part on it and codes its job.</p>' +
         (R.preview ? buildTodo(R) : '');
-      return '<h2>Step 4: Design and build</h2><p><b>Now make a robot that completes your challenge.</b> Do these in order.' + (R.team.mates.length ? ' Your team builds one robot together.' : '') + '</p>' + buildTodo(R) +
+      return '<h2>Step 4: Assemble your robot</h2><p><b>Your lessons are turned in. Now build the robot that does your challenge.</b> It is all in one lesson.' + (R.team.mates.length ? ' Your team builds one robot together.' : '') + '</p>' + buildTodo(R) +
         '<h3 class="brief-title">🎯 Your challenge <button class="linkish" type="button" data-act="go" data-view="2">Change challenge</button></h3>' + (c ? challengeBrief(R, c, false) : '');
     };
     var draw = function (scroll) {
@@ -409,6 +417,37 @@
     return h + '</div><p class="muted">' + (more.length ? 'Good areas to keep practising: <b>' + E(more.join(', ')) + '</b>.' : 'You are strong in every area. Nice work!') + '</p>';
   };
 
+  // 🧭 One bar on every page about a class: switch class without going back to "My classes", and one click to each of the
+  // class's pages. `here` is the page this is: grades, check, google or student (a student page has no switcher).
+  var CLASS_TABS = [['grades', '', '📋 Gradebook'], ['review', '', '📨 Review'], ['check', '/check', '📊 Unit check'], ['google', '/google-classroom', '🎓 Google Classroom'],
+    ['screen', '/screen', '📺 Class display'], ['view', '', '👀 Student view']];
+  var classTabUrl = function (cid, tab) {
+    return tab[0] === 'review' ? '/teacher/review/' + cid : tab[0] === 'view' ? '/student-view/' + cid : '/teacher/classes/' + cid + tab[1];
+  };
+  function classBar(cid, here) {
+    var list = ML.classes || [], c = list.filter(function (x) { return x.id === cid; })[0];
+    if (!c) return '';
+    var pick = here !== 'student' && list.length > 1;
+    return '<nav class="class-bar" aria-label="This class">' +
+      (pick ? '<select id="class-pick" aria-label="Switch class" data-here="' + E(here) + '">' + list.map(function (x) {
+        return '<option value="' + E(x.id) + '"' + (x.id === cid ? ' selected' : '') + '>' + E(x.name) + (x.waiting ? ' (' + x.waiting + ' to review)' : '') + '</option>'; }).join('') + '</select>'
+        : '<b class="class-bar-name">' + E(c.name) + '</b>') +
+      CLASS_TABS.filter(function (t) { return t[0] !== 'check' || c.check; }).map(function (t) {
+        return '<a href="' + E(classTabUrl(cid, t)) + '"' + (t[0] === here ? ' class="here" aria-current="page"' : '') + '>' + t[2] +
+          (t[0] === 'review' && c.waiting ? ' <b class="count">' + c.waiting + '</b>' : '') + '</a>';
+      }).join('') + '</nav>';
+  }
+  // Switching class keeps you on the same kind of page (the other class's unit check, not its gradebook)
+  function classBarWire() {
+    var pick = document.getElementById('class-pick');
+    if (!pick) return;
+    pick.addEventListener('change', function () {
+      var here = pick.getAttribute('data-here'), to = (ML.classes || []).filter(function (x) { return x.id === pick.value; })[0] || {};
+      var tab = CLASS_TABS.filter(function (t) { return t[0] === here && (here !== 'check' || to.check); })[0] || CLASS_TABS[0];
+      ML.go(classTabUrl(pick.value, tab));
+    });
+  }
+
   var pages = {};
   pages.robot = function () { robotPage(); };
 
@@ -483,12 +522,13 @@
 
   pages.catalog = function () {
     var cardHtml = function (c) {
-      var inner = '<span class="num">' + E(c.number) + '</span><span class="icon-tile ' + E(c.color) + '">' + E(c.icon) + '</span><h3>' + E(c.title) + '</h3>' +
+      var flag = c.now ? '<span class="card-flag now">👉 Do this now</span>' : c.pct === 100 ? '<span class="card-flag done">✓ Done</span>' : c.waiting ? '<span class="card-flag wait">⏳ With your teacher</span>' : '';
+      var inner = flag + '<span class="num">' + E(c.number) + '</span><span class="icon-tile ' + E(c.color) + '">' + E(c.icon) + '</span><h3>' + E(c.title) + '</h3>' +
         (c.soon ? '<p class="muted">Coming soon</p>' : '<p>' + E(c.tagline) + '</p>' + (c.pct ? meter(c.pct) : '')) +
         '<div class="tags">' + (c.ability ? '<span class="tag ability-tag">' + E(c.ability.icon) + ' ' + E(c.ability.name) + '</span>' : '') +
         '<span class="tag">' + (c.course === 'g6' ? '🧩 ' : '🐍 ') + E(c.python) + '</span><span class="tag">🔌 ' + E(c.hardware) + '</span>' +
         (c.stars ? '<span class="tag">' + '★'.repeat(c.stars) + '</span>' : '') + '</div>';
-      return c.soon ? '<div class="card course-card soon">' + inner + '</div>' : '<a class="card course-card" href="/lessons/' + E(c.id) + '">' + inner + '</a>';
+      return c.soon ? '<div class="card course-card soon">' + inner + '</div>' : '<a class="card course-card' + (c.now ? ' now' : '') + '" href="/lessons/' + E(c.id) + '">' + inner + '</a>';
     };
     var h = ['<h1>Lessons</h1>'];
     if (d.courses) {                     // the teacher sees every grade
@@ -496,8 +536,33 @@
         h.push('<h2 class="course-head">' + E(co.name) + '</h2><div class="course-grid">' + co.cards.map(cardHtml).join('') + '</div>');
       });
     } else {
-      h.push('<p class="muted">' + E(d.course_name) + ' · ' + d.course.length + ' projects. You code in MakeCode' + (ML.data.editor === 'blocks' ? ' Blocks.' : ' Python.') + '</p>' +
-        (d.body ? bodyBanner('Robot build · design mission') : '') + '<div class="course-grid">' + d.course.map(cardHtml).join('') + '</div>');
+      h.push('<p class="muted">' + E(d.course_name) + ' · ' + d.course.length + ' projects. You code in MakeCode' + (ML.data.editor === 'blocks' ? ' Blocks.' : ' Python.') + '</p>');
+      // 🤖 a robot course: the student's own lessons come first (the basics, then the ones they chose, then the
+      // assembly). Everything else is folded away, so the page answers "what do I do now?"
+      var G = d.robot_group, by = {};
+      d.course.forEach(function (c) { by[c.id] = c; });
+      var grid = function (ids) { return '<div class="course-grid">' + ids.filter(function (id) { return by[id]; }).map(function (id) { return cardHtml(by[id]); }).join('') + '</div>'; };
+      var fold = function (cls, title, inner) { return '<details class="lesson-fold ' + cls + '"><summary>' + title + '</summary>' + inner + '</details>'; };
+      if (G && G.stage === 0) {
+        var firstLeft = G.basics.filter(function (id) { return by[id] && by[id].pct < 100 && !by[id].waiting; })[0];
+        if (firstLeft) by[firstLeft].now = true;
+        var later = d.course.map(function (c) { return c.id; }).filter(function (id) { return G.basics.indexOf(id) < 0; });
+        h.push('<h2 class="lesson-group">👉 Start here: the basics</h2><p class="muted">Do these four in order. Then your robot build opens.</p>' + grid(G.basics) +
+          fold('later', '🤖 After the basics: the robot lessons (' + later.length + ')', '<p class="muted">You will choose which of these to do when you plan your robot.</p>' + grid(later)));
+      } else if (G && G.plan.length) {
+        if (by[G.next]) by[G.next].now = true;
+        if (G.stage === 4 && by[G.final] && by[G.final].pct < 100) by[G.final].now = true;
+        var rest = d.course.map(function (c) { return c.id; }).filter(function (id) { return G.basics.indexOf(id) < 0 && G.plan.indexOf(id) < 0 && id !== G.final; });
+        h.push('<h2 class="lesson-group">🧩 Your robot lessons</h2><p class="muted">The lessons you chose. Each one teaches one part on a test stand.</p>' + grid(G.plan) +
+          '<h2 class="lesson-group">🛠️ Then: assemble your robot</h2><p class="muted">' + (G.final_open ? 'Your lessons are turned in. Build the body and put it all together.' : 'This opens when the lessons above are turned in.') +
+          (d.body ? ' <a href="/robot-body">See a starter robot and every mount</a>' : '') + '</p>' + grid([G.final]) +
+          fold('basics', '✅ The basics (' + G.basics.length + ')', grid(G.basics)) +
+          fold('more', '➕ Other parts you could add (' + rest.length + ')', '<p class="muted">Want one of these too? <a href="/robot">Open your robot build</a> and change your lessons.</p>' + grid(rest)));
+      } else {
+        if (G) h.push('<a class="banner mission-banner teal robot-plan-banner" href="/robot"><div class="banner-icon">🤖</div><div class="grow"><small>Build your robot</small><h1>' +
+          (G.stage === 1 ? 'Choose your team' : G.stage === 2 ? 'Pick your challenge' : 'Choose your lessons') + '</h1><p>You pick which of these lessons your robot needs. Start in your robot build.</p></div><span class="btn go big">Open ▶</span></a>');
+        h.push('<div class="course-grid">' + d.course.map(cardHtml).join('') + '</div>');
+      }
     }
     main.innerHTML = h.join('');
   };
@@ -571,10 +636,6 @@
   // ROBOT_BODY; the mounts are in hardware/vexiq/). The big button opens the starter model in the teacher's VEX IQ CAD Studio.
   // 🛠️ Design your robot's body: a design mission with no code. Five steps, each with a box to tick. The ticks are
   // kept in this browser only (nothing is handed in): the student shows the design to the teacher in step 5.
-  var bodyBanner = function (small) {
-    return '<a class="banner mission-banner orange robot-body-banner" href="/robot-body"><div class="banner-icon">🛠️</div><div class="grow"><small>' + E(small) + '</small>' +
-      '<h1>Design your robot\'s body</h1><p>Open the starter robot in 3D. Plan where every part goes, then build it.</p></div><span class="btn go big">Open ▶</span></a>';
-  };
   pages['robot-body'] = function () {
     var B = d.body, h = [], KEY = 'ml-body-steps', done = {};
     try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
@@ -901,15 +962,22 @@
     if (waiting) h.push('<a class="banner review-banner" href="/teacher/review"><div class="banner-icon">📨</div><div class="grow"><small>Waiting for you</small><h2>' + waiting + ' shipped project' + (waiting > 1 ? 's' : '') + ' to review</h2>' +
       '<p>Students finish a lesson when you approve it.</p></div><span class="btn">Review ▶</span></a>');
     h.push('<div class="class-cards">');
+    var bar = {};
+    (ML.classes || []).forEach(function (x) { bar[x.id] = x; });
     d.classes.forEach(function (c) {
-      h.push('<a class="card class-card" href="/teacher/classes/' + E(c.id) + '"><span class="grade-tag ' + E(c.grade) + '">' + E(c.grade_name) + '</span><h2>' + E(c.name) + '</h2><div class="join-code small">Code <b>' + E(c.code) +
-        '</b></div><p class="muted">' + c.students + ' students · ' + c.assignments + ' assignments' + (c.classroom ? '<br>🔗 Google Classroom' : '') + '</p>' +
-        (c.waiting ? '<p class="small"><b>📨 ' + c.waiting + ' to review</b></p>' : '') + '</a>');
+      // the card opens the gradebook; the row under it goes straight to the class's other pages
+      h.push('<div class="class-tile"><a class="card class-card" href="/teacher/classes/' + E(c.id) + '"><span class="grade-tag ' + E(c.grade) + '">' + E(c.grade_name) + '</span><h2>' + E(c.name) + '</h2><div class="join-code small">Code <b>' + E(c.code) +
+        '</b></div><p class="muted">' + c.students + ' students · ' + c.assignments + ' assignments' + (c.classroom ? '<br>🔗 Google Classroom' : '') + '</p></a>' +
+        '<div class="class-quick"><a class="' + (c.waiting ? 'hot' : '') + '" href="/teacher/review/' + E(c.id) + '">📨 Review' + (c.waiting ? ' <b>' + c.waiting + '</b>' : '') + '</a>' +
+        '<a href="/teacher/classes/' + E(c.id) + '/screen">📺 Display</a>' +
+        ((bar[c.id] || {}).check ? '<a href="/teacher/classes/' + E(c.id) + '/check">📊 Unit check</a>' : '') +
+        '<a href="/student-view/' + E(c.id) + '">👀 Student view</a></div></div>');
     });
     var linked = d.classes.filter(function (c) { return c.classroom; }).length;
     h.push('<div class="card class-card new"><h2>+ New class</h2><input id="new-class" placeholder="e.g. Period 3 Makers" maxlength="80"><select id="new-grade"><option value="">Pick a grade…</option>' + (d.grades || []).map(function (g) { return '<option value="' + E(g.id) + '">' + E(g.name) + '</option>'; }).join('') + '</select><button class="btn" id="new-go" type="button">Create</button></div>' +
       '<div class="card class-card new"><h2>🔗 Google Classroom</h2><p class="muted small">Bring in your Classroom classes and their students. No join codes needed.</p>' +
       '<a class="btn" href="/teacher/google-import">Import classes</a>' + (linked ? ' <button class="btn ghost small" id="gc-sync-all" type="button">Update all rosters</button>' : '') + '</div></div>' +
+      '<details class="card home-fold" id="home-settings"><summary><b>⚙️ Settings and data</b> <small class="muted">Tab icon · backups · getting started</small></summary>' +
       '<section class="card tab-icon-card"><h2>Tab icon</h2><p class="muted small">The little picture in the browser tab, for you and your students.</p>' +
       '<div class="tab-icon-row"><img id="tab-icon-now" alt="" width="32" height="32"><select id="tab-icon-pick"></select>' +
       '<input id="tab-icon-url" placeholder="…or paste a picture address (https://…png)" hidden style="flex:1;min-width:240px">' +
@@ -920,7 +988,7 @@
       '<section class="card data-card" id="data-card"><h2>🗄️ Your data</h2><p class="muted small">Loading…</p></section>' +
       '<section class="card tip"><h2>Getting started</h2><ol><li><b>Import classes</b> from Google Classroom, or create a class. Each class also gets a 6-letter <b>join code</b>.</li>' +
       '<li>Share this page\'s web address with students. Students on an imported roster are already in. Anyone else types the code and their name once. No passwords.</li>' +
-      '<li>Assign lessons with due dates. The gradebook shows who\'s done what.</li><li>Open any lesson to see the <b>teacher answer key</b>. Add videos on the <a href="/teacher/videos">Videos</a> page.</li></ol></section>');
+      '<li>Assign lessons with due dates. The gradebook shows who\'s done what.</li><li>Open any lesson to see the <b>teacher answer key</b>. Add videos on the <a href="/teacher/videos">Videos</a> page.</li></ol></section></details>');
     main.innerHTML = h.join('');
     // Your data: where Maker Lab keeps everything, backups, and other "Maker Lab data" folders (owner only)
     var drawData = function (info) {
@@ -944,7 +1012,18 @@
         ML.run('backupNow').then(drawData).catch(function (e) { b.disabled = false; b.textContent = 'Back up now'; flash(e.message, 'error'); });
       });
     };
-    ML.run('dataInfo').then(drawData).catch(function () { document.getElementById('data-card').querySelector('p').textContent = 'Couldn\'t load right now.'; });
+    // Your data asks Drive for folders and backups (slow), so it loads only when the section is opened. It stays open once opened.
+    var fold = document.getElementById('home-settings'), asked = false, askData = function () {
+      if (asked) return;
+      asked = true;
+      ML.run('dataInfo').then(drawData).catch(function () { asked = false; document.getElementById('data-card').querySelector('p').textContent = 'Couldn\'t load right now.'; });
+    };
+    try { if (localStorage.getItem('ml:home-settings') === '1' || !d.classes.length) fold.open = true; } catch (e) { /* storage is off: it starts closed */ }
+    if (fold.open) askData();
+    fold.addEventListener('toggle', function () {
+      try { localStorage.setItem('ml:home-settings', fold.open ? '1' : '0'); } catch (e) { /* fine */ }
+      if (fold.open) askData();
+    });
     document.getElementById('new-go').addEventListener('click', function () {
       act(this, 'createClass', [document.getElementById('new-class').value, document.getElementById('new-grade').value], function (c) { ML.go('/teacher/classes/' + c.id); });
     });
@@ -1021,23 +1100,20 @@
   pages.classroom = function () {
     main.className = 'container wide';
     var c = d.cls, h = [];
-    var others = (d.classes || []).length > 1;
-    h.push('<div class="page-head"><div><a class="muted small" href="/">← My classes</a><h1>' + E(c.name) + '</h1>' +
-      (others ? '<label class="class-switch">Switch class <select id="class-pick">' + d.classes.map(function (x) {
-        return '<option value="' + E(x.id) + '"' + (x.id === c.id ? ' selected' : '') + '>' + E(x.name) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
-      '<div class="row"><a class="btn" href="/teacher/classes/' + E(c.id) + '/screen">📺 Class display</a>' +
-      '<a class="btn ghost" href="/student-view/' + E(c.id) + '">👀 Student view</a>' +
-      '<a class="btn ghost" href="/teacher/classes/' + E(c.id) + '/google-classroom">🎓 Google Classroom</a></div>' +
+    h.push(classBar(c.id, 'grades') + '<div class="page-head"><div><h1>' + E(c.name) + '</h1></div>' +
       '<div class="join-code">Join code <b>' + E(c.code) + '</b><small>' + E(d.url) + '</small></div></div>' +
+      '<p class="jump-bar">Jump to: <button type="button" class="linklike" data-jump="sec-grades">Gradebook</button> · ' +
+      '<button type="button" class="linklike" data-jump="arcade-card">Robot Rush arcade</button> · ' +
+      '<button type="button" class="linklike" data-jump="sec-assign">Assign lessons</button> · ' +
+      '<button type="button" class="linklike" data-jump="sec-roster">Roster (' + d.students.length + ')</button></p>' +
       '<p class="grade-pick">Course: <select id="grade-pick">' + (d.grades || []).map(function (g) { return '<option value="' + E(g.id) + '"' + (g.id === d.grade ? ' selected' : '') + '>' + E(g.name) + '</option>'; }).join('') +
       '</select> <small class="muted">Students in this class see only this course\'s lessons.</small></p>' +
       (d.robot_course ? '<p class="robot-open"><label class="check"><input type="checkbox" id="robot-open"' + (c.robot_open ? ' checked' : '') + '> <b>🤖 Start the robot build now.</b> ' +
         'Students choose robot abilities straight away, without finishing lessons 1-4 first.</label> <small class="muted" id="robot-open-msg" role="status">' +
         (c.robot_open ? 'On: every ability is open for this class.' : 'Off: lessons 1-4 come first.') + '</small>' +
         (d.robot_body ? ' <a class="small" href="/robot-body">🛠️ The robot\'s body: starter model and mounts →</a>' : '') + '</p>' : ''));
-    if (d.unit_check) h.push('<p class="unit-check-link"><a class="btn small" href="/teacher/classes/' + E(c.id) + '/check">📊 Unit check: before and after</a> ' +
-      '<small class="muted">The same questions before and after the unit. Shows growth by student, question and standard.' +
-      ((c.diag || {}).pre || (c.diag || {}).post ? ' <b>Open now: ' + [(c.diag || {}).pre ? 'before' : '', (c.diag || {}).post ? 'after' : ''].filter(Boolean).join(' and ') + '.</b>' : '') + '</small></p>');
+    if (d.unit_check && ((c.diag || {}).pre || (c.diag || {}).post)) h.push('<p class="unit-check-link"><a class="btn small" href="/teacher/classes/' + E(c.id) + '/check">📊 Unit check</a> ' +
+      '<small class="muted"><b>Open for students now: ' + [(c.diag || {}).pre ? 'before' : '', (c.diag || {}).post ? 'after' : ''].filter(Boolean).join(' and ') + '.</b></small></p>');
     if (c.classroom) {
       h.push('<section class="card tip gc-link"><b>🔗 Linked to Google Classroom:</b> ' + E(c.classroom.name) + (c.classroom.section ? ' (' + E(c.classroom.section) + ')' : '') +
         ' <small class="muted">roster updated ' + E(shortDate(c.classroom.synced_at)) + '</small> ' +
@@ -1045,7 +1121,7 @@
         (c.classroom.missing ? '<p class="small bad">' + c.classroom.missing + ' student(s) had no email shared by Classroom. They can join with the code above.</p>' : '') +
         '<p class="muted small">Students on the roster just open the web address above, signed in to their school account. No code needed.</p></section>');
     }
-    h.push('<section class="card"><h2>Gradebook</h2>');
+    h.push('<section class="card" id="sec-grades"><h2>Gradebook</h2>');
     if (!d.students.length) h.push('<p class="muted">No students yet. Share the web address above and the code <b>' + E(c.code) + '</b>.</p>');
     else if (!d.cols.length) h.push('<p class="muted">No assignments yet — assign lessons below.</p>');
     else {
@@ -1065,8 +1141,8 @@
           h.push('<td class="cell ' + cell.status + (cell.late ? ' late' : '') + '"><a href="' + link + '#' + E(a.lesson_id) + '">' + meter(cell.pct) + '<span class="cell-detail">' + cell.pct + '%' +
             (cell.status !== 'not-started' ? ' · ' + E(stageLabel(cell)) : '') + (cell.quiz_total ? ' · Q ' + cell.quiz_best + '/' + cell.quiz_total : '') +
             (cell.late ? ' <b class="bad">late</b>' : '') + (cell.partner ? ' · 👥 ' + E([cell.partner, cell.partner2].filter(Boolean).map(function (e) { return names[e] || 'partner'; }).join(' and ')) : '') + '</span></a>' +
-            (cell.review === 'submitted' ? '<a class="cell-link review-now" href="' + reviewUrl(a.lesson_id, s.email) + '">📨 Review it</a>'
-              : cell.share ? '<a class="cell-link" href="' + reviewUrl(a.lesson_id, s.email) + '" title="Their MakeCode project and your review">🔗 project</a>' : '') + '</td>');
+            (cell.review === 'submitted' ? '<a class="cell-link review-now" href="' + reviewUrl(a.lesson_id, s.email, c.id) + '">📨 Review it</a>'
+              : cell.share ? '<a class="cell-link" href="' + reviewUrl(a.lesson_id, s.email, c.id) + '" title="Their MakeCode project and your review">🔗 project</a>' : '') + '</td>');
         });
         h.push('</tr>');
       });
@@ -1074,7 +1150,7 @@
         'The gradebook catches up with new work within about a minute.</p>');
     }
     h.push('</section><section class="card arcade-teacher" id="arcade-card"></section>');
-    h.push('<section class="card"><h2>Assign lessons</h2><div class="assign-plan"><div class="assign-list"><div class="assign-picker">');
+    h.push('<section class="card" id="sec-assign"><h2>Assign lessons</h2><div class="assign-plan"><div class="assign-list"><div class="assign-picker">');
     h.push('<fieldset><legend>The course</legend>');
     d.course.forEach(function (l) {
       if (l.soon) { h.push('<label class="check muted"><input type="checkbox" disabled> ' + E(l.number) + '. ' + E(l.title) + ' <small>(coming soon)</small></label>'); return; }
@@ -1097,7 +1173,7 @@
       h.push('</ul>');
     }
     h.push('</div><div class="assign-cal"><h3>📅 Due date calendar</h3><div id="due-cal"></div><p class="small" id="cal-msg" role="status"></p></div></div>');
-    h.push('</section><section class="card"><h2>Roster (' + d.students.length + ')</h2><ul class="roster plain wide">');
+    h.push('</section><section class="card" id="sec-roster"><h2>Roster (' + d.students.length + ')</h2><ul class="roster plain wide">');
     if (d.students.length) d.students.forEach(function (s) {
       h.push('<li><span data-avatar="' + A(s.avatar || {}) + '" data-size="26"></span> <a href="/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(s.email) + '">' +
         E(s.name) + '</a> <small class="muted">' + E(s.email) + (s.not_yet ? ' · not signed in yet' : ' · Lv ' + s.level) + '</small></li>');
@@ -1165,7 +1241,8 @@
         $('robot-open-msg').textContent = r.robot_open ? 'On: every ability is open for this class. Students see it the next time they open Maker Lab.' : 'Off: lessons 1-4 come first.';
       });
     });
-    if ($('class-pick')) $('class-pick').addEventListener('change', function () { ML.go('/teacher/classes/' + this.value); });
+    classBarWire();
+    main.querySelectorAll('[data-jump]').forEach(function (b) { b.addEventListener('click', function () { var to = $(b.getAttribute('data-jump')); if (to) to.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
     $('grade-pick').addEventListener('change', function () {
       var sel = this;
       if (!confirm('Switch this class to "' + sel.options[sel.selectedIndex].text + '"? Students keep all their work and XP.')) { sel.value = d.grade; return; }
@@ -1207,7 +1284,11 @@
 
   pages.student = function () {
     var s = d.student, h = [];
-    h.push('<a class="muted small" href="/teacher/classes/' + E(d.cls.id) + '">← ' + E(d.cls.name) + '</a>' +
+    var near = d.around || {}, stuUrl = function (x) { return '/teacher/classes/' + E(d.cls.id) + '/students/' + encodeURIComponent(x.email); };
+    h.push(classBar(d.cls.id, 'student') + '<p class="student-step"><a class="muted small" href="/teacher/classes/' + E(d.cls.id) + '">← ' + E(d.cls.name) + '</a>' +
+      (d.around ? '<span class="student-step-nav">' + (near.prev ? '<a class="btn ghost small" id="stu-prev" href="' + stuUrl(near.prev) + '">◀ <span translate="no">' + E(near.prev.name) + '</span></a>' : '') +
+        '<small class="muted">Student ' + near.n + ' of ' + near.of + '</small>' +
+        (near.next ? '<a class="btn ghost small" id="stu-next" href="' + stuUrl(near.next) + '"><span translate="no">' + E(near.next.name) + '</span> ▶</a>' : '') + '</span>' : '') + '</p>' +
       '<section class="card player-card"><span class="avatar-tile"><span data-avatar="' + A(s.avatar) + '" data-size="80"></span></span><div style="flex:1"><h1></h1>' +
       '<p class="muted">' + E(s.email) + ' · Level ' + s.level.level + ' (' + E(s.level.title) + ') · ' + s.xp + ' XP · ' +
       s.badges.map(function (b) { return E(b.icon); }).join(' ') + '</p>' +
@@ -1231,11 +1312,11 @@
       h.push('</ol></dd><dt>Quiz</dt><dd>' + (p.quiz_total ? 'best ' + p.quiz_best + '/' + p.quiz_total + ' · ' + p.quiz_attempts + ' attempt(s)' : '—') + '</dd>' +
         '<dt>Ship it</dt><dd>' + (p.shipped_at ? '📦 shipped ' + E(shortDate(p.shipped_at)) : 'not yet') +
         (p.share ? ' · <a href="' + E(p.share) + '" target="_blank" rel="noopener">🔗 open their MakeCode project</a>' : '') +
-        (it.review === 'submitted' ? '<br><a class="btn small" href="' + reviewUrl(it.id, s.email) + '">📨 Review it</a>'
+        (it.review === 'submitted' ? '<br><a class="btn small" href="' + reviewUrl(it.id, s.email, d.cls.id) + '">📨 Review it</a>'
           : it.graded ? '<br><span class="chip ' + E(it.graded.status) + '">' + (it.graded.status === 'approved' ? '✅ Approved' : '🔧 Sent back') + '</span>' +
             (it.graded.max ? ' <small>' + it.graded.total + ' of ' + it.graded.max + '</small>' : '') + (it.graded.feedback ? ' <small class="muted">“' + E(it.graded.feedback) + '”</small>' : '') +
-            ' <a class="small" href="' + reviewUrl(it.id, s.email) + '">open review</a>'
-          : it.review === 'approved' && p.shipped_at ? '<br><small class="muted">✅ Shipped before reviews: counts as done.</small> <a class="small" href="' + reviewUrl(it.id, s.email) + '">review it anyway</a>' : '') +
+            ' <a class="small" href="' + reviewUrl(it.id, s.email, d.cls.id) + '">open review</a>'
+          : it.review === 'approved' && p.shipped_at ? '<br><small class="muted">✅ Shipped before reviews: counts as done.</small> <a class="small" href="' + reviewUrl(it.id, s.email, d.cls.id) + '">review it anyway</a>' : '') +
         (it.extensions.length ? '<br><small>Extensions: ' + (it.extensions.filter(function (e, k) { return (p.ext || {})[k]; }).map(E).join(', ') || 'none yet') + '</small>' : '') +
         it.reflect_q.map(function (q, k) { return '<br><small class="muted">' + E(q) + '</small> <span class="ans">' + E((p.reflect || [])[k] || '—') + '</span>'; }).join('') + '</dd></dl>' +
         '<div class="feedback-form"><label class="field"><span>Feedback (the student sees it in the lesson)</span><textarea rows="2" class="fb-text" data-lesson="' + E(it.id) + '">' +
@@ -1262,14 +1343,17 @@
   // ---------------------------------------------------------------- 📨 reviewing shipped projects (server: 62_review.js)
   pages['review-queue'] = function () {
     var h = ['<div class="page-head"><div><h1>📨 Review</h1><p class="muted">Shipped projects wait here, oldest first. A lesson only counts as done once you approve it.</p></div>'];
-    if (d.classes.length > 1) h.push('<label class="field"><span>Class</span><select id="rq-class"><option value="">All classes</option>' +
-      d.classes.map(function (c) { return '<option value="' + E(c.id) + '"' + (c.id === d.cid ? ' selected' : '') + '>' + E(c.name) + '</option>'; }).join('') + '</select></label>');
     h.push('</div>');
-    if (!d.queue.length) h.push('<section class="card center review-empty"><div class="big-icon">🎉</div><h2>All caught up</h2><p class="muted">Nothing is waiting for review' + (d.cid ? ' in this class' : '') + '.</p></section>');
+    var counts = d.counts || {}, here = d.classes.filter(function (c) { return c.id === d.cid; })[0];
+    if (d.classes.length > 1) h.push('<nav class="scope-tabs" id="rq-class" aria-label="Which class to review">' +
+      '<a href="/teacher/review"' + (d.cid ? '' : ' class="here" aria-current="page"') + '>All classes <b>' + (d.total || 0) + '</b></a>' +
+      d.classes.map(function (c) { return '<a href="/teacher/review/' + E(c.id) + '"' + (c.id === d.cid ? ' class="here" aria-current="page"' : '') + (counts[c.id] ? '' : ' data-empty="1"') + '>' + E(c.name) + ' <b>' + (counts[c.id] || 0) + '</b></a>'; }).join('') + '</nav>');
+    if (!d.queue.length) h.push('<section class="card center review-empty"><div class="big-icon">🎉</div><h2>All caught up</h2><p class="muted">Nothing is waiting for review' + (here ? ' in ' + E(here.name) : '') + '.</p>' +
+      (d.cid && d.total ? '<p><a class="btn" href="/teacher/review">See all classes (' + d.total + ' waiting) ▶</a></p>' : '') + '</section>');
     else {
-      h.push('<p><a class="btn" href="' + reviewUrl(d.queue[0].lesson_id, d.queue[0].email) + '">Start reviewing (' + d.queue.length + ') ▶</a></p><section class="card"><ul class="review-list plain">');
+      h.push('<p><a class="btn go" id="rq-start" href="' + reviewUrl(d.queue[0].lesson_id, d.queue[0].email, d.cid) + '">Start reviewing ' + (here ? E(here.name) : 'all classes') + ' (' + d.queue.length + ') ▶</a></p><section class="card"><ul class="review-list plain">');
       d.queue.forEach(function (x) {
-        h.push('<li><a class="review-row" href="' + reviewUrl(x.lesson_id, x.email) + '"><span data-avatar="' + A(x.avatar || {}) + '" data-size="40"></span>' +
+        h.push('<li><a class="review-row" href="' + reviewUrl(x.lesson_id, x.email, d.cid) + '"><span data-avatar="' + A(x.avatar || {}) + '" data-size="40"></span>' +
           '<span class="grow"><b>' + E(x.name) + '</b>' + (x.partner ? ' <span class="muted">+ ' + E(x.partner) + '</span>' : '') +
           '<br><small class="muted">' + E(x.class_name) + '</small></span>' +
           '<span class="grow"><span class="review-lesson">' + E(x.icon) + ' ' + E(x.number) + '. ' + E(x.title) + '</span>' +
@@ -1279,8 +1363,6 @@
       h.push('</ul></section>');
     }
     main.innerHTML = h.join('');
-    var pick = document.getElementById('rq-class');
-    if (pick) pick.addEventListener('change', function () { ML.go('/teacher/review' + (pick.value ? '/' + pick.value : '')); });
   };
 
   // One page for the whole queue, so reviewing is quick: the next project is fetched while you grade this one, and
@@ -1288,6 +1370,7 @@
   pages.review = function () {
     main.className = 'container wide';
     var rest = (d.rest || []).slice(), cache = {}, saving = 0, failed = [], leaveTo = '';
+    var scope = d.scope || null, queueUrl = '/teacher/review' + (scope ? '/' + scope.id : ''), waitingAll = d.waiting_all || 0, reviewed = 0;
     var keyOf = function (x) { return x.lesson_id + '|' + x.email; };
     var fetchWork = function (x) { var k = keyOf(x); return cache[k] || (cache[k] = ML.run('reviewWork', x.email, x.lesson_id, true)); };
     var bar = document.body.appendChild(document.createElement('div'));
@@ -1335,13 +1418,15 @@
       var nx = rest.shift();
       window.scrollTo(0, 0);
       if (!nx) {
-        main.innerHTML = '<section class="card center review-empty"><div class="big-icon">🎉</div><h2>All caught up</h2><p class="muted">That was the last project waiting for review.</p>' +
-          '<a class="btn" href="/teacher/review">Back to the review queue</a></section>';
+        var others = scope ? Math.max(0, waitingAll - reviewed) : 0;       // still waiting in the other classes
+        main.innerHTML = '<section class="card center review-empty"><div class="big-icon">🎉</div><h2>All caught up' + (scope ? ' in ' + E(scope.name) : '') + '</h2><p class="muted">That was the last project waiting for review' + (scope ? ' in this class' : '') + '.</p>' +
+          (others ? '<p><a class="btn go" href="/teacher/review">Review the other classes (' + others + ' waiting) ▶</a></p>' : '') +
+          '<a class="btn" href="' + (scope ? '/teacher/classes/' + E(scope.id) : '/') + '">' + (scope ? 'Back to ' + E(scope.name) : 'Back to my classes') + '</a></section>';
         return;
       }
       main.innerHTML = '<section class="card center review-empty"><div class="big-icon">📨</div><h2>Loading the next project…</h2></section>';
       fetchWork(nx).then(drawReview).catch(function (e) {
-        main.innerHTML = '<section class="card center review-empty"><h2>Couldn\'t load the next project</h2><p class="bad"></p><a class="btn" href="/teacher/review">Back to the review queue</a></section>';
+        main.innerHTML = '<section class="card center review-empty"><h2>Couldn\'t load the next project</h2><p class="bad"></p><a class="btn" href="' + queueUrl + '">Back to the review queue</a></section>';
         main.querySelector('p').textContent = (e && e.message) || '';
       });
     };
@@ -1414,7 +1499,7 @@
     ] : [];
     var first = views.filter(function (v) { return v.id === pref; })[0] || views[0];      // the view you used last (the simulator alone loads faster)
     var chip = { submitted: ['submitted', '📨 Waiting for you'], approved: ['approved', '✅ Approved'], returned: ['returned', '🔧 Sent back'], draft: ['draft', '✏️ Being changed'] }[d.status] || ['draft', 'Not shipped yet'];
-    h.push('<div class="page-head"><div><a class="muted small" href="/teacher/review">← Review queue</a>' +
+    h.push('<div class="page-head"><div><a class="muted small" href="' + queueUrl + '">← Review queue' + (scope ? ': ' + E(scope.name) : ': all classes') + '</a>' +
       '<h1>' + E(L.icon) + ' ' + E(L.number) + '. ' + E(L.title) + ' <span class="chip ' + chip[0] + '">' + chip[1] + '</span></h1>' +
       '<p class="review-who"><span data-avatar="' + A(s.avatar || {}) + '" data-size="34"></span><b>' + E(s.name) + '</b>' +
       (d.partner ? ' <span>with 👥 ' + E(d.partner) + '</span>' : '') +
@@ -1422,7 +1507,7 @@
       (d.classes.length ? ' <span class="muted">· ' + d.classes.map(function (c) { return '<a href="/teacher/classes/' + E(c.id) + '/students/' + encodeURIComponent(s.email) + '#' + E(L.id) + '">' + E(c.name) + '</a>'; }).join(', ') + '</span>' : '') +
       (d.submitted_at ? ' <span class="muted">· shipped ' + E(whenSent(d.submitted_at)) + '</span>' : '') +
       (d.round > 1 ? ' <span class="chip returned">try ' + d.round + '</span>' : '') + '</p></div>' +
-      (rest.length ? '<button type="button" class="btn ghost" id="rv-skip">Skip to next (' + rest.length + ' left) ▶</button>' : '') + '</div>');
+      (rest.length ? '<button type="button" class="btn ghost" id="rv-skip">Skip to next (' + rest.length + ' left' + (scope ? ' in ' + E(scope.name) : '') + ') ▶</button>' : '') + '</div>');
     if ((d.classmates || []).length) h.push('<div class="card tip rv-partner" id="rv-partner" hidden><b>👥 ' + (d.partner ? 'Was this a group of three?' : 'Did ' + E(s.name.split(' ')[0]) + ' work with a partner on one Chromebook?') + '</b> ' +
       'Link them and this project, its share link and your review count for every student in the group. A group can have three students. <span class="inline-form"><select id="rv-partner-pick" aria-label="Partner"><option value="">Pick the partner…</option>' +
       d.classmates.map(function (m) { return '<option value="' + E(m.id) + '">' + E(m.name) + '</option>'; }).join('') + '</select> ' +
@@ -1549,6 +1634,7 @@
       var copy = {};
       Object.keys(scores).forEach(function (k) { copy[k] = scores[k]; });
       send({ email: s.email, lid: L.id, name: s.name + (d.partner ? ' and ' + d.partner : ''), body: { status: status, scores: copy, feedback: fb } });
+      reviewed++;
       advance();
     };
     $('rb-approve').addEventListener('click', function () { grade(this, 'approved'); });
@@ -1577,7 +1663,7 @@
     var c = d.cls, gc = d.gc, HOWS = [['rubric', 'Rubric score from your review (approved projects only)'], ['both', 'Average of % complete and best quiz'],
       ['complete', '% complete'], ['quiz', 'Best quiz score']];
     var draw = function () {
-      var h = ['<a class="muted small" href="/teacher/classes/' + E(c.id) + '">← ' + E(c.name) + '</a><h1>🎓 Google Classroom</h1>'];
+      var h = [classBar(c.id, 'google') + '<h1>🎓 Google Classroom <small class="muted">' + E(c.name) + '</small></h1>'];
       if (!gc.linked) {
         h.push('<section class="card"><p>This class isn\'t linked to a Google Classroom class yet.</p>' +
           '<p><a class="btn" href="/teacher/google-import">Import or link a class</a></p></section>');
@@ -1658,7 +1744,7 @@
       h.push('<select id="gc-old-how"><option value="both">Average of % complete and quiz</option><option value="complete">% complete</option><option value="quiz">Best quiz score</option></select> ' +
         '<button class="btn small ghost" id="gc-go" type="button">Copy grades</button> <span class="save-status small" id="gc-msg"></span>' +
         '<textarea id="gc-out" rows="4" readonly hidden aria-label="Grades package"></textarea></details>');
-      main.innerHTML = h.join('');
+      main.innerHTML = h.join(''); classBarWire();
       var $ = function (id) { return document.getElementById(id); };
       if ($('gc-post-go')) $('gc-post-go').addEventListener('click', function () {
         var btn = this, ids = Array.prototype.map.call(document.querySelectorAll('.gc-post:checked'), function (x) { return x.value; });
@@ -1913,8 +1999,8 @@
 
   // 📊 The unit check report for one class: growth by student, question and standard, what it suggests, what isn't covered
   pages['check-report'] = function () {
-    var c = d.cls, back = '<a class="muted small" href="/teacher/classes/' + E(c.id) + '">← ' + E(c.name) + '</a>';
-    if (d.none) { main.innerHTML = back + '<section class="card" style="padding:18px"><h1>📊 Unit check</h1><p>' + E(d.course_name) + ' has no unit check yet. Its questions go in <code>course/diagnostic.yaml</code>.</p></section>'; return; }
+    var c = d.cls, back = classBar(c.id, 'check') || '<a class="muted small" href="/teacher/classes/' + E(c.id) + '">← ' + E(c.name) + '</a>';
+    if (d.none) { main.innerHTML = back + '<section class="card" style="padding:18px"><h1>📊 Unit check</h1><p>' + E(d.course_name) + ' has no unit check yet. Its questions go in <code>course/diagnostic.yaml</code>.</p></section>'; classBarWire(); return; }
     var T = d.totals, pct = function (v) { return v == null ? '<span class="muted">–</span>' : v + '%'; };
     var chg = function (a, b2) { if (a == null || b2 == null) return '<span class="muted">–</span>'; var g = b2 - a; return '<b class="chg ' + (g >= 10 ? 'up' : g < 0 ? 'down' : 'flat') + '">' + (g > 0 ? '+' : '') + g + '</b>'; };
     var of = function (n) { return n == null ? '–' : n + ' of ' + T.total + ' (' + Math.round(100 * n / T.total) + '%)'; };
@@ -1987,7 +2073,7 @@
       '<details class="check-untaught"><summary>The ' + (d.framework_total - taughtN) + ' standards this unit does not teach</summary>' + d.not_taught.map(function (t) {
         return '<h3>' + E(t.topic) + '</h3><ul>' + t.standards.map(function (x) { return '<li><b>' + E(x.code) + '</b> ' + E(x.text) + '</li>'; }).join('') + '</ul>';
       }).join('') + '</details><p class="small muted">Not teaching a standard in this unit is not a problem by itself: another unit or grade may cover it.</p></section>');
-    main.innerHTML = h.join('');
+    main.innerHTML = h.join(''); classBarWire();
     main.querySelectorAll('[data-name]').forEach(function (a, i) { a.textContent = d.students[i].name; });       // a name is text, never HTML
     document.getElementById('check-tsv').value = tsv;
     document.getElementById('check-copy').addEventListener('click', function () {

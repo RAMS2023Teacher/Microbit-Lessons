@@ -20,10 +20,11 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A **real** micro:bit and USB cable (the simulator can't hear echoes)
-    - A breadboard and an ultrasonic sensor (two round "eyes", four pins)
-    - "4 alligator-clip-to-pin wires (a clip on one end, a pin on the other): red, yellow, green, black"
-    - A ruler
+    - A **real** micro:bit and USB cable (the simulator can't hear echoes) {1}
+    - A breadboard {1}
+    - "4 alligator-clip-to-pin wires (a clip on one end, a pin on the other): red, yellow, green, black {2}"
+    - An ultrasonic sensor (two round "eyes", four pins) {4}
+    - A ruler {7}
   learn:
     - how an **ultrasonic sensor** measures distance
     - "**functions that return a value**: make your own command, like `distance()`"

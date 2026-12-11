@@ -52,9 +52,9 @@ const shots = process.argv[2] || '';
 
   // ---- the teacher's side: the link on the class page, and the switches
   f = await go(TEACH, '/teacher/classes/' + cls.id);
-  assert.match(await f.textContent('.unit-check-link'), /Unit check: before and after/);
+  assert.match(await f.textContent('.class-bar a:has-text("Unit check")'), /Unit check/);      // in the class bar, one click from every class page
   f = await go(TEACH, '/teacher/classes/' + cls6.id);
-  assert.strictEqual(await f.locator('.unit-check-link').count(), 0);
+  assert.strictEqual(await f.locator('.class-bar a:has-text("Unit check")').count(), 0, 'no unit check tab for a course without one');
   f = await go(TEACH, '/teacher/classes/' + cls.id + '/check');
   assert.match(await f.textContent('.check-report-head'), new RegExp(N + ' questions[\\s\\S]*An open check is required[\\s\\S]*Before the unit\\s*🟢 Open: students must do it[\\s\\S]*0 of 6 students[\\s\\S]*After the unit\\s*⚪ Closed'));
   assert.match(await f.textContent('main'), /No answers yet/);

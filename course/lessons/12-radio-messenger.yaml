@@ -20,7 +20,7 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - Two micro:bits and USB cables (or just the simulator, which shows two micro:bits)
+    - Two micro:bits and USB cables (or just the simulator, which shows two micro:bits) {1}
   learn:
     - "**events**: code that runs *when* something happens"
     - "**radio groups**: who can hear your messages"

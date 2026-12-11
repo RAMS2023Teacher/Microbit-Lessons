@@ -105,16 +105,29 @@ def test_motor_driver_board_pictures_are_checked():
 
 
 def test_robot_lessons_use_the_driver_board():
-    """Servo Motors, DC Motor Robot and Robot with Eyes wire to the motor driver board, with no breadboard picture."""
+    """Servo Motors, DC Motors and Robot with Eyes wire to the motor driver board, with no breadboard picture."""
     from course import lessons
     for lid in ("servo-robot", "dc-robot", "robot-eyes"):
         boards = [s["breadboard"].get("board") for s in lessons.get(lid)["build"] if s.get("breadboard")]
         assert boards == ["driver"], (lid, boards)
     text = str(lessons.get("servo-robot")["build"])
     assert "AnalogPin.P1," not in text and "AnalogPin.P2" in text and "AnalogPin.P8" in text
-    for lid, old in (("servo-robot", 10), ("dc-robot", 13), ("robot-eyes", 8), ("invent-it", 12)):   # steps were added: saved answers move
+    # the steps changed twice (steps added, then the body moved to Final Assembly): saved answers follow their steps
+    for lid, old, then in (("servo-robot", 10, 14), ("dc-robot", 13, 16), ("robot-eyes", 8, 9), ("invent-it", 12, 13)):
         moved = lessons.get(lid)["steps_moved"]
-        assert len(moved) == 1 and len(moved[0]) == old and max(moved[0]) == len(lessons.get(lid)["build"])
+        assert len(moved) == 2 and len(moved[0]) == old and max(moved[0]) == then == len(moved[1])
+        assert max(moved[1]) == len(lessons.get(lid)["build"])
+    # the motor lessons teach the part on a test stand; only Final Assembly builds the body
+    for lid in ("servo-robot", "dc-robot", "robot-eyes"):
+        steps = lessons.get(lid)["build"]
+        assert not any((s.get("picture") or {}).get("type") == "mounts" for s in steps), lid
+        assert 0 in lessons.get(lid)["steps_moved"][1], lid                    # 0 = a step that was taken out
+    assert any(s["title"] == "Build a test stand" for s in lessons.get("servo-robot")["build"])
+    assert any(s["title"] == "Build a test stand" for s in lessons.get("dc-robot")["build"])
+    body = [s["title"] for s in lessons.get("invent-it")["build"] if "Build the body" in s.get("part", "")]
+    assert body[0] == "Make your design choices" and "Pin on the motor mounts" in body and body[-1] == "First drive: tune it on the floor"
+    bad = dict(lessons.get("servo-robot"), steps_moved=[[1, 1, 2]])
+    assert any("steps_moved" in e for e in lessons.validate(bad))
 
 
 def test_led_calls_use_the_led_drawer():
@@ -150,3 +163,22 @@ def test_robot_plan_covers_the_course():
     assert len(free) >= R["final"]["more"], "not enough abilities to choose from"
     for i, b in enumerate(R["basics"][1:], 1):             # the basics are a chain
         assert rules.REQUIRES[b] == [R["basics"][i - 1]]
+
+
+def test_parts_stations_on_the_you_need_list():
+    assert L.need_item("2 male-to-male jumper wires (a pin on both ends) {2}") == ("2 male-to-male jumper wires (a pin on both ends)", ["2"])
+    assert L.need_item("The parts for your robot {2, 4} ") == ("The parts for your robot", ["2", "4"])
+    assert L.need_item("A partner") == ("A partner", [])
+    g7 = [s["id"] for s in rules.STATIONS["g7"]]
+    assert g7 == ["1", "2", "3", "4", "5", "6", "7", "G"]
+    for lesson in L.all_lessons():
+        tags = [L.need_item(x)[1] for x in lesson["mission"]["you_need"]]
+        if lesson["course"] == "g7":
+            assert any(tags), lesson["_file"]                      # every 7th grade lesson sends students to a station
+            assert all(set(t) <= set(g7) for t in tags), lesson["_file"]
+        else:
+            assert not any(tags), lesson["_file"]
+    bad = dict(L.get("blink-an-led"), mission=dict(L.get("blink-an-led")["mission"], you_need=["A micro:bit {9}"]))
+    assert any("station" in e for e in L.validate(bad))
+    none = dict(L.get("blink-an-led"), mission=dict(L.get("blink-an-led")["mission"], you_need=["A micro:bit"]))
+    assert any("parts station" in e for e in L.validate(none))

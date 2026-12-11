@@ -12,16 +12,28 @@ var STAGES_ = [['mission', 'Mission', '🎯'], ['build', 'Build', '🛠️'], ['
 var SHARE_RE_ = /^https:\/\/(makecode\.microbit\.org|makecode\.com)\/[\w\-#?=&%.\/]+$/i;
 
 /** A lesson whose build steps moved (L.layout, from `steps_moved:` in the lesson file): a student's saved answers
- *  follow their steps to the new numbers. A build that was finished stays finished: the added steps count as done. */
+ *  follow their steps to the new numbers. A build that was finished stays finished: the added steps count as done.
+ *  A step that was taken out (-1 in the map) doesn't count either way. */
 function fixLayout_(L, p) {
   if (!L || !p || !L.layout || (p.layout || 1) >= L.layout.v) return p;
   for (var v = p.layout || 1; v < L.layout.v; v++) {
     var map = L.layout.moves[v - 1], old = p.steps || {}, steps = {}, finished = true;
-    var count = v + 1 < L.layout.v ? Math.max.apply(null, L.layout.moves[v]) + 1 : L.build.length;      // steps in the next layout
-    map.forEach(function (to, i) { if (old[i]) steps[to] = old[i]; if (!old[i] || !old[i].done) finished = false; });
+    var count = v + 1 < L.layout.v ? L.layout.moves[v].length : L.build.length;      // steps in the next layout
+    map.forEach(function (to, i) {
+      if (to < 0) {                                  // the step was taken out: its answers are kept aside, never deleted
+        if (old[i]) { p.steps_removed = p.steps_removed || {}; p.steps_removed[v + ':' + i] = old[i]; }
+        return;
+      }
+      if (old[i]) steps[to] = old[i];
+      if (!old[i] || !old[i].done) finished = false;
+    });
     if (finished) for (var k = 0; k < count; k++) if (!steps[k]) steps[k] = { done: true, carried: true };
     p.steps = steps;
-    if (typeof p.step_at === 'number') p.step_at = map[Math.max(0, Math.min(p.step_at, map.length - 1))];
+    if (typeof p.step_at === 'number') {             // where they were: that step, or the next one that is still there
+      var at = Math.max(0, Math.min(p.step_at, map.length - 1));
+      while (at < map.length - 1 && map[at] < 0) at++;
+      p.step_at = Math.max(0, map[at]);
+    }
   }
   p.layout = L.layout.v;
   return p;
