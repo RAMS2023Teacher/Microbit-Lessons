@@ -38,13 +38,13 @@
       '<option value="total">Class total only</option><option value="hide">Hide XP</option></select></label>' +
       '<label class="field"><span>Class XP goal for today</span><input type="number" id="set-goal" min="0" step="50" ' +
       'placeholder="Auto: 60 per student"><small class="muted">0 turns the goal off</small></label>' +
-      '<label class="field"><span>Show progress as</span><select id="set-view"><option value="track">Race track</option><option value="lab">🤖 Robot lab (the robot build)</option>' +
+      '<label class="field"><span>Show progress as</span><select id="set-view"><option value="track">Race track</option><option value="lab">🤖 Robot lab (the robot build)</option><option value="teams">🏆 Team leaderboard (the robot build)</option>' +
       '<option value="cards">Cards</option></select></label></div>' +
       '<div class="row"><button type="button" class="btn" id="set-save">Save</button><button type="button" class="btn ghost" id="set-done">Done</button>' +
       '<span class="muted small" id="set-status"></span></div></section>' +
       '<div class="screen-grid"><div class="screen-left"><section class="card screen-roster" aria-label="Where everyone is">' +
       '<div class="screen-roster-head"><h2 id="roster-title">Where everyone is</h2><span class="muted" id="screen-counts"></span></div>' +
-      '<div class="screen-students" id="screen-students"></div><div class="track-wrap" id="screen-track"></div><div class="lab-wrap" id="screen-lab" hidden></div>' +
+      '<div class="screen-students" id="screen-students"></div><div class="track-wrap" id="screen-track"></div><div class="lab-wrap" id="screen-lab" hidden></div><div class="teams-wrap" id="screen-teams" hidden></div>' +
       '<div class="track-elsewhere" id="screen-elsewhere"></div></section>' +
       '<section class="card"><h2>🎯 Standards we\'re working on</h2><ul class="screen-stds" id="screen-standards"></ul></section></div>' +
       '<aside class="screen-side">' +
@@ -206,22 +206,57 @@
       }
     }
 
+    // 🏆 every robot team, best first. Points come from the robot build only (server: teamBoard_ in 45_teacher.js).
+    function renderTeams() {
+      const box = $('screen-teams'), T = data.teams;
+      box.textContent = '';
+      if (!T.rows.length) { box.appendChild(el('p', 'teams-empty', 'No robot teams yet. Teams show up here when students choose their team in step 1 of the robot build.')); return; }
+      const list = box.appendChild(el('ol', 'teams-list' + (T.rows.length > 8 ? ' many' : '')));
+      const top = Math.max(1, T.rows[0].points);
+      T.rows.forEach((r) => {
+        const li = list.appendChild(el('li', 'team-row' + (r.place <= 3 && r.points ? ' top' + r.place : '') + (r.done ? ' done' : '')));
+        li.appendChild(el('span', 'team-place', r.place === 1 && r.points ? '🥇' : r.place === 2 && r.points ? '🥈' : r.place === 3 && r.points ? '🥉' : String(r.place)));
+        const bots = li.appendChild(el('span', 'team-bots'));
+        r.avatars.forEach((a) => { bots.appendChild(el('span', 'team-bot')).innerHTML = window.RobotAvatar.svg(a, 40); });
+        const who = li.appendChild(el('div', 'team-who'));
+        const name = who.appendChild(el('b', 'team-name', r.team || r.people.join(' & ')));
+        name.setAttribute('translate', 'no');
+        const sub = who.appendChild(el('small', 'team-sub'));
+        sub.appendChild(el('span', 'team-robot', '🤖 ' + (r.robot || 'no robot name yet')));
+        if (r.team) sub.appendChild(el('span', 'team-people', ' · ' + r.people.join(', ')));
+        if (r.challenge) sub.appendChild(el('span', 'team-challenge', ' · ' + r.challenge.icon + ' ' + r.challenge.name));
+        const parts = li.appendChild(el('span', 'team-parts'));
+        parts.textContent = r.parts.join(' ') + (r.pending ? ' ⏳' + (r.pending > 1 ? '×' + r.pending : '') : '') + (r.done ? ' 🚀' : r.final_waiting ? ' 🚀⏳' : '');
+        parts.title = r.parts.length + ' parts built' + (r.pending ? ', ' + r.pending + ' waiting for review' : '') + (r.done ? ', robot assembled' : '');
+        const bar = li.appendChild(el('span', 'team-bar'));
+        bar.appendChild(el('i')).style.width = Math.round(100 * r.points / top) + '%';
+        li.appendChild(el('b', 'team-points', String(r.points)));
+      });
+      const P = T.points;
+      box.appendChild(el('p', 'teams-key', `Points: ${P.part} for each part built · ${P.part_waiting} while a part waits for review · ${P.final} for the assembled robot` +
+        (T.no_team ? ` · ${T.no_team} student${T.no_team === 1 ? ' has' : 's have'} no team yet` : '')));
+    }
+
     function render() {
       const cards = data.settings.view === 'cards';
       const lab = data.settings.view === 'lab' && !!data.lab && !!window.RobotLab;        // 🤖 the robot build (lib/lab.js)
+      const teams = data.settings.view === 'teams' && !!data.teams;                       // 🏆 the robot teams, by points
       const box = $('screen-students');
       box.textContent = '';
       box.hidden = !cards;
-      $('screen-track').hidden = cards || lab;
-      $('screen-elsewhere').hidden = cards || lab;
+      $('screen-track').hidden = cards || lab || teams;
+      $('screen-elsewhere').hidden = cards || lab || teams;
       $('screen-lab').hidden = !lab;
-      if (!data.students.length) (cards ? box : lab ? $('screen-lab') : $('screen-track')).textContent = 'No students in this class yet.';
+      $('screen-teams').hidden = !teams;
+      if (teams) renderTeams();
+      if (!data.students.length) (cards ? box : lab ? $('screen-lab') : teams ? $('screen-teams') : $('screen-track')).textContent = 'No students in this class yet.';
       if (cards) data.students.forEach((s) => box.appendChild(tile(s, data.settings.xp === 'each')));
       else if (lab && data.students.length) {
         const r = window.RobotLab.render($('screen-lab'), data, { helpWho });
         $('roster-title').textContent = `🤖 Robot lab: ${r.parts} of ${r.of} parts built`;
-      } else if (data.students.length) renderTrack();
-      if (!lab) $('roster-title').textContent = cards ? 'Where everyone is' : `🏎️ Race to the finish: ${data.lesson.number}. ${data.lesson.title}`;
+      } else if (data.students.length && !teams) renderTrack();
+      if (teams) $('roster-title').textContent = '🏆 Team leaderboard';
+      else if (!lab) $('roster-title').textContent = cards ? 'Where everyone is' : `🏎️ Race to the finish: ${data.lesson.number}. ${data.lesson.title}`;
       const n = (st) => data.students.filter((s) => s.status === st).length;
       $('screen-counts').textContent = data.students.length ? `${n('working')} working · ${n('done')} done · ${n('waiting')} not started` + (data.students.some((x) => x.idle) ? ` · 💤 ${data.students.filter((x) => x.idle).length} idle` : '') : '';
       $('screen-total').hidden = data.settings.xp === 'hide';

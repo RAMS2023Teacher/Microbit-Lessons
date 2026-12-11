@@ -93,16 +93,22 @@ Each step is done on the page `/robot`:
 
 1. **Choose your team.** A partner, a group of three, or on their own. There is no accept step: the teammate is
    sitting right there. A team builds one robot, so it shares one challenge and one set of lessons, and every robot
-   lesson saves for the whole team (the basics stay each student's own).
+   lesson saves for the whole team (the basics stay each student's own). On the same step the team **names its
+   robot and its team** (up to 24 characters each, shared by the whole team, changeable any time). Names show on
+   the class display, so rude words are refused, and the teacher's page for a student has **Remove these names**.
 2. **Pick your challenge.** The job the robot will do: Night guard, Environment robot, Rescue bot, Delivery bot,
    Robot pet, or their own. Each challenge opens as a brief: a story, a map of the course seen from above, what the
    robot does step by step, three "you pass when" checks, harder extras, and what to put on the floor. The
    Environment robot is picked together with one sensor from the kit (soil humidity, water level, steam, two kinds
-   of temperature, Hall magnetic); the sensor decides which lesson the team needs. The pick can change until the
-   robot is assembled. It is not graded.
+   of temperature, Hall magnetic); the sensor decides which lesson the team needs. **The pick can change until the
+   robot is assembled:** the home page and step 2 both have **Change challenge**, any other brief has **Switch to
+   this challenge**, and lessons already turned in stay turned in. If the new challenge needs a part the team has
+   not chosen, the page sends them back to step 3 to add it. It is not graded. The **Rescue bot** needs two things:
+   a sensor (pulse or ultrasonic) **and** the radio, because it ends by radioing a second robot at the base.
 3. **Learn your parts.** Every other lesson teaches one part of the robot. The student ticks the lessons they will
    do: Make it move, at least two more parts, and one part the challenge can't be done without. ⭐ marks the parts
-   that fit the challenge. After that the page shows **one** lesson in a big "Do this lesson now" box (one they have
+   that fit the challenge. Under Make it move, a **Servo Motors or DC Motors?** box compares the two lessons side by
+   side (how they connect, how they are coded, how long they take), so the choice is not a guess. After that the page shows **one** lesson in a big "Do this lesson now" box (one they have
    started, else the motors, else the next on the list) with the rest as a checklist under it. These are **bench
    lessons**: the parts are wired and tested on a test stand, and no lesson builds the robot.
 4. **Assemble your robot.** Opens when every chosen lesson is turned in. One lesson, Final Assembly: build the body,
@@ -144,6 +150,11 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
   week), skipping weekends.
 * **Start the robot build now:** a class page has a **🤖 Start the robot build now** switch. With it on, that class
   chooses abilities straight away, without lessons 1-4 (for a class that already covered the basics).
+* **🏆 Team leaderboard on the class display:** ⚙ Set up → *Show progress as* → **🏆 Team leaderboard**. One row for
+  each robot team: its place, the team and robot names, its challenge, the parts it has built, and points. A part
+  that is turned in and checked is 100 points (50 while it waits for your review), and the finished robot is 300
+  (150 while it waits). Teams with the same points share a place. A team appears once one of its members has saved
+  anything since this version was installed. The numbers are `TEAM_POINTS_` in `45_teacher.js`.
 * **Robot lab on the class display:** ⚙ Set up → *Show progress as* → **🤖 Robot lab** (the default once the robot
   build is open). One big robot is built part by part: a part turns from a grey outline to colour when a student
   earns that ability, and each student's character stands at the part they are working on.

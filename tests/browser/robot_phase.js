@@ -93,6 +93,12 @@ const shots = process.argv[2] || '';
   assert.match(await f.textContent('.team-now'), /Your team\s*You and Ava R\.[\s\S]*Leave this team/);
   assert.strictEqual((await f.locator('#team-pick option').allTextContents()).join(), 'Add a third person…,Ben T.');
   assert.strictEqual(await tabs(), 'here,open,locked,locked');
+  // the team names its robot and itself, on the same step. The names are shared and go on the class leaderboard
+  assert.match(await f.textContent('.names-box'), /Name your robot and your team[\s\S]*class leaderboard/);
+  await f.fill('#robot-name', 'Sparky'); await f.fill('#team-name', 'The Bolts');
+  await f.click('[data-act="names-save"]'); await p.waitForTimeout(1200);
+  assert.match(await f.textContent('.names-msg'), /Saved/);
+  assert.strictEqual(await f.inputValue('#robot-name'), 'Sparky');
   await shot('step-1-team-chosen', '#main');
   await f.click('.robot-next button'); await p.waitForTimeout(300);
 
@@ -111,7 +117,8 @@ const shots = process.argv[2] || '';
   assert.match(await f.textContent('.brief'), /Night guard[\s\S]*A museum closes for the night[\s\S]*What your robot does[\s\S]*Drive one lap around the treasure[\s\S]*You pass when[\s\S]*Level up/);
   assert.strictEqual(await f.locator('.brief-pass li').count(), 3);
   assert.match(await f.locator('.brief svg.course-map').getAttribute('aria-label'), /A map of the course, seen from above\. The museum/);
-  assert.match(await f.textContent('.brief svg.course-map'), /START[\s\S]*the treasure[\s\S]*about 1 m/);
+  assert.match(await f.textContent('.brief svg.course-map'), /START[\s\S]*the treasure[\s\S]*about 1\.2 m/);
+  assert.ok(await f.locator('.brief svg.course-map .cm-wall').count() >= 4, 'the course is drawn with walls');
   assert.match(await f.textContent('.brief-setup'), /To set up this course[\s\S]*Masking tape/);
   await shot('step-2-brief', '#main');
   await f.click('[data-act="brief"][data-id=""]'); await p.waitForTimeout(300);
@@ -162,6 +169,21 @@ const shots = process.argv[2] || '';
   assert.match(await f.textContent('.robot-step.now'), /You are here · 0 of 3 lessons done/);
   assert.match(await f.textContent('.robot-now'), /Step 3: Learn your parts/);
   assert.strictEqual(await f.locator('#robot-card .plan-row').count(), 3);
+  assert.match(await f.textContent('.robot-names'), /Robot: Sparky · Team: The Bolts/);
+  // the challenge can be changed: the home page links straight to step 2, and another brief has "Switch"
+  await f.click('#robot-card a.challenge-change'); await p.waitForTimeout(1500);
+  f = fr();
+  assert.match(await f.textContent('#robot-view'), /Step 2: Your challenge[\s\S]*Night guard[\s\S]*Want a different one\?/);
+  await f.click('.challenge-card[data-id="robot-pet"] [data-act="brief"]'); await p.waitForTimeout(300);
+  assert.match(await f.textContent('[data-act="challenge"]'), /Switch to this challenge/);
+  await f.click('[data-act="challenge"]'); await p.waitForTimeout(1200);
+  assert.match(await f.textContent('#robot-view'), /Step 3: Learn your parts[\s\S]*0 of 3 lessons done/, 'the lessons they chose still fit, so they stand');
+  f = await home(AVA);
+  assert.match(await f.textContent('.robot-step[data-step="2"]'), /Robot pet/, 'the whole team switches');
+  assert.match(await f.textContent('.robot-names'), /Robot: Sparky · Team: The Bolts/, 'and shares the names');
+  await run(SAM, 'pickRobotChallenge', ['night-guard']);
+  f = await home();
+  assert.match(await f.textContent('.robot-step[data-step="2"]'), /🌙 Night guard/);
   f = await home(AVA);
   assert.strictEqual(await steps(), 'done,done,now,later');
   assert.match(await f.textContent('.robot-step[data-step="1"]'), /With Sam K\./);
@@ -214,7 +236,8 @@ const shots = process.argv[2] || '';
   // the teacher sees the team, the challenge and the lessons on the student's page
   await p.goto(`${T}?as=${TEACH}&p=${encodeURIComponent('/teacher/classes/' + cls.id + '/students/' + SAM)}`); await p.waitForTimeout(1500);
   assert.match(await fr().textContent('.student-team'), /Robot team: with Ava R\./);
-  assert.match(await fr().textContent('.student-challenge:not(.student-team):not(.student-plan)'), /Robot challenge: 🌙 Night guard/);
+  assert.match(await fr().textContent('.student-challenge:not(.student-team):not(.student-plan):not(.student-names)'), /Robot challenge: 🌙 Night guard/);
+  assert.match(await fr().textContent('.student-names'), /Robot name: Sparky\s*Team name: The Bolts[\s\S]*remove these names/i);
   assert.match(await fr().textContent('.student-plan'), /Lessons they chose:[\s\S]*Servo Motors[\s\S]*Distance Detector[\s\S]*Making Music/);
   // changing the challenge: back to step 2, and the team gets the new one
   f = await robot();
@@ -291,6 +314,20 @@ const shots = process.argv[2] || '';
   assert.match(await f.textContent('.plan-ability[data-ability="custom"]'), /⭐ your challenge needs this/);
   assert.ok(await f.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'the lesson chooser fits a narrow screen');
   await shot('step-3-narrow', '#main');
+
+  // ---- the class display's team leaderboard: one row for each team, with the names the team chose
+  await run(SAM, 'nameRobot', ['Sparky', 'The Bolts']);
+  await run(TEACH, 'screenSave', [cls.id, { view: 'teams' }]);
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await p.goto(`${T}?as=${TEACH}&p=${encodeURIComponent('/exit-student-view')}`); await p.waitForTimeout(1200);
+  await p.goto(`${T}?as=${TEACH}&p=${encodeURIComponent('/teacher/classes/' + cls.id + '/screen')}`); await p.waitForTimeout(3500);
+  f = fr();
+  assert.strictEqual(await f.locator('#screen-teams').isVisible(), true);
+  assert.ok(await f.locator('.team-row').count() >= 1, 'a row for each team');
+  const board = await f.textContent('#screen-teams');
+  assert.match(board, /Sparky/); assert.match(board, /Points: 100 for each part built/);
+  assert.match(await f.textContent('.team-row'), /\d+\s*(pts|points)?/);
+  await shot('display-teams');
 
   assert.deepStrictEqual(errs, []);
   console.log('robot phase: ok');

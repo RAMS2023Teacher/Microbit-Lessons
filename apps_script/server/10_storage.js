@@ -288,6 +288,9 @@ function studentSummary_(rec) {
   return { name: rec.name, classes: rec.classes || [], xp: rec.xp || 0, avatar: rec.avatar ? avatarOf_(rec) : null,
            badges: Object.keys(rec.badges || {}), lessons: lessons, updated_at: rec.updated_at, wins: recentWins_(rec),
            xp_recent: recentXp_(rec), fb: fbSummary_(rec), diag: rec.diag || null,
+           // 🏆 the robot team, for the class display's team leaderboard (45_teacher.js teamBoard_)
+           robot: rec.robot_team ? { mates: (rec.robot_team.mates || []).slice(), name: (rec.robot_names || {}).robot || '', team: (rec.robot_names || {}).team || '',
+                                     challenge: (rec.robot_challenge || {}).id || '' } : null,
            arcade: rec.arcade ? { best: rec.arcade.best || 0, day: rec.arcade.day || '', day_best: rec.arcade.day_best || 0, games: rec.arcade.games || null } : null };
 }
 

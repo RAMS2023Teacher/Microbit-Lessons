@@ -114,6 +114,8 @@ var RUN_ = {
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
   pickRobotChallenge: function (a) { return pickRobotChallenge(a[0], a[1]); },
   robotTeam: function (a) { return robotTeam(a[0], a[1]); },
+  nameRobot: function (a) { return nameRobot(a[0], a[1]); },
+  clearRobotNames: function (a) { return clearRobotNames(a[0], a[1]); },
   planRobot: function (a) { return planRobot(a[0]); },
   submitDiagnostic: function (a) { return submitDiagnostic(a[0], a[1]); },
   setDiagnostic: function (a) { return setDiagnostic(a[0], a[1], a[2]); },

@@ -312,6 +312,9 @@ function studentSummary_(rec) {
   return { name: rec.name, classes: rec.classes || [], xp: rec.xp || 0, avatar: rec.avatar ? avatarOf_(rec) : null,
            badges: Object.keys(rec.badges || {}), lessons: lessons, updated_at: rec.updated_at, wins: recentWins_(rec),
            xp_recent: recentXp_(rec), fb: fbSummary_(rec), diag: rec.diag || null,
+           // 🏆 the robot team, for the class display's team leaderboard (45_teacher.js teamBoard_)
+           robot: rec.robot_team ? { mates: (rec.robot_team.mates || []).slice(), name: (rec.robot_names || {}).robot || '', team: (rec.robot_names || {}).team || '',
+                                     challenge: (rec.robot_challenge || {}).id || '' } : null,
            arcade: rec.arcade ? { best: rec.arcade.best || 0, day: rec.arcade.day || '', day_best: rec.arcade.day_best || 0, games: rec.arcade.games || null } : null };
 }
 
@@ -714,6 +717,7 @@ function robotBuild_(rec) {
   var T = rec && rec.robot_team, P = rec && rec.robot_plan;
   return { team: T ? { mates: (T.mates || []).slice(), names: T.names || {} } : null,
            challenge: ((rec && rec.robot_challenge) || {}).id || '', option: ((rec && rec.robot_challenge) || {}).option || '',
+           names: { robot: ((rec && rec.robot_names) || {}).robot || '', team: ((rec && rec.robot_names) || {}).team || '' },
            plan: P && P.lessons ? P.lessons.slice() : null };
 }
 
@@ -723,6 +727,8 @@ function robotCore_(c, option) {
   var o = ((c && c.options) || []).filter(function (x) { return x.id === option; })[0];
   return !c ? [] : o ? [o.ability] : c.core;
 }
+/** The parts a challenge needs every one of, on top of its core (the rescue bot's radio: it has to signal another robot). */
+function robotMust_(c) { return (c && c.must) || []; }
 
 /** Is this plan (a list of lesson ids) enough for a robot and for the challenge? '' when it is, else what to fix.
  *  A plan needs every ability in final.needs, final.more others, one part the challenge can't do without, and
@@ -743,6 +749,8 @@ function robotPlanProblem_(R, lessons, challengeId, option) {
   var c = (R.challenges || []).filter(function (x) { return x.id === challengeId; })[0];
   var core = robotCore_(c, option);
   if (core.length && !core.some(function (n) { return inPlan[n]; })) return 'Your challenge, ' + c.name + ', needs ' + or(core) + '. Choose ' + (core.length > 1 ? 'one of them' : 'it') + ' too.';
+  var must = robotMust_(c).filter(function (n) { return !inPlan[n]; });
+  if (must.length) return 'Your challenge, ' + c.name + ', also needs ' + must.map(function (n) { return nameOf[n]; }).join(' and ') + '. Choose ' + (must.length > 1 ? 'those' : 'that') + ' too.';
   for (var i = 0; i < R.abilities.length; i++) {
     var a = R.abilities[i], miss = a.needs.filter(function (n) { return !inPlan[n]; });
     if (inPlan[a.id] && miss.length) return a.name + ' needs ' + miss.map(function (n) { return nameOf[n]; }).join(' and ') + ' first. Choose ' + (miss.length > 1 ? 'those' : 'that') + ' too.';
@@ -770,7 +778,7 @@ function robotState_(cid, prog, skipBasics, build) {
   // the plan: the lessons the student chose, and any robot lesson they already turned in
   var chosen = (R.challenges || []).filter(function (c) { return c.id === pick; })[0] || null;
   var option = chosen && (chosen.options || []).some(function (o) { return o.id === build.option; }) ? build.option : '';
-  var core = robotCore_(chosen, option);
+  var core = robotCore_(chosen, option), mustHave = robotMust_(chosen);
   var planList = [], planned = {};
   R.abilities.forEach(function (a) {
     a.lessons.forEach(function (id) {
@@ -790,7 +798,8 @@ function robotState_(cid, prog, skipBasics, build) {
     a.lessons.forEach(function (id) { open[id] = ok; why[id] = note; abilityOf[id] = { id: a.id, icon: a.icon, name: a.name }; });
     return { id: a.id, icon: a.icon, name: a.name, blurb: a.blurb, earned: earned[a.id], waiting: !earned[a.id] && has[a.id], open: ok, note: note,
              required: R.final.needs.indexOf(a.id) >= 0, needs: a.needs.slice(),
-             fit: !chosen ? '' : core.indexOf(a.id) >= 0 ? 'core' : chosen.also.indexOf(a.id) >= 0 ? 'also' : '',
+             fit: !chosen ? '' : mustHave.indexOf(a.id) >= 0 ? 'must' : core.indexOf(a.id) >= 0 ? 'core' : chosen.also.indexOf(a.id) >= 0 ? 'also' : '',
+             choose: a.choose || null,                     // 🦿 two lessons build this part: how they differ, to help a team pick
              planned: a.lessons.some(function (id) { return planned[id]; }),
              lessons: a.lessons.filter(function (id) { return DATA.lessons[id]; }).map(function (id) {
                var L = DATA.lessons[id], p = prog[id];
@@ -824,10 +833,12 @@ function robotState_(cid, prog, skipBasics, build) {
   var lessonsOf = {};
   R.abilities.forEach(function (a) { lessonsOf[a.id] = a.lessons.filter(function (l) { return DATA.lessons[l]; }).map(function (l) { return DATA.lessons[l].title; }).join(' or '); });
   var challenges = (R.challenges || []).map(function (c) {
-    var mine = c.id === pick ? core : c.core;
-    var uses = c.core.concat(c.also).map(function (u, i) { return { id: u, icon: iconOf[u], name: nameOf[u], has: !!has[u], core: mine.indexOf(u) >= 0 }; });
+    var mine = c.id === pick ? core : c.core, all = robotMust_(c), seenUse = {};
+    var uses = c.core.concat(all, c.also).filter(function (u) { if (seenUse[u]) return false; seenUse[u] = 1; return true; })
+      .map(function (u, i) { return { id: u, icon: iconOf[u], name: nameOf[u], has: !!has[u], core: mine.indexOf(u) >= 0 || all.indexOf(u) >= 0 }; });
+    var one = mine.length ? mine.map(function (n) { return nameOf[n]; }).join(' or ') : '', every = all.map(function (n) { return nameOf[n]; }).join(' and ');
     return { id: c.id, icon: c.icon, name: c.name, task: c.task, uses: uses,
-             needs: mine.length ? mine.map(function (n) { return nameOf[n]; }).join(' or ') : '',
+             needs: one && every ? one + ', and ' + every : one || every, needs_one: one, needs_all: every,
              story: c.story || '', course: c.course || null, steps: c.steps || [], pass_when: c.pass_when || [], level_up: c.level_up || [], setup: c.setup || [],
              options: (c.options || []).map(function (o) {
                return { id: o.id, icon: o.icon, name: o.name, job: o.job, station: o.station, part: nameOf[o.ability], lesson: lessonsOf[o.ability] };
@@ -841,7 +852,7 @@ function robotState_(cid, prog, skipBasics, build) {
   // the stage the student is at: 0 the basics, 1 team, 2 challenge, 3 lessons, 4 design and build
   var stage = allDone ? 4 : basicsLeft.length ? 0 : !team.set ? 1 : !picked ? 2 : !planSet || planLeft.length || !finalOpen ? 3 : 4;
   var needHave = R.final.needs.length - needLeft.length + Math.min(others, R.final.more);
-  return { stage: stage, team: team, challenges: challenges, challenge: picked, option: option, parts: { have: needHave, need: R.final.needs.length + R.final.more },
+  return { stage: stage, team: team, names: build.names || { robot: '', team: '' }, challenges: challenges, challenge: picked, option: option, parts: { have: needHave, need: R.final.needs.length + R.final.more },
            plan: { set: planSet, problem: planProblem, lessons: planList, left: planLeft.length, more: R.final.more,
                    queue: queue.map(function (q) { return q.id; }), next: queue.length && queue[0].rank < 1000 ? queue[0].id : '' },
             basics_done: !basicsLeft.length, basics_left: basicsLeft.length, basics_skipped: !!skipBasics, abilities: abilities, open: open, why: why, ability_of: abilityOf,
@@ -922,7 +933,7 @@ function robotMates_(ctx) {
 /** One robot, one challenge and one plan: what this student just chose is saved for their teammates too. */
 function robotShare_(ctx) {
   robotMates_(ctx).forEach(function (mate) {
-    ['robot_challenge', 'robot_plan'].forEach(function (k) {
+    ['robot_challenge', 'robot_plan', 'robot_names'].forEach(function (k) {
       if (ctx.rec[k]) mate[k] = JSON.parse(JSON.stringify(ctx.rec[k])); else delete mate[k];
     });
     saveStudent_(mate);
@@ -959,7 +970,7 @@ function robotTeam(action, id) {
       var keep = {};
       group.forEach(function (e) {
         var r = load(e);
-        ['robot_challenge', 'robot_plan'].forEach(function (k) { if (!keep[k] && r[k]) keep[k] = r[k]; });
+        ['robot_challenge', 'robot_plan', 'robot_names'].forEach(function (k) { if (!keep[k] && r[k]) keep[k] = r[k]; });
       });
       group.forEach(function (e) {
         var r = recs[e], names = {};
@@ -979,6 +990,45 @@ function robotTeam(action, id) {
     saveStudent_(ctx.rec);
   } else throw new Error('Reload the page and try again.');
   return robotDone_(ctx);
+}
+
+/** 🏷️ A team names its robot and itself. The names show on the class display's team leaderboard, so they are cleaned:
+ *  short, plain characters, and none of the words on the list below. A teacher can take a name off (clearRobotNames). */
+var NAME_MAX_ = 24;
+// caught anywhere in the name, and caught only as a whole word ("ass" but not "class", "hell" but not "hello")
+var NAME_BLOCK_ = ['fuck', 'shit', 'bitch', 'cunt', 'pussy', 'penis', 'vagina', 'porn', 'whore', 'slut', 'nigg', 'fagg', 'retard', 'rapist', 'suicide', 'nazi', 'hitler'];
+var NAME_BLOCK_WORDS_ = ['dick', 'cock', 'boob', 'sex', 'sexy', 'nude', 'naked', 'fag', 'rape', 'kkk', 'ass', 'damn', 'hell', 'crap', 'piss', 'drug', 'weed', 'vape', 'beer', 'gun'];
+function cleanRobotName_(text) {
+  var t = String(text == null ? '' : text).replace(/[^A-Za-z0-9 '!?&.-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX_).trim();
+  if (!t) return '';
+  // letters only, with look-alike digits turned back into letters: "5h1t" reads as "shit"
+  var plain = t.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/[^a-z ]/g, '');
+  var words = plain.split(' '), joined = plain.replace(/ /g, '');
+  var bad = NAME_BLOCK_.some(function (w) { return joined.indexOf(w) >= 0; }) ||
+    NAME_BLOCK_WORDS_.some(function (w) { return words.indexOf(w) >= 0 || words.indexOf(w + 's') >= 0; });
+  if (bad) throw new Error('Pick a different name. Names are shown to your whole class, so keep them school friendly.');
+  return t;
+}
+function nameRobot(robot, team) {
+  if (whoIs_().teacher) return { ok: true, teacher: true };
+  var ctx = robotCtx_();
+  if (!ctx.rec.robot_team) throw new Error('Choose your team first. Then name your robot.');
+  var names = { robot: cleanRobotName_(robot), team: cleanRobotName_(team), by: ctx.rec.email, at: now_() };
+  if (names.robot || names.team) ctx.rec.robot_names = names; else delete ctx.rec.robot_names;
+  saveStudent_(ctx.rec);
+  robotShare_(ctx);
+  return robotDone_(ctx);
+}
+/** The teacher takes a team's names off (for a name that should not be on the board). The whole team loses them. */
+function clearRobotNames(cid, email) {
+  var cfg = teacher_();
+  if (!cfg.classes[cid]) throw new Error('No such class.');
+  var rec = loadStudentFresh_(String(email || '').toLowerCase());
+  if (!rec) throw new Error('No work saved for that student yet.');
+  [rec].concat(((rec.robot_team || {}).mates || []).map(function (e) { return loadStudentFresh_(e); })).forEach(function (r) {
+    if (r && r.robot_names) { delete r.robot_names; saveStudent_(r); }
+  });
+  return { ok: true };
 }
 
 /** 🎯 Stage 2: the challenge the robot will do in the final lesson ('' takes the pick back). It can change until the
@@ -1830,6 +1880,8 @@ var RUN_ = {
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
   pickRobotChallenge: function (a) { return pickRobotChallenge(a[0], a[1]); },
   robotTeam: function (a) { return robotTeam(a[0], a[1]); },
+  nameRobot: function (a) { return nameRobot(a[0], a[1]); },
+  clearRobotNames: function (a) { return clearRobotNames(a[0], a[1]); },
   planRobot: function (a) { return planRobot(a[0]); },
   submitDiagnostic: function (a) { return submitDiagnostic(a[0], a[1]); },
   setDiagnostic: function (a) { return setDiagnostic(a[0], a[1], a[2]); },
@@ -2383,6 +2435,7 @@ function studentDetail(cid, email) {
            challenge: challenge ? { icon: challenge.icon, name: challenge.name, task: challenge.task,
                                     option: ((challenge.options || []).filter(function (o) { return o.id === rec.robot_challenge.option; })[0] || {}).name || '' } : null,
            team: rec.robot_team && (rec.robot_team.mates || []).length ? andList_(rec.robot_team.mates.map(function (e) { return (rec.robot_team.names || {})[e] || partnerName_(cfg, e); })) : null,
+           robot_names: rec.robot_names ? { robot: rec.robot_names.robot || '', team: rec.robot_names.team || '' } : null,
            robot_plan: plan && rec.robot_plan ? (rec.robot_plan.lessons || []).filter(function (l) { return DATA.lessons[l]; }).map(function (l) { return DATA.lessons[l].icon + ' ' + DATA.lessons[l].title; }) : null,
            avatar: avatarOf_(rec), badges: badgeList_(rec).filter(function (b) { return b.earned; }) }, items: items };
 }
@@ -2477,6 +2530,45 @@ function labPayload_(R, students) {
                     done: students.filter(function (s) { return labDone_(s, R.final.lesson); }).length } };
 }
 
+/** 🏆 The team leaderboard on the class display: every robot team (a student working alone is a team of one), with
+ *  the names it chose and its points. Points come only from the robot build, and a team's lessons are shared, so a
+ *  team of three scores the same as a student alone: 100 for each part built (its lesson approved), 50 while a part
+ *  waits for review, 300 for the assembled robot (150 while it waits). Ties share a place.
+ *  shown: the display's name for each student (first names, or robot avatar names). */
+var TEAM_POINTS_ = { part: 100, part_waiting: 50, final: 300, final_waiting: 150 };
+function teamBoard_(R, sum, students, shown) {
+  var by = {}, root = {}, teamed = {};
+  students.forEach(function (s) { by[s.email] = s; root[s.email] = s.email; });
+  var find = function (e) { while (root[e] !== e) e = root[e]; return e; };
+  students.forEach(function (s) {
+    var rb = (sum.students[s.email] || {}).robot;
+    if (!rb) return;
+    teamed[s.email] = 1;
+    (rb.mates || []).forEach(function (m) { if (by[m]) { teamed[m] = 1; root[find(m)] = find(s.email); } });
+  });
+  var groups = {};
+  students.forEach(function (s) { if (teamed[s.email]) (groups[find(s.email)] = groups[find(s.email)] || []).push(s); });
+  var waiting = function (s, id) { return ((s.lessons || {})[id] || {}).review === 'submitted'; };
+  var first = function (text) { return String(text || '').split(' ')[0]; };
+  var rows = Object.keys(groups).map(function (k) {
+    var g = groups[k], info = {};
+    g.forEach(function (s) { var rb = (sum.students[s.email] || {}).robot || {}; ['name', 'team', 'challenge'].forEach(function (f) { if (!info[f] && rb[f]) info[f] = rb[f]; }); });
+    var points = 0, parts = [], pending = 0;
+    R.abilities.forEach(function (a) {
+      if (g.some(function (s) { return a.lessons.some(function (l) { return labDone_(s, l); }); })) { points += TEAM_POINTS_.part; parts.push(a.icon); }
+      else if (g.some(function (s) { return a.lessons.some(function (l) { return waiting(s, l); }); })) { points += TEAM_POINTS_.part_waiting; pending++; }
+    });
+    var done = g.some(function (s) { return labDone_(s, R.final.lesson); }), sent = !done && g.some(function (s) { return waiting(s, R.final.lesson); });
+    points += done ? TEAM_POINTS_.final : sent ? TEAM_POINTS_.final_waiting : 0;
+    var c = (R.challenges || []).filter(function (x) { return x.id === info.challenge; })[0];
+    var people = g.map(function (s) { return shown[s.email] || first(s.name); });
+    return { team: info.team || '', robot: info.name || '', people: people, avatars: g.map(function (s) { return s.avatar || null; }),
+             challenge: c ? { icon: c.icon, name: c.name } : null, parts: parts, pending: pending, done: done, final_waiting: sent, points: points };
+  }).sort(function (a, b) { return b.points - a.points || (a.team || a.people.join()).toLowerCase().localeCompare((b.team || b.people.join()).toLowerCase()); });
+  rows.forEach(function (r, i) { r.place = i && rows[i - 1].points === r.points ? rows[i - 1].place : i + 1; });
+  return { rows: rows, no_team: students.length - Object.keys(teamed).length, points: TEAM_POINTS_ };
+}
+
 /** Race-track stops: the four stages of a lesson. */
 function trackStops_() { return STAGES_.map(function (st) { return { key: st[0], name: st[1], icon: st[2] }; }); }
 
@@ -2510,7 +2602,7 @@ function screenPayload_(cfg, cid) {
   var settings = { lesson_id: saved.lesson_id || '', question: saved.question || '', names: saved.names || 'first',
                    xp: saved.xp || 'each', bell: saved.bell || '',
                    // the robot lab is the default once the robot build is open for the class and nothing else was picked
-                   view: ['cards', 'lab', 'track'].indexOf(saved.view) >= 0 ? saved.view : (c.robot_open && robotPlan_(courseOfClass_(cfg, cid)) ? 'lab' : 'track'),
+                   view: ['cards', 'lab', 'track', 'teams'].indexOf(saved.view) >= 0 ? saved.view : (c.robot_open && robotPlan_(courseOfClass_(cfg, cid)) ? 'lab' : 'track'),
                    goal: saved.goal == null ? '' : saved.goal };
   var sum = summary_(), students = classStudents_(cfg, sum, cid), names = shownNames_(students, settings.names), wins = [];
   var wheres = {}, working = {};
@@ -2562,7 +2654,8 @@ function screenPayload_(cfg, cid) {
            lesson: { id: L.id, number: L.number, title: L.title, steps: L.build.length }, auto_lesson: !DATA.lessons[settings.lesson_id],
            track: trackStops_(), question: settings.question || L.mission.big_question || '', big_idea: L.idea_label + ': ' + L.python,
            standards: standardsInPlay_(working, L.id), arcade: arcadeTeacher_(cfg, cid), help: helpList_(cfg, cid),
-           lab: plan ? labPayload_(plan, students) : null };
+           lab: plan ? labPayload_(plan, students) : null,
+           teams: plan ? teamBoard_(plan, sum, students, names) : null };
 }
 
 function screenData(cid) {
@@ -2578,7 +2671,7 @@ function screenSave(cid, d) {
   if (!c) throw new Error('No such class.');
   d = d || {};
   c.screen = { lesson_id: DATA.lessons[d.lesson_id] ? d.lesson_id : '', question: String(d.question || '').trim().slice(0, 300),
-               names: d.names === 'robot' ? 'robot' : 'first', view: ['cards', 'lab'].indexOf(d.view) >= 0 ? d.view : 'track',
+               names: d.names === 'robot' ? 'robot' : 'first', view: ['cards', 'lab', 'teams'].indexOf(d.view) >= 0 ? d.view : 'track',
                xp: ['each', 'total', 'hide'].indexOf(d.xp) >= 0 ? d.xp : 'each',
                bell: /^\d{1,2}:\d{2}$/.test(String(d.bell || '')) ? d.bell : '',
                goal: String(d.goal == null ? '' : d.goal).trim() === '' ? '' : Math.max(0, Math.min(100000, Math.round(Number(d.goal)) || 0)) };
@@ -4289,7 +4382,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "4c537f723d";
-var BUILD_EXPECT = {"Assets": "51e74fefb7", "Data": "32c4878aa5"};
+var BUILD_ID = "8f867d3e6d";
+var BUILD_EXPECT = {"Assets": "98568d0757", "Data": "91f74e92e2"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

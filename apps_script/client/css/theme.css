@@ -1297,3 +1297,39 @@ html.mo-less .nav-wait i { animation: none; width: 100%; }
 .student-step { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 10px; }
 .student-step-nav { display: inline-flex; align-items: center; gap: 10px; }
 @media print { .class-bar, .jump-bar, .class-quick, .student-step-nav { display: none; } }
+
+/* 🏆 The team leaderboard on the class display, and naming a robot and a team */
+.teams-wrap { padding: 6px 4px; }
+.teams-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.team-row { display: grid; grid-template-columns: 56px auto minmax(0, 1.6fr) minmax(0, 1fr) minmax(80px, .8fr) 90px; align-items: center; gap: 14px; padding: 10px 16px;
+  background: #fff; border: 3px solid var(--outline, #1b1f3b); border-radius: 16px; box-shadow: 0 4px 0 rgba(0, 0, 0, .14); }
+.team-row.top1 { background: #fff6d9; }
+.team-place { font: 900 1.7rem var(--display, inherit); text-align: center; }
+.team-bots { display: inline-flex; }
+.team-bot { display: inline-block; margin-left: -8px; } .team-bot:first-child { margin-left: 0; }
+.team-who { min-width: 0; }
+.team-name { display: block; font: 900 1.45rem var(--display, inherit); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-sub { display: block; color: var(--muted, #5b6280); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-robot { color: var(--ink, #1b1f3b); font-weight: 800; }
+.team-parts { font-size: 1.35rem; letter-spacing: 2px; white-space: nowrap; overflow: hidden; }
+.team-bar { display: block; height: 16px; border-radius: 999px; background: #e6e9f5; overflow: hidden; }
+.team-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #16a34a); }
+.team-points { font: 900 1.8rem var(--display, inherit); text-align: right; }
+.teams-list.many { gap: 6px; } .teams-list.many .team-row { padding: 5px 14px; } .teams-list.many .team-name { font-size: 1.15rem; } .teams-list.many .team-sub { font-size: .85rem; }
+.teams-key, .teams-empty { color: var(--muted, #5b6280); margin: 12px 4px 0; font-size: 1rem; }
+.names-box { margin-top: 16px; }
+.names-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.names-row .field { flex: 1 1 200px; margin: 0; }
+.robot-names { margin: 4px 0 10px; }
+.challenge-links { display: inline-flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.challenge-change { font-weight: 800; }
+.challenge-how { margin-top: 12px; }
+.choose-help { margin: 8px 0 12px; padding: 12px; border: 2px dashed var(--line, #d9def0); border-radius: 12px; background: #f8fafc; }
+.choose-title { display: block; margin-bottom: 2px; }
+.choose-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 8px 0; }
+.choose-option { background: #fff; border: 2px solid var(--line, #d9def0); border-radius: 10px; padding: 10px 12px; }
+.choose-best { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #fff6d9; font-size: .8rem; font-weight: 800; }
+.choose-option ul { margin: 6px 0 0; padding-left: 18px; font-size: .92rem; }
+.plan-ability.wide { grid-column: 1 / -1; }
+.plan-ability.wide .plan-lesson { display: inline-flex; width: calc(50% - 14px); min-width: 240px; margin-right: 8px; vertical-align: top; }
+.team-row { grid-template-columns: 56px 132px minmax(0, 1.6fr) minmax(0, 1fr) minmax(80px, .8fr) 90px; }

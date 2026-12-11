@@ -208,10 +208,15 @@ def robot_plan(cid, ids):
     for a in R["abilities"]:
         if set(a.get("needs") or []) - set(ability_ids):
             problems.append(f"ability {a['id']!r} needs an ability that doesn't exist")
+    for a in R["abilities"]:                               # "choose": how an ability's lessons differ, one entry for each lesson
+        ch = a.get("choose")
+        if ch and (sorted(o.get("lesson") for o in ch.get("options") or []) != sorted(a["lessons"]) or not ch.get("title")
+                   or any(not o.get("best") or not o.get("points") for o in ch["options"])):
+            problems.append(f"ability {a['id']!r}: 'choose' needs a title and one option (lesson, best, points) for each of its lessons")
     if set(R["final"]["needs"]) - set(ability_ids):
         problems.append("final.needs names an ability that doesn't exist")
     for c in R.get("challenges") or []:
-        uses = (c.get("core") or []) + (c.get("also") or [])
+        uses = (c.get("core") or []) + (c.get("must") or []) + (c.get("also") or [])
         if set(uses) - set(ability_ids) or set(uses) & set(R["final"]["needs"]) or len(set(uses)) != len(uses):
             problems.append(f"challenge {c['id']!r} lists an ability twice, one that doesn't exist, or one every robot has anyway")
         if uses and len(uses) < R["final"]["more"]:
@@ -243,8 +248,8 @@ def robot_plan(cid, ids):
         raise SystemExit("rules.ROBOT problems:\n" + "\n".join("  " + p for p in problems))
     return {"basics": list(R["basics"]), "final": dict(R["final"]),
             "abilities": [{"id": a["id"], "icon": a["icon"], "name": a["name"], "blurb": a["blurb"], "lessons": list(a["lessons"]),
-                           "needs": list(a.get("needs") or [])} for a in R["abilities"]],
-            "challenges": [{"id": c["id"], "icon": c["icon"], "name": c["name"], "task": c["task"], "core": list(c.get("core") or []), "also": list(c.get("also") or []),
+                           "needs": list(a.get("needs") or []), **({"choose": a["choose"]} if a.get("choose") else {})} for a in R["abilities"]],
+            "challenges": [{"id": c["id"], "icon": c["icon"], "name": c["name"], "task": c["task"], "core": list(c.get("core") or []), "must": list(c.get("must") or []), "also": list(c.get("also") or []),
                             "story": c["story"], "course": c["course"], "steps": list(c["steps"]), "pass_when": list(c["pass_when"]),
                             "level_up": list(c.get("level_up") or []), "setup": list(c["setup"]), "options": list(c.get("options") or [])}
                            for c in R.get("challenges") or []]}

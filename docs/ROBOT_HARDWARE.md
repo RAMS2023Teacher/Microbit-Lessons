@@ -143,8 +143,21 @@ everything that needs an extension.
 ## The challenge courses (course decision, not run with a class yet)
 
 Step 2 of the robot build shows each challenge as a brief with a floor map (`ROBOT["challenges"]` in
-`course/rules.py`). Every course is masking tape on the floor plus things already in a classroom. The sizes say
-"about" on purpose: nobody has driven a class robot over them, so change a size that turns out too long or too tight.
+`course/rules.py`). Every course is **walls** and masking tape on the floor plus things already in a classroom. The
+sizes say "about" on purpose: nobody has driven a class robot over them, so change a size that turns out too long or
+too tight.
+
+**The walls.** Each map draws its walls as dark bars and gives lengths in meters: a room with a door (Night guard),
+a canyon (Environment robot), two rubble walls to zigzag round (Rescue bot), an L-shaped street (Delivery bot), a
+pen (Robot pet), and a wall behind the goal (your own). The maps do not say how many wall pieces to use, because
+the length and shape of the school's wall pieces is not recorded here. Anything a robot cannot push over works:
+wall pieces, books on edge, boxes. A map item is `["wall", x, y, width, height, label]` on the 320 × 200 grid.
+
+**Rescue bot needs a second micro:bit.** The course ends with the robot sending a radio signal to a "base robot",
+which shows or sounds that help is needed. The base can be another team's robot or a spare micro:bit on a battery
+pack; both must use the same radio group. So the challenge needs the Radio Messenger lesson as well as a sensor
+(`"must": ["remote"]` in `course/rules.py`). A whole class choosing Rescue bot needs a radio group for each team,
+or the bases answer each other's robots. This has not been tried with a class.
 
 **Environment robot: which sensors are offered, and why the others are not.** The team picks one sensor with the
 challenge. Offered: soil humidity (taught by Plant Doctor), and water, steam, LM35, analog temperature and Hall
