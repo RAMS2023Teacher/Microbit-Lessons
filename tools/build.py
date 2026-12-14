@@ -126,6 +126,7 @@ def build_data() -> dict:
         "games": [dict(g, unlock=list(g["unlock"]) if g["unlock"] else None) for g in rules.GAMES],
         "powerups": [{"id": u[0], "icon": u[1], "name": u[2], "desc": u[3], "costs": u[4]} for u in rules.POWERUPS], "default_avatar": rules.DEFAULT_AVATAR, "makecode_url": rules.MAKECODE_URL,
         "robot_body": robot_body(),
+        "robot_help": robot_help(),
         "wires": [dict(v, id=k) for k, v in rules.WIRES.items()],
         "diagnostics": diagnostics(lessons, by_id),
         "standards_all": [{"code": c, "topic": v["topic"], "text": v["text"]} for c, v in L.standards_table().items()],
@@ -188,6 +189,78 @@ def robot_body():
     cad = (url + ("&" if "?" in url else "?") + "example=" + B["cad_example"]) if url else ""
     return {"course": B["course"], "cad": cad, "picture": picture(B["picture"]),
             "mounts": [dict(m, picture=picture(m["id"])) for m in B["mounts"]]}
+
+
+def robot_help():
+    """Build help (course/robot_help.py): shelf photos as data: links, text as HTML, and each challenge's starter
+    code put together once for a servo robot and once for a DC motor robot."""
+    from course import robot_help as RH
+    H = RH.ROBOT_HELP
+    if not H:
+        return None
+    problems = []
+    folder = ROOT / "hardware" / "vexiq" / "pictures" / "lab"
+
+    def photo(name):
+        f = folder / f"{name}.webp"
+        if not f.exists():
+            problems.append(f"the photo {f.relative_to(ROOT)} is missing")
+            return ""
+        return "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode("ascii")
+
+    def program(base_id, guide):
+        base = H["bases"][base_id]
+        parts = [base["code"]] + [H["helpers"][u] for u in guide["uses"]] + [guide["code"]]
+        code = "\n".join(x.rstrip("\n") + "\n" for x in parts)
+        code = code.replace("DigitalPin.TRIG", "DigitalPin." + base["trig"]).replace("DigitalPin.ECHO", "DigitalPin." + base["echo"])
+        if base_id == "dc":          # a DC robot's moves take a speed. The helpers and guides are written without one
+            code = re.sub(r"(?<!def )\b(forward|backward|turn_left|turn_right)\(\)", r"\1(power)", code)
+        try:
+            compile(code.replace("\t", "    "), f"<{base_id} starter>", "exec")
+        except SyntaxError as e:
+            problems.append(f"starter code ({base_id}): {e}")
+        for line in code.split("\n"):
+            if len(line) > 100:
+                problems.append(f"starter code line over 100 characters: {line[:40]}...")
+        return code
+    R = getattr(rules, "ROBOT", None) or {"challenges": []}
+    ids = [c["id"] for c in R["challenges"]]
+    for cid in ids:
+        if cid not in H["guides"]:
+            problems.append(f"challenge {cid!r} has no guide")
+    guides = {}
+    for gid, g in H["guides"].items():
+        if gid not in ids:
+            problems.append(f"guide {gid!r} is not a challenge")
+        for u in g["uses"]:
+            if u not in H["helpers"]:
+                problems.append(f"guide {gid!r} uses an unknown helper {u!r}")
+        if problems:
+            continue
+        guides[gid] = {"goal": g["goal"], "robot": [md_inline(x) for x in g["robot"]], "wire": [md_inline(x) for x in g["wire"]],
+                       "eyes": "distance" in g["uses"], "stages": [md_inline(x) for x in g["stages"]],
+                       "tune": [[n, md_inline(t)] for n, t in g["tune"]], "watch": [md_inline(x) for x in g["watch"]],
+                       "swap": [md_inline(x) for x in g.get("swap", [])],
+                       "code": {b: program(b, g) for b in H["bases"]},
+                       "extra": [{"title": e["title"], "note": e.get("note", ""), "code": e["code"]} for e in g.get("extra", [])]}
+        for e in g.get("extra", []):
+            try:
+                compile(e["code"], f"<{gid} extra>", "exec")
+            except SyntaxError as err:
+                problems.append(f"guide {gid!r} extra code: {err}")
+    for v in H["videos"]:
+        if not re.match(r"^https://[\w.-]+/", v["url"]):
+            problems.append(f"video link is not https: {v['url']}")
+    out = {"course": H["course"],
+           "shelves": [{"photo": photo(x["photo"]), "tall": bool(x.get("tall")), "title": x["title"], "where": x["where"],
+                        "items": [md_inline(i) for i in x["items"]]} for x in H["shelves"]],
+           "rules": H["rules"], "videos": H["videos"],
+           "bases": {k: {"name": b["name"], "lesson": b["lesson"], "wire": [md_inline(x) for x in b["wire"]], "wire_eyes": md_inline(b["wire_eyes"])}
+                     for k, b in H["bases"].items()},
+           "guides": guides}
+    if problems:
+        raise SystemExit("course/robot_help.py problems:\n" + "\n".join("  " + x for x in problems))
+    return out
 
 
 def robot_plan(cid, ids):

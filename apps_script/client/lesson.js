@@ -219,6 +219,7 @@
       `<nav class="stages" id="stages" aria-label="Lesson stages"></nav>` +
       `<div class="lesson-grid"><div id="stage-view"></div><aside class="lesson-side">` +
       `<a class="btn go makecode-btn" href="${E(d.makecode)}" target="_blank" rel="noopener">🧰 Open MakeCode ↗</a>` +
+      (d.build_help ? `<a class="btn ghost build-help-btn" href="/robot-help" target="_blank">🧭 Build help: parts, your walkthrough, videos ↗</a>` : '') +
       (ML.teacher ? '' : `<div class="side-panel help-panel" id="help-box"></div>`) +
       (d.feedback ? `<div class="side-panel"><h3>💬 From your teacher</h3><div id="fb"></div></div>` : '') +
       `<div class="side-panel" id="partner-panel" ${ML.teacher ? 'hidden' : ''}><h3>👥 Partner or group</h3><div id="partner-box"></div></div>` +

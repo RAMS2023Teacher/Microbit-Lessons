@@ -197,6 +197,7 @@ function robotFor_(rec, cfg, cid, withClass) {
   var st = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg), robotBuild_(rec));
   if (!st) return null;
   st.body = !!robotBody_(cid);                                    // 🛠️ a "design the body" page to link to
+  st.help = !!robotHelp_(cid);                                    // 🧰 a "build help" page to link to
   st.work = robotWorkFor_(rec, cfg, cid);                         // the robot build's assignments in Google Classroom, if the teacher posted them
   if (withClass) {
     var mine = st.team.mates.map(function (m) { return m.id; });
@@ -212,6 +213,7 @@ function robotPreview_() {
   if (!cid) return null;
   var st = robotState_(cid, {}, true, {});
   st.body = !!robotBody_(cid);
+  st.help = !!robotHelp_(cid);
   st.team.classmates = [];
   st.preview = true;
   return st;
@@ -443,6 +445,21 @@ function robotTurnedIn_(R, prog, skip) {
 
 /** 🛠️ The robot's body for a course: the starter model, the printed mounts and the CAD Studio link (rules.py ROBOT_BODY). */
 function robotBody_(cid) { var B = DATA.robot_body; return B && B.course === (cid || DATA.default_course) ? B : null; }
+
+/** 🧰 Build help for a course: where the parts are in the room (photos), the building rules, a video library, and a
+ *  walkthrough with starter code for each challenge (course/robot_help.py). */
+function robotHelp_(cid) { var H = DATA.robot_help; return H && H.course === (cid || DATA.default_course) ? H : null; }
+
+/** The Build help page's data. `mine` is the team's own challenge and motors, so the page opens on their walkthrough
+ *  with the starter code for their robot. A teacher (no rec) gets every guide and no pick. */
+function robotHelpPage_(rec, cid) {
+  var H = robotHelp_(cid), R = robotPlan_(cid), B = rec ? robotBuild_(rec) : {}, plan = B.plan || [], motors = '';
+  Object.keys(H.bases).forEach(function (k) { if (plan.indexOf(H.bases[k].lesson) >= 0) motors = k; });
+  return { help: H, mine: { challenge: H.guides[B.challenge] ? B.challenge : '', motors: motors }, body: !!robotBody_(cid),
+           challenges: (R ? R.challenges : []).filter(function (c) { return !!H.guides[c.id]; }).map(function (c) {
+             return { id: c.id, icon: c.icon, name: c.name, task: c.task, pass_when: c.pass_when };
+           }) };
+}
 
 /** Is this lesson a basic of a robot course? (Basics keep their fixed order.) */
 function robotBasic_(cid, lid) { var R = robotPlan_(cid); return !!R && R.basics.indexOf(lid) >= 0; }

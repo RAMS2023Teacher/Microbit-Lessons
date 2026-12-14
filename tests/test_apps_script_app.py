@@ -125,6 +125,14 @@ def test_robot_names(built):
 
 
 @needs_node
+def test_robot_help(built):
+    """Build help: shelf photos, lab rules, a walkthrough with starter code for every challenge, and the video library."""
+    r = subprocess.run(["node", str(ROOT / "tests/apps_script_app/robot_help_check.js"), str(built)],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+@needs_node
 def test_robot_course(built):
     """7th grade: basics in order, then the robot build: team, challenge, lessons, design and build."""
     r = subprocess.run(["node", str(ROOT / "tests/apps_script_app/robot_check.js"), str(built)],

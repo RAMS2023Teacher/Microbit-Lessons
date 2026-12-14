@@ -179,6 +179,32 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
   and build. Each step has a box to tick. The ticks stay in the student's browser: nothing is handed in or graded. It is `ROBOT_BODY` in `course/rules.py`; the mounts are in `hardware/vexiq/`.
   The CAD Studio link is `CAD_STUDIO_URL` in the same file. The starter model has to be added to CAD Studio once:
   see `hardware/vexiq/cad-studio/INSTALL.md`.
+* **🧭 Build help** (`/robot-help`): one page for when a team is stuck building. The robot card (steps 3 and 4), the
+  challenge's own page, the Lessons page and a button inside Final Assembly (it opens in a new tab) all link to it;
+  teachers can open it too. It has four parts:
+  * **Your challenge, step by step.** It opens on the team's own challenge and the motors in their plan (a menu and two
+    buttons switch to any other). Eight steps: build it, wire it, get the starter code, do it in stages, tune these
+    numbers, if it goes wrong, is your robot different?, you pass when. The **starter code** is a whole program with a
+    Copy button: the move functions from the team's motor lesson, the helpers the challenge uses (`drive`,
+    `quarter_left`, `distance`, `approach`) and the challenge's own section, written with the pins and the names the
+    lessons use. The numbers in it are guesses for the team to tune. The Rescue bot also gets the base robot's program.
+  * **Where the parts are.** Five photos of the room's VEX shelves with what is on each: Parts Station 6, the pin boxes
+    (which pin joins how many pieces), the pin removers (how to use one, and to put it back), the beams, plates and
+    connectors shelf, and the small parts drawers.
+  * **Lab rules.** Six cards: take what the step needs, pins click in and the pin remover pulls them out, pin the mount
+    on first, the VEX electronics stay on the shelf, everything goes back where it came from, check the pin size.
+  * **Video library.** Cards in four groups (building basics, making it strong, taking it apart, a whole robot). A
+    YouTube card plays on the page (nothing loads from YouTube until a student presses Play) and every card opens in a
+    new tab; the VEX Library and VEX STEM Labs cards are pages on VEX's own sites. **The links were found by a web
+    search and have not been watched for this course: watch each one before class, and check that the school network
+    lets students open YouTube.**
+
+  All of it is `course/robot_help.py`: `SHELVES` (the photos are in `hardware/vexiq/pictures/lab/`; replace a file with
+  a new `.webp` of the same name, or add an entry), `RULES`, `VIDEOS` (add, remove or reorder; a YouTube link is
+  `https://www.youtube.com/watch?v=...`), `BASES` and `HELPERS` (the shared code) and `GUIDES` (one for each challenge
+  in `ROBOT`; the build fails if a challenge has no guide, if a program does not compile as Python or if a line is
+  over 100 characters). The starter programs were run in a plain-Python stand-in of the micro:bit, not in MakeCode and
+  not on a robot: try each one on a real robot before a class relies on it.
 * The plan is `ROBOT` in `course/rules.py` (basics, abilities, what the final needs). The hardware facts the new
   lessons rely on, and which ones still need checking on a real board, are in `docs/ROBOT_HARDWARE.md`.
 
@@ -236,6 +262,7 @@ hat, Viking helmet, sweatband) and more. A costume, a face extra and a hat can a
 ```
 course/lessons/*.yaml   the lessons (format: docs/LESSONS.md)
 course/rules.py         course plan, XP, levels, badges, avatar parts, skill tree
+course/robot_help.py    the Build help page: shelf photos, lab rules, videos, walkthroughs and starter code
 apps_script/server/     the Apps Script server (joined into Code.gs)
 apps_script/client/     the browser code and CSS (packed into Assets.gs)
 tools/build.py          checks the lessons and builds dist/apps-script/

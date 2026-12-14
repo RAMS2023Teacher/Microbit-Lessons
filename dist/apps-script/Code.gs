@@ -888,6 +888,7 @@ function robotFor_(rec, cfg, cid, withClass) {
   var st = robotState_(cid, rec.progress, robotOpenFor_(rec, cfg), robotBuild_(rec));
   if (!st) return null;
   st.body = !!robotBody_(cid);                                    // 🛠️ a "design the body" page to link to
+  st.help = !!robotHelp_(cid);                                    // 🧰 a "build help" page to link to
   st.work = robotWorkFor_(rec, cfg, cid);                         // the robot build's assignments in Google Classroom, if the teacher posted them
   if (withClass) {
     var mine = st.team.mates.map(function (m) { return m.id; });
@@ -903,6 +904,7 @@ function robotPreview_() {
   if (!cid) return null;
   var st = robotState_(cid, {}, true, {});
   st.body = !!robotBody_(cid);
+  st.help = !!robotHelp_(cid);
   st.team.classmates = [];
   st.preview = true;
   return st;
@@ -1134,6 +1136,21 @@ function robotTurnedIn_(R, prog, skip) {
 
 /** 🛠️ The robot's body for a course: the starter model, the printed mounts and the CAD Studio link (rules.py ROBOT_BODY). */
 function robotBody_(cid) { var B = DATA.robot_body; return B && B.course === (cid || DATA.default_course) ? B : null; }
+
+/** 🧰 Build help for a course: where the parts are in the room (photos), the building rules, a video library, and a
+ *  walkthrough with starter code for each challenge (course/robot_help.py). */
+function robotHelp_(cid) { var H = DATA.robot_help; return H && H.course === (cid || DATA.default_course) ? H : null; }
+
+/** The Build help page's data. `mine` is the team's own challenge and motors, so the page opens on their walkthrough
+ *  with the starter code for their robot. A teacher (no rec) gets every guide and no pick. */
+function robotHelpPage_(rec, cid) {
+  var H = robotHelp_(cid), R = robotPlan_(cid), B = rec ? robotBuild_(rec) : {}, plan = B.plan || [], motors = '';
+  Object.keys(H.bases).forEach(function (k) { if (plan.indexOf(H.bases[k].lesson) >= 0) motors = k; });
+  return { help: H, mine: { challenge: H.guides[B.challenge] ? B.challenge : '', motors: motors }, body: !!robotBody_(cid),
+           challenges: (R ? R.challenges : []).filter(function (c) { return !!H.guides[c.id]; }).map(function (c) {
+             return { id: c.id, icon: c.icon, name: c.name, task: c.task, pass_when: c.pass_when };
+           }) };
+}
 
 /** Is this lesson a basic of a robot course? (Basics keep their fixed order.) */
 function robotBasic_(cid, lid) { var R = robotPlan_(cid); return !!R && R.basics.indexOf(lid) >= 0; }
@@ -3395,6 +3412,7 @@ function studentPage_(me, path, preview) {
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPlan_(courseOf_(rec, cfg))) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotFor_(rec, cfg, courseOf_(rec, cfg), true) }) };
   if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
+  if (path === '/robot-help' && robotHelp_(courseOf_(rec, cfg))) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(rec, courseOf_(rec, cfg))) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
     if (!preview && DATA.lessons[m[1]]) teamOpen_(rec, cfg, DATA.lessons[m[1]]);      // 👥 a robot team shares its robot lessons
@@ -3437,6 +3455,7 @@ function teacherPage_(path) {
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
+  if (path === '/robot-help' && DATA.robot_help) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(null, DATA.robot_help.course)) };
   if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: DATA.robot_body }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
     var map = mapData_(null, {}, DATA.courses[m[1]] ? m[1] : DATA.default_course);
@@ -3492,7 +3511,7 @@ function catalogData_(rec, cid, cfg) {
   var group = !robot || !rec ? null : { basics: R.basics.slice(), plan: robot.plan.set ? robot.plan.lessons.filter(function (id) { return robot.plan.queue.indexOf(id) < 0; }).concat(robot.plan.queue) : [], final: R.final.lesson,
                                          stage: robot.stage, next: robot.plan.next, final_open: robot.final.open };
   return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; c.waiting = sent(c.id); return c; }), course_name: DATA.courses[cid].name,
-    body: !!robotBody_(cid), robot_group: group };
+    body: !!robotBody_(cid), build_help: !!robotHelp_(cid), robot_group: group };
 }
 /** The teacher sees every course. */
 function allCourses_() {
@@ -3578,6 +3597,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
                                 shipped_by: p && rec && p.shipped_by && p.shipped_by !== rec.email ? partnerName_(cfg, p.shipped_by) : null,
                                 review: p && p.review ? reviewForStudent_(L, p.review) : (p && p.shipped_at ? { status: 'approved', legacy: true } : null),
                                 next: rec && !teacher ? lessonNext_(rec, cfg, L) : null,          // 👉 where to go when this lesson is turned in
+                                build_help: !!(robotHelp_(L.course) && (robotPlan_(L.course) || { final: {} }).final.lesson === lid),   // 🧭 on Final Assembly
                                 video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
                                 key: teacher ? { quiz: L.quiz.map(function (q) { return q.choices[q.answer]; }), notes: L.teacher_notes || '',
                                                  standards: L.standards_full || [] } : null }) };
@@ -4382,7 +4402,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "8f867d3e6d";
-var BUILD_EXPECT = {"Assets": "98568d0757", "Data": "91f74e92e2"};
+var BUILD_ID = "e418ead19b";
+var BUILD_EXPECT = {"Assets": "4a4c9236e3", "Data": "9da4002cc4"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

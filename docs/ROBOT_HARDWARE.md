@@ -187,6 +187,32 @@ into the pot, so the robot takes the reading by itself. What is known and what i
 * **Holding the sensor.** There is no printed part for this yet. A mount needs the soil sensor's size and the
   servo horn's shape, measured from the real parts.
 
+## Build help: the starter code and the room (`course/robot_help.py`)
+
+The Build help page gives every challenge a whole starter program for each kind of motor. Nothing in them is new
+hardware knowledge: the pins, the move functions and the sensor code are copied from the lessons, so the notes above
+apply to them as well.
+
+| | Servo robot | DC motor robot |
+|---|---|---|
+| Motors | left servo on 2, right servo on 8 | KS4033: left motor A (P13, P12), right motor B (P15, P16) |
+| Ultrasonic sensor | Trig 15, Echo 14 | Trig 14, Echo 2 |
+| Soil sensor (Plant helper) | S on 1 | S on 1 |
+| Radio (Rescue bot) | group 7 in both programs | group 7 in both programs |
+
+**What has not been checked:**
+
+* **The programs have not been compiled in MakeCode or run on a robot.** The build checks that each one is valid
+  Python, and each was run once in a plain-Python stand-in of the micro:bit (lap, stop for an object, radio message,
+  tricks). That shows the logic, not that a real robot does it.
+* **Every number is a guess** (`turn_time`, the leg and side times, `stop_at`, `too_close`, `dry_below`, `power`). The page
+  tells teams to tune them. If a guess is far off for the class robots, change it in `GUIDES`.
+* **The video links** were found by a web search from a network that could not open YouTube or VEX's sites. Nobody
+  has watched them for this course. The cards say "YouTube" where the channel is not confirmed as VEX's own.
+* **The shelf descriptions were read from five photos** of the room. A bin that has moved, or a label read wrongly,
+  is fixed in `SHELVES`. "The printed mounts live at this station too" and "VEX Brains, motors, sensors and cables
+  stay on the shelf" are course decisions written into the page: change them if the room works differently.
+
 ## The robot's body (VEX IQ + printed mounts)
 
 The chassis is built from VEX IQ. 3D-printed plates with VEX IQ pin holes hold each micro:bit part; the files, the
