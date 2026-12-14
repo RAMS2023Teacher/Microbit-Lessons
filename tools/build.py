@@ -235,12 +235,20 @@ def robot_help():
         for u in g["uses"]:
             if u not in H["helpers"]:
                 problems.append(f"guide {gid!r} uses an unknown helper {u!r}")
+        # written for 7th graders: a list is at most 5 things, and one thing is at most 2 short sentences
+        for key, most in (("robot", 4), ("stages", 4), ("tune", 4), ("watch", 4), ("swap", 3)):
+            if len(g.get(key, [])) > most:
+                problems.append(f"guide {gid!r}: {key} has more than {most} things. Keep it short")
+        for key in ("stages", "watch", "swap"):
+            for a, b in g.get(key, []):
+                if len(a) > 60 or len(b) > 230:
+                    problems.append(f"guide {gid!r} {key}: too long for one chunk: {a[:40]!r}")
         if problems:
             continue
         guides[gid] = {"goal": g["goal"], "robot": [md_inline(x) for x in g["robot"]], "wire": [md_inline(x) for x in g["wire"]],
-                       "eyes": "distance" in g["uses"], "stages": [md_inline(x) for x in g["stages"]],
-                       "tune": [[n, md_inline(t)] for n, t in g["tune"]], "watch": [md_inline(x) for x in g["watch"]],
-                       "swap": [md_inline(x) for x in g.get("swap", [])],
+                       "eyes": "distance" in g["uses"], "stages": [[a, md_inline(b)] for a, b in g["stages"]],
+                       "tune": [[n, md_inline(t)] for n, t in g["tune"]], "watch": [[a, md_inline(b)] for a, b in g["watch"]],
+                       "swap": [[a, md_inline(b)] for a, b in g.get("swap", [])],
                        "code": {b: program(b, g) for b in H["bases"]},
                        "extra": [{"title": e["title"], "note": e.get("note", ""), "code": e["code"]} for e in g.get("extra", [])]}
         for e in g.get("extra", []):
@@ -248,12 +256,15 @@ def robot_help():
                 compile(e["code"], f"<{gid} extra>", "exec")
             except SyntaxError as err:
                 problems.append(f"guide {gid!r} extra code: {err}")
+    for x in H["shelves"]:
+        if len(x["items"]) > 5:
+            problems.append(f"shelf {x['title']!r} has more than 5 lines. Keep it short")
     for v in H["videos"]:
         if not re.match(r"^https://[\w.-]+/", v["url"]):
             problems.append(f"video link is not https: {v['url']}")
     out = {"course": H["course"],
-           "shelves": [{"photo": photo(x["photo"]), "tall": bool(x.get("tall")), "title": x["title"], "where": x["where"],
-                        "items": [md_inline(i) for i in x["items"]]} for x in H["shelves"]],
+           "shelves": [{"photo": photo(x["photo"]), "tall": bool(x.get("tall")), "short": x.get("short") or x["title"], "title": x["title"],
+                        "where": x["where"], "items": [md_inline(i) for i in x["items"]], "tip": x.get("tip", "")} for x in H["shelves"]],
            "rules": H["rules"], "videos": H["videos"],
            "bases": {k: {"name": b["name"], "lesson": b["lesson"], "wire": [md_inline(x) for x in b["wire"]], "wire_eyes": md_inline(b["wire_eyes"])}
                      for k, b in H["bases"].items()},

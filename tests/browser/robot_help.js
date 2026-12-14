@@ -1,7 +1,8 @@
-// 🧭 Build help: the robot card links to it. It opens on the team's own challenge and motors, with a walkthrough in eight
-// steps and starter code to copy; the motor buttons and the challenge menu redraw it. Below are the shelf photos, the lab
-// rules and the video library (a video plays on the page). Final Assembly has a button that opens it in a new tab.
-// A 6th grader (no robot course) has no such page.
+// 🧭 Build help: the robot card links to it. It is made of small chunks: a menu of big buttons, then one thing at a
+// time. My challenge opens on the team's own challenge and motors and shows one of six steps (Build, Wire, Code, Test,
+// Fix, Finish) with Back and Next; the starter code has a Copy button. Find a part is a menu of shelf photos, then one
+// shelf. Videos shows one group at a time (a video plays on the page). Final Assembly has a button that opens Build
+// help in a new tab. A 6th grader (no robot course) has no such page.
 // Run: IFRAME=1 node tests/apps_script_app/serve.js dist/apps-script  then  node tests/browser/robot_help.js [screenshot folder]
 const assert = require('assert');
 const path = require('path');
@@ -46,24 +47,46 @@ const shots = process.argv[2] || '';
   f = fr();
   assert.match(await f.textContent('h1'), /Build help/);
 
-  // ---- it opens on the team's own challenge and motors
+  // ---- a menu first: a few big buttons and nothing else
+  assert.deepStrictEqual(await f.locator('.help-tile b').allTextContents(), ['My challenge', 'Find a part', 'Lab rules', 'Videos', 'Mounts']);
+  assert.strictEqual(await f.locator('.starter, .shelf, .rule-card, .video-card').count(), 0);
+  if (shots) await p.screenshot({ path: path.join(shots, 'robot-help-menu.png') });
+  const words = async (sel) => (await f.textContent(sel)).trim().split(/\s+/).length;
+
+  // ---- My challenge: the team's own challenge and motors, and ONE step on the screen
+  await f.click('.help-tile[data-view="guide"]'); await p.waitForTimeout(300);
+  assert.match(await f.textContent('h1'), /My challenge/);
   assert.strictEqual(await f.inputValue('#guide-pick'), 'rescue-bot');
   assert.match(await f.textContent('.guide-head'), /Rescue bot/);
   assert.strictEqual((await f.textContent('.base-pick .go')).trim(), 'Servo robot');
   assert.strictEqual(await f.getAttribute('.base-pick .go', 'aria-pressed'), 'true');
-  assert.deepStrictEqual(await f.locator('.guide-step > h3').allTextContents(),
-    ['Build it', 'Wire it', 'Get the starter code', 'Do it in stages', 'Tune these numbers', 'If it goes wrong', 'Is your robot different?', 'You pass when']);
-  // the rescue bot has two programs: the robot's, and the base robot's
+  assert.deepStrictEqual((await f.locator('.help-step').allTextContents()).map((t) => t.replace(/^\d/, '')), ['Build', 'Wire', 'Code', 'Test', 'Fix', 'Finish']);
+  assert.strictEqual(await f.locator('.help-panel').count(), 1);
+  assert.match(await f.textContent('#step-title'), /^Step 1 of 6: Build it$/);
+  assert.strictEqual(await f.getAttribute('.help-step.on', 'aria-current'), 'step');
+  assert.strictEqual(await f.locator('.starter').count(), 0, 'no code on the first step');
+  assert.ok(await words('.help-panel') <= 60, 'a step is short');
+  assert.strictEqual(await f.locator('.help-nav button').count(), 1, 'nothing to go back to yet');
+  // step 2: wiring, with the pins this robot leaves free
+  await f.click('.help-nav .btn.go'); await p.waitForTimeout(250);
+  assert.match(await f.textContent('#step-title'), /^Step 2 of 6: Wire it$/);
+  assert.match(await f.textContent('.help-panel'), /Battery off\. USB out\./);
+  assert.match(await f.textContent('.help-panel'), /Trig to S of 15, Echo to S of 14/);
+  assert.ok(await words('.help-panel') <= 60);
+  assert.ok(await f.evaluate(() => document.activeElement && document.activeElement.id === 'step-title'), 'a screen reader lands on the new step');
+  // step 3: the code. The rescue bot has two programs: the robot's, and the base robot's
+  await f.click('.help-nav .btn.go'); await p.waitForTimeout(250);
+  assert.match(await f.textContent('#step-title'), /Get the code/);
+  assert.strictEqual(await f.locator('.help-mini li').count(), 4);
   assert.strictEqual(await f.locator('.starter').count(), 2);
   let code = await f.textContent('.starter >> nth=0 >> pre');
   assert.match(code, /servo_write_pin\(AnalogPin\.P2, left_stop \+ speed\)/);
   assert.match(code, /radio\.send_string\("HELP"\)/);
   assert.match(await f.textContent('.starter >> nth=1 >> pre'), /radio\.on_received_string/);
-  assert.match(await f.textContent('.guide-steps'), /Trig to S of 15, Echo to S of 14/);
   assert.match(await f.textContent('.starter-foot'), new RegExp('^' + code.split('\n').length + ' lines'));
-  // the pass list is the challenge's own
-  const rescue = D.courses.g7.robot.challenges.find((c) => c.id === 'rescue-bot');
-  assert.strictEqual(await f.locator('.guide-pass li').count(), rescue.pass_when.length);
+  // "is your robot different?" stays folded until a team asks
+  assert.strictEqual(await f.locator('.help-more[open]').count(), 0);
+  await f.click('.help-more summary'); assert.match(await f.textContent('.help-more'), /Heartbeat Monitor/);
 
   // ---- Copy the code: the whole program, and the button says so
   await p.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
@@ -72,53 +95,111 @@ const shots = process.argv[2] || '';
   const clip = await f.evaluate(() => navigator.clipboard.readText()).catch(() => null);
   if (clip !== null) assert.strictEqual(clip.trim(), code.trim(), 'the clipboard has every line');
 
-  // ---- the other motors: the same challenge with the DC motor moves and the pins that robot leaves free
+  // ---- the other motors: the same step, with the DC motor moves and the pins that robot leaves free
   await f.click('[data-base="dc"]'); await p.waitForTimeout(300);
   assert.strictEqual((await f.textContent('.base-pick .go')).trim(), 'DC motor robot');
+  assert.match(await f.textContent('#step-title'), /Get the code/, 'still on the same step');
   code = await f.textContent('.starter >> nth=0 >> pre');
   assert.match(code, /def forward\(speed\)/); assert.match(code, /forward\(power\)/); assert.doesNotMatch(code, /servo_write_pin/);
-  assert.match(await f.textContent('.guide-steps'), /Trig to S of 14, Echo to S of 2\b/);
-  // ---- another challenge: one program, and the motors stay as chosen
+  await f.click('.help-step[data-step="1"]'); await p.waitForTimeout(250);
+  assert.match(await f.textContent('.help-panel'), /Trig to S of 14, Echo to S of 2\b/);
+
+  // ---- step 4: tests to tick off, one short line each; a tick is still there after leaving the page
+  const rescue = D.courses.g7.robot.challenges.find((c) => c.id === 'rescue-bot');
+  await f.click('.help-step[data-step="3"]'); await p.waitForTimeout(250);
+  assert.match(await f.textContent('.help-panel'), /wheels in the air/);
+  assert.strictEqual(await f.locator('.help-checks input').count(), D.robot_help.guides['rescue-bot'].stages.length);
+  await f.check('.help-checks input >> nth=1');
+  // step 5: numbers to change, and each problem folded until it is tapped
+  await f.click('.help-nav .btn.go'); await p.waitForTimeout(250);
+  assert.match(await f.textContent('#step-title'), /Fix it/);
+  assert.strictEqual(await f.locator('.tune-list dt').count(), 3);
+  assert.strictEqual(await f.locator('.help-fix').count(), 3);
+  assert.strictEqual(await f.locator('.help-fix[open]').count(), 0);
+  await f.click('.help-fix summary >> nth=0'); assert.match(await f.textContent('.help-fix[open]'), /radio\.set_group/);
+  // step 6: the pass list is the challenge's own; there is no Next after the last step
+  await f.click('.help-nav .btn.go'); await p.waitForTimeout(250);
+  assert.match(await f.textContent('#step-title'), /^Step 6 of 6: Finish$/);
+  assert.strictEqual(await f.locator('.help-checks input').count(), rescue.pass_when.length);
+  assert.match(await f.textContent('.help-panel'), /Show your teacher/);
+  assert.strictEqual(await f.locator('.help-nav .btn.go').count(), 0);
+  assert.strictEqual(await f.locator('.help-step.done').count(), 5);
+
+  // ---- another challenge: it starts at step 1, has one program, and the motors stay as chosen
   await f.selectOption('#guide-pick', 'robot-pet'); await p.waitForTimeout(300);
   assert.match(await f.textContent('.guide-head'), /Robot pet/);
+  assert.match(await f.textContent('#step-title'), /^Step 1 of 6/);
+  await f.click('.help-step[data-step="2"]'); await p.waitForTimeout(250);
   assert.strictEqual(await f.locator('.starter').count(), 1);
   assert.strictEqual((await f.textContent('.base-pick .go')).trim(), 'DC motor robot');
+  // back on the team's own challenge, the step and the tick are remembered
+  await f.selectOption('#guide-pick', 'rescue-bot'); await p.waitForTimeout(300);
+  assert.match(await f.textContent('#step-title'), /^Step 6 of 6/);
+  await f.click('.help-step[data-step="3"]'); await p.waitForTimeout(250);
+  assert.deepStrictEqual(await f.locator('.help-checks input').evaluateAll((xs) => xs.map((x) => x.checked)), [false, true, false, false]);
   if (shots) await p.screenshot({ path: path.join(shots, 'robot-help-guide.png') });
 
-  // ---- the jump links stay on the page
-  await f.click('.help-jump a[href$="#help-parts"]'); await p.waitForTimeout(600);
-  assert.match(await fr().textContent('h1'), /Build help/);
-  f = fr();
+  // ---- step 1 has a button straight to the parts
+  await f.click('.help-step[data-step="0"]'); await p.waitForTimeout(250);
+  await f.click('.help-links [data-view="parts"]'); await p.waitForTimeout(300);
+  assert.match(await f.textContent('h1'), /Find a part/);
 
-  // ---- where the parts are: five photos of the room, each one loads and has words for a screen reader
-  assert.strictEqual(await f.locator('.shelf').count(), 5);
+  // ---- Find a part: a menu of five photos, then one shelf at a time with a few short lines
+  assert.deepStrictEqual(await f.locator('.shelf-tile b').allTextContents(), ['Station 6', 'Pins', 'Pin removers', 'Beams and plates', 'Tiny parts']);
+  assert.strictEqual(await f.locator('.shelf').count(), 0);
+  const seen = [];
   for (let i = 0; i < 5; i++) {
-    const img = f.locator('.shelf img').nth(i);
-    await img.scrollIntoViewIfNeeded(); await p.waitForTimeout(250);
+    await f.click(i ? `.help-chip[data-shelf="${i}"]` : '.shelf-tile[data-shelf="0"]'); await p.waitForTimeout(300);
+    assert.strictEqual(await f.locator('.shelf').count(), 1, 'one shelf on the screen');
+    const img = f.locator('.shelf img');
     assert.ok(await img.evaluate((el) => el.complete && el.naturalWidth > 300), 'photo ' + i + ' loads');
     assert.match(await img.getAttribute('alt'), /^Photo: .{10,}/);
+    assert.ok(await f.locator('.shelf .help-list li').count() <= 5);
+    assert.ok(await words('.shelf-text') <= 75, 'shelf ' + i + ' is short');
+    seen.push(await f.textContent('.shelf-text'));
   }
-  const parts = await f.textContent('#help-parts');
-  [/boxes with red lids/, /pin remover pulls a pin out/, /Put the pin remover back/, /Shafts, standoffs, spacers/, /goes back in the drawer with the same label/].forEach((re) => assert.match(parts, re));
+  const all = seen.join(' ');
+  [/Boxes with red lids/, /Squeeze and pull/, /Put the tool back in its bin/, /Shafts, standoffs, spacers/, /back in the same drawer/].forEach((re) => assert.match(all, re));
   if (shots) await p.screenshot({ path: path.join(shots, 'robot-help-parts.png') });
-  assert.ok(await f.locator('.rule-card').count() >= 5);
+  await f.click('.help-chip[data-shelf="-1"]'); await p.waitForTimeout(250);
+  assert.strictEqual(await f.locator('.shelf-tile').count(), 5);
 
-  // ---- the video library: grouped cards; a YouTube one plays on the page, and every card opens in a new tab
-  const vids = JSON.parse(JSON.stringify(D.robot_help.videos));
-  assert.strictEqual(await f.locator('.video-card').count(), vids.length);
+  // ---- Lab rules: six short cards
+  await f.click('.help-top [data-view="home"]'); await p.waitForTimeout(250);
+  assert.match(await f.textContent('h1'), /Build help/);
+  await f.click('.help-tile[data-view="rules"]'); await p.waitForTimeout(250);
+  assert.strictEqual(await f.locator('.rule-card').count(), 6);
+  assert.ok(await words('.help-card') <= 110);
+
+  // ---- Videos: one group at a time; a YouTube one plays on the page, and every card opens in a new tab
+  await f.click('.help-top [data-view="home"]'); await p.waitForTimeout(250);
+  await f.click('.help-tile[data-view="videos"]'); await p.waitForTimeout(250);
+  const vids = JSON.parse(JSON.stringify(D.robot_help.videos)), kinds = [...new Set(vids.map((v) => v.group))];
+  assert.deepStrictEqual(await f.locator('[data-vgroup]').allTextContents(), kinds);
   assert.strictEqual(await f.locator('.video-card iframe').count(), 0, 'nothing loads from outside until a student asks');
-  const outs = await f.locator('.video-card a').evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.target, a.rel]));
+  const outs = [];
+  for (const k of kinds) {
+    await f.click(`[data-vgroup="${k}"]`); await p.waitForTimeout(250);
+    assert.strictEqual(await f.getAttribute('[data-vgroup].on', 'aria-pressed'), 'true');
+    assert.strictEqual(await f.locator('.video-card').count(), vids.filter((v) => v.group === k).length, k);
+    assert.ok(await f.locator('.video-card').count() <= 4, 'a group is a few videos');
+    outs.push(...await f.locator('.video-card a').evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.target, a.rel])));
+  }
   assert.deepStrictEqual(outs.map((o) => o[0]).sort(), vids.map((v) => v.url).sort());
   outs.forEach((o) => { assert.strictEqual(o[1], '_blank'); assert.match(o[2], /noopener/); });
-  await f.locator('.video-card [data-play]').first().scrollIntoViewIfNeeded();
+  await f.click(`[data-vgroup="${kinds[0]}"]`); await p.waitForTimeout(250);
   await f.locator('.video-card [data-play]').first().click(); await p.waitForTimeout(500);
   assert.match(await f.getAttribute('.video-card iframe', 'src'), /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}$/);
   assert.ok(await f.getAttribute('.video-card iframe', 'title'));
   if (shots) await p.screenshot({ path: path.join(shots, 'robot-help-videos.png') });
 
-  // ---- on a phone nothing runs off the side
+  // ---- on a phone nothing runs off the side, on any screen
   await p.setViewportSize({ width: 400, height: 800 }); await p.waitForTimeout(400);
-  assert.ok(await f.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 1);
+  const fits = async (what) => assert.ok(await f.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 1, what + ' fits a phone');
+  await fits('videos');
+  await f.click('.help-top [data-view="home"]'); await p.waitForTimeout(250); await fits('the menu');
+  await f.click('.help-tile[data-view="guide"]'); await p.waitForTimeout(250);
+  for (let i = 0; i < 6; i++) { await f.click(`.help-step[data-step="${i}"]`); await p.waitForTimeout(200); await fits('step ' + (i + 1)); }
   await p.setViewportSize({ width: 1366, height: 1000 });
 
   // ---- the challenge's own page and the lessons page point to it
@@ -142,7 +223,8 @@ const shots = process.argv[2] || '';
   assert.match(await f.textContent('main'), /couldn't find that page/);
   f = await go(TEACH, '/robot-help');
   assert.match(await f.textContent('h1'), /Build help/);
-  assert.strictEqual(await f.locator('.guide-step').count(), 8);
+  await f.click('.help-tile[data-view="guide"]'); await p.waitForTimeout(300);
+  assert.strictEqual(await f.locator('.help-step').count(), 6);
   assert.deepStrictEqual(errs, []);
   console.log('robot help checks passed');
   await b.close();

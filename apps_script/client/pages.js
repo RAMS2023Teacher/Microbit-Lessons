@@ -267,6 +267,29 @@
           ' aria-current="' + (here ? 'step' : 'false') + '"><span class="stage-dot">' + (done && !here ? '✔' : s[1]) + '</span><span class="stage-name">' + n + '. ' + s[2] + '</span></button>';
       }).join('');
     };
+    // 🏷️ Name your robot and your team. The box is on step 1, and on every later step until the team has a name
+    // (a team that has moved on would not find it otherwise). After that a line shows the names, with "change".
+    var namesBox = function () {
+      var nm = R.names || {}, mates = R.team.mates.length;
+      var out = '<div class="names-box panel-soft"><h3>🏷️ Name your robot' + (mates ? ' and your team' : '') + '</h3>' +
+        '<p class="small">The names go on the class leaderboard, so keep them school friendly. ' + (mates ? 'Your whole team shares them. ' : '') + 'You can change them later.</p>' +
+        '<div class="names-row"><label class="field"><span>Robot name</span><input id="robot-name" maxlength="24" placeholder="e.g. Sparky" value="' + E(nm.robot || '') + '" translate="no"></label>' +
+        '<label class="field"><span>Team name</span><input id="team-name" maxlength="24" placeholder="e.g. The Bolts" value="' + E(nm.team || '') + '" translate="no"></label>' +
+        '<button type="button" class="btn" data-act="names-save">Save names</button></div>' +
+        (namesMsg ? '<p class="small ok names-msg" role="status">' + E(namesMsg) + '</p>' : '') + '</div>';
+      namesMsg = '';
+      return out;
+    };
+    var namesStrip = function () {
+      var nm = R.names || {};
+      if (!R.team.set || R.preview || view === 1 || R.stage === 0) return '';
+      if (!nm.robot && !nm.team) return '<section class="card names-card">' + namesBox() + '</section>';
+      var out = '<p class="robot-names names-line">🏷️ ' + (nm.robot ? 'Robot: <b translate="no">' + E(nm.robot) + '</b>' : '') + (nm.robot && nm.team ? ' · ' : '') +
+        (nm.team ? 'Team: <b translate="no">' + E(nm.team) + '</b>' : '') + ' <button type="button" class="linkish" data-act="go" data-view="1">change</button>' +
+        (namesMsg ? ' <span class="small ok names-msg" role="status">' + E(namesMsg) + '</span>' : '') + '</p>';
+      namesMsg = '';
+      return out;
+    };
     var next = function (n, label) { return '<p class="robot-next"><button type="button" class="btn go big" data-act="go" data-view="' + n + '">' + label + ' ▶</button></p>'; };
     var classPick = function (first) {
       var list = R.team.classmates || [];
@@ -290,16 +313,7 @@
           classPick('Pick a classmate…') + '</div>' +
           '<div class="panel-soft"><h3>🧍 On my own</h3><p>You build your own robot and choose everything yourself.</p><button type="button" class="btn" data-act="team-solo">I am working on my own</button></div></div>';
       }
-      if (T.set) {
-        var nm = R.names || {};
-        h += '<div class="names-box panel-soft"><h3>🏷️ Name your robot' + (T.mates.length ? ' and your team' : '') + '</h3>' +
-          '<p class="small">The names go on the class leaderboard, so keep them school friendly. ' + (T.mates.length ? 'Your whole team shares them. ' : '') + 'You can change them later.</p>' +
-          '<div class="names-row"><label class="field"><span>Robot name</span><input id="robot-name" maxlength="24" placeholder="e.g. Sparky" value="' + E(nm.robot || '') + '" translate="no"></label>' +
-          '<label class="field"><span>Team name</span><input id="team-name" maxlength="24" placeholder="e.g. The Bolts" value="' + E(nm.team || '') + '" translate="no"></label>' +
-          '<button type="button" class="btn" data-act="names-save">Save names</button></div>' +
-          (namesMsg ? '<p class="small ok names-msg" role="status">' + E(namesMsg) + '</p>' : '') + '</div>';
-        namesMsg = '';
-      }
+      if (T.set) h += namesBox();
       return h + (T.set ? next(2, R.challenge ? 'Next: your challenge' : 'Next: pick your challenge') : '');
     };
     var challenge = function () {
@@ -405,6 +419,7 @@
       main.innerHTML = '<div class="page-head"><div><h1>🤖 Build your robot</h1><p class="muted">One mission in four steps. Do them in order.</p></div><a class="btn ghost" href="/">← Home</a></div>' +
         (R.preview ? '<p class="flash info robot-preview">👀 This is what students see. Nothing is saved in a teacher\'s view.</p>' : '') +
         '<nav class="stages robot-stages" id="robot-stages" aria-label="Robot build steps">' + stages() + '</nav>' +
+        namesStrip() +
         '<section class="card robot-view" id="robot-view" data-view="' + view + '">' + body + (msg ? '<p class="missing robot-msg" role="alert">' + E(msg) + '</p>' : '') + '</section>' +
         robotWork(R) + '<section class="card robot-pic-card">' + robotPicture(R) + '</section>';
       msg = '';
@@ -692,95 +707,142 @@
     window.__lessonPage();
   };
 
-  // 🧭 Build help (server: robotHelpPage_, course/robot_help.py): the team's own challenge as a walkthrough with starter
-  // code for its motors, photos of where the parts are in the room, the lab rules, and a video library. Text that
-  // comes with tags (<b>, <code>) was made by the build from Markdown; everything else goes through E().
+  // 🧭 Build help (server: robotHelpPage_, course/robot_help.py). Made for 7th graders who get lost in a long page: it
+  // opens on a menu of big buttons and then shows ONE small thing at a time: one step of the walkthrough, one shelf,
+  // one group of videos. Text that comes with tags (<b>, <code>) was made by the build from Markdown; everything else
+  // goes through E().
   pages['robot-help'] = function () {
-    var H = d.help, mine = d.mine || {}, list = d.challenges || [], h = [];
-    var pick = mine.challenge || (list[0] || {}).id || '', base = mine.motors || 'servo';
-    try { base = mine.motors || sessionStorage.getItem('ml:help-base') || 'servo'; } catch (e) { base = mine.motors || 'servo'; }
-    if (!H.bases[base]) base = 'servo';
-    var ul = function (items, cls) { return items.length ? '<ul class="' + (cls || 'help-list') + '">' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' : ''; };
+    var H = d.help, mine = d.mine || {}, list = d.challenges || [];
+    var keep = function (k, v) { try { sessionStorage.setItem('ml:help-' + k, v); } catch (e) { /* it still works, it just forgets */ } };
+    var kept = function (k) { try { return sessionStorage.getItem('ml:help-' + k); } catch (e) { return null; } };
+    var view = 'home', shelf = -1, pick = mine.challenge || (list[0] || {}).id || '';
+    var base = mine.motors || kept('base') || 'servo'; if (!H.bases[base]) base = 'servo';
+    var groups = [], byGroup = {};
+    H.videos.forEach(function (v) { if (!byGroup[v.group]) { byGroup[v.group] = []; groups.push(v.group); } byGroup[v.group].push(v); });
+    var vgroup = groups[0] || '';
+    var ticks = {}; try { ticks = JSON.parse(localStorage.getItem('ml:help-ticks') || '{}') || {}; } catch (e) { ticks = {}; }
+    var STEPS = [['Build', 'Build it'], ['Wire', 'Wire it'], ['Code', 'Get the code'], ['Test', 'Test it'], ['Fix', 'Fix it'], ['Finish', 'Finish']];
+    var stepOf = function () { var n = parseInt(kept('step:' + pick), 10); return n >= 0 && n < STEPS.length ? n : 0; };
+    var stepAt = stepOf();
+
+    var ul = function (items) { return items.length ? '<ul class="help-list">' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' : ''; };
+    var top = function (title) { return '<div class="help-top"><button type="button" class="btn ghost small" data-view="home">← Build help</button><h1 id="help-title" tabindex="-1">' + title + '</h1></div>'; };
     var codeBox = function (code, label) {
       return '<div class="starter"><div class="starter-bar"><span>' + E(label) + '</span><button type="button" class="btn small" data-copy>📋 Copy the code</button></div>' +
         '<pre class="code-block" tabindex="0"><code translate="no">' + E(code) + '</code></pre>' +
-        '<p class="starter-foot">' + code.split('\n').length + ' lines. Scroll inside the box to read them all. The button copies every line.</p></div>';
+        '<p class="starter-foot">' + code.split('\n').length + ' lines. The button copies every line.</p></div>';
     };
-    h.push('<div class="page-head"><div><h1>🧭 Build help</h1><p class="muted">Where the parts are, how to do your challenge step by step, and videos for when you are stuck.</p></div>' +
-      '<a class="btn ghost" href="/robot">← My robot build</a></div>');
-    h.push('<nav class="help-jump" aria-label="On this page"><a href="#help-guide">🎯 My challenge, step by step</a><a href="#help-parts">📦 Where the parts are</a>' +
-      '<a href="#help-rules">✅ Lab rules</a><a href="#help-videos">🎬 Videos</a>' + (d.body ? '<a href="/robot-body">🛠️ Mounts and the starter robot</a>' : '') + '</nav>');
+    var checks = function (kind, rows) {       // a list to tick off. The ticks stay in this browser; nothing is handed in
+      return '<ul class="help-checks">' + rows.map(function (r, i) {
+        var id = kind + ':' + pick + ':' + i;
+        return '<li><label><input type="checkbox" data-tick="' + E(id) + '"' + (ticks[id] ? ' checked' : '') + '><span>' + r + '</span></label></li>';
+      }).join('') + '</ul>';
+    };
 
-    // ---- 1. the walkthrough
-    h.push('<section class="card help-card" id="help-guide"><h2>🎯 Your challenge, step by step</h2>' +
-      (list.length ? '<div class="guide-pick row"><label class="field"><span>' + (mine.challenge ? 'Your challenge' : 'Choose a challenge to look at') + '</span><select id="guide-pick">' +
-        list.map(function (c) { return '<option value="' + E(c.id) + '"' + (c.id === pick ? ' selected' : '') + '>' + E(c.icon + ' ' + c.name) + (c.id === mine.challenge ? ' (yours)' : '') + '</option>'; }).join('') +
-        '</select></label>' + (mine.challenge ? '' : '<p class="small muted">Your team has not picked a challenge yet. <a href="/robot">Pick one in My robot build.</a></p>') + '</div>' +
-        '<div id="guide-box"></div>' : '<p>There is no walkthrough yet.</p>') + '</section>');
+    var home = function () {
+      var tile = function (v, icon, name, about) { return '<button type="button" class="help-tile" data-view="' + v + '"><span class="help-tile-icon" aria-hidden="true">' + icon + '</span><b>' + name + '</b><small>' + about + '</small></button>'; };
+      return '<div class="page-head"><div><h1 id="help-title" tabindex="-1">🧭 Build help</h1><p class="muted">What do you need?</p></div><a class="btn ghost" href="/robot">← My robot build</a></div>' +
+        '<div class="help-menu">' + (list.length ? tile('guide', '🎯', 'My challenge', 'Step by step, with starter code') : '') +
+        tile('parts', '📦', 'Find a part', 'Photos of our shelves') + tile('rules', '✅', 'Lab rules', H.rules.length + ' quick rules') +
+        tile('videos', '🎬', 'Videos', 'Watch how to build') +
+        (d.body ? '<a class="help-tile" href="/robot-body"><span class="help-tile-icon" aria-hidden="true">🛠️</span><b>Mounts</b><small>See the starter robot</small></a>' : '') + '</div>';
+    };
 
-    // ---- 2. where the parts are
-    h.push('<section class="card help-card" id="help-parts"><h2>📦 Where the parts are</h2><p>Every bin has a label. These photos show the shelves in our room.</p>' +
-      H.shelves.map(function (x) {
-        return '<div class="shelf' + (x.tall ? ' tall' : '') + '"><img loading="lazy" src="' + E(x.photo) + '" alt="Photo: ' + E(x.title) + '. ' + E(x.where) + '">' +
-          '<div class="shelf-text"><h3>' + E(x.title) + '</h3><p class="shelf-where">📍 ' + E(x.where) + '</p>' + ul(x.items) + '</div></div>';
-      }).join('') + '</section>');
+    var guide = function () {
+      var g = H.guides[pick], c = list.filter(function (x) { return x.id === pick; })[0], B = H.bases[base];
+      if (!g || !c) return top('🎯 My challenge') + '<p>There is no walkthrough yet.</p>';
+      var wires = B.wire.concat(g.eyes ? [B.wire_eyes] : [], g.wire), body = '';
+      if (stepAt === 0) body = '<p class="help-lead">Put these on your robot.</p>' + ul(g.robot) +
+        '<p class="help-links"><button type="button" class="btn small ghost" data-view="parts">📦 Find a part</button>' +
+        (d.body ? ' <a class="btn small ghost" href="/robot-body">🛠️ See the mounts</a>' : '') + '</p>';
+      else if (stepAt === 1) body = '<p class="help-warn">⚠️ <b>Battery off. USB out.</b> Then move wires.</p>' + ul(wires);
+      else if (stepAt === 2) body = '<ol class="help-mini"><li>Open MakeCode. Start a new project. Choose <b>Python</b>.</li><li>Press <b>Copy the code</b>.</li>' +
+        '<li>Paste it over everything in MakeCode.</li><li>Put <b>your own numbers</b> in section 1.</li></ol>' +
+        codeBox(g.code[base], 'Starter code: ' + B.name.toLowerCase()) +
+        g.extra.map(function (e) { return '<p><b>' + E(e.title) + '.</b> ' + E(e.note) + '</p>' + codeBox(e.code, e.title); }).join('') +
+        (g.swap.length ? '<details class="help-more"><summary>Is your robot different?</summary>' +
+          g.swap.map(function (t) { return '<p><b>' + E(t[0]) + '.</b> ' + t[1] + '</p>'; }).join('') + '</details>' : '');
+      else if (stepAt === 3) body = '<p class="help-lead"><b>First time: wheels in the air.</b> Then test on the floor. Finish one test before the next.</p>' +
+        checks('t', g.stages.map(function (t) { return '<b>' + E(t[0]) + '.</b> ' + t[1]; }));
+      else if (stepAt === 4) body = '<h3>Numbers you can change</h3><p>Change one number. Download. Test again.</p><dl class="tune-list">' +
+        g.tune.map(function (t) { return '<dt><code>' + E(t[0]) + '</code></dt><dd>' + t[1] + '</dd>'; }).join('') + '</dl>' +
+        '<h3>Something wrong? Tap your problem.</h3>' +
+        g.watch.map(function (t) { return '<details class="help-fix"><summary>' + E(t[0]) + '</summary><p>' + t[1] + '</p></details>'; }).join('');
+      else body = '<p class="help-lead">You pass when:</p>' + checks('p', c.pass_when.map(function (t) { return E(t); })) +
+        '<p class="help-done">All ticked? 🎉 Show your teacher.</p>';
+      return top('🎯 My challenge') + '<section class="card help-card">' +
+        '<div class="guide-pick"><label class="field"><span>' + (mine.challenge ? 'Challenge' : 'Choose a challenge') + '</span><select id="guide-pick">' +
+        list.map(function (x) { return '<option value="' + E(x.id) + '"' + (x.id === pick ? ' selected' : '') + '>' + E(x.icon + ' ' + x.name) + (x.id === mine.challenge ? ' (yours)' : '') + '</option>'; }).join('') +
+        '</select></label><div class="base-pick" role="group" aria-label="Which motors does your robot have?"><span>My robot has:</span>' +
+        Object.keys(H.bases).map(function (k) { return '<button type="button" class="btn small' + (k === base ? ' go' : ' ghost') + '" data-base="' + E(k) + '" aria-pressed="' + (k === base) + '">' + E(H.bases[k].name) + '</button>'; }).join('') + '</div></div>' +
+        (mine.challenge ? '' : '<p class="small muted">Your team has no challenge yet. <a href="/robot">Pick one in My robot build.</a></p>') +
+        '<div class="guide-head"><span class="challenge-icon">' + E(c.icon) + '</span><div><b>' + E(c.name) + '</b><p>' + E(g.goal) + '</p></div></div>' +
+        '<ol class="help-steps">' + STEPS.map(function (s, i) {
+          return '<li><button type="button" class="help-step' + (i === stepAt ? ' on' : i < stepAt ? ' done' : '') + '" data-step="' + i + '"' + (i === stepAt ? ' aria-current="step"' : '') + '><span class="help-step-n">' + (i + 1) + '</span>' + s[0] + '</button></li>';
+        }).join('') + '</ol>' +
+        '<div class="help-panel"><h2 id="step-title" tabindex="-1">Step ' + (stepAt + 1) + ' of ' + STEPS.length + ': ' + STEPS[stepAt][1] + '</h2>' + body + '</div>' +
+        '<div class="help-nav">' + (stepAt > 0 ? '<button type="button" class="btn ghost" data-step="' + (stepAt - 1) + '">← Back</button>' : '<span></span>') +
+        (stepAt < STEPS.length - 1 ? '<button type="button" class="btn go" data-step="' + (stepAt + 1) + '">Next: ' + STEPS[stepAt + 1][1] + ' →</button>' :
+          '<button type="button" class="btn ghost" data-view="home">Done ✓</button>') + '</div></section>';
+    };
 
-    // ---- 3. the lab rules
-    h.push('<section class="card help-card" id="help-rules"><h2>✅ Lab rules for building</h2><div class="rule-grid">' +
-      H.rules.map(function (r) { return '<div class="rule-card"><span class="rule-icon" aria-hidden="true">' + E(r.icon) + '</span><div><h3>' + E(r.title) + '</h3><p>' + E(r.text) + '</p></div></div>'; }).join('') +
-      '</div></section>');
+    var parts = function () {
+      var x = H.shelves[shelf];
+      if (!x) return top('📦 Find a part') + '<section class="card help-card"><p class="help-lead">What are you looking for? Tap a photo.</p><div class="shelf-menu">' +
+        H.shelves.map(function (s, i) { return '<button type="button" class="shelf-tile" data-shelf="' + i + '"><img src="' + E(s.photo) + '" alt=""><b>' + E(s.short) + '</b></button>'; }).join('') +
+        '</div><p class="small muted">Every bin has a label. Put each part back in its own bin.</p></section>';
+      return top('📦 ' + E(x.short)) + '<section class="card help-card"><div class="shelf' + (x.tall ? ' tall' : '') + '"><img src="' + E(x.photo) + '" alt="Photo: ' + E(x.title) + '. ' + E(x.where) + '">' +
+        '<div class="shelf-text"><h2>' + E(x.title) + '</h2><p class="shelf-where">📍 ' + E(x.where) + '</p>' + ul(x.items) + (x.tip ? '<p class="shelf-tip">💡 ' + E(x.tip) + '</p>' : '') + '</div></div>' +
+        '<div class="help-chips"><button type="button" class="help-chip" data-shelf="-1">← All the parts</button>' +
+        H.shelves.map(function (s, i) { return i === shelf ? '' : '<button type="button" class="help-chip" data-shelf="' + i + '">' + E(s.short) + '</button>'; }).join('') + '</div></section>';
+    };
 
-    // ---- 4. the video library
-    var groups = [], seen = {};
-    H.videos.forEach(function (v) { if (!seen[v.group]) { seen[v.group] = []; groups.push(v.group); } seen[v.group].push(v); });
-    h.push('<section class="card help-card" id="help-videos"><h2>🎬 Video library</h2><p>Stuck on the building? Find what you need help with. These show VEX IQ building. Your robot uses the same pieces.</p>' +
-      groups.map(function (g) {
-        return '<h3 class="video-group">' + E(g) + '</h3><div class="video-grid">' + seen[g].map(function (v) {
+    var rules = function () {
+      return top('✅ Lab rules') + '<section class="card help-card"><div class="rule-grid">' +
+        H.rules.map(function (r) { return '<div class="rule-card"><span class="rule-icon" aria-hidden="true">' + E(r.icon) + '</span><div><h3>' + E(r.title) + '</h3><p>' + E(r.text) + '</p></div></div>'; }).join('') +
+        '</div></section>';
+    };
+
+    var videos = function () {
+      return top('🎬 Videos') + '<section class="card help-card"><p class="help-lead">What do you need help with?</p>' +
+        '<div class="help-chips" role="group" aria-label="Kinds of video">' + groups.map(function (g) { return '<button type="button" class="help-chip' + (g === vgroup ? ' on' : '') + '" data-vgroup="' + E(g) + '" aria-pressed="' + (g === vgroup) + '">' + E(g) + '</button>'; }).join('') + '</div>' +
+        '<div class="video-grid">' + (byGroup[vgroup] || []).map(function (v) {
           var yt = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{6,20})$/.exec(v.url);
-          return '<div class="video-card"><h4>' + E(v.title) + '</h4><p>' + E(v.about) + '</p><p class="video-links">' +
+          return '<div class="video-card"><h3>' + E(v.title) + '</h3><p>' + E(v.about) + '</p><p class="video-links">' +
             (yt ? '<button type="button" class="btn small go" data-play="' + E(yt[1]) + '" data-title="' + E(v.title) + '">▶ Play here</button> ' : '') +
             '<a href="' + E(v.url) + '" target="_blank" rel="noopener">' + (yt ? 'Open on YouTube' : 'Open the page') + ' ↗</a> <small class="muted">' + E(v.from) + '</small></p><div class="video-slot"></div></div>';
-        }).join('') + '</div>';
-      }).join('') + '</section>');
-    main.innerHTML = '<div id="help-page">' + h.join('') + '</div>';
-    var root = document.getElementById('help-page');   // listeners go on this, so they leave with the page
-
-    var drawGuide = function () {
-      var box = document.getElementById('guide-box'); if (!box) return;
-      var g = H.guides[pick], c = list.filter(function (x) { return x.id === pick; })[0], B = H.bases[base];
-      if (!g || !c) { box.innerHTML = ''; return; }
-      var wires = B.wire.concat(g.eyes ? [B.wire_eyes] : [], g.wire);
-      var step = function (title, inner) { return '<li class="guide-step"><h3>' + title + '</h3>' + inner + '</li>'; };
-      box.innerHTML = '<div class="guide-head"><span class="challenge-icon">' + E(c.icon) + '</span><div><b>' + E(c.name) + '</b><p>' + E(g.goal) + '</p></div></div>' +
-        '<div class="base-pick" role="group" aria-label="Which motors does your robot have?"><span>My robot has:</span>' +
-        Object.keys(H.bases).map(function (k) { return '<button type="button" class="btn small' + (k === base ? ' go' : ' ghost') + '" data-base="' + E(k) + '" aria-pressed="' + (k === base) + '">' + E(H.bases[k].name) + '</button>'; }).join('') + '</div>' +
-        '<ol class="guide-steps">' +
-        step('Build it', ul(g.robot) + '<p class="small">Build the body first, with the mounts. ' + (d.body ? '<a href="/robot-body">See the mounts and the starter robot.</a> ' : '') + '<a href="#help-parts">Where are the parts?</a></p>') +
-        step('Wire it', '<p class="small"><b>Battery pack off and USB unplugged</b> while you move a wire.</p>' + ul(wires)) +
-        step('Get the starter code', '<p>Open MakeCode, start a new project and choose Python. Copy this code and paste it over everything there. Then put <b>your own numbers</b> in section 1.</p>' +
-          codeBox(g.code[base], 'Starter code for a ' + B.name.toLowerCase()) +
-          g.extra.map(function (e) { return '<p><b>' + E(e.title) + '.</b> ' + E(e.note) + '</p>' + codeBox(e.code, e.title); }).join('')) +
-        step('Do it in stages', '<p><b>Wheels in the air</b> for the first download. Then test on the floor, one stage at a time. Fix a stage before you start the next one.</p>' +
-          '<ol class="guide-stages">' + g.stages.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>') +
-        step('Tune these numbers', '<p>The numbers in the starter code are guesses. Change one number, download, and test again.</p><dl class="tune-list">' +
-          g.tune.map(function (t) { return '<dt><code>' + E(t[0]) + '</code></dt><dd>' + t[1] + '</dd>'; }).join('') + '</dl>') +
-        step('If it goes wrong', ul(g.watch)) +
-        (g.swap.length ? step('Is your robot different?', ul(g.swap)) : '') +
-        step('You pass when', '<ul class="plain guide-pass">' + c.pass_when.map(function (t) { return '<li>☐ ' + E(t) + '</li>'; }).join('') + '</ul>') +
-        '</ol>';
-      if (ML.fixLinks) ML.fixLinks(box);
+        }).join('') + '</div><p class="small muted">These show VEX IQ robots. Your robot uses the same pieces.</p></section>';
     };
-    drawGuide();
-    var sel = document.getElementById('guide-pick');
-    if (sel) sel.addEventListener('change', function () { pick = sel.value; drawGuide(); });
+
+    main.innerHTML = '<div id="help-page"></div>';
+    var root = document.getElementById('help-page');   // listeners go on this, so they leave with the page
+    var draw = function (focus) {
+      root.setAttribute('data-view', view);
+      root.innerHTML = { home: home, guide: guide, parts: parts, rules: rules, videos: videos }[view]();
+      if (ML.fixLinks) ML.fixLinks(root);
+      if (!focus) return;
+      var el = document.getElementById(focus) || root.querySelector(focus);
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+      if (focus === 'help-title') window.scrollTo(0, 0); else if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    };
+    draw();
+
+    root.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.id === 'guide-pick') { pick = t.value; stepAt = stepOf(); draw('#guide-pick'); }
+      else if (t.hasAttribute && t.hasAttribute('data-tick')) {
+        if (t.checked) ticks[t.getAttribute('data-tick')] = 1; else delete ticks[t.getAttribute('data-tick')];
+        try { localStorage.setItem('ml:help-ticks', JSON.stringify(ticks)); } catch (e) { /* the tick still shows until the page is left */ }
+      }
+    });
     root.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
-      if (b.hasAttribute('data-base')) {
-        base = b.getAttribute('data-base');
-        try { sessionStorage.setItem('ml:help-base', base); } catch (e) { /* it still switches */ }
-        drawGuide();
-        var again = root.querySelector('[data-base="' + base + '"]'); if (again) again.focus();
-      } else if (b.hasAttribute('data-copy')) {
+      if (b.hasAttribute('data-view')) { view = b.getAttribute('data-view'); shelf = -1; draw('help-title'); }
+      else if (b.hasAttribute('data-shelf')) { shelf = parseInt(b.getAttribute('data-shelf'), 10); draw('help-title'); }
+      else if (b.hasAttribute('data-vgroup')) { vgroup = b.getAttribute('data-vgroup'); draw('[data-vgroup].on'); }
+      else if (b.hasAttribute('data-step')) { stepAt = parseInt(b.getAttribute('data-step'), 10) || 0; keep('step:' + pick, stepAt); draw('step-title'); }
+      else if (b.hasAttribute('data-base')) { base = b.getAttribute('data-base'); keep('base', base); draw('[data-base="' + base + '"]'); }
+      else if (b.hasAttribute('data-copy')) {
         var pre = b.closest('.starter').querySelector('pre'), text = pre.textContent;
         var done = function () { b.textContent = '✅ Copied'; setTimeout(function () { b.textContent = '📋 Copy the code'; }, 2500); };
         var byHand = function () {                      // no clipboard here: select the code, so Ctrl+C copies it

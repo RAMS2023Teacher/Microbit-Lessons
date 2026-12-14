@@ -28,6 +28,14 @@ Object.keys(H.guides).forEach((id) => {
   const g = H.guides[id];
   ['goal', 'robot', 'stages', 'tune', 'watch', 'swap'].forEach((k) => assert.ok(g[k] && g[k].length, id + ' ' + k));
   assert.ok(g.stages.length >= 3, id + ' is done in stages');
+  // written for 7th graders, in small chunks: short lists, and each thing is a few words and then a sentence or two
+  assert.ok(g.robot.length <= 4 && g.stages.length <= 4 && g.tune.length <= 4 && g.watch.length <= 4 && g.swap.length <= 3, id + ' has short lists');
+  ['stages', 'watch', 'swap'].forEach((k) => g[k].forEach((t) => {
+    assert.ok(Array.isArray(t) && t.length === 2 && t[0].length <= 60, id + ' ' + k + ': a short name first: ' + t[0]);
+    const words = t[1].replace(/<[^>]+>/g, '').split(/\s+/).length;
+    assert.ok(words <= 45, id + ' ' + k + ' "' + t[0] + '" is ' + words + ' words');
+  }));
+  assert.ok(g.goal.split(/\s+/).length <= 22, id + ' goal is short');
   ['servo', 'dc'].forEach((b) => {
     const code = g.code[b];
     assert.match(code, /def forward\(/, id + ' ' + b + ' has the moves from the motor lesson');
@@ -51,7 +59,7 @@ assert.match(rescue.code.servo, /DigitalPin\.P15[\s\S]*pulse_in\(DigitalPin\.P14
 assert.match(rescue.code.dc, /DigitalPin\.P14[\s\S]*pulse_in\(DigitalPin\.P2\b/);
 // the room: five photos packed into the page, the rules, and a video library of links
 assert.strictEqual(H.shelves.length, 5);
-H.shelves.forEach((s) => { assert.match(s.photo, /^pic:robot_help\.shelves\./); assert.ok(s.where && s.items.length >= 3, s.title); });
+H.shelves.forEach((s) => { assert.match(s.photo, /^pic:robot_help\.shelves\./); assert.ok(s.where && s.short && s.items.length >= 3 && s.items.length <= 5, s.title); });
 // the photos themselves are in Assets.gs, so that no file is too big to paste into the editor: with them in Data.gs
 // it passed 1 MB and arrived cut short (a syntax error). Every file stays well under that, on lines of a sane length.
 const fs = require('fs'), path = require('path');
@@ -62,7 +70,7 @@ const fs = require('fs'), path = require('path');
 });
 assert.doesNotMatch(fs.readFileSync(path.join(process.argv[2], 'Data.gs'), 'utf8'), /data:image\//);
 assert.match(H.shelves.map((s) => s.title).join('|'), /pins.*pin removers.*small parts/i);
-assert.ok(H.rules.length >= 5);
+assert.ok(H.rules.length >= 5 && H.rules.every((r) => r.text.split(/\s+/).length <= 14), 'short rules');
 assert.ok(H.videos.length >= 8);
 H.videos.forEach((v) => { assert.match(v.url, /^https:\/\/(www\.youtube\.com\/watch\?v=[\w-]{11}$|kb\.vex\.com\/|education\.vex\.com\/)/, v.url); assert.ok(v.title && v.group && v.about && v.from); });
 

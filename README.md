@@ -94,8 +94,10 @@ Each step is done on the page `/robot`:
 1. **Choose your team.** A partner, a group of three, or on their own. There is no accept step: the teammate is
    sitting right there. A team builds one robot, so it shares one challenge and one set of lessons, and every robot
    lesson saves for the whole team (the basics stay each student's own). On the same step the team **names its
-   robot and its team** (up to 24 characters each, shared by the whole team, changeable any time). Names show on
-   the class display, so rude words are refused, and the teacher's page for a student has **Remove these names**.
+   robot and its team** (up to 24 characters each, shared by the whole team, changeable any time). Until a
+   team has a name, the naming box also sits at the top of steps 2 to 4, so a team that has moved on still sees it;
+   after that a line shows the names with **change**. Names show on the class display, so rude words are refused,
+   and the teacher's page for a student has **Remove these names**.
 2. **Pick your challenge.** The job the robot will do: Night guard, Environment robot, Rescue bot, Delivery bot,
    Robot pet, or their own. Each challenge opens as a brief: a story, a map of the course seen from above, what the
    robot does step by step, three "you pass when" checks, harder extras, and what to put on the floor. The
@@ -179,32 +181,35 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
   and build. Each step has a box to tick. The ticks stay in the student's browser: nothing is handed in or graded. It is `ROBOT_BODY` in `course/rules.py`; the mounts are in `hardware/vexiq/`.
   The CAD Studio link is `CAD_STUDIO_URL` in the same file. The starter model has to be added to CAD Studio once:
   see `hardware/vexiq/cad-studio/INSTALL.md`.
-* **🧭 Build help** (`/robot-help`): one page for when a team is stuck building. The robot card (steps 3 and 4), the
+* **🧭 Build help** (`/robot-help`): one place to go when a team is stuck building. The robot card (steps 3 and 4), the
   challenge's own page, the Lessons page and a button inside Final Assembly (it opens in a new tab) all link to it;
-  teachers can open it too. It has four parts:
-  * **Your challenge, step by step.** It opens on the team's own challenge and the motors in their plan (a menu and two
-    buttons switch to any other). Eight steps: build it, wire it, get the starter code, do it in stages, tune these
-    numbers, if it goes wrong, is your robot different?, you pass when. The **starter code** is a whole program with a
-    Copy button: the move functions from the team's motor lesson, the helpers the challenge uses (`drive`,
-    `quarter_left`, `distance`, `approach`) and the challenge's own section, written with the pins and the names the
-    lessons use. The numbers in it are guesses for the team to tune. The Rescue bot also gets the base robot's program.
-  * **Where the parts are.** Five photos of the room's VEX shelves with what is on each: Parts Station 6, the pin boxes
-    (which pin joins how many pieces), the pin removers (how to use one, and to put it back), the beams, plates and
-    connectors shelf, and the small parts drawers.
-  * **Lab rules.** Six cards: take what the step needs, pins click in and the pin remover pulls them out, pin the mount
-    on first, the VEX electronics stay on the shelf, everything goes back where it came from, check the pin size.
-  * **Video library.** Cards in four groups (building basics, making it strong, taking it apart, a whole robot). A
-    YouTube card plays on the page (nothing loads from YouTube until a student presses Play) and every card opens in a
-    new tab; the VEX Library and VEX STEM Labs cards are pages on VEX's own sites. **The links were found by a web
-    search and have not been watched for this course: watch each one before class, and check that the school network
-    lets students open YouTube.**
+  teachers can open it too. It is written for 7th graders and **shows one small thing at a time**: it opens on a menu
+  of big buttons, and each button leads to short screens.
+  * **🎯 My challenge.** The team's own challenge and the motors in their plan (a menu and two buttons switch to any
+    other), then **six steps, one on the screen at a time**, with Back and Next: Build, Wire, Code, Test, Fix, Finish.
+    The Code step is four short actions and the **starter code** with a Copy button: a whole program made of the move
+    functions from the team's motor lesson, the helpers the challenge uses (`drive`, `quarter_left`, `distance`,
+    `approach`) and the challenge's own section. The Rescue bot also gets the base robot's program. Test and Finish
+    are lists to tick off (the ticks stay in the browser; nothing is handed in). Fix has the numbers a team can
+    change, and each problem is folded until it is tapped. The page remembers which step a team was on.
+  * **📦 Find a part.** A menu of five photos of the room's VEX shelves; tap one to see that shelf alone with where it
+    is and three to five short lines: Station 6, the pins (which pin joins how many pieces), the pin removers (how to
+    use one, and to put it back), beams and plates, and the tiny parts drawers.
+  * **✅ Lab rules.** Six short cards.
+  * **🎬 Videos.** One group at a time (start here, make it strong, take it apart, a whole robot). A YouTube card plays
+    on the page (nothing loads from YouTube until a student presses Play) and every card opens in a new tab; the VEX
+    Library and VEX STEM Labs cards are pages on VEX's own sites. **The links were found by a web search and have not
+    been watched for this course: watch each one before class, and check that the school network lets students open
+    YouTube.**
 
   All of it is `course/robot_help.py`: `SHELVES` (the photos are in `hardware/vexiq/pictures/lab/`; replace a file with
   a new `.webp` of the same name, or add an entry), `RULES`, `VIDEOS` (add, remove or reorder; a YouTube link is
   `https://www.youtube.com/watch?v=...`), `BASES` and `HELPERS` (the shared code) and `GUIDES` (one for each challenge
-  in `ROBOT`; the build fails if a challenge has no guide, if a program does not compile as Python or if a line is
-  over 100 characters). The starter programs were run in a plain-Python stand-in of the micro:bit, not in MakeCode and
-  not on a robot: try each one on a real robot before a class relies on it.
+  in `ROBOT`). **Keep it short when you add to it:** sentences a 7th grader reads at a glance, at most four or five
+  things in a list. The build fails if a challenge has no guide, if a list or a chunk of text is too long, if a
+  program does not compile as Python or if a line of code is over 100 characters. The starter programs were run in a
+  plain-Python stand-in of the micro:bit, not in MakeCode and not on a robot: try each one on a real robot before a
+  class relies on it.
 * The plan is `ROBOT` in `course/rules.py` (basics, abilities, what the final needs). The hardware facts the new
   lessons rely on, and which ones still need checking on a real board, are in `docs/ROBOT_HARDWARE.md`.
 

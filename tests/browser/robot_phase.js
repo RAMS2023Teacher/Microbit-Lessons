@@ -104,6 +104,10 @@ const shots = process.argv[2] || '';
 
   // ---- step 2: every challenge can be picked. It comes before the lessons
   assert.strictEqual(await tabs(), 'done,here,locked,locked');
+  // on the later steps a line shows the names, with a way back to change them; the box itself is gone
+  assert.match(await f.textContent('.names-line'), /Robot: Sparky · Team: The Bolts/);
+  assert.strictEqual(await f.locator('.names-box').count(), 0);
+  assert.strictEqual(await f.getAttribute('.names-line [data-act="go"]', 'data-view'), '1');
   assert.match(await f.textContent('#robot-view'), /Step 2: Pick your challenge[\s\S]*Your whole team gets the same challenge/);
   assert.strictEqual(await f.locator('.challenge-card').count(), 6);
   assert.strictEqual(await f.locator('.challenge-card [data-act="brief"]').count(), 6);
@@ -283,6 +287,12 @@ const shots = process.argv[2] || '';
   f = await robot(BEN);
   await f.click('[data-act="team-solo"]'); await p.waitForTimeout(1200);
   assert.strictEqual(await tabs(), 'done,here,locked,locked');
+  // working alone goes straight past step 1, so the naming box comes along to step 2 until the robot has a name
+  assert.match(await f.textContent('.names-card .names-box'), /Name your robot/);
+  await f.fill('#robot-name', 'Rover'); await f.click('[data-act="names-save"]'); await p.waitForTimeout(1200);
+  assert.match(await f.textContent('.names-line'), /Robot: Rover[\s\S]*Saved/);
+  assert.strictEqual(await f.locator('.names-box').count(), 0);
+  assert.strictEqual(await f.getAttribute('#robot-view', 'data-view'), '2', 'saving a name keeps the team on its step');
   await f.click('#robot-stages .stage[data-view="1"]'); await p.waitForTimeout(300);
   assert.match(await f.textContent('.team-now'), /You are working on your own/);
 
