@@ -9,9 +9,9 @@ steps_moved:          # steps were added in December 2026. Where each step of th
 mission:
   big_question: "How do simple moves add up to complex behavior?"
   goal: |
-    A **continuous servo** is one kind of motor that can drive a robot. Plug two of them into the motor driver
-    board and test them on a **test stand**. You'll write your own move commands (`forward()`, `turn_left()` and
-    more) and a `square()` routine. No robot body yet: you build that in **Final Assembly**, with every part you learned.
+    A **continuous servo** is a motor that can drive a robot. Plug two into the motor driver board and test
+    them on a **test stand**. You'll write your own move commands (`forward()`, `turn_left()` and more) and a
+    `square()` routine. No robot body yet. You build that in **Final Assembly**.
   picture:
     type: flow
     steps:
@@ -29,21 +29,21 @@ mission:
     - A book or a small box for your test stand, and a little tape {7}
     - "Curious about the body? [Design the body](/robot-body) shows the mounts your servos will click into later"
   learn:
-    - "**continuous servos** spin like motors; the number sets speed and direction"
-    - "a **test stand**: test a part by itself before it goes into a robot"
+    - "**continuous servos** spin like motors, and the number sets speed and direction"
+    - "a **test stand**: test a part before it goes into a robot"
     - "**functions** (`def`) give a name to a group of moves"
     - "**variables** let you tune your robot in one place"
-  talk: Robots in factories and warehouses repeat the same moves all day. Name one move a robot (or a person) does again and again. What smaller steps is it made of?
+  talk: Factory robots repeat the same moves all day. Name one move a robot (or a person) does again and again. What smaller steps is it made of?
 
 build:
   - part: "Part 1: Power it up"
     title: How a continuous servo works
     say: |
-      A **servo** is a small motor that the micro:bit controls with a number. A robot uses two, one for each wheel.
+      A **servo** is a small motor that the micro:bit controls with a number. A robot uses two, one per wheel.
 
-      A normal servo turns to an **angle** and stops. Yours are **continuous** servos, which spin all the way around like wheels. The number sets **speed and direction**.
+      A normal servo turns to an **angle** and stops. Your **continuous** servos spin like wheels. The number sets **speed and direction**.
 
-      Find the plug on the end of each servo's cable. Count its wires and look at their colors.
+      Find each servo's plug. Count its wires and look at their colors.
     picture:
       type: dial
       marks:
@@ -57,23 +57,23 @@ build:
   - part: "Part 1: Power it up"
     title: Plug in the servos
     say: |
-      A servo's plug has three wires. Two bring **power**, and one carries the **signal** from the micro:bit that says how to spin.
+      Two wires in the plug bring **power**. One carries the **signal** that says how to spin.
 
-      Servos need more power than a micro:bit pin can give. The **motor driver board** passes battery power to them. Its pins come in threes: signal (**S**), power (**5V**) and ground (**G**).
+      A micro:bit pin can't power a servo. The **motor driver board** passes on battery power. Its pins are signal (**S**), power (**5V**) and ground (**G**).
 
-      Switch the battery pack off and unplug the USB. Then connect everything as the list and picture show.
+      Switch the battery pack off and unplug the USB. Then follow the list.
     picture:
       type: part
       part: servo
       labels: {gnd: "brown or black = G", vcc: "red = 5V", sig: "orange or yellow = S"}
     wiring:
       - "**Switch the battery pack off and unplug the USB** before you connect anything."
-      - "Push the **micro:bit** all the way into the slot on the driver board. Ask your teacher which way it faces."
-      - "Find the block of pins with rows labelled **S**, **5V** and **G**. A pin number is printed beside each column of three."
+      - "Push the **micro:bit** all the way into the driver board's slot. Ask your teacher which way it faces."
+      - "Find the block of pins with rows labeled **S**, **5V** and **G**. A pin number is printed beside each column of three."
       - "**Left** servo's plug → the three pins of column **2**. Brown or black goes on **G**, orange or yellow on **S**."
-      - "**Right** servo's plug → the three pins of column **8**, the same way round."
+      - "**Right** servo's plug → the three pins of column **8**, the same way around."
       - "**Battery pack** → the blue screw terminals: **red to VM, black to G**. Loosen the screw, push the wire in, tighten it."
-      - "Ask your teacher to check the plugs and the battery wires **before** you switch anything on."
+      - "Ask your teacher to check the plugs and battery wires **before** you switch anything on."
     breadboard:
       board: driver
       add:
@@ -90,12 +90,12 @@ build:
         - {type: wire, color: black, from: batt.minus, to: kb.G}
       check: [[left.sig, mb.P2], [right.sig, mb.P8], [left.vcc, right.vcc, kb.5V], [left.gnd, right.gnd, batt.minus, mb.GND], [batt.plus, kb.VM]]
       caption: "Each servo plug covers one column of three pins. Left servo on column 2, right servo on column 8, battery on VM and G."
-    tip: "**A plug put on backward** sends power down the wrong wire. Check that brown or black is on **G** before you switch on."
+    tip: "**A backward plug** sends power down the wrong wire. Check that brown or black is on **G** before you switch on."
     stuck:
-      - "**Which servo is left?** You choose. Mark one **L** and one **R** with a bit of tape, so they never get mixed up."
-      - "**There are two blocks of pins.** Servos go on the block with a **5V** row, not the one with a 3V row."
+      - "**Which servo is left?** You choose. Mark them **L** and **R** with tape."
+      - "**Two blocks of pins?** Use the block with a **5V** row, not the 3V row."
     test:
-      - The left servo's plug is on column 2 and the right servo's is on column 8
+      - The left plug is on column 2 and the right plug is on column 8
       - On both plugs, brown or black is on G and orange or yellow is on S
       - Battery red goes to VM and black to G, and my teacher checked it
     fields: ["Left servo pin", "Right servo pin"]
@@ -103,11 +103,11 @@ build:
   - part: "Part 1: Power it up"
     title: Build a test stand
     say: |
-      Engineers try a part on a **test stand** before it goes into a machine.
+      Engineers try each part on a **test stand** before building the machine.
 
-      Your stand is a book. The servos lie on it **back to back**, the way they will sit on a robot, with each wheel past the edge so it can spin.
+      Your servos lie on a book, **back to back**, as on a robot. Each wheel hangs past the edge and can spin.
 
-      Push a wheel onto each servo and lay them on the book. Sit behind your stand, with servo L on your left.
+      Push a wheel onto each servo. Lay both on the book. Sit behind it, with servo L on your left.
     picture:
       type: compare
       items:
@@ -117,22 +117,22 @@ build:
       caption: Your test stand. You sit behind it, as if you were riding the robot.
     tip: "A wheel rolls a robot **forward** when its top moves **away from you**."
     stuck:
-      - "**A servo slides off the book?** Tape it down, or let your partner hold it."
-      - "**A cable is too short?** Move the driver board closer to the book."
+      - "**A servo slides off?** Tape it down, or let your partner hold it."
+      - "**A cable is too short?** Move the driver board closer."
     test:
       - Both servos lie back to back, with servo L on my left
-      - Both wheels hang in the air and can spin freely
+      - Both wheels hang in the air and spin freely
       - Each wheel has a tape flag
-    ask: Why test the servos on a stand first, instead of building the whole robot and testing it then?
+    ask: Why test the servos on a stand before you build the whole robot?
 
   - part: "Part 1: Power it up"
     title: Spin one wheel
     say: |
-      `pins.servo_write_pin` sends a number to a servo. It needs the servo's pin and the number. This test tries 180, 0 and 90.
+      `pins.servo_write_pin` sends a number to a servo. It needs the servo's pin and the number.
 
-      The simulator can't spin a real servo, so every test happens on your **test stand**.
+      The simulator can't spin a servo, so you test on your **test stand**.
 
-      Make a **New Project** named **Robot** in Python and type this. Download it, switch the batteries on, and press A and B while watching the left wheel.
+      Make a **New Project** named **Robot** in Python. Type this and download it. Switch the batteries on, then press A and B. Watch the left wheel.
     code: |
       while True:
           if input.button_is_pressed(Button.A):
@@ -145,22 +145,22 @@ build:
     what: Holding A sends 180, holding B sends 0, and letting go sends 90.
     tip: "**Keep both wheels in the air.** A wheel that touches the table drags its servo away."
     stuck:
-      - "**Nothing spins?** Is the battery pack switched on? Is the left servo's plug on column 2, with brown or black on G?"
+      - "**Nothing spins?** Is the battery pack on? Is the left plug on column 2, with brown or black on G?"
       - "**The right wheel spins instead?** The two plugs are swapped. Switch off, then swap them."
     test:
       - A spins the left wheel one way
       - B spins it the other way
       - Letting go (almost) stops it
-    ask: A wheel rolls a robot **forward** when its top moves away from you. Which number did that for the left wheel, 180 or 0?
+    ask: "**Forward** means the wheel's top moves away from you. Which number did that for the left wheel, 180 or 0?"
 
   - part: "Part 1: Power it up"
     title: Find your stop numbers
     say: |
-      Real servos aren't perfect. Yours might creep at 90 and really stop at 88 or 93. Each servo has its own **stop number**.
+      A real servo might creep at 90 and stop at 88 or 93. Each has its own **stop number**.
 
-      We keep each one in a **variable**, a name that holds a number, so you only change it in one place.
+      Keep each one in a **variable**, a name that holds a number.
 
-      Replace your code with this and download it. If a wheel creeps, change its number by 1 and try again until both are still. Write both numbers below.
+      Replace your code with this and download it. If a wheel creeps, change its number by 1 and try again. Write both numbers below.
     code_is: replace
     code: |
       left_stop = 90
@@ -168,23 +168,23 @@ build:
       pins.servo_write_pin(AnalogPin.P2, left_stop)
       pins.servo_write_pin(AnalogPin.P8, right_stop)
     new: "1-2"
-    what: "`left_stop` and `right_stop` are **variables**: names that hold a number. Change the number in one place and every line that uses the name changes too."
+    what: "`left_stop` and `right_stop` are **variables**: names that hold a number. Change the number once and every line that uses the name changes too."
     stuck:
-      - Wheels spin fast or twitch? Check that the plugs are on columns 2 and 8, with brown or black on G.
-      - Nothing moves at all? Is the battery pack switched on?
+      - Wheels spin fast or twitch? Check the plugs are on columns 2 and 8, with brown or black on G.
+      - Nothing moves? Is the battery pack switched on?
     test:
       - Both wheels are completely still
     fields: ["Left stop number", "Right stop number"]
-    ask: Why is it useful to keep the stop numbers in variables instead of typing them everywhere?
+    ask: Why keep the stop numbers in variables instead of typing them everywhere?
 
   - part: "Part 2: Make your own moves"
     title: Your first function, forward()
     say: |
-      On a robot the two servos sit **back to back**, as on your stand. So to roll forward, the wheels must spin opposite ways.
+      Your servos sit **back to back**. To roll forward, the wheels spin opposite ways.
 
-      A **function** wraps two servo lines up under one name. `def forward():` teaches the micro:bit this command, and `forward()` runs it.
+      A **function** puts two servo lines under one name. `def forward():` teaches the micro:bit the command. `forward()` runs it.
 
-      Add the highlighted lines, with your own stop numbers in lines 1 and 2. Download it and press A. Watch the top of each wheel.
+      Add the highlighted lines, with your stop numbers in lines 1 and 2. Download it and press A. Watch each wheel's top.
     code: |
       left_stop = 90
       right_stop = 90
@@ -206,21 +206,21 @@ build:
               stop()
           basic.pause(20)
     new: "3-11, 13-19"
-    what: "`def forward():` **defines** the function: it teaches the micro:bit a new command. Nothing happens until you **call** it with `forward()`. With a stop of 90 and a speed of 90, the left wheel gets 180 and the right wheel gets 0."
-    tip: "**Forward** means the top of each wheel moves **away from you**. Both tops come toward you? Swap `+` and `-` in forward(). Only one does? Check that the servos lie back to back, with servo L on your left."
+    what: "`def forward():` **defines** the function. Nothing happens until you **call** it with `forward()`. With a stop of 90 and a speed of 90, the left wheel gets 180 and the right wheel gets 0."
+    tip: "**Forward** means each wheel's top moves **away from you**. Both tops come toward you? Swap `+` and `-` in forward(). Only one does? Check the servos lie back to back, with servo L on your left."
     test:
-      - Pressing A spins both wheels for 1 second, then they stop
+      - A spins both wheels for 1 second, then they stop
       - The tops of both wheels move away from me. That is forward
     ask: What is the difference between defining a function and calling it?
 
   - part: "Part 2: Make your own moves"
     title: Backward and turns
     say: |
-      To go **backward**, spin both wheels the other way. To **turn in place**, spin both servos the same way, so one side rolls forward and the other rolls back.
+      **Backward** spins both wheels the other way. To **turn in place**, spin both servos the same way. One side rolls forward, one back.
 
-      Each new function is just two servo lines with different plus and minus signs, as the picture shows.
+      Each one is two servo lines with different plus and minus signs.
 
-      Add the three new functions under `stop()`. Change the loop so A goes backward and B turns right, then download and test on your stand.
+      Add the three functions under `stop()`. Change the loop so A goes backward and B turns right. Download and test.
     picture:
       type: compare
       items:
@@ -253,20 +253,20 @@ build:
               stop()
           basic.pause(20)
     new: "1-11, 15-22"
-    what: Keep your variables, forward() and stop() at the top. These three new functions go right under them. Each one is just two servo lines with a different plus or minus.
+    what: Keep your variables, forward() and stop() at the top. The three new functions go right under them.
     test:
       - A rolls both wheels backward (their tops come toward me)
-      - B rolls the left wheel forward and the right wheel backward. On a robot, that is a spin to the right
+      - B rolls the left wheel forward and the right one backward. On a robot, that spins right
     ask: Look at turn_left and turn_right. What is the only thing that changes between them?
 
   - part: "Part 3: A routine"
     title: "A routine: the square"
     say: |
-      Breaking a big job into steps is called **decomposition**. A square is one side, done four times: forward, stop, turn right, stop.
+      Breaking a big job into steps is called **decomposition**.
 
-      `square()` calls your move functions, and a **for loop** repeats the side 4 times. A robot can't measure angles, so it turns for a **time**, kept in `turn_time`.
+      `square()` calls your move functions for one side. A **for loop** repeats the side 4 times. A robot can't measure angles. It turns for a **time**, `turn_time`.
 
-      Add `turn_time` at the top and `square()` under your other functions. Change the loop so A runs it, then download.
+      Add `turn_time` at the top and `square()` under your functions. Change the loop so A runs it. Then download.
     picture:
       type: flow
       steps:
@@ -297,12 +297,12 @@ build:
               square()
           basic.pause(20)
     new: "1, 3-12, 17"
-    what: "`turn_time` goes at the top with your stop numbers. 500 is only a guess: on a stand you can't see how far a robot would turn. You will **tune** it on the floor in Final Assembly, once your robot has a body."
+    what: "500 is only a guess. On a stand you can't see how far a robot turns. You will **tune** `turn_time` on the floor in Final Assembly."
     stuck:
       - "**Red error mark on `square()`?** Every `def` must be above the `while True` loop."
-      - "**It never stops?** Check that both `stop()` lines are inside the for loop, lined up under `forward()`."
+      - "**It never stops?** Check both `stop()` lines are inside the for loop, lined up under `forward()`."
     test:
-      - Pressing A runs the same four moves, four times
+      - A runs the same four moves, four times
       - Both wheels are still at the end
     fields: ["The four moves of one side, in order"]
     ask: Why is square() built from forward(), stop() and turn_right(), instead of eight servo lines?
@@ -310,11 +310,11 @@ build:
   - part: "Part 3: A routine"
     title: "Checkpoint: the whole program"
     say: |
-      Your move program is finished. Check it against this one. Your stop numbers are your own.
+      Your program is finished. **Share** makes a link your teacher can open.
 
-      **Share**, at the top of MakeCode, makes a link your teacher can open. Your servos, board and battery pack stay **plugged together**: they are your **drive kit** for Final Assembly.
+      Your **drive kit** (servos, board and battery pack) stays **plugged together** for Final Assembly.
 
-      Compare your program line by line and run the square again. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Switch the battery pack off.
+      Compare your program with this one. Your stop numbers are your own. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Switch the battery pack off.
     code_is: check
     code: |
       left_stop = 90
@@ -360,8 +360,8 @@ build:
           basic.pause(20)
     stuck:
       - "**Functions must come before the code that calls them.** Keep every `def` above the `while True` loop."
-      - "**One wheel looks faster than the other?** That is normal. You will tune it on the floor in Final Assembly."
-      - "**A servo twitches or the micro:bit restarts:** the batteries are weak, or a battery wire is loose in its screw terminal."
+      - "**One wheel looks faster?** That is normal. You will tune it in Final Assembly."
+      - "**A servo twitches or the micro:bit restarts?** The batteries are weak, or a battery wire is loose."
     test:
       - My program matches, and A runs the square on my test stand
       - I shared my project in MakeCode and copied the link
@@ -371,7 +371,7 @@ quiz:
   - question: You send a continuous servo the number 90. What does it do?
     choices: ["Turns to 90 degrees and stops", "Stops (or nearly stops)", "Spins at full speed", "Spins at half speed"]
     answer: 1
-    why: On a continuous servo the number sets speed and direction. 90 is the middle, so it stops. Numbers further from 90 spin faster.
+    why: The number sets speed and direction. 90 is the middle, so the servo stops. Numbers further from 90 spin faster.
   - question: "What happens when the micro:bit reaches the line `def forward():`?"
     choices: ["The robot drives forward", "It learns a new command, but nothing moves yet", "It shows an error", "The robot stops"]
     answer: 1
@@ -379,21 +379,21 @@ quiz:
   - question: Why does forward() send opposite numbers to the two servos?
     choices: ["The servos face opposite ways on the robot", "One servo is broken", "To make the robot turn", "To save battery"]
     answer: 0
-    why: The servos sit back to back, one on each side. To roll the same way, they have to spin opposite ways.
+    why: The servos sit back to back. To roll the same way, they must spin opposite ways.
   - question: Your robot turns too far. What should you change?
     choices: ["Make turn_time smaller", "Make turn_time bigger", "Change the stop numbers", "Use turn_left instead"]
     answer: 0
     why: The robot turns for turn_time milliseconds. Less time means a smaller turn.
   - question: Why is the square written as a function that calls other functions?
-    choices: ["It makes the robot faster", "It breaks a big job into small named steps that are easy to read and reuse", "Python needs it", "It uses less battery"]
+    choices: ["It makes the robot faster", "It breaks a big job into small named steps you can read and reuse", "Python needs it", "It uses less battery"]
     answer: 1
-    why: This is called decomposition. Each small function does one job, and you build bigger moves out of them.
+    why: This is called decomposition. Each small function does one job. You build bigger moves from them.
 
 ship:
   extensions:
     - title: Victory dance
       level: Easier
-      goal: Press B to make the robot do a little dance of at least 4 moves, ending with a smiley face.
+      goal: Press B to make the robot dance at least 4 moves, ending with a smiley face.
       where: Add a dance() function above the loop, and an elif for button B in the loop.
       code: |
         def dance():
@@ -406,10 +406,10 @@ ship:
             stop()
             basic.show_icon(IconNames.HAPPY)
       new: "1-9"
-      hints: ["Copy the button A part of the loop and change it to Button.B.", "Remember to call stop() at the end, or the robot keeps going!"]
+      hints: ["Copy the button A part of the loop and change it to Button.B.", "Call stop() at the end, or the robot keeps going!"]
     - title: Show where you're going
       level: Easier
-      goal: Each move function shows an arrow on the LEDs, so you can see the plan while the robot drives.
+      goal: Each move function shows an arrow on the LEDs, so you can see the plan.
       where: Add one line at the top of each move function.
       code: |
         def forward():
@@ -431,7 +431,7 @@ ship:
                 turn_right()
                 basic.pause(turn_time * ___)
                 stop()
-      hints: ["How many sides does a triangle have?", "120 degrees is 120 ÷ 90 = about 1.33 times a right-angle turn.", "On a stand you can only check the pattern. Tune the turn on the floor once your robot is built."]
+      hints: ["How many sides does a triangle have?", "120 degrees is 120 ÷ 90 = about 1.33 times a right-angle turn.", "On a stand you can only check the pattern. Tune the turn on the floor later."]
     - title: Choose the speed
       level: Medium
       goal: Shake the micro:bit to switch between slow and fast. Show S or F so you know which.
@@ -457,10 +457,10 @@ ship:
             stop()
             basic.pause(200)
             # now turn, and drive the short side...
-      hints: ["Draw the letter on paper first. Write each move and its time.", "Once your robot is built, tape a marker to its back to really draw the letter!", "Some letters need 45° turns: try turn_time / 2."]
+      hints: ["Draw the letter on paper first. Write each move and its time.", "Later, tape a marker to your robot's back to really draw the letter!", "Some letters need 45° turns: try turn_time / 2."]
   reflect:
     - In your own words, what is a function? Give an example from your robot code.
-    - What was the hardest thing to get right with the real servos, and how did you fix it?
+    - What was hardest to get right with the real servos, and how did you fix it?
 
 teacher_notes: |
   * **No robot body in this lesson.** Students learn the servo as a part: they plug two servos into the driver board,

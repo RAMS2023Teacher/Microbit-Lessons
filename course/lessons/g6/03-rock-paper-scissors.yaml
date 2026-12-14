@@ -20,24 +20,24 @@ mission:
     - "**variables** remember a value, like a box with a label"
     - "**pick random** chooses a number by chance"
     - "**if / else** makes a choice"
-  talk: When you play Rock, Paper, Scissors, how do you choose? Is it really random? Can people be predictable?
+  talk: When you play Rock, Paper, Scissors, how do you choose? Is it really random? Can people be easy to guess?
 
 build:
   - part: Set up
     title: A new project
     say: |
-      Today the micro:bit plays **Rock, Paper, Scissors**. Our game only does something when you shake it, so it won't need the **on start** and **forever** blocks.
+      Today the micro:bit plays **Rock, Paper, Scissors**. The game only runs when you shake it. So it won't need **on start** or **forever**.
 
-      Open **MakeCode** and click **New Project**. Name it **Rock Paper Scissors**. Then delete **on start** and **forever** by dragging them back onto the drawers.
+      Open **MakeCode** and click **New Project**. Name it **Rock Paper Scissors**. Delete **on start** and **forever** by dragging them back onto the drawers.
     test:
       - I have a new, empty project
 
   - part: "Part 1: Shake and pick"
     title: Make a variable
     say: |
-      A **variable** is a box with a name that remembers a value. Our game must remember which hand it picked, so we'll make a variable called **hand**.
+      A **variable** is a box with a name that remembers a value. Ours is called **hand**. It remembers which hand the game picked.
 
-      Once you make it, the **Variables** drawer gets new blocks for it, like **set hand to 0**.
+      Making it adds new blocks to **Variables**, like **set hand to 0**.
 
       Open the red **Variables** drawer and click **Make a Variable...** Type **hand** and click **OK**.
     test:
@@ -47,11 +47,9 @@ build:
   - part: "Part 1: Shake and pick"
     title: Pick a random number
     say: |
-      **pick random** is a Math block that chooses a number by chance. **pick random 0 to 2** gives 0, 1 or 2. We'll say 0 is rock, 1 is paper and 2 is scissors.
+      **pick random 0 to 2** gives 0, 1 or 2 by chance. Each number means one hand.
 
-      **on shake** is an Input event that runs each time you shake.
-
-      Drag in **on shake** and put **set hand to 0** inside. From the purple **Math** drawer, drop **pick random 0 to 10** onto the 0. Change 10 to **2**.
+      **on shake** is an Input event. Drag it in with **set hand to 0** inside. From the purple **Math** drawer, drop **pick random 0 to 10** onto the 0. Change 10 to **2**.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
@@ -69,11 +67,11 @@ build:
   - part: "Part 1: Shake and pick"
     title: Peek at the number
     say: |
-      You can't see inside a variable, so let's peek. Showing the number is a quick test that the random pick really changes.
+      You can't see inside a variable. Showing its number tests the random pick.
 
-      The round **hand** block from Variables stands for whatever number is in the box right now.
+      The round **hand** block from Variables stands for the number in the box.
 
-      From **Basic**, drag **show number** under the set block and put the round **hand** block in its slot. Click **SHAKE** on the simulator a few times.
+      From **Basic**, drag **show number** under the set block. Put the round **hand** block in its slot. Click **SHAKE** on the simulator a few times.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
@@ -88,9 +86,9 @@ build:
   - part: "Part 2: Make a choice"
     title: If it's 0, show rock
     say: |
-      To show a picture, the micro:bit must make a **choice**. An **if** block checks a question. If the answer is **true**, it runs the blocks inside. Our question is **hand = 0**: is hand equal to 0?
+      An **if** block makes a **choice**. If its question is **true**, it runs the blocks inside. Our question is **hand = 0**.
 
-      Delete **show number**. Add **if true then** from the teal **Logic** drawer, and drop Logic's **0 = 0** into **true**. Put **hand** in the first 0, and the small square (rock) inside.
+      Delete **show number**. Add **if true then** from the teal **Logic** drawer. Drop Logic's **0 = 0** into **true**. Put **hand** in the first 0. Put the small square (rock) inside the if.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
@@ -106,9 +104,9 @@ build:
   - part: "Part 2: Make a choice"
     title: Add paper and scissors
     say: |
-      One question only finds rock. **else if** asks a second question, but only when the first answer was false. **else** catches everything left over.
+      One question only finds rock. **else if** asks a second question, only when the first answer was false. **else** catches everything left over.
 
-      Click the **+** at the bottom of the if block twice. In **else if**, check **hand = 1** and show the big square for paper. In **else**, show the scissors icon.
+      Click the **+** at the bottom of the if block twice. In **else if**, check **hand = 1** and show the big square (paper). In **else**, show the scissors icon.
     blocks: |
       on [shake]:
         set [hand] to (pick random [0] to [2])
@@ -134,9 +132,9 @@ build:
   - part: "Part 3: Play!"
     title: Download and play
     say: |
-      Now play for real. **Download** sends your program through the USB cable onto your micro:bit, just like before. A **fair** game gives every hand the same chance, and a tally helps you check.
+      Now play for real. A **fair** game gives every hand the same chance. A tally helps you check.
 
-      Download your program. With your partner, say "Rock, paper, scissors, shoot!" and shake at the same time. Play 10 rounds and tally who wins.
+      **Download** your program through the USB cable, like before. With your partner, say "Rock, paper, scissors, shoot!" and shake at the same time. Play 10 rounds and tally who wins.
     test:
       - It works on the real micro:bit
       - We played 10 rounds
@@ -148,7 +146,7 @@ build:
     say: |
       Here is the whole game. It is short, but it uses three big ideas: a **variable**, **pick random** and **if / else**.
 
-      Compare your program with this one, block by block. Check that **hand** is in both **=** blocks, then shake until you have seen every hand.
+      Compare your program with this one, block by block. Check that **hand** is in both **=** blocks. Then shake until you have seen every hand.
     code_is: check
     blocks: |
       on [shake]:
@@ -186,7 +184,7 @@ quiz:
   - question: Why do we use **pick random**?
     choices: ["To make the game fair and hard to guess", "To make it faster", "To save battery", "To show words"]
     answer: 0
-    why: Random choices can't be predicted, so nobody knows what's coming.
+    why: Nobody can guess a random choice, so nobody knows what's coming.
 
 ship:
   extensions:

@@ -14,7 +14,7 @@ minutes: 90
 
 mission:
   big_question: How do games keep running until something happens?   # ≤ 15 words: the enduring understanding, shown as the class display's question of the day
-  goal: What they'll build, in 2-3 sentences (≤ 70 words)
+  goal: What they'll build, in 2-3 sentences (≤ 50 words)
   picture: {type: leds, frames: [...]}       # optional: any visual (leds, part, circuit, compare...)
   you_need: [A partner, "A micro:bit and USB cable {1}"]   # {1}: the parts station it comes from (see below)
   learn: ["**while loops** repeat as long as something is True"]
@@ -44,7 +44,7 @@ build:                          # 3-18 steps, one per screen
     stuck: [Things to check when it doesn't work]
     test: [It shows 0, 1, 2, 3, 4]               # 1-4 checkboxes: the step counts when all are ticked
     fields: [Tilt left, Flat, Tilt right]        # optional small blanks to fill in
-    ask: One question (≤ 40 words); they must answer it to go on
+    ask: One question (≤ 30 words); they must answer it to go on
 
 quiz:                           # 3-6 questions; pass at 75%
   - question: Which way does `player.change(LedSpriteProperty.X, -1)` move?
@@ -90,6 +90,9 @@ you_need:
   - The parts for your robot's other abilities (sensors, wires) {2, 4}
 ```
 
+* The mission page shows the list as **🧺 Get these first**, straight under the goal: a list to tick off, with one
+  group for each station ("Station 2 · Wires") and the untagged things last under "At your seat". The ticks stay in
+  the student's browser and lock nothing. The same list sits folded beside every step ("What you need").
 * One part per line where the parts come from different stations, so every number is clear.
 * A line with no tag (a partner, a Chromebook, saved code) shows no number.
 * The build stops if a tag names a station the course does not have, or if a lesson of a course that has stations
@@ -129,7 +132,10 @@ and students typed code they couldn't explain. So every step's `say` is written 
 - **Whole sentences**, in **two or three short paragraphs** (a blank line between them).
 - **Idea first**, in plain words: what this thing is and why we need it.
 - **Action last**: the final paragraph is the one thing to do now. The page shows it in its own 👉 box.
-- **At most 75 words** per step, and **no sentence over 26 words**.
+- **At most 55 words** per step (aim for 40 to 50), and **no sentence over 18 words**.
+- The other boxes are short too: `tip` at most 40 words, `what` at most 55, and each `test`, `stuck` and `wiring`
+  line at most 22 (at most 4 `stuck` lines). The build checks all of these. The limits came down in December 2026,
+  when the steps were still too much reading for the class: plain words, short sentences, one idea in each.
 - **One idea per step.** Don't pack a definition, the syntax and an exception into the same step.
 - **Name a new idea in the instruction itself.** Anything left only in *What it does* (or a tip) goes unread.
 - **The first time a tool or button appears** (the simulator, Download, Share, a drawer of blocks), say what it is and

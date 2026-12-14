@@ -6,9 +6,9 @@ minutes: 50          # about one class period
 mission:
   big_question: "How does a computer know what to do, and in what order?"
   goal: |
-    Turn your micro:bit into a **digital name badge**. When it starts, it says hello.
-    Press **A** and it scrolls your name. Press **B** and it shows a picture that says something about you.
-    Then you'll send it to the real micro:bit and wear it!
+    Turn your micro:bit into a **digital name badge**. It says hello when it starts.
+    Press **A** to scroll your name. Press **B** to show a picture about you.
+    Then send it to the real micro:bit and wear it!
   picture:
     type: leds
     frames: ["00000:01010:00000:10001:01110", "01010:11111:11111:01110:00100", "00100:00100:00100:00000:00100"]
@@ -21,61 +21,61 @@ mission:
     - "code runs **in order**, top to bottom"
     - "**events**: code that waits for a button press"
     - "how to **download** your code to the micro:bit"
-  talk: A name badge tells people who you are. What would you want your badge to say about you, besides your name?
+  talk: A name badge tells people who you are. What should yours say about you, besides your name?
 
 build:
   - part: Set up
     title: Open MakeCode in Python
     say: |
-      **MakeCode** is the website where you write programs for the micro:bit. You can build code from colored **Blocks** or type it in **Python**. We type Python.
+      **MakeCode** is the website for writing micro:bit programs. You can use **Blocks** or **Python**. We type Python.
 
-      The micro:bit on the left is the **simulator**: a pretend micro:bit that runs your code right on the screen.
+      On the left is the **simulator**, a pretend micro:bit that runs your code.
 
-      Click the green **Open MakeCode** button and start a **New Project** named **Name Badge**. Switch from **Blocks** to **Python** at the top, then delete any starter code.
+      Click the green **Open MakeCode** button. Start a **New Project** named **Name Badge**. Switch to **Python** at the top. Delete any starter code.
     tip: "**Python cares about spelling and capitals.** `basic.show_string` works. `Basic.Show_String` does not. Copy the code exactly."
     test:
       - MakeCode is open in Python, with an empty editor
-      - I can see the simulator on the left
+      - I see the simulator on the left
 
   - part: "Part 1: Code runs in order"
     title: Say hello
     say: |
-      A **program** is a list of instructions. The micro:bit does them one at a time, starting at the top.
+      A **program** is a list of instructions. The micro:bit does them one at a time, from the top.
 
-      `basic.show_string` scrolls words across the **LEDs**, the 25 tiny lights on the front of the micro:bit. The words go inside quotation marks, which tell Python this is text, not code.
+      `basic.show_string` scrolls words across the **LEDs**, the 25 tiny lights on the front. The words go inside quotation marks.
 
-      Type this one line exactly. Then watch the simulator: it runs your code by itself every time you change it.
+      Type this one line exactly. The simulator runs your code after every change.
     code: |
       basic.show_string("Hello!")
-    what: "`basic.show_string` scrolls text across the LEDs. The text goes inside quotation marks. Those quotes tell Python this is words, not code."
+    what: "`basic.show_string` scrolls text. The quotes tell Python this is words, not code."
     test:
-      - '"Hello!" scrolls across the simulator one time'
-    ask: The message only scrolls once. Why do you think it doesn't keep repeating?
+      - '"Hello!" scrolls across the simulator once'
+    ask: The message scrolls only once. Why doesn't it keep repeating?
 
   - part: "Part 1: Code runs in order"
     title: One thing after another
     say: |
-      When a program has more lines, the micro:bit runs them **in order**. Line 1 finishes, then line 2 starts, and so on down the page.
+      The micro:bit runs the lines of a program **in order**. Line 1 finishes, then line 2 starts.
 
-      The new lines use `basic.show_icon`, which shows a ready-made picture, and `basic.show_number`, which shows a number.
+      `basic.show_icon` shows a ready-made picture. `basic.show_number` shows a number.
 
-      Add the two highlighted lines under your first line, and answer the question below. Then click the **restart** button under the simulator, the circle arrow, to run it again from the top.
+      Add the two highlighted lines under your first line. Answer the question below. Then click **restart**, the circle arrow under the simulator.
     code: |
       basic.show_string("Hello!")
       basic.show_icon(IconNames.HEART)
       basic.show_number(7)
     new: "2-3"
-    what: "`basic.show_icon` shows a ready-made picture. `basic.show_number` shows a number. Each line waits for the one before it to finish."
+    what: "`basic.show_icon` and `basic.show_number` each wait for the line before to finish."
     test:
       - It shows Hello!, then a heart, then 7
-    ask: "Predict: what would you see if you moved the show_number line to the top? Try it. Were you right?"
+    ask: "Predict: what will you see with the show_number line at the top? Try it. Were you right?"
 
   - part: "Part 1: Code runs in order"
     title: Draw your own picture
     say: |
-      `basic.show_leds` lets you draw your own picture. The drawing is five rows of five, one spot for each LED. A `#` means that LED is **on**, and a `.` means it is **off**.
+      `basic.show_leds` lets you draw your own picture. It is five rows of five, one spot for each LED. A `#` is **on**. A `.` is **off**.
 
-      Add the highlighted lines at the bottom, keeping the three quote marks that start and end the drawing. Run it and look for the smiley. Then change some `#` and `.` to draw your own picture.
+      Add the highlighted lines at the bottom. Keep the three quote marks at each end. Run it. Then change some `#` and `.` to draw your own picture.
     code: |
       basic.show_string("Hello!")
       basic.show_icon(IconNames.HEART)
@@ -94,17 +94,17 @@ build:
       caption: This is what the code above draws. 5 rows, 5 LEDs in each row.
     test:
       - The smiley shows at the end
-      - I changed it to my own picture, and my picture shows
+      - I drew my own picture, and it shows
     ask: What did you draw? Why did you pick it?
 
   - part: "Part 2: Buttons"
     title: Press A for your name
     say: |
-      So far, your code runs once and stops. An **event** is code that waits for something to happen, like a button press. Every time it happens, that code runs again.
+      So far, your code runs once and stops. An **event** is code that waits for something, like a button press. It runs every time that happens.
 
-      The `def` lines are a recipe for what to do when A is pressed. The last line connects that recipe to button A.
+      The `def` lines are a recipe. The last line connects it to button A.
 
-      Delete everything and type this code, with **your** name in the quotes. Then click **A** on the simulator, and click it again.
+      Delete everything. Type this code with **your** name in the quotes. Then click **A** twice.
     code_is: new
     code: |
       def on_button_pressed_a():
@@ -112,20 +112,20 @@ build:
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "1-3"
     what: |
-      Lines 1 and 2 are a **recipe**: "when someone presses A, scroll Sam." The pushed-in line is the inside of the recipe.
-      Line 3 connects the recipe to button A. Without line 3, pressing A does nothing.
+      Lines 1 and 2 are a **recipe**: "when someone presses A, scroll Sam." The pushed-in line is inside the recipe.
+      Line 3 connects the recipe to button A. Without it, pressing A does nothing.
     tip: "**Python cares about spaces.** Line 2 must be pushed in (indented). Press Tab or use 4 spaces."
     test:
       - Nothing scrolls until I press A
       - My name scrolls every time I press A
-    ask: Try deleting line 3, then press A. What happens? Put it back afterwards.
+    ask: Delete line 3, then press A. What happens? Put it back after.
 
   - part: "Part 2: Buttons"
     title: Press B for a picture
     say: |
-      Each button gets its **own event**. This one follows the same pattern as A, with **B** instead. Its recipe also needs its own name, `on_button_pressed_b`, so Python can tell the two apart.
+      Each button gets its **own event**. This one uses the same pattern as A, with **B** instead. Its recipe needs its own name, `on_button_pressed_b`.
 
-      Add the highlighted lines at the bottom. For the icon, type `IconNames.` and MakeCode lists them all, so pick one that says something about you. Then press A, then B.
+      Add the highlighted lines at the bottom. Type `IconNames.` and MakeCode lists every icon. Pick one that says something about you. Then press A, then B.
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")
@@ -144,9 +144,9 @@ build:
   - part: "Part 2: Buttons"
     title: Press A and B together
     say: |
-      `Button.AB` means **both buttons pressed at once**, which gives your badge a third event. It ends with `basic.clear_screen()`, which turns every LED off so the badge goes blank.
+      `Button.AB` means **both buttons pressed at once**. That gives your badge a third event. It ends with `basic.clear_screen()`, so the badge goes blank.
 
-      Add the highlighted lines at the bottom, with a fun fact in the quotes, like a favorite food or team. To test it, click the **A+B** button that appears under the simulator's micro:bit.
+      Add the highlighted lines at the bottom. Put a fun fact in the quotes, like a favorite food. To test it, click the **A+B** button under the simulator.
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")
@@ -161,7 +161,7 @@ build:
           basic.clear_screen()
       input.on_button_pressed(Button.AB, on_button_pressed_ab)
     new: "9-12"
-    what: "`basic.clear_screen()` turns every LED off, so the badge is blank when it's done."
+    what: "`basic.clear_screen()` turns every LED off, so the badge ends blank."
     test:
       - A+B scrolls my fun fact
       - The screen goes blank after it
@@ -170,11 +170,11 @@ build:
   - part: "Part 2: Buttons"
     title: Say hello when it starts
     say: |
-      Code that is **not inside an event** runs just once, as soon as the micro:bit turns on. That makes it the right place for a hello.
+      Code **not inside an event** runs just once, when the micro:bit turns on. That is the right place for a hello.
 
-      A line is outside every event when it starts at the left edge, not pushed in.
+      A line is outside every event when it starts at the left edge.
 
-      Add the highlighted line at the very bottom, all the way to the left. Click the restart button under the simulator, then try all three buttons.
+      Add the highlighted line at the very bottom, at the left edge. Click restart, then try all three buttons.
     code: |
       def on_button_pressed_a():
           basic.show_string("Sam")
@@ -199,26 +199,26 @@ build:
   - part: "Part 3: Wear it"
     title: Send it to the micro:bit
     say: |
-      The simulator is only practice. To put your badge on the real micro:bit, you **download** it, which copies your program through the USB cable.
+      The simulator is practice. A **download** copies your program to the real micro:bit by USB cable.
 
-      The **Download** button is under the simulator. The first time, click the **three dots** next to it, choose **Connect device**, and pick your micro:bit.
+      Plug in the micro:bit. The first time, click the **three dots** by **Download**, under the simulator. Choose **Connect device**, then your micro:bit.
 
-      Plug in the micro:bit, connect it, and click **Download**. When the yellow light on the back stops blinking, press its buttons!
-    tip: "**No micro:bit today?** Your simulator counts. Tick the box once it works in the simulator, and download it next time."
+      Click **Download**. When the yellow light on the back stops blinking, press the buttons!
+    tip: "**No micro:bit today?** Your simulator counts. Tick the box once it works there. Download it next time."
     stuck:
-      - "**Nothing shows?** Press the reset button on the back of the micro:bit."
+      - "**Nothing shows?** Press the reset button on the back."
       - "**Connect device didn't find it?** Unplug the cable, plug it back in, and try again."
       - "**Still stuck?** Try a different USB cable. Some cables only charge."
     test:
-      - My code is running on the real micro:bit (or I tested it all in the simulator)
+      - My code runs on the real micro:bit (or it all works in the simulator)
       - All three buttons work on the real micro:bit
 
   - part: "Part 3: Wear it"
     title: "Checkpoint: the whole badge"
     say: |
-      Your badge is finished, so check it carefully. A tiny difference, like a missing colon or a line that isn't pushed in, can stop a button from working.
+      Your badge is finished, so check it carefully. A missing colon or a line not pushed in can stop a button.
 
-      Compare your program with this one, line by line. Yours will have your own name, icon and fact. Then hand the badge to your partner and let them try every button.
+      Compare your program with this one, line by line. Yours has your own name, icon and fact. Then let your partner try every button.
     code_is: check
     code: |
       def on_button_pressed_a():
@@ -241,17 +241,17 @@ build:
       - "**Quotes:** words in `show_string` need quotes on both sides."
     test:
       - My badge matches and every part works
-      - My partner tried my badge and it worked for them too
+      - My partner tried my badge and it worked
 
 quiz:
   - question: "In what order does the micro:bit run these lines? `basic.show_number(1)` then `basic.show_number(2)` then `basic.show_number(3)`"
     choices: ["3, 2, 1", "1, 2, 3", "All at the same time", "In a random order"]
     answer: 1
-    why: Code runs in order, top to bottom. Each line finishes before the next one starts.
+    why: Code runs in order, top to bottom. Each line finishes before the next starts.
   - question: What is an **event**?
     choices: ["A line that runs only once", "Code that waits for something to happen, like a button press", "A picture on the LEDs", "A kind of number"]
     answer: 1
-    why: An event's code runs every time the thing happens. Press A five times and the A event runs five times.
+    why: An event's code runs every time the thing happens. Press A five times and it runs five times.
   - question: "What does `input.on_button_pressed(Button.A, on_button_pressed_a)` do?"
     choices: ["Presses button A for you", "Shows the letter A", "Connects button A to the recipe called on_button_pressed_a", "Deletes button A"]
     answer: 2
@@ -270,7 +270,7 @@ ship:
     - title: Shake to say hi
       level: Easier
       goal: Shaking the badge shows a waving picture or a message.
-      where: Add a new event at the bottom of your program.
+      where: Add a new event at the bottom.
       code: |
         def on_gesture_shake():
             basic.show_string("Hi there!")
@@ -286,10 +286,10 @@ ship:
             basic.show_string("Sam", 150)
         input.on_button_pressed(Button.A, on_button_pressed_a)
       new: "2"
-      hints: ["The second number is how long each step of the scroll takes, in milliseconds.", "Try 50 and 200. Which is easiest to read?"]
+      hints: ["The second number is how long each scroll step takes, in milliseconds.", "Try 50 and 200. Which is easiest to read?"]
     - title: A tiny animation
       level: Medium
-      goal: Button B shows two or three of your own pictures, one after another, like a flip book.
+      goal: Button B shows two or three of your own pictures in a row, like a flip book.
       where: Replace the line inside your B event.
       code: |
         def on_button_pressed_b():
@@ -309,10 +309,10 @@ ship:
                 . # # # .
                 """)
         input.on_button_pressed(Button.B, on_button_pressed_b)
-      hints: ["basic.pause(300) waits 300 milliseconds between pictures.", "Change one or two LEDs each frame so it looks like movement."]
+      hints: ["basic.pause(300) waits 300 milliseconds between pictures.", "Change one or two LEDs in each picture so it seems to move."]
     - title: Name and number
       level: Challenge
-      goal: "Button A scrolls your name, then counts up 1, 2, 3 - all in one press."
+      goal: "One press of button A scrolls your name, then counts 1, 2, 3."
       where: Inside your A event, after your name.
       code: |
         def on_button_pressed_a():
@@ -325,7 +325,7 @@ ship:
       new: "3-6"
       hints: ["Code inside an event still runs in order.", "Next lesson you'll learn a much shorter way to repeat things!"]
   reflect:
-    - What's the difference between code inside an event and code that's not inside an event?
+    - How is code inside an event different from code outside an event?
     - What was one bug you or your partner fixed today? How did you find it?
 
 teacher_notes: |

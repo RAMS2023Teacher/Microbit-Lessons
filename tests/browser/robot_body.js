@@ -59,7 +59,7 @@ const shots = process.argv[2] || '';
 
   // the lessons that need a chassis point here
   await p.goto(`${T}?as=${TEACH}&p=${encodeURIComponent('/lessons/dc-robot')}`); await p.waitForTimeout(1500);
-  assert.match(await fr().locator('.need-list').innerHTML(), /Design the body<\/a>/);
+  assert.match(await fr().locator('#need-box').innerHTML(), /Design the body<\/a>/);
   // the lessons page has the button too
   await p.goto(`${T}?as=${SAM}&p=${encodeURIComponent('/lessons')}`); await p.waitForTimeout(1500);
   assert.strictEqual(await fr().locator('.lesson-group + p a[href*="robot-body"]').count(), 1);

@@ -9,9 +9,9 @@ steps_moved:          # steps were added in December 2026. Where each step of th
 mission:
   big_question: "How can a robot sense, decide and act on its own?"
   goal: |
-    Your wheels can spin, but they are blind. Wire the **ultrasonic sensor** to your drive kit so it can "see" how
-    far away things are. Then program **sense → decide → act**: the wheels roll until something is close, then back
-    up and turn. You test it on your test stand. The eyes go onto your robot in **Final Assembly**.
+    Your wheels can spin, but they are blind. Wire the **ultrasonic sensor** to your drive kit so it can "see".
+    Then program **sense → decide → act**: roll until something is close, then back up and turn.
+    Test it on your test stand. The eyes go on your robot in **Final Assembly**.
   picture:
     type: flow
     steps:
@@ -39,11 +39,11 @@ build:
   - part: "Part 1: Connect the eyes"
     title: Which pins are free?
     say: |
-      Your drive kit gets the **ultrasonic sensor** from the Distance Detector. It sends out a click of sound and times the echo to measure distance.
+      Your drive kit gets the **ultrasonic sensor** from the Distance Detector. There, Trig and Echo used **P1** and **P2**.
 
-      Back then, Trig and Echo used **P1** and **P2**. On your drive kit, P2 already drives a servo! So the sensor moves to two free pins: **P15** and **P14**.
+      Here, P2 already drives a servo! So the sensor moves to two free pins: **P15** and **P14**.
 
-      Find the columns numbered 15 and 14 on the driver board. Then write all four pins below.
+      Find columns 15 and 14 on the driver board. Then write all four pins below.
     picture:
       type: compare
       items:
@@ -51,7 +51,7 @@ build:
         - {icon: "➡️", title: P8, text: right servo}
         - {icon: "📣", title: P15, text: sensor Trig}
         - {icon: "👂", title: P14, text: sensor Echo}
-    tip: "**DC motors?** They already use pins 12, 13, 15 and 16. Put Trig on **P14** and Echo on **P2**, and use those two pins everywhere this lesson says P15 and P14."
+    tip: "**DC motors?** They already use pins 12, 13, 15 and 16. Put Trig on **P14** and Echo on **P2**. Use those two pins wherever this lesson says P15 and P14."
     test:
       - I found columns 15 and 14 on the driver board
     fields: ["Left wheel pin(s)", "Right wheel pin(s)", "Trig pin", "Echo pin"]
@@ -60,20 +60,20 @@ build:
   - part: "Part 1: Connect the eyes"
     title: Wire the sensor
     say: |
-      Four wires join the sensor to the driver board. Two bring power, **Trig** tells the sensor to send a click, and **Echo** carries the answer back.
+      Four wires join the sensor to the board. Two bring power. **Trig** tells it to send a click. **Echo** carries the answer back.
 
-      The board's second block of pins has rows **G**, **3V** and **S**. The sensor runs on 3V, so it goes on this block.
+      The sensor runs on 3V. It goes on the board's second block of pins: rows **G**, **3V** and **S**.
 
-      Switch the battery pack off and unplug the USB. Wire it as the list and picture show.
+      Switch off the battery pack and unplug the USB. Then follow the list.
     wires: {take: socket-socket, also: [pin-socket, pin-pin]}
     wiring:
       - "**Switch off the battery pack and unplug the USB** before you move any wires."
-      - "Use four **female-to-female** jumper wires. They have a socket on both ends: one pushes onto a sensor pin, the other onto a board pin."
+      - "Use four **female-to-female** jumper wires. Both ends are sockets: one for a sensor pin, one for a board pin."
       - "**VCC** → any pin in the **3V** row."
       - "**Trig** → the **S** pin of column **15**."
       - "**Echo** → the **S** pin of column **14**."
       - "**GND** → any pin in the **G** row."
-      - "Tape the sensor to the **front** of your test stand, with its two eyes looking away from you."
+      - "Tape the sensor to the **front** of your test stand. Its two eyes look away from you."
     breadboard:
       board: driver
       add:
@@ -87,7 +87,7 @@ build:
     tip: "**Never use the 5V row for this sensor.** It would send 5 volts back along Echo, and a micro:bit pin can take only 3."
     stuck:
       - Keep the sensor wires away from the wheels so they can't get caught.
-      - "**A wire won't push on?** It needs a socket on both ends (female-to-female). A wire with a pin on an end is for breadboards."
+      - "**A wire won't push on?** It needs a socket on both ends (female-to-female). Wires with a pin end are for breadboards."
     test:
       - VCC is on the 3V row and GND is on the G row
       - Trig is on S of column 15, and Echo is on S of column 14
@@ -97,11 +97,11 @@ build:
   - part: "Part 1: Connect the eyes"
     title: Test the eyes
     say: |
-      Your `distance()` function from the Distance Detector pings the sensor and returns the distance in centimeters. It's the same function here, but Trig is now **P15** and Echo is **P14**.
+      Reuse your `distance()` function from the Distance Detector. It still returns centimeters. But now Trig is **P15** and Echo is **P14**.
 
-      Test the eyes before the wheels move. This loop only shows the distance, and `stop()` keeps the wheels still.
+      Test the eyes before the wheels move.
 
-      Add `distance()` to your motor project, under your other functions. Replace your loop with this, download, switch the batteries on, and move your hand in front.
+      Add `distance()` to your motor project, under your other functions. Replace your loop with this and download. Switch the batteries on and move your hand in front.
     code: |
       def distance():
           pins.digital_write_pin(DigitalPin.P15, 0)
@@ -117,7 +117,7 @@ build:
           basic.show_number(distance())
           basic.pause(200)
     new: "1-8, 10-13"
-    what: This is the same distance() as before, but Trig is now P15 and Echo is P14. The loop just shows the distance, and stop() keeps the wheels still.
+    what: This is the same distance() as before, but Trig is now P15 and Echo is P14. The loop only shows the distance. stop() keeps the wheels still.
     stuck:
       - "**Always 0:** a wire is loose, or Trig and Echo are swapped (P15 → Trig, P14 → Echo)."
       - "**Wheels spin:** check your stop numbers are still in the variables at the top."
@@ -125,14 +125,12 @@ build:
       - The number gets smaller when my hand gets closer
       - The wheels stay still
     fields: ["Hand close (cm)", "Nothing in front (cm)"]
-    ask: What does the sensor show when nothing is in front of it at all?
+    ask: What does the sensor show when nothing is in front of it?
 
   - part: "Part 2: Sense, decide, act"
     title: Stop for a wall
     say: |
-      Every robot that reacts to the world runs a loop of **sense → decide → act**. It **senses** the distance, **decides** if that's too close, and **acts** by driving or stopping.
-
-      Before that loop, a `while not` loop waits for button A, like the start of Dodge the Drop.
+      Every robot that reacts to the world runs a loop of **sense → decide → act**. It **senses** the distance. It **decides** if that's too close. It **acts** by driving or stopping.
 
       Change your loop to this and download it. Press A, and the wheels roll. Slide a box toward the eyes, then away again.
     code: |
@@ -159,9 +157,9 @@ build:
   - part: "Part 2: Sense, decide, act"
     title: When the sensor says 0
     say: |
-      Sometimes the echo never comes back: the object is too far, soft or at an angle. Then the sensor gives **0**, and 0 is less than 20. The wheels stop for no reason!
+      Sometimes no echo comes back. The object is too far, soft or at an angle. The sensor gives **0**. That is less than 20, so the wheels stop for no reason!
 
-      `and` joins two checks, and **both** must be True. They should stop only when a reading is real (over 0) **and** close (under 20).
+      `and` joins two checks. **Both** must be True.
 
       Change the `if` line so a 0 doesn't count as a wall. Download and test again.
     picture:
@@ -179,7 +177,7 @@ build:
               forward()
           basic.pause(50)
     new: "3"
-    what: "`and` means **both** must be True. The robot only stops when the reading is real (more than 0) **and** close (less than 20)."
+    what: "`and` means **both** must be True. The robot stops only when the reading is real (more than 0) **and** close (less than 20)."
     test:
       - The wheels no longer stop when nothing is in front
       - They still stop for the wall
@@ -188,11 +186,11 @@ build:
   - part: "Part 2: Sense, decide, act"
     title: Back up and turn
     say: |
-      Stopping is safe, but boring. A real explorer **escapes**: it backs up a little, turns, and tries a new direction.
+      Stopping is safe, but boring. A real explorer **escapes**. It backs up a little, turns, and tries a new direction.
 
-      `avoid()` is a new function built from moves you already wrote: `stop()`, `backward()` and `turn_right()`. Your `turn_time` makes the turn a quarter turn.
+      `avoid()` is a new function built from moves you already wrote.
 
-      Add `avoid()` under `distance()`, and change the loop so it calls `avoid()` when something is close. Download it and test it with a wall.
+      Add `avoid()` under `distance()`. Change the loop so it calls `avoid()` when something is close. Download it and test with a wall.
     code: |
       def avoid():
           stop()
@@ -212,7 +210,7 @@ build:
               forward()
           basic.pause(50)
     new: "1-9, 14"
-    what: "`avoid()` is made of smaller functions you already wrote: stop(), backward() and turn_right(). Your turn_time from the last project makes it a quarter turn."
+    what: "`avoid()` uses stop(), backward() and turn_right(). Your turn_time from the last project makes it a quarter turn."
     test:
       - When the wall is close, the wheels back up, then turn
       - Then both wheels roll forward again
@@ -221,14 +219,14 @@ build:
   - part: "Part 2: Sense, decide, act"
     title: "Tune it: change one thing"
     say: |
-      Engineers test a design, change **one thing**, and test again. If you change three numbers at once, you won't know which one helped.
+      Engineers test a design, change **one thing**, and test again. Change more, and you won't know what helped.
 
-      Your program has two numbers to tune: the **20** (how close is too close) and the **400** (how long it backs up).
+      You can tune the **20** (how close is too close) or the **400** (how long it backs up).
 
-      Slide the wall in slowly and measure where the wheels react. Change **one** number, test again, and write what happened below.
-    tip: "**You will tune again on the floor.** In Final Assembly your robot meets real walls, and a fast robot needs more room to stop."
+      Slide the wall in slowly. Measure where the wheels react. Change **one** number, test again and write what happened.
+    tip: "**You will tune again on the floor.** In Final Assembly your robot meets real walls. A fast robot needs more room to stop."
     stuck:
-      - "**It reacts at a different distance each time?** Hold the wall flat, facing the eyes. A tilted wall bounces the sound away."
+      - "**It reacts at a different distance each time?** Hold the wall flat, facing the eyes. A tilted wall bounces sound away."
       - "**It never reacts?** Show the reading with `basic.show_number(cm)` for a moment, and check the wires."
     test:
       - We measured where the wheels react
@@ -239,9 +237,9 @@ build:
   - part: "Part 2: Sense, decide, act"
     title: "Checkpoint: the whole program"
     say: |
-      Your wheels now sense, decide and act on their own. Check your program against this one. Your stop numbers are your own, and your `turn_left()` can stay too.
+      Your wheels now sense, decide and act on their own. Your stop numbers are your own. Your `turn_left()` can stay too.
 
-      Compare it line by line, making sure every `def` sits above the loops. Then click **Share** in MakeCode and copy the link for **Ship it**.
+      Compare your program with this one, line by line. Check that every `def` sits above the loops. Then click **Share** in MakeCode and copy the link for **Ship it**.
     code_is: check
     code: |
       left_stop = 90
@@ -316,7 +314,7 @@ quiz:
   - question: "The sensor reads 0. What does that most likely mean?"
     choices: ["Something is touching the sensor", "No echo came back", "The robot is going too fast", "The wall is 0 cm away"]
     answer: 1
-    why: A 0 usually means the echo never came back, not that something is right there. That's why the if checks `cm > 0`.
+    why: A 0 usually means no echo came back, not that something is right there. That's why the if checks `cm > 0`.
   - question: "What does `if cm > 0 and cm < 20:` need to be True?"
     choices: ["Either part", "Both parts", "Neither part", "Only cm < 20"]
     answer: 1
@@ -354,7 +352,7 @@ ship:
       hints: ["The speaker is on the back of a V2 micro:bit.", "Try different notes for a different sound."]
     - title: Slow down near walls
       level: Medium
-      goal: Drive fast in open space, slow when something is getting near, and avoid when it's close.
+      goal: Drive fast in open space. Slow down when something is near. Avoid it when it's close.
       where: Replace the if / else in your loop.
       code: |
         if cm > 0 and cm < 20:

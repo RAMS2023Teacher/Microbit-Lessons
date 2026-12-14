@@ -6,7 +6,7 @@ minutes: 90          # about two class periods
 mission:
   big_question: "How can a program make decisions and remember things?"
   goal: |
-    Build a **reaction timer** with a real push button. The micro:bit waits a **random** amount of time,
+    Build a **reaction timer** with a real push button. The micro:bit waits a **random** time,
     then shows a target. Smash the button as fast as you can! It shows your time in **milliseconds**
     and tells you if you were fast. Press too soon and you're caught cheating.
   picture:
@@ -28,26 +28,26 @@ mission:
     - "**variables** are labeled boxes that hold a value"
     - "**if / else** picks one of two paths"
     - "**randint** picks a random number"
-  talk: Why would a reaction game be easy to cheat if the target always showed up after exactly 2 seconds? How could the game stop that?
+  talk: Why would the game be easy to cheat if the target always showed after exactly 2 seconds? How could the game stop that?
 
 build:
   - part: Set up
     title: Open MakeCode in Python
     say: |
-      Today you'll build a **reaction game** that measures how fast you press a button. You'll write it in **MakeCode**, the website from every lesson so far, using Python.
+      Today you'll build a **reaction game**. It measures how fast you press a button. You'll write it in **MakeCode**, in Python, like every lesson so far.
 
-      Click the green **Open MakeCode** button and start a **New Project** named **Reaction Game**. Switch from **Blocks** to **Python** at the top, then delete any starter code.
+      Click the green **Open MakeCode** button. Start a **New Project** named **Reaction Game**. Switch from **Blocks** to **Python** at the top. Delete any starter code.
     test:
       - MakeCode is open in Python, with an empty editor
 
   - part: "Part 1: The button"
     title: Wire the push button
     say: |
-      A **push button** is a switch. When you press it, its two sides connect and electricity can flow. When you let go, the path is broken again.
+      A **push button** is a switch. Press it and its two sides connect, so electricity can flow. Let go and the path breaks.
 
-      One side connects to pin **P1** and the other to **GND**. Use two legs that are **diagonal** from each other: that always works, whichever way the button is turned.
+      One side goes to **P1** and the other to **GND**. Use two **diagonal** legs. They work whichever way the button is turned.
 
-      Unplug the USB cable first. Then follow the wiring steps below, with the button straddling the middle gap.
+      Unplug the USB cable first. Then follow the wiring steps.
     picture:
       type: part
       part: button
@@ -55,8 +55,8 @@ build:
     wiring:
       - "Unplug the micro:bit's USB cable while you wire."
       - "Push the button into the breadboard so it **straddles the middle gap**."
-      - "Jumper wire from the breakout's **P1** pin to the button's **top-left** leg row."
-      - "Jumper wire from the breakout's **GND** pin to the button's **bottom-right** leg row (diagonal from the first)."
+      - "Run a wire from the breakout's **P1** pin to the button's **top-left** leg row."
+      - "Run a wire from the breakout's **GND** pin to the button's **bottom-right** leg row, diagonal from the first."
     breadboard:
       add:
         - {type: button, id: btn, a: e25, b: f27}
@@ -72,11 +72,11 @@ build:
   - part: "Part 1: The button"
     title: Read the button
     say: |
-      `pins.digital_read_pin` checks a pin and gives back **1** or **0**. The `set_pull` line makes P1 read **1** while nothing is happening.
+      `pins.digital_read_pin` checks a pin and gives back **1** or **0**. The `set_pull` line makes P1 read **1** when nothing is happening.
 
-      Pressing the button connects P1 to GND, so it reads **0**. Pressed is 0, not 1. Remember this!
+      Pressing the button connects P1 to GND, so it reads **0**.
 
-      Type this code and download it. Watch the number, then hold the button down, and write both numbers below. In the simulator, click the **P1** pin to press the button.
+      Type this code and download it. Watch the number. Then hold the button down. Write both numbers below.
     code: |
       pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
       while True:
@@ -93,11 +93,11 @@ build:
   - part: "Part 1: The button"
     title: If / else
     say: |
-      **if / else** lets the program choose one of two paths. If the condition is True, the `if` lines run. Otherwise, the `else` lines run. Never both.
+      **if / else** lets the program choose one of two paths. If the condition is True, the `if` lines run. If not, the `else` lines run. Never both.
 
-      Our condition uses `==`, two equals signs, which asks **is it equal?** A single `=` would put a value in instead.
+      Our condition uses `==`, two equals signs. It asks **is it equal?**
 
-      Change your loop to match this one: lines 3 to 6 are new. Run it and press the button.
+      Change your loop to match the highlighted lines. Run it and press the button.
     code: |
       pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
       while True:
@@ -117,9 +117,9 @@ build:
     say: |
       A **variable** is a labeled box that holds a value. `roll = randint(1, 6)` picks a **random** number from 1 to 6 and puts it in a box named `roll`.
 
-      This dice roller uses a button event, like your Name Badge, so every press makes a new roll.
+      This dice roller uses a button event, like your Name Badge.
 
-      Delete your code and type this dice roller. Then press **A** in the simulator a few times.
+      Delete your code and type this one. Then press **A** in the simulator a few times.
     code: |
       def on_button_pressed_a():
           roll = randint(1, 6)
@@ -134,11 +134,11 @@ build:
   - part: "Part 1: The button"
     title: The micro:bit's stopwatch
     say: |
-      `input.running_time()` is the micro:bit's **stopwatch**. It tells you how many milliseconds have passed since the micro:bit turned on. 1000 milliseconds is 1 second.
+      `input.running_time()` is the micro:bit's **stopwatch**. It counts the milliseconds since the micro:bit turned on. 1000 milliseconds is 1 second.
 
-      To time something, read it once at the start and once at the end. Subtract, and you get how long it took.
+      To time something, read it at the start and at the end. Subtract to get how long it took.
 
-      Delete your code and type this, then run it. Press **A**, then press your button.
+      Delete your code and type this. Run it. Press **A**, then press your button.
     code_is: replace
     code: |
       pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
@@ -149,7 +149,7 @@ build:
           basic.show_number(input.running_time() - start)
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "3-6"
-    what: "`start` saves the time when you pressed A. The `while` loop waits as long as the button is **not** pressed (1). When you press it, the loop ends and it shows **now minus start**."
+    what: "`start` saves the time when you pressed A. The `while` loop waits while the button is **not** pressed (1). Press it and the loop ends. Then it shows **now minus start**."
     test:
       - Pressing A then my button shows a number
       - Waiting longer gives a bigger number
@@ -158,11 +158,11 @@ build:
   - part: "Part 2: Build the game"
     title: The game plan
     say: |
-      Here's one round of the game. You press **A** to start, and the screen clears. Then it waits a **random** time, so nobody can guess when to press.
+      Here is one round. Press **A** to start, and the screen clears. Then it waits a **random** time, so nobody can guess when to press.
 
-      Next, a 🎯 target shows and the stopwatch starts. When you press the button, it shows your reaction time.
+      Next, a 🎯 target shows and the stopwatch starts. Press the button and it shows your reaction time.
 
-      Delete your stopwatch code so the editor is empty. You'll build the game in this same project.
+      Delete your stopwatch code. You'll build the game in this same project.
     picture:
       type: flow
       steps:
@@ -177,9 +177,9 @@ build:
   - part: "Part 2: Build the game"
     title: Random wait, then the target
     say: |
-      First, the game waits a **random time**. `randint(1000, 4000)` inside `basic.pause` makes it wait somewhere between 1 and 4 seconds, so nobody can guess when the target is coming.
+      First, the game waits a **random time**. `randint(1000, 4000)` inside `basic.pause` makes it wait between 1 and 4 seconds.
 
-      The `0` after `IconNames.TARGET` means **no pause** after the target shows, so the stopwatch can start right away.
+      The `0` after `IconNames.TARGET` means **no pause** after the target shows. So the stopwatch can start right away.
 
       Type this code. Run it and press **A** a few times.
     code_is: replace
@@ -191,7 +191,7 @@ build:
           basic.show_icon(IconNames.TARGET, 0)
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "2-6"
-    what: "`randint(1000, 4000)` waits between 1 and 4 seconds. The `0` after `IconNames.TARGET` means **don't pause after showing it**, so the clock can start right away."
+    what: "`randint(1000, 4000)` waits between 1 and 4 seconds. The `0` after `IconNames.TARGET` means **don't pause after showing it**."
     test:
       - After I press A, the target shows up
       - The wait is different every time
@@ -200,11 +200,11 @@ build:
   - part: "Part 2: Build the game"
     title: Time the reaction
     say: |
-      Now add your **stopwatch** from Step 6. It starts as soon as the target shows and stops when you press the button.
+      Add your **stopwatch** from Step 6. It starts when the target shows. It stops when you press.
 
-      This time the answer goes in a variable called `reaction`, so the next step can use it again.
+      The answer goes in a variable called `reaction` for the next step.
 
-      Add the highlighted lines to the bottom of the function. Run it, press **A**, then smash the button when the target shows. Write your time and your partner's below.
+      Add the highlighted lines at the bottom of the function. Run it and press **A**. Smash the button when the target shows. Write both times below.
     code: |
       pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
       def on_button_pressed_a():
@@ -218,7 +218,7 @@ build:
           basic.show_number(reaction)
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "6-10"
-    what: This is your stopwatch from Step 6. Now the answer goes in a variable called `reaction`, so we can use it again in the next step.
+    what: This is your stopwatch from Step 6, with the answer saved in `reaction`.
     test:
       - It shows my reaction time after I press the button
       - The time is a few hundred milliseconds
@@ -228,11 +228,11 @@ build:
   - part: "Part 2: Build the game"
     title: Fast or slow?
     say: |
-      Now the game can judge your time with **if / else**. It uses a **threshold**, a cutoff number: under 400 milliseconds counts as fast.
+      The game can judge your time with **if / else**. It uses a **threshold**, a cutoff number. Under 400 milliseconds counts as fast.
 
-      A fast time shows a happy face, and anything slower shows a sad one.
+      A fast time shows a happy face. A slower one shows a sad face.
 
-      Add the highlighted lines at the bottom of the function. Run it and try one fast round and one slow round.
+      Add the highlighted lines at the bottom of the function. Run it. Try one fast and one slow round.
     code: |
       pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
       def on_button_pressed_a():
@@ -258,11 +258,11 @@ build:
   - part: "Part 2: Build the game"
     title: Catch the cheaters
     say: |
-      Some players just **hold the button down**, so their time is almost 0. To catch them, the game checks the button just before the target shows.
+      Some players **hold the button down** and get a time of almost 0. So the game checks the button before the target shows.
 
-      If it's already pressed, it shows TOO SOON. Otherwise, the `else` path plays a normal round.
+      If it's pressed, it shows TOO SOON. If not, `else` plays a normal round.
 
-      Add the `if` and `TOO SOON` lines after the random wait. Add `else:`, then select the lines under it and press **Tab** to push them in. Then hold the button and press A.
+      Add the highlighted lines. Push in the lines under `else:`. Then hold the button and press A.
     code: |
       pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
       def on_button_pressed_a():
@@ -283,7 +283,7 @@ build:
                   basic.show_icon(IconNames.SAD)
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "5-7"
-    tip: "**Indentation matters.** Everything after `else:` is pushed in one more step than before. Select those lines and press **Tab** to push them all in at once."
+    tip: "**Indentation matters.** Everything after `else:` is pushed in one more step than before. Select those lines and press **Tab** to push them all in."
     test:
       - Holding the button shows TOO SOON
       - A normal round still works
@@ -292,13 +292,13 @@ build:
   - part: "Part 2: Build the game"
     title: "Checkpoint: the whole game"
     say: |
-      Your game is finished, so it's time to check it. Watch the indentation most of all, because it decides which lines belong to each `if`, `else` and `while`.
+      Your game is finished, so check it. Watch the indentation most of all. It decides which lines belong to each `if`, `else` and `while`.
 
       Compare your program with the code in Step 11, line by line. Then download it to the real micro:bit and play with the real button.
     stuck:
       - "**Pressed is 0.** If it says TOO SOON every time, check `== 0` and your wiring."
-      - "**Time is always 0?** Make sure `start = ...` comes right after the target shows."
-      - "**Indentation:** lines inside `else:` are pushed in two steps; lines inside the `while` and the last `if` are pushed in three."
+      - "**Time is always 0?** Check that `start = ...` comes right after the target shows."
+      - "**Indentation:** lines inside `else:` are pushed in two steps. Lines inside the `while` and the last `if` are pushed in three."
     test:
       - The whole game works, including TOO SOON
       - I downloaded it to the real micro:bit and played with the real button
@@ -330,7 +330,7 @@ ship:
     - title: A light that says GO
       level: Easier
       goal: Add an LED on P0 that turns on with the target, and off after the button is pressed.
-      where: Wire an LED and resistor to P0 (like Blink an LED). Add a line next to the target, and a line after the while loop.
+      where: Wire an LED and resistor to P0, like Blink an LED. Add one line by the target and one after the while loop.
       code: |
         basic.show_icon(IconNames.TARGET, 0)
         pins.digital_write_pin(DigitalPin.P0, 1)

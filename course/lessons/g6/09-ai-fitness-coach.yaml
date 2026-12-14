@@ -31,11 +31,11 @@ build:
   - part: "Part 1: Train your coach"
     title: Pick your exercises
     say: |
-      Your AI coach will learn **three actions**: two exercises and one **rest** action. An action is one move for the model to learn.
+      Your AI coach learns **three actions**: two exercises and **rest**. An action is one move the model learns.
 
-      The rest action matters. It shows the AI what **not** exercising looks like, so it doesn't count reps while you stand still.
+      Rest shows the AI what **not** exercising looks like, so it won't count reps while you rest.
 
-      Choose two exercises with your partner, or the arm moves if you'd like to stay seated. Write your three action names below. Then check that everyone has space to move.
+      Choose two exercises, or arm moves to stay seated. Write your three action names. Check everyone has space to move.
     picture:
       type: compare
       items:
@@ -51,11 +51,11 @@ build:
   - part: "Part 1: Train your coach"
     title: Record training data
     say: |
-      **Training data** is the examples the AI learns from. Each recording is one **data sample**, and more good samples make a smarter coach.
+      **Training data** is the examples the AI learns from. Each recording is one **data sample**.
 
-      Hold the micro:bit the **same way** each time, and move for the whole recording. That keeps your data clean.
+      For clean data, hold the micro:bit the **same way** each time. Move for the whole recording.
 
-      Open **micro:bit CreateAI**, start a new session and connect like last time. Add your three actions. Record at least **5 samples** of each, taking turns, and delete any bad ones.
+      Open **micro:bit CreateAI**, start a new session and connect. Add your three actions. Take turns recording at least **5 samples** of each.
     tip: "**Who is in your data?** Write down whose movements you recorded. You'll need this later."
     test:
       - Each action has at least 5 samples
@@ -67,21 +67,21 @@ build:
     say: |
       **Training** means the AI studies your samples and finds the pattern in each action. What it builds is your **model**.
 
-      After training, CreateAI shows its guess for each move and how sure it is. That lets you check the model before you write any code.
+      You can check the model before you write any code.
 
-      Click **Train model** and wait. Then do each exercise, and watch which action CreateAI shows and how sure it is.
+      Click **Train model** and wait. Then do each exercise. Watch which action CreateAI shows and how sure it is.
     test:
       - CreateAI shows the right action most of the time
-    ask: Which action does the AI mix up the most? Why do you think that is?
+    ask: Which action does the AI mix up the most? Why do you think so?
 
   - part: "Part 2: Count the reps"
     title: Open it in MakeCode
     say: |
-      To count reps, your model must be part of a program. The **Edit in MakeCode** button in CreateAI opens your model in MakeCode.
+      To count reps, your model must be part of a program. CreateAI can open it in MakeCode.
 
-      MakeCode then has a new drawer called **ML**, for machine learning. Its blocks use the names of the actions you trained.
+      MakeCode then has a new drawer called **ML**, for machine learning. Its blocks use your action names.
 
-      Click **Edit in MakeCode** and make sure you are in **Blocks**. Open the **ML** drawer, look at the blocks and write down the name of one.
+      Click **Edit in MakeCode**. Check you are in **Blocks**. Open the **ML** drawer and write down one block's name.
     tip: "Running the AI on the micro:bit needs a **micro:bit V2** (it has the sound logo on the back)."
     test:
       - MakeCode is open in Blocks
@@ -91,11 +91,11 @@ build:
   - part: "Part 2: Count the reps"
     title: Count jumping jacks
     say: |
-      A **variable** remembers a number. Our variable, **reps**, keeps count of your jumping jacks, starting at 0.
+      A **variable** remembers a number. Ours, **reps**, counts your jumping jacks, starting at 0.
 
-      **on ML jumping jacks start** is an event block. It runs once each time the AI decides a new jumping jack began. Then reps goes up by 1.
+      **on ML jumping jacks start** is an event block. It runs once each time the AI decides a jumping jack began.
 
-      Make a variable called **reps** and build these blocks, using your own exercise name. Download to your micro:bit and do 5 jumping jacks.
+      Make a variable called **reps**. Build these blocks with your own exercise name. Download and do 5 jumping jacks.
     blocks: |
       on start:
         set [reps] to [0]
@@ -113,11 +113,11 @@ build:
   - part: "Part 2: Count the reps"
     title: Count the other exercise too
     say: |
-      Your second exercise needs its **own** counter, so each exercise keeps its own score. That means a second variable, **squats**.
+      Your second exercise needs its **own** counter. That means a second variable, **squats**.
 
-      The counts no longer show by themselves. Instead, **button A** shows the jumping jacks and **button B** shows the squats.
+      The counts no longer show by themselves. **Button A** shows jumping jacks and **button B** shows squats.
 
-      Make a variable called **squats** and add the new blocks. Download it, do both exercises, then press A and B to check each count.
+      Make a variable called **squats**. Add the new blocks. Download, do both exercises, then press A and B to check each count.
     blocks: |
       on start:
         set [reps] to [0]
@@ -139,9 +139,7 @@ build:
   - part: "Part 3: Test your AI"
     title: Test it 10 times
     say: |
-      Scientists **test** before they trust. You'll do your first exercise exactly 10 times and see how many reps the AI caught.
-
-      That number out of 10 is your **accuracy**: how often the AI is right. If it counted 8 out of 10, that's **80%**.
+      Scientists **test** before they trust. **Accuracy** is how often the AI is right. If it counts 8 out of 10 reps, that's **80%**.
 
       Press the reset button on the back so the counts start at 0. Do 10 slow jumping jacks while your partner counts out loud. Then press **A** and write the number.
     test:
@@ -154,9 +152,9 @@ build:
     say: |
       An AI only knows the movements in its **training data**. Someone taller, shorter, faster or slower may move in ways it has never seen.
 
-      So we test with a **different person**, to see if the AI does as well for them.
+      So we test with a **different person**.
 
-      Ask someone who did **not** record any samples to do 10 reps. Write how many the AI counted, and work out the accuracy.
+      Ask someone who did **not** record any samples to do 10 reps. Write how many the AI counted. Work out the accuracy.
     test:
       - We tested with a person who wasn't in our training data
     fields: ["New tester counted (out of 10)", "Accuracy %"]
@@ -165,11 +163,11 @@ build:
   - part: "Part 3: Test your AI"
     title: Make it fairer
     say: |
-      If the AI only learned from you, it works best for **you**. When an AI works better for some people than others, that's called **bias**.
+      An AI that only learned from you works best for **you**. Working better for some people than others is called **bias**.
 
-      The fix is **more different examples**. After training again, open the new model in MakeCode, because your program still has the old one.
+      The fix is **more different examples**.
 
-      Add 3 samples of each exercise from your new tester. Train again, click **Edit in MakeCode** and download. Test the new person for 10 more reps.
+      Add 3 samples of each exercise from your new tester. Train again, click **Edit in MakeCode** again and download. Test the new person for 10 more reps.
     tip: "Real AI apps have this problem too. If the training data leaves people out, the app works worse for them."
     test:
       - We added data from a new person and trained again
@@ -180,11 +178,11 @@ build:
   - part: "Part 3: Test your AI"
     title: "Checkpoint: your AI coach"
     say: |
-      Your AI coach is finished, so check it against this picture. Your action names may be different, but the blocks should match.
+      Your AI coach is finished. Your action names may be different from this picture, but the blocks should match.
 
-      Each ML block needs the right action name in its dropdown. If one is wrong, that exercise won't be counted.
+      Each ML block needs the right action name in its dropdown, or that exercise won't count.
 
-      Compare each block and dropdown with yours. Then download it to your micro:bit V2 and check that both exercises count.
+      Compare each block and dropdown with yours. Then download to your micro:bit V2. Check that both exercises count.
     code_is: check
     blocks: |
       on start:
@@ -200,7 +198,7 @@ build:
         show number (squats)
     stuck:
       - "**No ML drawer?** Open the project from CreateAI with **Edit in MakeCode**, not a new project."
-      - "**Count doesn't change?** Check the ML block has the right action name, and that you downloaded to a **micro:bit V2**."
+      - "**Count doesn't change?** Check the ML block has the right action name. Check you downloaded to a **micro:bit V2**."
       - "**Counts too many?** Add more **rest** samples, then train again."
     test:
       - My AI coach counts both exercises
@@ -222,7 +220,7 @@ quiz:
   - question: Why did we train a "rest" action?
     choices: ["So the micro:bit can sleep", "So the AI can tell when you are NOT exercising", "It makes the battery last longer", "MakeCode needs exactly three actions"]
     answer: 1
-    why: Without rest, the AI has to pick an exercise even when you stand still, so it counts reps you never did.
+    why: Without rest, the AI must pick an exercise even when you stand still. It counts reps you never did.
   - question: When an AI works better for some people than others, we call that...
     choices: ["a bug in the battery", "bias", "a variable", "a loop"]
     answer: 1

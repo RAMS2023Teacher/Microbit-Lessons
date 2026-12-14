@@ -6,8 +6,8 @@ minutes: 50
 mission:
   big_question: How does a computer know what to do, and when?
   goal: |
-    Make your first **micro:bit program**: a **name badge**. When it turns on, it shows a picture.
-    Press **A** to see your name. Press **B** to see your favorite thing. Then put it on a real micro:bit!
+    Make your first **micro:bit program**: a **name badge**. It shows a picture when it turns on.
+    Press **A** for your name. Press **B** for your favorite thing. Then put it on a real micro:bit!
   picture:
     type: leds
     frames: ["00000:01010:11111:01110:00100", "01010:01010:00000:10001:01110"]
@@ -20,17 +20,17 @@ mission:
     - "**blocks** snap together to make a program"
     - "**events**: code that runs when something happens, like a button press"
     - "**download**: send your program to the micro:bit"
-  talk: Name 3 things around you that wait for you to press a button. What happens when you press it?
+  talk: Name 3 things near you that wait for a button press. What happens when you press one?
 
 build:
   - part: Set up
     title: Open MakeCode
     say: |
-      **MakeCode** is the website where you build micro:bit programs. In **Blocks** mode, you snap colored blocks together like puzzle pieces.
+      You build micro:bit programs on the **MakeCode** website. In **Blocks**, you snap blocks together like puzzle pieces.
 
-      The **simulator** on the left is a pretend micro:bit that runs your code. The **drawers** in the middle hold the blocks. You build in the big **workspace** on the right.
+      MakeCode has three parts: the **simulator**, the **drawers** and the **workspace**.
 
-      Click the green **Open MakeCode** button, then **New Project**. Name it **Name Badge** and click **Create**. Stay in **Blocks** and find all three.
+      Click the green **Open MakeCode** button, then **New Project**. Name it **Name Badge** and click **Create**. Stay in **Blocks** and find all three parts.
     picture:
       type: compare
       items:
@@ -44,30 +44,30 @@ build:
   - part: "Part 1: Your first blocks"
     title: Look in the drawers
     say: |
-      Each **drawer** holds one kind of block and has its own color, so you can tell where a block came from. **Basic** (blue) has blocks that show things on the screen. **Input** (purple) has blocks for buttons and sensors.
+      Each **drawer** has its own color and holds one kind of block. **Basic** (blue) blocks show things on the screen. **Input** (purple) blocks are for buttons and sensors.
 
-      Every new project already has two blocks in the workspace: **on start** and **forever**.
+      A new project starts with two blocks: **on start** and **forever**.
 
-      Click the blue **Basic** drawer and look at the blocks inside. Then do the same with the purple **Input** drawer.
+      Click the **Basic** drawer and look inside. Then open the **Input** drawer.
     test:
       - I opened the Basic drawer
       - I opened the Input drawer
     fields: ["One Basic block", "One Input block"]
-    ask: Write the name of one block you found in Basic and one you found in Input.
+    ask: Name one block you found in Basic and one you found in Input.
 
   - part: "Part 1: Your first blocks"
     title: Show a picture
     say: |
-      **on start** is a block that holds other blocks. They run **one time**, as soon as the micro:bit turns on, so it's the place for a welcome picture.
+      **on start** holds other blocks. They run **one time**, when the micro:bit turns on. It is the place for a welcome picture.
 
-      **show icon** shows a picture on the lights. A block only runs when it clicks into place inside another block.
+      **show icon** shows a picture on the lights.
 
-      From **Basic**, drag **show icon** into **on start** until it snaps in. Click its little arrow, pick a picture, and watch the simulator.
+      From **Basic**, drag **show icon** into **on start** until it snaps in. Click its arrow and pick a picture.
     blocks: |
       on start:
         show icon [heart]
     new: "2"
-    tip: "**Snap it in.** If a block looks gray or faded, it isn't connected. Drag it until it clicks into **on start**."
+    tip: "**Snap it in.** A gray or faded block isn't connected, so it won't run. Drag it until it clicks into **on start**."
     test:
       - My picture shows on the simulator
     ask: Which picture did you pick? Why?
@@ -75,17 +75,17 @@ build:
   - part: "Part 1: Your first blocks"
     title: Show your name
     say: |
-      Blocks run **in order**, from top to bottom. The micro:bit finishes one block before it starts the next one.
+      Blocks run **in order**, from top to bottom. The micro:bit does one block, then the next.
 
-      **show string** is a Basic block that scrolls words across the screen. In coding, a **string** means a piece of text.
+      **show string** scrolls words across the screen. A **string** is a piece of text.
 
-      From **Basic**, drag **show string** under **show icon**. Click the word "Hello!" and type your first name. Then watch which one the simulator shows first.
+      From **Basic**, drag **show string** under **show icon**. Click "Hello!" and type your first name. Watch which one shows first.
     blocks: |
       on start:
         show icon [heart]
         show string ["Maya"]
     new: "3"
-    what: First the picture shows. Then your name scrolls across. The micro:bit does one block, then the next.
+    what: First the picture shows. Then your name scrolls across.
     test:
       - The picture shows first, then my name scrolls
     ask: Predict what happens if you drag show string ABOVE show icon. Try it. Were you right?
@@ -93,11 +93,11 @@ build:
   - part: "Part 2: Events"
     title: Press A for your name
     say: |
-      An **event** is something that happens, like a button press. An **event block** waits for its event, then runs the blocks inside it.
+      An **event** is something that happens, like a button press. An **event block** waits for its event, then runs its blocks.
 
-      **on button A pressed** is an event block from the **Input** drawer. Unlike on start, it runs again every time you press A.
+      The **on button A pressed** event block runs every time you press A.
 
-      Drag **on button A pressed** into an empty spot. Move your **show string** out of on start and into it. Then click **A** on the simulator.
+      From **Input**, drag in **on button A pressed**. Move your **show string** into it. Then click **A** on the simulator.
     blocks: |
       on start:
         show icon [heart]
@@ -113,11 +113,11 @@ build:
   - part: "Part 2: Events"
     title: Press B for a fun fact
     say: |
-      A program can have lots of event blocks. Each one waits for its own button, so each button can do something different.
+      A program can have many event blocks. Each button gets its own, so each can do something different.
 
-      You don't need a new kind of block for B. Use another **on button pressed** block and change its dropdown from **A** to **B**.
+      Button B uses the same **on button pressed** block.
 
-      Drag in another **on button A pressed** and change **A** to **B**. Put a **show string** inside with your favorite thing, like a food or a sport.
+      Drag in another **on button A pressed** and change its dropdown from **A** to **B**. Put a **show string** inside with your favorite thing.
     blocks: |
       on start:
         show icon [heart]
@@ -134,9 +134,7 @@ build:
   - part: "Part 2: Events"
     title: Press A and B together
     say: |
-      The button dropdown has a third choice, **A+B**. It is an event for pressing **both buttons at the same time**, so your badge gets a third trick.
-
-      Once you use it, the simulator shows an extra **A+B** button under the micro:bit.
+      The button dropdown has a third choice, **A+B**. It is the event for pressing **both buttons at the same time**.
 
       Add one more **on button pressed** block and pick **A+B**. Put a **show icon** inside with a different picture. Then click **A+B** in the simulator.
     blocks: |
@@ -150,26 +148,26 @@ build:
   - part: "Part 3: The real micro:bit"
     title: Download to your micro:bit
     say: |
-      So far your code only runs in the simulator. **Download** is the button under the simulator. It sends your program through the USB cable onto a **real** micro:bit.
+      **Download** sends your program through the USB cable onto a **real** micro:bit.
 
-      The first time, you **connect** your micro:bit so MakeCode can find it.
+      The first time, you **connect** so MakeCode can find your micro:bit.
 
-      Plug in your micro:bit. Click **...** next to **Download**, pick **Connect device** and follow the steps. Then click **Download** and wait for the yellow light to stop flashing.
+      Plug in your micro:bit. Click **...** next to **Download**, pick **Connect device** and follow the steps. Then click **Download**. Wait until the yellow light stops flashing.
     stuck:
       - "**No Connect device?** Click **Download**, then drag the **.hex** file onto the **MICROBIT** drive."
-      - Check the cable is pushed all the way in at both ends.
-      - Try a different USB port, or a different cable. Some cables only charge.
+      - Push the cable all the way in at both ends.
+      - Try another USB port or another cable. Some cables only charge.
       - Ask your teacher if the micro:bit needs new firmware.
     test:
       - My program runs on the real micro:bit
-    ask: What was different about the real micro:bit compared to the simulator?
+    ask: How was the real micro:bit different from the simulator?
 
   - part: "Part 3: The real micro:bit"
     title: "Checkpoint: your name badge"
     say: |
-      This is the whole name badge. Your picture and words will be your own, but your blocks should be in the same places.
+      This is the whole name badge. Your picture and words are your own. Your blocks should match.
 
-      Every block must be snapped into an event block. A **gray** block is not connected, so it never runs.
+      A **gray** block is not connected, so it never runs.
 
       Compare your program with this one, block by block. Then test every button and show your badge to your partner.
     code_is: check
@@ -198,7 +196,7 @@ quiz:
   - question: What is an **event**?
     choices: ["A block that is broken", "Something that happens, like a button press", "A picture on the screen", "A kind of cable"]
     answer: 1
-    why: Event blocks wait for something to happen, then run the blocks inside them.
+    why: Event blocks wait for something to happen, then run their blocks.
   - question: "You put **show icon** first and **show string** second. What happens?"
     choices: ["The words show first", "Both show at the same time", "The icon shows first, then the words", "Nothing shows"]
     answer: 2
@@ -206,7 +204,7 @@ quiz:
   - question: A block looks gray and faded. What is wrong?
     choices: ["It is not connected to an event", "The micro:bit is off", "It is the wrong color", "Nothing is wrong"]
     answer: 0
-    why: A block has to snap into an event block, like on start, to run.
+    why: A block must snap into an event block, like on start, to run.
   - question: How do you get your program onto a real micro:bit?
     choices: ["Press button A", "Download it with the USB cable", "Shake the micro:bit", "Print it"]
     answer: 1

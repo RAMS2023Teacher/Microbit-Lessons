@@ -27,11 +27,9 @@ build:
   - part: "Part 1: Design"
     title: Pick your game idea
     say: |
-      In a **game jam**, teams build a whole game in a short time. So start with an idea you can build in about two class periods. Small and fun beats big and broken.
+      In a **game jam**, teams build a whole game fast. Pick an idea you can build in about two class periods. Small and fun beats big and broken.
 
-      The picture shows four kinds of games you already know how to make.
-
-      Pick one with your partner, or invent your own. Then give your game a name and write it below.
+      The picture shows four kinds of games you already know how to make. Pick one with your partner, or invent your own. Then name your game.
     picture:
       type: compare
       items:
@@ -46,11 +44,11 @@ build:
   - part: "Part 1: Design"
     title: Plan the rules
     say: |
-      Every game needs three things: a **goal**, something the **player does**, and a way to **win or lose**. Planning them first helps you build the right thing.
+      Every game needs a **goal**, something the **player does**, and a way to **win or lose**. Plan them first to build the right thing.
 
-      Your game must also use at least **3 ideas** from the course. Pick from events, loops, variables, random, if / else, sprites, radio or AI gestures.
+      Use at least **3 ideas** from the course too. Pick from events, loops, variables, random, if / else, sprites, radio or AI gestures.
 
-      Talk it through with your partner and fill in the plan below.
+      Fill in the plan with your partner.
     test:
       - Our plan has a goal, player actions and a way to win or lose
       - We picked at least 3 course ideas
@@ -59,9 +57,9 @@ build:
   - part: "Part 1: Design"
     title: Sketch the screen
     say: |
-      The micro:bit screen is only **5 by 5** lights, so every light has a job. A sketch helps you and your partner agree on what the game looks like before you build it.
+      The micro:bit screen is only **5 by 5** lights, so every light has a job. A sketch helps you and your partner agree before you build.
 
-      On paper, draw a 5 by 5 grid. Mark where the player starts, where things appear, and what shows when the game ends.
+      On paper, draw a 5 by 5 grid. Mark where the player starts, where things appear and what shows at the end.
     test:
       - We drew our game screen on paper
     ask: What does the player see when they win or lose?
@@ -69,11 +67,11 @@ build:
   - part: "Part 2: Build"
     title: Grab a starter pattern
     say: |
-      A **pattern** is a small group of blocks that shows up in lots of games. These ones move a player, check the score and end the game.
+      A **pattern** is a small group of blocks used in lots of games. These move a player, check the score and end the game.
 
-      **start countdown** is a timer from the Game drawer. When it runs out, the game ends and shows the score.
+      **start countdown** is a timer from the Game drawer.
 
-      Make a **New Project** with your game's name, in **Blocks**. Build only the patterns your game needs, and change the numbers to make them yours.
+      Make a **New Project** in **Blocks** with your game's name. Build only the patterns you need and change the numbers.
     blocks: |
       on start:
         set [score] to [0]
@@ -96,11 +94,11 @@ build:
   - part: "Part 2: Build"
     title: Build version 1
     say: |
-      **Version 1** is the smallest game that works. Build that first and add the extras later.
+      **Version 1** is the smallest game that works. Extras come later.
 
-      Testing often makes bugs easy to find, because a new bug is almost always in the last block you added.
+      A new bug is almost always in the last block you added. So test often.
 
-      Build the main thing the player does first. Then add the goal, then the win or lose rule. Test in the simulator after every new block or two.
+      First build the main thing the player does. Then add the goal, then the win or lose rule. Test in the simulator after every new block or two.
     tip: "**Stuck?** Look back at the lesson where you first used that idea. Your old code is in MakeCode's home page."
     test:
       - I can play my game from start to finish
@@ -120,11 +118,11 @@ build:
   - part: "Part 3: Playtest"
     title: Playtest with another pair
     say: |
-      **Playtesting** means watching real players try your game. Where they get stuck, or smile, shows you what to fix and what to keep.
+      **Playtesting** means watching real players try your game. It shows what to fix and keep.
 
-      **Don't help** while they play! If you explain, you can't see where your game is confusing.
+      **Don't help** while they play! If you explain, you can't see what is confusing.
 
-      Give your micro:bit to another pair and say only your game's name. Watch them play 2 times and write what you see. Then ask what they would change.
+      Give another pair your micro:bit. Tell them only your game's name. Watch them play 2 times. Write what you see. Ask what they would change.
     test:
       - Another pair played our game
       - We wrote down what we saw
@@ -133,11 +131,11 @@ build:
   - part: "Part 3: Playtest"
     title: Fix one bug
     say: |
-      A **bug** is anything that doesn't work the way you planned. Your playtest notes probably found a few, so fix the most important one first.
+      A **bug** is anything that doesn't work the way you planned. Your playtest notes probably found a few. Fix the most important one first.
 
-      A fix only counts once you've seen it work, so always test again after fixing.
+      A fix only counts once you've seen it work.
 
-      Pick one bug from playtesting or your own play. Fix it, then test again to make sure it's really fixed.
+      Pick one bug from playtesting or your own play. Fix it. Then test again to check it's really fixed.
     test:
       - I fixed a bug and tested the fix
     fields: ["The bug was", "We fixed it by"]
@@ -145,9 +143,9 @@ build:
   - part: "Part 3: Playtest"
     title: Add one improvement
     say: |
-      Now make your game **better**. Going around the build, test and improve loop again and again is called **iterating**. Real game studios do it many times.
+      Now make your game **better**. **Iterating** means going around the build, test and improve loop again and again. Real game studios do it many times.
 
-      Pick one improvement: a sound, a start screen, a harder level, a better ending or an idea from your playtesters. Build it and test it.
+      Pick one improvement. It could be a sound, a start screen, a harder level, a better ending or a playtester's idea. Build it and test it.
     test:
       - I added one improvement and tested it
     fields: ["Our improvement"]
@@ -155,11 +153,11 @@ build:
   - part: "Part 4: Share"
     title: Share your game
     say: |
-      Get ready for **demo day**, when everyone shows off their games! New players need a title and short instructions to get started.
+      Get ready for **demo day**, when everyone shows off their games! New players need a title and short instructions.
 
-      Click **Share** and copy the link, which goes in Ship it. Write 2 or 3 sentences that tell a new player how to play.
+      Click **Share** and copy the link for Ship it. Write 2 or 3 sentences on how to play.
 
-      Then practice a **1-minute demo**: say the name, how to play, and the 3 course ideas you used.
+      Then practice a **1-minute demo**. Say the name, how to play and the 3 course ideas you used.
     test:
       - I copied my share link
       - We practiced our 1-minute demo

@@ -201,6 +201,24 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
     Library and VEX STEM Labs cards are pages on VEX's own sites. **The links were found by a web search and have not
     been watched for this course: watch each one before class, and check that the school network lets students open
     YouTube.**
+* **🃏 Code cards** (`/code-cards`): every lesson a team turns in gives it **one card of code**, so by Final Assembly
+  it has a stack of code it already wrote once. A card is small on purpose: what kind it is (PLAN, TOOL, SENSE, DECIDE
+  or ACT, the same words Final Assembly uses for the main loop), a name, one sentence, the code with a Copy button and
+  two or three tips for using it on the robot. Every team starts with one card, **The robot program** (the three
+  sections the other cards go into).
+  * **Earning.** A card comes when the lesson is turned in; the team does not wait for the teacher. A robot team shares
+    its robot lessons, so one teammate turning a lesson in gives everyone the card. The lesson's mission page names the
+    card it gives, and the "Sent to your teacher" box shows the card with a button to the stack.
+  * **The page.** The team's cards as a grid, then "Cards you can earn next" (the basics and the lessons in the team's
+    plan; each is a link to its lesson and shows no code), then the other lessons' cards, folded. Tap a card to turn it
+    over; buttons under it flip to the next card.
+  * **The code is the lesson's own.** The build refuses a card that uses a command its lesson never showed. The two
+    motor cards are the same moves as the Build help starter programs. *Measure distance* and *Dodge obstacles* differ
+    between a servo robot and a DC motor robot (other pins, moves that take a speed), so they open on the team's own
+    motors, with two buttons to switch.
+  * The robot card, the robot build page, Build help (a tile, and a button on its Code step) and the Lessons page link
+    to the stack with a count. Teachers see every card open. The cards are in `course/code_cards.py`. **None of the
+    code has been run on a robot:** it is the lessons' code.
 
   All of it is `course/robot_help.py`: `SHELVES` (the photos are in `hardware/vexiq/pictures/lab/`; replace a file with
   a new `.webp` of the same name, or add an entry), `RULES`, `VIDEOS` (add, remove or reorder; a YouTube link is
@@ -229,9 +247,12 @@ where the board and battery sit), pin the printed mounts (`hardware/vexiq/`) to 
 tune straight lines and turns on the floor. The test stand is a course decision that has not been tried with a
 class yet; the teacher notes in those lessons say so.
 
-**Parts stations.** Every line of a 7th grade lesson's "You need" list ends with a numbered chip for the parts
-station it comes from (1 micro:bit Kits … 7 Test Zone and Props, G Team Garage), the same numbers as the room's
-signs. The stations are `STATIONS` in `course/rules.py`; see "Parts stations" in `docs/LESSONS.md`.
+**Parts stations and "Get these first".** Every lesson's mission page says what to fetch before anything else:
+**🧺 Get these first**, straight under the goal, as a list to tick off. In 7th grade the parts are grouped by the
+station they come from ("Station 2 · Wires": 1 micro:bit Kits … 7 Test Zone and Props, G Team Garage, the same
+numbers as the room's signs), with the things at the student's seat last. The ticks stay in the browser and lock
+nothing, and the same list sits folded beside every step. The stations are `STATIONS` in `course/rules.py`; see
+"Parts stations" in `docs/LESSONS.md`.
 
 Plant Doctor and Pick a Sensor read their sensor on P1. Final Assembly has students draw a pin map and move a part
 when two would share a pin.
@@ -268,6 +289,7 @@ hat, Viking helmet, sweatband) and more. A costume, a face extra and a hat can a
 course/lessons/*.yaml   the lessons (format: docs/LESSONS.md)
 course/rules.py         course plan, XP, levels, badges, avatar parts, skill tree
 course/robot_help.py    the Build help page: shelf photos, lab rules, videos, walkthroughs and starter code
+course/code_cards.py    the code cards: one small card of code for each 7th grade lesson
 apps_script/server/     the Apps Script server (joined into Code.gs)
 apps_script/client/     the browser code and CSS (packed into Assets.gs)
 tools/build.py          checks the lessons and builds dist/apps-script/

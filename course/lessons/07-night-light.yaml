@@ -33,24 +33,24 @@ build:
   - part: Set up
     title: Open MakeCode in Python
     say: |
-      In this lesson you'll build a light that turns itself on when it gets dark. You'll code it in **MakeCode**, the website where you write programs for the micro:bit.
+      You'll build a light that turns itself on when it gets dark. You'll code it in **MakeCode**.
 
-      Click the green **Open MakeCode** button and start a **New Project** named **Night Light**. Switch from **Blocks** to **Python** at the top, then delete any starter code.
+      Click the green **Open MakeCode** button. Start a **New Project** named **Night Light**. Switch from **Blocks** to **Python** at the top. Then delete any starter code.
     test:
       - MakeCode is open in Python, with an empty editor
 
   - part: "Part 1: Measure light"
     title: The micro:bit's LEDs sense light
     say: |
-      A **sensor** turns something in the real world into a number. The 25 red LEDs on the front of the micro:bit, its **LED display**, can also sense light.
+      A **sensor** turns the real world into a number. The **LED display** can sense light.
 
-      `input.light_level()` gives a number from 0 (dark) to 255 (very bright). Room light often reads near 0, so a flashlight will be our daylight.
+      `input.light_level()` gives a number from 0 (dark) to 255 (very bright). Room light reads near 0, so a flashlight is our daylight.
 
-      Download this code. Read the number in room light, then with a flashlight on the LED display, far away and close up.
+      Download this code. Read the number in room light, then with a flashlight far away and close up.
     code: |
       while True:
           basic.show_number(input.light_level())
-    tip: "In the simulator, a **sun slider** appears next to the micro:bit. Drag it to change the light. The very first reading can be 0 while the sensor wakes up. The numbers it shows are lit LEDs too, so readings can wobble a little: that's normal."
+    tip: "In the simulator, drag the **sun slider** next to the micro:bit to change the light. The first reading can be 0 while the sensor wakes up. Showing numbers lights LEDs, so readings can wobble a little. That's normal."
     test:
       - The number is low (maybe 0) in room light
       - The number goes up when I shine a flashlight on the LED display
@@ -60,16 +60,16 @@ build:
   - part: "Part 1: Measure light"
     title: A light meter
     say: |
-      Scrolling numbers are slow to read. A **bar graph** shows the light level right away: the bigger the number, the more LEDs light up.
+      Scrolling numbers are slow to read. A **bar graph** shows the light level right away. A bigger number lights more LEDs.
 
-      `led.plot_bar_graph` draws it. You'll find it in the **Led** drawer, next to `led.plot`.
+      `led.plot_bar_graph` draws it. Find it in the **Led** drawer, next to `led.plot`.
 
-      Change line 2 to match. Run it and move the flashlight closer to the LED display, then farther away.
+      Change line 2 to match. Run it. Move the flashlight closer to the LED display, then farther away.
     code: |
       while True:
           led.plot_bar_graph(input.light_level(), 255)
     new: "2"
-    what: "`led.plot_bar_graph` lights up more LEDs for bigger numbers. It lives in the **Led** drawer, with `led.plot`. `255` is the biggest number, which fills the whole LED display."
+    what: "`255` is the biggest number. It fills the whole LED display."
     test:
       - The bars go up and down as the light changes
     ask: Why is the second number 255 and not 100?
@@ -77,11 +77,11 @@ build:
   - part: "Part 1: Measure light"
     title: Choose a threshold
     say: |
-      A **threshold** is the cutoff number for a decision, like your tilt thresholds in Dodge the Drop. Below it is **dark**. Above it is **light**.
+      A **threshold** is the cutoff number for a decision. Below it is **dark**. Above it is **light**.
 
-      A good threshold sits between your **Room light** and **Flashlight close up** numbers. In the picture, they're about 10 and 200, so **90** works.
+      Pick one between your **Room light** and **Flashlight close up** numbers. For 10 and 200, **90** works.
 
-      Write your own threshold below. Replace your code with this, using your number instead of 90. Run it, then shine the flashlight and take it away.
+      Write your threshold below. Replace your code with this, using your number, not 90. Run it with and without the flashlight.
     picture:
       type: graph
       points: [10, 12, 9, 200, 205, 198, 11]
@@ -105,11 +105,11 @@ build:
   - part: "Part 2: Wire the LED"
     title: Wire the LED
     say: |
-      Now the micro:bit needs a real light to switch on. This is the same circuit as Blink an LED. Current flows from **P0**, through the resistor, through the LED, and back to **GND**.
+      Now the micro:bit needs a real light to switch on. You built this circuit in Blink an LED. Current flows from **P0**, through the resistor and LED, back to **GND**.
 
-      The LED only works one way round. Its long leg (+) faces P0, and its short leg (–) faces GND.
+      The LED only works one way round. Its long leg (+) faces P0.
 
-      Unplug the USB cable. Then wire it as the list and picture below show.
+      Unplug the USB cable. Then wire it as the list shows.
     picture:
       type: part
       part: led
@@ -130,25 +130,25 @@ build:
       check: [[mb.P0, r1.a], [r1.b, led1.anode], [led1.cathode, mb.GND]]
       caption: "P0, then the resistor, then the LED's long leg. The short leg's row goes back to GND."
     test:
-      - P0 → resistor → long leg; short leg → GND
+      - P0 → resistor → long leg. Short leg → GND.
     ask: What does the resistor do in this circuit?
 
   - part: "Part 2: Wire the LED"
     title: Test the LED
     say: |
-      Before joining the sensor and the LED, test the LED on its own. Testing one part at a time makes bugs much easier to find.
+      Before using the sensor, test the LED alone. Testing one part at a time makes bugs easier to find.
 
-      **P0** is pin 0, the connector your LED circuit starts from. `pins.digital_write_pin(DigitalPin.P0, 1)` sets it to **1**, which means on, so current flows and the LED lights.
+      **P0** is pin 0, where your LED circuit starts. `pins.digital_write_pin(DigitalPin.P0, 1)` sets it to **1**, which means on, so the LED lights.
 
       Replace your code with these two lines. Plug in the USB cable and click **Download**.
     code: |
       pins.digital_write_pin(DigitalPin.P0, 1)
       basic.show_icon(IconNames.YES)
-    what: "Line 1 turns P0 on. Line 2 shows a check mark, so you know the program ran even if the LED stays dark. `0` instead of `1` would turn P0 off."
+    what: "Line 1 turns P0 on. Line 2 shows a check mark. It tells you the program ran, even if the LED stays dark. `0` instead of `1` would turn P0 off."
     stuck:
       - "**Check mark but no light?** Turn the LED around. The long leg must face P0."
       - "Each leg must be in a row with the part it connects to."
-      - "Make sure the wire goes to GND, not 3V."
+      - "Check the wire goes to GND, not 3V."
     test:
       - My LED is on
     ask: What line would turn the LED off?
@@ -156,11 +156,11 @@ build:
   - part: "Part 3: Build the night light"
     title: Dark means LED on
     say: |
-      Now join the two halves. The loop reads the light. If it's dark, it turns the LED **on**. Otherwise, it turns the LED **off**.
+      Now join the two halves. If it's dark, the loop turns the LED **on**. Otherwise it turns the LED **off**.
 
-      It's your code from **Choose a threshold**, with two lines changed. The sleeping face becomes "LED on" (1) and the happy face becomes "LED off" (0).
+      The sleeping face becomes "LED on" (1). The happy face becomes "LED off" (0).
 
-      Replace your code with this, using your threshold instead of 90. Download it, then shine the flashlight on the LED display and take it away.
+      Replace your code with this, using your threshold instead of 90. Download it. Test it with and without the flashlight.
     code_is: replace
     code: |
       while True:
@@ -174,16 +174,14 @@ build:
     test:
       - With no flashlight, my LED is on
       - With the flashlight on the LED display, my LED turns off
-    ask: Why does the code check the light over and over in a loop, instead of just once?
+    ask: Why does the code check the light over and over in a loop, not just once?
 
   - part: "Part 3: Build the night light"
     title: A variable for the threshold
     say: |
-      Engineers put important numbers in a **variable** at the top, with a clear name. Then there's one place to change it, and anyone reading the code knows what it means.
+      Engineers put important numbers in a **variable** at the top, with a clear name. Then there's one place to change it, and readers know what it means.
 
-      A second variable, `light`, holds each reading, so the `if` line reads almost like English.
-
-      Add line 1 with your threshold, and line 3. Change the `if` line to `if light < threshold:`. Run it, then change only line 1 to try a new threshold.
+      Add line 1 with your threshold, and line 3. Change the `if` line to `if light < threshold:`. Run it. Then change only line 1 to try a new threshold.
     code: |
       threshold = 90
       while True:
@@ -203,9 +201,9 @@ build:
   - part: "Part 3: Build the night light"
     title: Test it in the real world
     say: |
-      Real engineers test their device where it will be used. Our LED display only notices bright light, so normal room light may count as dark.
+      Engineers test devices where they are used. Our LED display only notices bright light, so room light may count as dark.
 
-      Test your night light under a desk, in normal room light, and next to a window or flashlight. Write what the LED did in each place. If it surprises you, change your threshold and test again.
+      Test your night light under a desk, in room light, and by a window or flashlight. Write what the LED did each time. If it surprises you, change your threshold and test again.
     test:
       - I tested in three places
       - My night light does the right thing in all three
@@ -215,9 +213,9 @@ build:
   - part: "Part 3: Build the night light"
     title: "Checkpoint: the whole night light"
     say: |
-      Your night light is finished, so this is a good moment to check it. Your threshold number may be different, and that's fine.
+      Your night light is finished, so check it now. Your threshold number may be different. That's fine.
 
-      Compare your program with this one, line by line, especially the indentation. Then download it and check that the night light works on the real micro:bit.
+      Compare your program with this one, line by line. Look closely at the indentation. Then download it and check the night light works on the real micro:bit.
     code_is: check
     code: |
       threshold = 90
@@ -251,7 +249,7 @@ quiz:
   - question: Your room light reading is 10 and your flashlight reading is 150. Which threshold is best?
     choices: ["5", "80", "149", "250"]
     answer: 1
-    why: 80 sits between the two readings, so small changes won't fool it. 149 is so close to the flashlight reading that a slightly weaker light would count as dark.
+    why: 80 sits between the two readings, so small changes won't fool it. 149 is too close to the flashlight reading. A slightly weaker light would count as dark.
   - question: Why put the threshold in a variable at the top?
     choices: ["It makes the LED brighter", "So there's one clear place to change it", "Python needs it", "It makes the code run faster"]
     answer: 1
@@ -293,7 +291,7 @@ ship:
             pins.analog_write_pin(AnalogPin.P0, brightness)
             basic.pause(100)
       new: "3-4"
-      hints: ["analog_write_pin takes 0 (off) to 1023 (full power), not just 0 or 1.", "light × 4 turns 0-255 into 0-1020. Subtracting from 1023 flips it, so dark = bright."]
+      hints: ["analog_write_pin takes 0 (off) to 1023 (full power), not just 0 or 1.", "light × 4 turns 0 to 255 into 0 to 1020. Subtracting from 1023 flips it, so dark = bright."]
     - title: Count the nights
       level: Medium
       goal: Count how many times it gets dark. Press A to show the count.

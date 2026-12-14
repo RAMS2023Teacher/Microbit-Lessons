@@ -889,6 +889,7 @@ function robotFor_(rec, cfg, cid, withClass) {
   if (!st) return null;
   st.body = !!robotBody_(cid);                                    // 🛠️ a "design the body" page to link to
   st.help = !!robotHelp_(cid);                                    // 🧰 a "build help" page to link to
+  st.cards = codeCardCount_(rec, cid);                            // 🃏 how many code cards the team has
   st.work = robotWorkFor_(rec, cfg, cid);                         // the robot build's assignments in Google Classroom, if the teacher posted them
   if (withClass) {
     var mine = st.team.mates.map(function (m) { return m.id; });
@@ -905,6 +906,7 @@ function robotPreview_() {
   var st = robotState_(cid, {}, true, {});
   st.body = !!robotBody_(cid);
   st.help = !!robotHelp_(cid);
+  st.cards = codeCardCount_(null, cid);
   st.team.classmates = [];
   st.preview = true;
   return st;
@@ -1163,10 +1165,54 @@ function robotHelp_(cid) { var H = DATA.robot_help; return H && H.course === (ci
 function robotHelpPage_(rec, cid) {
   var H = robotHelp_(cid), R = robotPlan_(cid), B = rec ? robotBuild_(rec) : {}, plan = B.plan || [], motors = '';
   Object.keys(H.bases).forEach(function (k) { if (plan.indexOf(H.bases[k].lesson) >= 0) motors = k; });
-  return { help: pictured_('robot_help'), mine: { challenge: H.guides[B.challenge] ? B.challenge : '', motors: motors }, body: !!robotBody_(cid),
+  return { help: pictured_('robot_help'), mine: { challenge: H.guides[B.challenge] ? B.challenge : '', motors: motors }, body: !!robotBody_(cid), cards: codeCardCount_(rec, cid),
            challenges: (R ? R.challenges : []).filter(function (c) { return !!H.guides[c.id]; }).map(function (c) {
              return { id: c.id, icon: c.icon, name: c.name, task: c.task, pass_when: c.pass_when };
            }) };
+}
+
+/** 🃏 Code cards for a course: one small card of code for each lesson (course/code_cards.py). A team earns a lesson's
+ *  card when it turns the lesson in, so by Final Assembly it has a deck of code to copy from. */
+function codeCards_(cid) { var C = DATA.code_cards; return C && C.course === (cid || DATA.default_course) ? C : null; }
+
+/** The card a lesson gives: { id, icon, name }, or null. The free card is nobody's prize. */
+function codeCardOf_(L) {
+  var C = L ? codeCards_(L.course) : null, c = C ? C.cards.filter(function (x) { return x.lesson === L.id && !x.free; })[0] : null;
+  return c ? { id: c.id, icon: c.icon, name: c.name } : null;
+}
+
+/** Has this student got a lesson's card? Turned in counts (finished, or with the teacher), the same as for the robot's parts. */
+function cardEarned_(prog, id) {
+  var L = DATA.lessons[id];
+  return !!L && (complete_(L, prog[id]) || reviewStatus_(prog[id]) === 'submitted');
+}
+
+/** How many cards a student has, for the robot build's "My code cards" button: { have, of }. */
+function codeCardCount_(rec, cid) {
+  var C = codeCards_(cid), prog = (rec && rec.progress) || {};
+  if (!C) return null;
+  return { have: C.cards.filter(function (c) { return c.free || !rec || cardEarned_(prog, c.lesson); }).length, of: C.cards.length };
+}
+
+/** The Code cards page. A card that is not earned yet comes without its code. where: 'mine' (earned), 'next' (a lesson
+ *  the team still has to do), 'other' (a lesson the team did not choose). A teacher (no rec) gets every card open.
+ *  motors: the team's kind of motors, for the cards whose code differs between a servo robot and a DC motor robot. */
+function codeCardsPage_(rec, cfg, cid, open) {
+  var C = codeCards_(cid), R = robotPlan_(cid), prog = (rec && rec.progress) || {};
+  var plan = rec ? robotBuild_(rec).plan || [] : [], basics = R && !(rec && robotOpenFor_(rec, cfg)) ? R.basics : [];
+  var motors = '', planned = '';
+  var cards = C.cards.map(function (c) {
+    var L = DATA.lessons[c.lesson] || {}, got = !rec || c.free || cardEarned_(prog, c.lesson);
+    var mine = basics.indexOf(c.lesson) >= 0 || plan.indexOf(c.lesson) >= 0 || (R && R.final.lesson === c.lesson);
+    if (c.base && rec && cardEarned_(prog, c.lesson)) motors = c.base;
+    if (c.base && plan.indexOf(c.lesson) >= 0) planned = c.base;
+    var out = { id: c.id, icon: c.icon, name: c.name, job: c.job, does: c.does, free: c.free, earned: got, where: got ? 'mine' : mine ? 'next' : 'other',
+                lesson: { id: c.lesson, title: L.title || '', icon: L.icon || '' } };
+    if (got) { out.use = c.use; if (c.codes) out.codes = c.codes; else out.code = c.code; }
+    return out;
+  });
+  return { cards: cards, jobs: C.jobs, motors: motors || planned, open: open || '', help: !!robotHelp_(cid), robot: !!R && !!rec,
+           bases: (function () { var H = robotHelp_(cid), b = {}; if (H) Object.keys(H.bases).forEach(function (k) { b[k] = H.bases[k].name; }); return b; })() };
 }
 
 /** Is this lesson a basic of a robot course? (Basics keep their fixed order.) */
@@ -3429,6 +3475,7 @@ function studentPage_(me, path, preview) {
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPlan_(courseOf_(rec, cfg))) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotFor_(rec, cfg, courseOf_(rec, cfg), true) }) };
   if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: pictured_('robot_body') }) };
+  if ((m = /^\/code-cards(?:\/([\w-]+))?$/.exec(path)) && codeCards_(courseOf_(rec, cfg))) return { name: 'code-cards', title: 'Code cards', data: merge_(base, { deck: codeCardsPage_(rec, cfg, courseOf_(rec, cfg), m[1]) }) };
   if (path === '/robot-help' && robotHelp_(courseOf_(rec, cfg))) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(rec, courseOf_(rec, cfg))) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
@@ -3472,6 +3519,7 @@ function teacherPage_(path) {
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
+  if ((m = /^\/code-cards(?:\/([\w-]+))?$/.exec(path)) && DATA.code_cards) return { name: 'code-cards', title: 'Code cards', data: merge_(base, { deck: codeCardsPage_(null, cfg, DATA.code_cards.course, m[1]) }) };
   if (path === '/robot-help' && DATA.robot_help) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(null, DATA.robot_help.course)) };
   if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: pictured_('robot_body') }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
@@ -3528,7 +3576,7 @@ function catalogData_(rec, cid, cfg) {
   var group = !robot || !rec ? null : { basics: R.basics.slice(), plan: robot.plan.set ? robot.plan.lessons.filter(function (id) { return robot.plan.queue.indexOf(id) < 0; }).concat(robot.plan.queue) : [], final: R.final.lesson,
                                          stage: robot.stage, next: robot.plan.next, final_open: robot.final.open };
   return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; c.waiting = sent(c.id); return c; }), course_name: DATA.courses[cid].name,
-    body: !!robotBody_(cid), build_help: !!robotHelp_(cid), robot_group: group };
+    body: !!robotBody_(cid), build_help: !!robotHelp_(cid), cards: rec ? codeCardCount_(rec, cid) : null, robot_group: group };
 }
 /** The teacher sees every course. */
 function allCourses_() {
@@ -3614,6 +3662,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
                                 shipped_by: p && rec && p.shipped_by && p.shipped_by !== rec.email ? partnerName_(cfg, p.shipped_by) : null,
                                 review: p && p.review ? reviewForStudent_(L, p.review) : (p && p.shipped_at ? { status: 'approved', legacy: true } : null),
                                 next: rec && !teacher ? lessonNext_(rec, cfg, L) : null,          // 👉 where to go when this lesson is turned in
+                                card: (function () { var c = codeCardOf_(L); return c ? merge_(c, { earned: !!rec && cardEarned_(rec.progress, lid) }) : null; })(),   // 🃏 the code card this lesson gives
                                 build_help: !!(robotHelp_(L.course) && (robotPlan_(L.course) || { final: {} }).final.lesson === lid),   // 🧭 on Final Assembly
                                 video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
                                 key: teacher ? { quiz: L.quiz.map(function (q) { return q.choices[q.answer]; }), notes: L.teacher_notes || '',
@@ -4419,7 +4468,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "227744798c";
-var BUILD_EXPECT = {"Assets": "b41090e67d", "Data": "07fe89fa6b"};
+var BUILD_ID = "9aff8830c7";
+var BUILD_EXPECT = {"Assets": "88c300eeb0", "Data": "ac9e2837c8"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

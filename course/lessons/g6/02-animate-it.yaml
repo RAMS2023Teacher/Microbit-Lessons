@@ -6,8 +6,8 @@ minutes: 50
 mission:
   big_question: How can a computer repeat something without us telling it again?
   goal: |
-    Make an **animation** on the micro:bit, like a flip book. Pictures change fast, so they look like they move.
-    You'll make a **beating heart**, then design your **own** looping animation.
+    Make an **animation** on the micro:bit, like a flip book. Pictures that change fast look like they move.
+    You'll make a **beating heart**, then your **own** looping animation.
   picture:
     type: leds
     frames: ["00000:01010:11111:01110:00100", "00000:00000:01010:00100:00000", "00000:01010:11111:01110:00100"]
@@ -17,29 +17,29 @@ mission:
     - A Chromebook with MakeCode open
     - A micro:bit and USB cable (or just the simulator)
   learn:
-    - "**forever** repeats the blocks inside it again and again"
+    - "**forever** repeats its blocks again and again"
     - "**pause** waits, so you can see each picture"
     - "**frames**: the pictures in an animation"
-  talk: Cartoons and flip books are just pictures shown fast. How many pictures do you think a cartoon shows in one second?
+  talk: Cartoons and flip books are pictures shown fast. How many pictures do you think a cartoon shows in one second?
 
 build:
   - part: Set up
     title: A new project
     say: |
-      Today you'll make pictures move, like a flip book. Each program gets its own **project** in **MakeCode**, so your name badge stays safe in its own project.
+      Today you'll make pictures move, like a flip book. Each program gets its own **project** in **MakeCode**. Your name badge stays safe in its own project.
 
-      Open MakeCode and click **New Project**. Name it **Animate It**, and stay in **Blocks**.
+      Open MakeCode and click **New Project**. Name it **Animate It**. Stay in **Blocks**.
     test:
       - I have a new project called Animate It
 
   - part: "Part 1: The forever loop"
     title: Meet forever
     say: |
-      A **loop** is a block that repeats other blocks. **forever** is a loop that runs its blocks, then goes back to the top and runs them again. It never stops.
+      A **loop** repeats other blocks. **forever** runs its blocks, then goes back to the top. It never stops.
 
-      That makes it perfect for animation, because the pictures keep changing on their own.
+      So the pictures keep changing on their own.
 
-      From the **Basic** drawer, drag a **show icon** into **forever** and pick the big heart. Add a second **show icon** under it with the small heart. Watch the simulator.
+      From **Basic**, drag a **show icon** into **forever** and pick the big heart. Add a second **show icon** under it with the small heart.
     blocks: |
       forever:
         show icon [heart]
@@ -54,17 +54,17 @@ build:
         - {icon: "💗", label: "small heart"}
     test:
       - The heart changes between big and small
-      - It keeps going and never stops
+      - It never stops
     ask: How is forever different from on start?
 
   - part: "Part 1: The forever loop"
     title: Control the speed with pause
     say: |
-      **pause** is a Basic block that waits before the next block runs. By changing how long it waits, you control how fast your animation goes.
+      **pause** waits before the next block runs. The wait sets how fast your animation goes.
 
       Its number is in **ms**, short for milliseconds. 1000 ms is 1 second, so 500 ms is half a second.
 
-      From **Basic**, drag a **pause** under each **show icon**. Set both to **500**, then watch the heart beat.
+      From **Basic**, drag a **pause** under each **show icon**. Set both to **500**. Then watch the heart beat.
     blocks: |
       forever:
         show icon [heart]
@@ -75,14 +75,14 @@ build:
     test:
       - The heart beats steadily
     fields: ["Fast heart (ms)", "Slow heart (ms)"]
-    ask: Try two other numbers. Write a number that makes it fast and one that makes it slow.
+    ask: Try two other numbers. Write one that makes it fast and one that makes it slow.
 
   - part: "Part 2: Draw your own frames"
     title: Draw with show leds
     say: |
-      **show icon** only has ready-made pictures. **show leds** is a Basic block with a grid of 25 squares, one for each light, so you can draw any picture. Click a square to turn that light on or off.
+      **show icon** only has ready-made pictures. **show leds** lets you draw. Click one of its 25 squares to turn that light on or off.
 
-      Delete your forever blocks and drag in a new **forever**. Put a **show leds** inside, draw one dot on the left edge like the picture, and add **pause (ms) [200]** under it.
+      Delete your forever blocks and drag in a new **forever**. From **Basic**, put a **show leds** inside. Draw one dot on the left edge. Add **pause (ms) [200]** under it.
     blocks: |
       forever:
         show leds [dot on the left]
@@ -98,9 +98,9 @@ build:
   - part: "Part 2: Draw your own frames"
     title: Make the dot move
     say: |
-      Each **show leds** is one **frame**: one picture in your animation. A flip book works the same way. When each frame changes a little, your eyes see movement.
+      Each **show leds** is one **frame**: one picture in your animation. When each frame changes a little, your eyes see movement.
 
-      Add 4 more **show leds** blocks, each with a **pause** under it. In each new frame, move the dot one column to the right. Then watch it slide across.
+      Add 4 more **show leds** blocks, each with a **pause** under it. In each new frame, move the dot one column to the right. Watch it slide across.
     blocks: |
       forever:
         show leds [dot in column 1]
@@ -126,9 +126,9 @@ build:
   - part: "Part 2: Draw your own frames"
     title: Make it bounce
     say: |
-      Right now the dot slides right, then jumps back to the start. To **bounce**, the dot has to travel back by itself, so it needs frames that go from right to left.
+      Right now the dot slides right, then jumps back to the start. To **bounce**, it must travel back. That takes frames that go from right to left.
 
-      After your last frame, add 3 more frames with the dot in column 4, then 3, then 2. Run it and watch the dot go back and forth.
+      After your last frame, add 3 more frames. Put the dot in column 4, then 3, then 2. Watch it go back and forth.
     test:
       - My dot bounces back and forth without jumping
     fields: ["How many frames?"]
@@ -137,11 +137,11 @@ build:
   - part: "Part 3: Your animation"
     title: Plan your own animation
     say: |
-      Animators **plan** their frames before they build them. A sketch shows how the picture changes from one frame to the next, so building goes faster.
+      Animators **plan** their frames before they build them. A sketch shows how the picture changes from frame to frame.
 
-      Pick one of these ideas, or your own. Small changes between frames look the smoothest.
+      Small changes between frames look the smoothest.
 
-      With your partner, choose an idea and sketch at least 4 frames on paper or a whiteboard.
+      With your partner, pick one of these ideas or your own. Sketch at least 4 frames on paper or a whiteboard.
     picture:
       type: compare
       items:
@@ -156,11 +156,11 @@ build:
   - part: "Part 3: Your animation"
     title: Build your animation
     say: |
-      Now turn your sketch into blocks. Each frame becomes a **show leds** inside a **forever**, with a **pause** after it. The pause numbers set the speed, so try a few.
+      Now turn your sketch into blocks. Each frame becomes a **show leds** inside a **forever**, with a **pause** after it.
 
-      **Download** sends your program through the USB cable onto your micro:bit, just like your name badge.
+      The pause numbers set the speed, so try a few.
 
-      Build your frames in a new **forever** loop and test a few speeds. Then download it to the real micro:bit.
+      Build your frames in a new **forever** loop. Then **Download** it through the USB cable onto your micro:bit.
     blocks: |
       forever:
         show leds [frame 1]

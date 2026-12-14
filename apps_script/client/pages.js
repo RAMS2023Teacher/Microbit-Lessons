@@ -95,13 +95,19 @@
         '<small>' + E(a.name) + ' · ' + E(l.hardware) + '</small></div>' + right + '</li>';
     }).join('') + '</ol>';
   };
+  /** 🃏 The team's stack of code cards: one from each lesson it turned in (the page /code-cards). */
+  var cardsLink = function (R) { return R.cards ? '<a class="cards-link" href="/code-cards">🃏 My code cards (' + R.cards.have + ')</a>' : ''; };
+  var cardsBanner = function (R) {
+    return !R.cards ? '' : '<a class="help-banner cards-banner" href="/code-cards"><span class="help-banner-icon" aria-hidden="true">🃏</span><span class="grow"><b>My code cards (' + R.cards.have + ')</b> ' +
+      'Code from every lesson you turned in. Copy it into your robot\'s program.</span><span class="btn small">Open ▶</span></a>';
+  };
   /** Step 4 is one lesson: Final Assembly builds the body, puts every part on it and codes the challenge. */
   var buildTodo = function (R) {
     var F = R.final;
     return '<a class="banner mission-banner purple robot-final-banner" href="/lessons/' + E(F.lesson) + '"><div class="banner-icon">' + E(F.icon) + '</div><div class="grow"><small>' + (F.done ? 'Done' : '👉 Do this lesson now') + '</small><h1>' + E(F.title) + '</h1>' +
       '<p>Build the body, put your parts on it and write one program. Then test it on your challenge.</p></div><span class="btn go big">' + (F.done ? 'Open' : F.pct ? 'Keep going ' + F.pct + '%' : 'GO') + ' ▶</span></a>' +
       (R.help ? '<a class="help-banner" href="/robot-help"><span class="help-banner-icon" aria-hidden="true">🧭</span><span class="grow"><b>Build help</b> ' +
-        'Where the parts are, your challenge step by step with starter code, and building videos.</span><span class="btn small">Open ▶</span></a>' : '') +
+        'Where the parts are, your challenge step by step with starter code, and building videos.</span><span class="btn small">Open ▶</span></a>' : '') + cardsBanner(R) +
       (R.body ? '<p class="small muted robot-body-note">🛠️ Want ideas for the body? <a class="robot-body-link" href="/robot-body">See a starter robot and every mount</a></p>' : '');
   };
   /** A challenge's course, seen from above (course/rules.py ROBOT challenges: "course"). */
@@ -232,7 +238,7 @@
         (function () {
           var c = pickedChallenge(R);
           return '<p class="small robot-links"><a class="robot-open" href="/robot">Change my lessons</a>' + (c ? ' · <a class="challenge-see" href="/robot" data-robot-view="2" data-robot-brief="' + E(c.id) + '">See my challenge\'s course</a>' +
-            ' · <a class="challenge-change" href="/robot" data-robot-view="2">Change challenge</a>' : '') + (R.help ? ' · <a class="help-link" href="/robot-help">🧭 Build help</a>' : '') + '</p>';
+            ' · <a class="challenge-change" href="/robot" data-robot-view="2">Change challenge</a>' : '') + (R.help ? ' · <a class="help-link" href="/robot-help">🧭 Build help</a>' : '') + (R.cards ? ' · ' + cardsLink(R) : '') + '</p>';
         })());
     } else {
       h.push('<h3>Step 4: Assemble your robot</h3>' + challengeBox(R, false) + '<p><b>Your lessons are turned in. Now build the robot that does your challenge.</b> It is all in one lesson.</p>' + buildTodo(R));
@@ -399,7 +405,7 @@
         (all ? '' : 'You build the robot itself in step 4, when every lesson is turned in.') + '</p>' +
         '<p class="robot-count">' + meter(Math.round(100 * sent / Math.max(1, plan.length))) + ' <b>' + sent + ' of ' + plan.length + '</b> lessons done</p>' + lessonTodo(R) +
         '<p class="small"><button class="linkish" type="button" data-act="plan-edit">' + (all ? 'Add more lessons' : 'Change my lessons') + '</button>' +
-        (R.help ? ' · <a href="/robot-help">🧭 Build help: where the parts are, your challenge step by step, and videos</a>' : '') + '</p>' +
+        (R.help ? ' · <a href="/robot-help">🧭 Build help: where the parts are, your challenge step by step, and videos</a>' : '') + '</p>' + cardsBanner(R) +
         (R.stage >= 4 ? next(4, 'Next: assemble your robot') : '');
     };
     var build = function () {
@@ -630,7 +636,7 @@
         var rest = d.course.map(function (c) { return c.id; }).filter(function (id) { return G.basics.indexOf(id) < 0 && G.plan.indexOf(id) < 0 && id !== G.final; });
         h.push('<h2 class="lesson-group">🧩 Your robot lessons</h2><p class="muted">The lessons you chose. Each one teaches one part on a test stand.</p>' + grid(G.plan) +
           '<h2 class="lesson-group">🛠️ Then: assemble your robot</h2><p class="muted">' + (G.final_open ? 'Your lessons are turned in. Build the body and put it all together.' : 'This opens when the lessons above are turned in.') +
-          (d.body ? ' <a href="/robot-body">See a starter robot and every mount</a>' : '') + (d.build_help ? ' · <a href="/robot-help">🧭 Build help: parts, walkthroughs and videos</a>' : '') + '</p>' + grid([G.final]) +
+          (d.body ? ' <a href="/robot-body">See a starter robot and every mount</a>' : '') + (d.build_help ? ' · <a href="/robot-help">🧭 Build help: parts, walkthroughs and videos</a>' : '') + (d.cards ? ' · <a class="cards-link" href="/code-cards">🃏 My code cards (' + d.cards.have + ')</a>' : '') + '</p>' + grid([G.final]) +
           fold('basics', '✅ The basics (' + G.basics.length + ')', grid(G.basics)) +
           fold('more', '➕ Other parts you could add (' + rest.length + ')', '<p class="muted">Want one of these too? <a href="/robot">Open your robot build</a> and change your lessons.</p>' + grid(rest)));
       } else {
@@ -707,6 +713,90 @@
     window.__lessonPage();
   };
 
+  // 📋 A "Copy the code" button in a .starter box: it copies every line of the box's code.
+  var copyStarter = function (b) {
+    var pre = b.closest('.starter').querySelector('pre'), text = pre.textContent;
+    var done = function () { b.textContent = '✅ Copied'; setTimeout(function () { b.textContent = '📋 Copy the code'; }, 2500); };
+    var byHand = function () {                      // no clipboard here: select the code, so Ctrl+C copies it
+      var r = document.createRange(); r.selectNodeContents(pre); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      if (ok) done(); else b.textContent = 'Press Ctrl+C to copy';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, byHand); else byHand();
+  };
+
+  // 🃏 Code cards (server: codeCardsPage_, course/code_cards.py). Every lesson a team turns in gives it one card: a few
+  // lines of code it wrote in that lesson, and how to use them on the robot. The page shows the team's stack of cards.
+  // Tap a card to turn it over: the code, a Copy button and three tips. A card that is not earned yet has no code here.
+  pages['code-cards'] = function () {
+    var K = d.deck, teacher = !!d.teacher, cards = K.cards, mine = cards.filter(function (c) { return c.earned; });
+    var next = cards.filter(function (c) { return c.where === 'next'; }), other = cards.filter(function (c) { return c.where === 'other'; });
+    var kept = null; try { kept = sessionStorage.getItem('ml:help-base'); } catch (e) { kept = null; }
+    var base = K.motors || kept || 'servo'; if (!K.bases[base]) base = Object.keys(K.bases)[0] || 'servo';
+    var open = mine.filter(function (c) { return c.id === K.open; })[0] ? K.open : '';
+    var job = function (c) { var j = K.jobs[c.job] || {}; return '<span class="card-job job-' + E(c.job) + '">' + E((j.icon || '') + ' ' + (j.name || '')) + '</span>'; };
+    var face = function (c) {
+      return '<button type="button" class="code-card job-' + E(c.job) + '" data-card="' + E(c.id) + '">' + job(c) +
+        '<span class="card-icon" aria-hidden="true">' + E(c.icon) + '</span><b>' + E(c.name) + '</b><small>' + E(c.does) + '</small>' +
+        '<span class="card-open">Open ▶</span></button>';
+    };
+    var locked = function (c) {
+      return '<a class="code-card locked" href="/lessons/' + E(c.lesson.id) + '"><span class="card-job">🔒 Not yet</span>' +
+        '<span class="card-icon" aria-hidden="true">' + E(c.icon) + '</span><b>' + E(c.name) + '</b><small>' + E(c.does) + '</small>' +
+        '<span class="card-open">Finish ' + E(c.lesson.title) + '</span></a>';
+    };
+    var list = function () {
+      var keyJobs = Object.keys(K.jobs).filter(function (k) { return mine.some(function (c) { return c.job === k; }); });
+      return '<div class="page-head"><div><h1 id="cards-title" tabindex="-1">🃏 My code cards</h1>' +
+        '<p class="muted">' + (teacher ? 'Teacher view: every card is open. A team earns a lesson\'s card when it turns that lesson in.' :
+          'Every lesson you turn in gives you a card. Use your cards to code your robot.') + '</p></div>' +
+        (K.robot || teacher ? '<a class="btn ghost" href="/robot">← My robot build</a>' : '<a class="btn ghost" href="/">← Home</a>') + '</div>' +
+        '<p class="deck-count" id="deck-count"><span class="deck-pile" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<b>' + mine.length + '</b> of ' + cards.length + ' cards' + (mine.length === cards.length ? '. You have the whole deck! 🎉' : '') + '</p>' +
+        '<div class="card-grid" id="my-cards">' + mine.map(face).join('') + '</div>' +
+        '<p class="card-key small">' + keyJobs.map(function (k) { return '<span class="card-job job-' + E(k) + '">' + E(K.jobs[k].icon + ' ' + K.jobs[k].name) + '</span> ' + E(K.jobs[k].about); }).join(' &nbsp; ') + '</p>' +
+        (next.length ? '<h2 class="cards-h">Cards you can earn next</h2><div class="card-grid" id="next-cards">' + next.map(locked).join('') + '</div>' : '') +
+        (other.length ? '<details class="cards-other" id="other-cards"><summary>' + (teacher || !K.robot ? 'More cards' : 'Cards from lessons your team did not choose') + ' (' + other.length + ')</summary>' +
+          '<div class="card-grid">' + other.map(locked).join('') + '</div></details>' : '') +
+        (K.help ? '<p class="small muted cards-foot">Need a whole program for your challenge? <a href="/robot-help">🧭 Build help</a> has starter code.</p>' : '');
+    };
+    var one = function () {
+      var i = 0; mine.forEach(function (c, n) { if (c.id === open) i = n; });
+      var c = mine[i], code = c.codes ? c.codes[base] : c.code, prev = mine[i - 1], nxt = mine[i + 1];
+      return '<div class="help-top"><button type="button" class="btn ghost small" data-card="">← All my cards</button>' +
+        '<span class="muted card-n">Card ' + (i + 1) + ' of ' + mine.length + '</span></div>' +
+        '<section class="card big-card job-' + E(c.job) + '" id="big-card">' +
+        '<div class="big-card-head">' + job(c) + '<span class="card-icon" aria-hidden="true">' + E(c.icon) + '</span>' +
+        '<div><h1 id="cards-title" tabindex="-1">' + E(c.name) + '</h1><p>' + E(c.does) + '</p></div></div>' +
+        (c.codes ? '<div class="base-pick" role="group" aria-label="Which motors does your robot have?"><span>My robot has:</span>' +
+          Object.keys(K.bases).map(function (k) { return '<button type="button" class="btn small' + (k === base ? ' go' : ' ghost') + '" data-base="' + E(k) + '" aria-pressed="' + (k === base) + '">' + E(K.bases[k]) + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="starter"><div class="starter-bar"><span>The code</span><button type="button" class="btn small" data-copy>📋 Copy the code</button></div>' +
+        '<pre class="code-block" tabindex="0"><code translate="no">' + E(code) + '</code></pre></div>' +
+        '<h2 class="cards-h">How to use it</h2><ul class="help-list card-use">' + c.use.map(function (u) { return '<li>' + u + '</li>'; }).join('') + '</ul>' +
+        '<p class="small muted">' + (c.free ? 'Every team starts with this card.' : 'You earned this card in') +
+        ' <a href="/lessons/' + E(c.lesson.id) + '">' + E(c.lesson.icon + ' ' + c.lesson.title) + '</a>' + (c.free ? ' shows how to fill it in.' : '. Open the lesson to see the whole program.') + '</p></section>' +
+        '<div class="help-nav">' + (prev ? '<button type="button" class="btn ghost" data-card="' + E(prev.id) + '">← ' + E(prev.name) + '</button>' : '<span></span>') +
+        (nxt ? '<button type="button" class="btn go" data-card="' + E(nxt.id) + '">' + E(nxt.name) + ' →</button>' : '<button type="button" class="btn ghost" data-card="">All my cards</button>') + '</div>';
+    };
+    main.innerHTML = '<div id="cards-root"></div>';
+    var root = document.getElementById('cards-root');
+    var draw = function (focus) {
+      root.innerHTML = open ? one() : list();
+      if (ML.fixLinks) ML.fixLinks(root);
+      if (!focus) return;
+      var el = document.getElementById(focus) || root.querySelector(focus);
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+      if (focus === 'cards-title') window.scrollTo(0, 0);
+    };
+    draw();
+    root.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
+      if (b.hasAttribute('data-card')) { open = b.getAttribute('data-card'); draw('cards-title'); }
+      else if (b.hasAttribute('data-base')) { base = b.getAttribute('data-base'); try { sessionStorage.setItem('ml:help-base', base); } catch (e) { /* it still works */ } draw('[data-base="' + base + '"]'); }
+      else if (b.hasAttribute('data-copy')) copyStarter(b);
+    });
+  };
+
   // 🧭 Build help (server: robotHelpPage_, course/robot_help.py). Made for 7th graders who get lost in a long page: it
   // opens on a menu of big buttons and then shows ONE small thing at a time: one step of the walkthrough, one shelf,
   // one group of videos. Text that comes with tags (<b>, <code>) was made by the build from Markdown; everything else
@@ -745,6 +835,7 @@
         '<div class="help-menu">' + (list.length ? tile('guide', '🎯', 'My challenge', 'Step by step, with starter code') : '') +
         tile('parts', '📦', 'Find a part', 'Photos of our shelves') + tile('rules', '✅', 'Lab rules', H.rules.length + ' quick rules') +
         tile('videos', '🎬', 'Videos', 'Watch how to build') +
+        (d.cards ? '<a class="help-tile" href="/code-cards"><span class="help-tile-icon" aria-hidden="true">🃏</span><b>My code cards</b><small>' + d.cards.have + ' cards of code from your lessons</small></a>' : '') +
         (d.body ? '<a class="help-tile" href="/robot-body"><span class="help-tile-icon" aria-hidden="true">🛠️</span><b>Mounts</b><small>See the starter robot</small></a>' : '') + '</div>';
     };
 
@@ -760,6 +851,7 @@
         '<li>Paste it over everything in MakeCode.</li><li>Put <b>your own numbers</b> in section 1.</li></ol>' +
         codeBox(g.code[base], 'Starter code: ' + B.name.toLowerCase()) +
         g.extra.map(function (e) { return '<p><b>' + E(e.title) + '.</b> ' + E(e.note) + '</p>' + codeBox(e.code, e.title); }).join('') +
+        (d.cards ? '<p class="help-links">Want to add something? <a class="btn small ghost" href="/code-cards">🃏 My code cards (' + d.cards.have + ')</a></p>' : '') +
         (g.swap.length ? '<details class="help-more"><summary>Is your robot different?</summary>' +
           g.swap.map(function (t) { return '<p><b>' + E(t[0]) + '.</b> ' + t[1] + '</p>'; }).join('') + '</details>' : '');
       else if (stepAt === 3) body = '<p class="help-lead"><b>First time: wheels in the air.</b> Then test on the floor. Finish one test before the next.</p>' +
@@ -842,16 +934,8 @@
       else if (b.hasAttribute('data-vgroup')) { vgroup = b.getAttribute('data-vgroup'); draw('[data-vgroup].on'); }
       else if (b.hasAttribute('data-step')) { stepAt = parseInt(b.getAttribute('data-step'), 10) || 0; keep('step:' + pick, stepAt); draw('step-title'); }
       else if (b.hasAttribute('data-base')) { base = b.getAttribute('data-base'); keep('base', base); draw('[data-base="' + base + '"]'); }
-      else if (b.hasAttribute('data-copy')) {
-        var pre = b.closest('.starter').querySelector('pre'), text = pre.textContent;
-        var done = function () { b.textContent = '✅ Copied'; setTimeout(function () { b.textContent = '📋 Copy the code'; }, 2500); };
-        var byHand = function () {                      // no clipboard here: select the code, so Ctrl+C copies it
-          var r = document.createRange(); r.selectNodeContents(pre); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-          var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-          if (ok) done(); else b.textContent = 'Press Ctrl+C to copy';
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, byHand); else byHand();
-      } else if (b.hasAttribute('data-play')) {
+      else if (b.hasAttribute('data-copy')) copyStarter(b);
+      else if (b.hasAttribute('data-play')) {
         var card = b.closest('.video-card'), slot = card.querySelector('.video-slot');
         if (slot.firstChild) { slot.innerHTML = ''; card.classList.remove('playing'); b.textContent = '▶ Play here'; return; }
         card.classList.add('playing');

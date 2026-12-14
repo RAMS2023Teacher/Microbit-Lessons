@@ -6,9 +6,9 @@ minutes: 90          # about two class periods
 mission:
   big_question: "How do loops let us repeat patterns without rewriting code?"
   goal: |
-    Turn your micro:bit into a **music player**. Learn how sound works, hook up headphones, and code a song.
-    Use **for loops** so you don't have to type the same notes over and over. Then make a **siren** sound
-    effect by changing the frequency in a loop.
+    Turn your micro:bit into a **music player**. Learn how sound works, hook up headphones and code a song.
+    **For loops** save you from typing the same notes again. Then make a **siren** by changing the
+    frequency in a loop.
   picture:
     type: compare
     items:
@@ -27,26 +27,26 @@ mission:
     - "**frequency** sets the pitch of a sound"
     - "**for loops** repeat a set number of times"
     - "a loop **counter** can change a sound each time through"
-  talk: Hum a low note, then a high note. What do you think changes in the air when your note goes higher?
+  talk: Hum a low note, then a high note. What changes in the air when your note goes higher?
 
 build:
   - part: Set up
     title: Open MakeCode in Python
     say: |
-      This lesson is all about sound. You'll code notes, a whole song and a siren in **MakeCode**, the website where you write programs for the micro:bit.
+      This lesson is all about sound. You'll code notes, a song and a siren in **MakeCode**.
 
-      Click the green **Open MakeCode** button and start a **New Project** named **Making Music**. Switch from **Blocks** to **Python** at the top, then delete any starter code.
+      Click the green **Open MakeCode** button. Start a **New Project** named **Making Music**. Switch from **Blocks** to **Python** at the top. Then delete any starter code.
     test:
       - MakeCode is open in Python, with an empty editor
 
   - part: "Part 1: How sound works"
     title: Frequency sets the pitch
     say: |
-      Sound is a vibration. **Frequency** is how many vibrations happen each second, measured in **hertz (Hz)**. More vibrations make a higher pitch.
+      Sound is a vibration. **Frequency** is how many vibrations happen each second, in **hertz (Hz)**. More vibrations make a higher pitch.
 
-      Every note has its own frequency. The note **C** is **262 Hz**, and the note **A** is **440 Hz**. Double a frequency and you get the same note, one **octave** higher.
+      Every note has its own frequency. Double it for the same note, one **octave** higher.
 
-      Type this code and run it in the simulator, the pretend micro:bit on the left. Listen to the first two notes.
+      Type this code. Run it in the simulator. Listen to the first two notes.
     picture:
       type: compare
       items:
@@ -58,20 +58,20 @@ build:
       music.play_tone(262, 500)
       music.play_tone(523, 500)
       music.play_tone(440, 500)
-    what: "Each line plays one note for 500 milliseconds. The first number is the note's frequency in Hz. Line 1 is C (262 Hz). Line 2 is 523 Hz, about 262 × 2: C again, one octave higher. Line 3 is A (440 Hz), the note orchestras tune to."
+    what: "Each line plays one note for 500 milliseconds. The first number is the frequency in Hz. Line 1 is C (262 Hz). Line 2 is 523 Hz, about 262 × 2. That is C again, one octave higher. Line 3 is A (440 Hz)."
     test:
       - I hear three notes
       - The second note sounds like the first, only higher
-    ask: What frequency would play C one more octave higher than 523? Add a line to test it.
+    ask: What frequency plays C one more octave higher than 523? Add a line to test it.
 
   - part: "Part 1: How sound works"
     title: Four wave shapes
     say: |
-      Sounds come in different **wave shapes**, and each shape sounds different. The four basic shapes are below.
+      Different **wave shapes** make different sounds.
 
-      The micro:bit can only switch pin 0 fully **ON** or fully **OFF**, which makes a **square wave**. One ON and one OFF is one vibration. So for C, 262 Hz, pin 0 turns ON 262 times each second.
+      The micro:bit can only switch pin 0 fully **ON** or **OFF**. That makes a **square wave**. One ON and one OFF is one vibration. For C (262 Hz), pin 0 turns ON 262 times each second.
 
-      Read about the four shapes. Then fill in the blanks for C (262 Hz) and for A (440 Hz).
+      Read about the four shapes below. Then fill in the blanks.
     picture:
       type: compare
       items:
@@ -89,11 +89,11 @@ build:
   - part: "Part 1: How sound works"
     title: Hook up headphones
     say: |
-      A headphone plug has three metal parts: the **tip**, the **ring** and the **sleeve**. Pin 0 sends the sound to the tip. GND on the sleeve completes the circuit.
+      A headphone plug has three metal parts: the **tip**, **ring** and **sleeve**. Pin 0 sends sound to the tip. GND on the sleeve completes the circuit.
 
-      A micro:bit **V2** has a built-in speaker, so it can skip the wiring.
+      A micro:bit **V2** has a speaker and skips the wiring.
 
-      Clip it as the list and picture below show. Then click **Download** to copy your Step 2 code onto the micro:bit. Listen with the headphones away from your ears.
+      Follow the wiring list. **Download** your Step 2 code. Listen with the headphones away from your ears.
     wires: {take: clip-clip, also: [clip-pin]}
     wiring:
       - "Take two **alligator clip wires**. They have a clip on both ends."
@@ -111,8 +111,8 @@ build:
       caption: "Two clips only: pin 0 to the tip, GND to the sleeve. Nothing on the ring or on 3V."
     tip: "**Ears first!** Hold the headphones away from your ears for the first test. It can be loud."
     stuck:
-      - "No sound? Check the clip on pin 0 is touching only the tip, not the ring."
-      - "Make sure the code downloaded: the yellow light on the back flashes while it copies."
+      - "No sound? Check the pin 0 clip touches only the tip, not the ring."
+      - "Check the code downloaded. The yellow light on the back flashes while it copies."
     test:
       - I hear the three notes in my headphones (or from the V2 speaker)
     ask: You only hear sound in one ear. Why? (Hint, the tip is the left ear.)
@@ -120,18 +120,18 @@ build:
   - part: "Part 2: Code a song"
     title: Music commands
     say: |
-      There are two ways to pick a note: a note name like `Note.E`, or a frequency number like `330`. Both work!
+      Pick a note by name, like `Note.E`, or by frequency, like `330`.
 
-      Songs also need timing. A **beat** is one count of the music, and **tempo** is how many beats play each minute. `music.rest` is a silence.
+      Songs also need timing. A **beat** is one count of the music. **Tempo** is how many beats play each minute. `music.rest` is a silence.
 
-      Delete your code and type this. Run it and listen for the short silence after the first note.
+      Replace your code with this. Run it and listen for the silence after the first note.
     code: |
       music.set_tempo(120)
       music.play_tone(Note.C, music.beat(BeatFraction.WHOLE))
       music.rest(music.beat(BeatFraction.HALF))
       music.play_tone(Note.E, music.beat(BeatFraction.WHOLE))
       music.play_tone(Note.G, music.beat(BeatFraction.DOUBLE))
-    what: "`set_tempo(120)` means 120 beats per minute. `WHOLE` is one beat, `HALF` is half a beat, `DOUBLE` is two beats. `music.rest` is silence."
+    what: "`set_tempo(120)` means 120 beats each minute. `WHOLE` is one beat. `HALF` is half a beat. `DOUBLE` is two beats."
     test:
       - I hear C, a short silence, then E and a long G
     ask: Change the tempo to 60, then to 240. What happens to the song?
@@ -139,29 +139,29 @@ build:
   - part: "Part 2: Code a song"
     title: A for loop
     say: |
-      Songs repeat a lot. A **for loop** repeats every line indented under it, so you don't have to type those lines again. `range(4)` means **do this 4 times**.
+      Songs repeat a lot. A **for loop** repeats every line indented under it. You type those lines only once. `range(4)` means **do this 4 times**.
 
-      Use a for loop when you know how many times to repeat. A line after the loop that is not indented plays only once.
+      Use a for loop when you know how many times to repeat.
 
-      Delete your code and type this, watching the indentation. Run it and count the Cs.
+      Replace your code with this. Watch the indentation. Run it and count the Cs.
     code: |
       music.set_tempo(120)
       for i in range(4):
           music.play_tone(Note.C, music.beat(BeatFraction.HALF))
       music.play_tone(Note.G, music.beat(BeatFraction.WHOLE))
-    what: Line 3 is indented, so it repeats 4 times. Line 4 is not indented, so it plays once, after the loop is done.
+    what: Line 3 is indented, so it repeats 4 times. Line 4 is not indented. It plays once, after the loop is done.
     test:
       - I hear four short Cs, then one G
-    ask: What would you change to play the C eight times? What if you indent the last line too? Predict, then try it.
+    ask: What would you change to play C eight times? What if you indent the last line too? Predict, then try it.
 
   - part: "Part 2: Code a song"
     title: "Hot Cross Buns, part 1"
     say: |
-      The song starts with "Hot cross buns" twice: the same three notes, played two times. Repeating something a set number of times is a job for a for loop.
+      The song starts with "Hot cross buns" twice: the same three notes, two times. Repeating a set number of times is a job for a for loop.
 
-      The words after the `#` are a **comment**: a note for people reading the code. The micro:bit skips it.
+      The words after the `#` are a **comment**, a note for people. The micro:bit skips it.
 
-      Delete your code and type this. Run it and sing along.
+      Replace your code with this. Run it and sing along.
     code: |
       music.set_tempo(120)
       for i in range(2):  # "Hot cross buns" twice
@@ -176,9 +176,9 @@ build:
   - part: "Part 2: Code a song"
     title: "Hot Cross Buns, the whole song"
     say: |
-      Next comes "one a penny, two a penny". That's four quick Cs, then four quick Ds, so each gets its own short for loop. The last three notes play once, so they need no loop.
+      Next comes "one a penny, two a penny": four quick Cs, then four quick Ds. Each gets its own loop. The last three notes play once, with no loop.
 
-      Add the highlighted lines at the bottom. Lines 6 and 8 start new loops, so they are **not** indented. Run it and sing along, then fill in the two counts below.
+      Add the highlighted lines. Lines 6 and 8 start new loops, so they are **not** indented. Run it. Then fill in the two counts.
     code: |
       music.set_tempo(120)
       for i in range(2):  # "Hot cross buns" twice
@@ -203,15 +203,15 @@ build:
   - part: "Part 3: Sound effects"
     title: Sweep the frequency
     say: |
-      In a for loop, `i` is a **counter**. It counts 0, 1, 2, 3 and so on, one number each trip through the loop.
+      In a for loop, `i` is a **counter**. It counts up each trip: 0, 1, 2, 3 and so on.
 
-      You can use `i` in math to change the sound each time. Here the pitch climbs 30 Hz every trip. A smooth slide in pitch is called a **sweep**.
+      Here, math with `i` makes the pitch climb 30 Hz each trip. A smooth slide in pitch is a **sweep**.
 
-      Delete your code and type this. Run it, then write the first and last frequency below.
+      Replace your code with this. Run it. Then write the first and last frequency.
     code: |
       for i in range(20):
           music.play_tone(400 + i * 30, 40)
-    what: "The first time `i` is 0, so it plays 400 Hz. Next time `i` is 1, so 430 Hz. Then 460... The pitch climbs 30 Hz each time. A smooth slide in pitch is called a **sweep**."
+    what: "The first time `i` is 0, so it plays 400 Hz. Next time `i` is 1, so it plays 430 Hz. Then 460, and so on. The pitch climbs 30 Hz each time."
     test:
       - I hear the sound slide up
     fields: ["First frequency", "Last frequency"]
@@ -220,9 +220,7 @@ build:
   - part: "Part 3: Sound effects"
     title: Make a siren
     say: |
-      A siren sweeps **up**, then **down**, and repeats. To repeat both sweeps, we put them inside another loop. A loop inside a loop is called a **nested loop**.
-
-      The outside loop runs 3 times. Each time, it plays one whole sweep up and one whole sweep down.
+      A siren sweeps **up**, then **down**, and repeats. To repeat both sweeps, we put them inside another loop. A loop inside a loop is a **nested loop**.
 
       Change your code to match. The two sweeps are pushed in one more step, so watch the indentation. Then run it.
     code: |
@@ -241,11 +239,11 @@ build:
   - part: "Part 3: Sound effects"
     title: Channels
     say: |
-      A **channel** is one voice that plays one sound at a time. Old game consoles mixed a few channels to make a whole song, like melody, harmony, bass and drums.
+      A **channel** is one voice that plays one sound at a time. Old game consoles mixed channels into songs.
 
-      `play_tone` plays one note at a time, so **one micro:bit is one channel**. It can't play chords. Two micro:bits make two channels: a duet!
+      `play_tone` plays one note at a time, so **one micro:bit is one channel**. Two micro:bits make two channels: a duet!
 
-      Look at the game console's channels below. Then explain to your partner what a channel is.
+      Look at the channels below. Then tell your partner what a channel is.
     picture:
       type: compare
       items:
@@ -261,9 +259,9 @@ build:
   - part: "Part 3: Sound effects"
     title: "Your turn: compose!"
     say: |
-      Now you're the composer! Your song can be one you know or one you make up. `set_tempo` sets its speed, and loops save you from typing repeated notes.
+      Now you're the composer! Use a song you know or make one up. Loops save you from typing notes again.
 
-      Make a **New Project** called **My Song**. Use `set_tempo` and **at least two for loops**, then play it for your partner. For a bonus, add a sound effect with a frequency loop.
+      Make a **New Project** called **My Song**. Use `set_tempo` and **at least two for loops**. Then play it for your partner. For a bonus, add a sound effect with a frequency loop.
     stuck:
       - "**Indentation:** lines that repeat are pushed in under the `for`. Lines after the loop are not."
       - "**Too fast or too slow?** Change the number in `set_tempo`."
@@ -281,7 +279,7 @@ quiz:
   - question: What kind of sound wave does the micro:bit make?
     choices: ["Sine", "Square", "Triangle", "Sawtooth"]
     answer: 1
-    why: It can only switch the pin fully ON or fully OFF, which makes a square wave.
+    why: It can only switch the pin fully ON or fully OFF. That makes a square wave.
   - question: "How many times does `for i in range(4):` repeat?"
     choices: ["3", "4", "5", "Forever"]
     answer: 1
@@ -290,7 +288,7 @@ quiz:
     choices: ["400 Hz", "430 Hz", "460 Hz", "2 Hz"]
     answer: 2
     why: 400 + 2 × 30 = 460.
-  - question: When you hook up headphones, which clip goes to the tip of the plug?
+  - question: Which clip goes to the tip of the headphone plug?
     choices: ["Pin 0", "GND", "3V", "Pin 2"]
     answer: 0
     why: Pin 0 goes to the tip and GND goes to the sleeve. Never use 3V.
@@ -299,7 +297,7 @@ ship:
   extensions:
     - title: Play on a button
       level: Easier
-      goal: Your song plays when you press A, instead of right away.
+      goal: Your song plays when you press A, not right away.
       where: Put your song inside a button function, like your Name Badge.
       code: |
         def on_button_pressed_a():
@@ -312,7 +310,7 @@ ship:
       hints: ["Select your song and press Tab to push it all in at once.", "Add a second song on button B!"]
     - title: Laser blaster
       level: Easier
-      goal: Make a short laser sound that sweeps quickly down from high to low.
+      goal: Make a short laser sound that sweeps quickly from high to low.
       where: A new for loop. Play it when you press B.
       code: |
         def on_button_pressed_b():
@@ -340,7 +338,7 @@ ship:
             music.play_tone(131, music.beat(BeatFraction.WHOLE))   # low C
             music.play_tone(196, music.beat(BeatFraction.WHOLE))   # low G
             music.play_tone(131, music.beat(BeatFraction.DOUBLE))
-      hints: ["Both micro:bits must use the same tempo.", "131 is half of 262: middle C, one octave lower.", "Start both songs by pressing A at the same time (put them in on_button_pressed)."]
+      hints: ["Both micro:bits must use the same tempo.", "131 is half of 262: middle C, one octave lower.", "Put both songs in on_button_pressed. Then press A at the same time."]
     - title: A song from a list
       level: Challenge
       goal: Store the notes in a list, then play them all with one for loop.

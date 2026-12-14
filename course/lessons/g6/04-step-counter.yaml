@@ -6,7 +6,7 @@ minutes: 50
 mission:
   big_question: "How can a computer count things that happen in the real world?"
   goal: |
-    Build a **step counter**, like a fitness watch. Every time you take a step, the micro:bit
+    Build a **step counter**, like a fitness watch. With each step, the micro:bit
     feels a **shake** and adds 1 to a number it remembers. Then go for a walk and see how
     many steps it counts!
   picture:
@@ -27,20 +27,18 @@ build:
   - part: Set up
     title: A new project
     say: |
-      Each invention gets its own **project**, so your step counter won't mix with your earlier programs. You will build it in **Blocks**, where you drag blocks instead of typing.
+      Each invention gets its own **project**. Your step counter won't mix with your earlier programs.
 
-      A new project starts with two empty blocks, **on start** and **forever**. Leave them there for now.
+      A new project has two empty blocks, **on start** and **forever**. Leave them there for now.
 
-      Open MakeCode and click **New Project**. Name it **Step Counter**, and check that you are in **Blocks**, not Python or JavaScript.
+      Open MakeCode and click **New Project**. Name it **Step Counter**. Check that you are in **Blocks**, not Python or JavaScript.
     test:
       - I have a new project called Step Counter in Blocks
 
   - part: "Part 1: Count"
     title: Make a variable
     say: |
-      A step counter has to remember how many steps you took. It uses a **variable**, a box with a name that remembers a number. Ours is **steps**, and it starts at 0.
-
-      **show number** puts that number on the screen.
+      A step counter must remember your steps. It uses a **variable**, a box with a name that remembers a number.
 
       In the red **Variables** drawer, click **Make a Variable...** and name it **steps**. Drag **set steps to 0** into **on start**. Under it, add **show number** holding the round **steps** block.
     blocks: |
@@ -48,7 +46,7 @@ build:
         set [steps] to [0]
         show number (steps)
     new: "2-3"
-    what: When the micro:bit starts, the steps box holds 0, and the screen shows 0.
+    what: "When the micro:bit starts, the steps box holds 0. **show number** puts that number on the screen."
     test:
       - The simulator shows 0
     ask: Why do we start the steps box at 0?
@@ -56,11 +54,11 @@ build:
   - part: "Part 1: Count"
     title: Shake to count
     say: |
-      The micro:bit has an **accelerometer**, a sensor that feels movement. Each step you take gives it a little **shake**, and **on shake** runs every time it feels one.
+      The micro:bit's **accelerometer** is a sensor that feels movement. Each step gives it a **shake**, and **on shake** runs.
 
-      **change steps by 1** adds 1 to the number already in the box, so each shake counts one more step.
+      **change steps by 1** adds 1 to the steps box.
 
-      Drag **on shake** from the pink **Input** drawer. Inside, put **change steps by 1**, then **show number (steps)**. Click **SHAKE** in the simulator a few times.
+      Drag **on shake** from the pink **Input** drawer. Inside, put **change steps by 1**, then **show number (steps)**. Click **SHAKE** a few times.
     blocks: |
       on start:
         set [steps] to [0]
@@ -78,7 +76,7 @@ build:
   - part: "Part 1: Count"
     title: A reset button
     say: |
-      Right now the only way to start over is to unplug the micro:bit. A **reset button** is easier: button **A** will put steps back to 0.
+      Button **A** will be a **reset button**. It puts steps back to 0.
 
       This uses **set**, not change. **set** throws away the old number and puts in a new one.
 
@@ -102,11 +100,11 @@ build:
   - part: "Part 2: Walk test"
     title: Put it on the micro:bit
     say: |
-      The simulator can't walk, so your counter must run on a real micro:bit. **Download** copies your program onto it through the USB cable.
+      The simulator can't walk, so put your counter on a real micro:bit. A **battery pack** powers it without the cable.
 
-      A **battery pack** powers the micro:bit without the cable, so you can carry it anywhere.
+      Plug in the micro:bit and click **Download**. Click **Connect device** first if MakeCode asks.
 
-      Plug in the micro:bit and click **Download** (click **Connect device** first if MakeCode asks). Then unplug the cable, plug in the battery pack and shake it gently. Does the number go up?
+      Then unplug the cable and plug in the battery pack. Shake it gently. Does the number go up?
     tip: "**Battery pack:** the plug only goes in one way. Don't force it."
     stuck:
       - "No number? Press the **reset** button on the back of the micro:bit."
@@ -118,11 +116,9 @@ build:
   - part: "Part 2: Walk test"
     title: Take 20 steps
     say: |
-      Let's test it like a scientist. You walk **exactly 20 steps**, so you know the right answer, and see if the micro:bit matches it.
+      Test it like a scientist. Walk **exactly 20 steps**, so you know the right answer. Then see if the micro:bit matches.
 
-      Your partner counts out loud, so you have a real count to compare.
-
-      Hold the micro:bit or put it in your pocket. Press **A** to reset, then walk 20 steps while your partner counts. Write down what the micro:bit shows, then swap and try again.
+      Hold the micro:bit or put it in your pocket. Press **A** to reset. Walk 20 steps while your partner counts out loud. Write what the micro:bit shows, then swap.
     picture:
       type: compare
       items:
@@ -136,11 +132,11 @@ build:
   - part: "Part 2: Walk test"
     title: Too many or too few?
     say: |
-      The micro:bit can't see your feet. A shake is only its **guess** that you stepped. Swinging your arm can look like a step, and a soft step might not shake it enough.
+      The micro:bit can't see your feet. A shake is its **guess** that you stepped. Arm swings can add steps. Soft steps can get missed.
 
-      So where you hold it changes what it counts.
+      So where you hold it matters.
 
-      Walk 20 steps with the micro:bit held still in your hand, then with your arm swinging, then in your pocket. Write down which place gave the count closest to 20.
+      Walk 20 steps holding it still, then swinging your arm, then with it in your pocket. Write which place came closest to 20.
     picture:
       type: compare
       items:
@@ -155,11 +151,11 @@ build:
   - part: "Part 3: Show off"
     title: "Checkpoint: the whole step counter"
     say: |
-      Your step counter is finished. It has three **events**, and each one runs at a different time: **on start** sets steps to 0, **on shake** counts, and button **A** resets.
+      Your step counter has three **events**. **on start** sets steps to 0, **on shake** counts, and button **A** resets.
 
-      A block in the wrong event runs at the wrong time, and the count goes wrong.
+      A block in the wrong event runs at the wrong time.
 
-      Compare your program with this one, block by block. Move anything that sits in a different event, then test it once more on your micro:bit.
+      Compare your program with this one, block by block. Move any block in the wrong event. Then test it on your micro:bit.
     code_is: check
     blocks: |
       on start:
@@ -173,8 +169,8 @@ build:
         show number (steps)
     stuck:
       - "**Count goes up by more than 1?** Check you only have one **on shake** block."
-      - "**Shows 0 all the time?** Make sure **change steps by 1** is inside **on shake**, not on start."
-      - "**Two variables?** If you made a variable by mistake (like steps2), use the one called steps everywhere."
+      - "**Shows 0 all the time?** Check **change steps by 1** is inside **on shake**, not on start."
+      - "**Two variables?** If you made an extra one by mistake (like steps2), use steps everywhere."
     test:
       - My step counter counts shakes and resets with A
       - I tested it on a real micro:bit
@@ -199,7 +195,7 @@ quiz:
   - question: Your step counter says 27 after you walked 20 steps. What's the best next move?
     choices: ["Give up", "Test again and try a different place to hold it", "Delete the variable", "Press B"]
     answer: 1
-    why: Testing and changing one thing at a time is how engineers make things more accurate.
+    why: Engineers test and change one thing at a time to make things more accurate.
 
 ship:
   extensions:

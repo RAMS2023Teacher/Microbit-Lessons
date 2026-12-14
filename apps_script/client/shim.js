@@ -127,7 +127,7 @@
   // Only between the simple pages below. Lessons, the arcade, the class display, a unit check and reviewing one
   // student's work always load in full: they keep timers and unsaved work that must start clean.
   // If anything about an in-place move goes wrong, the link loads the old way.
-  var SIMPLE = { dashboard: 1, catalog: 1, map: 1, profile: 1, help: 1, 'robot-body': 1, 'robot-help': 1, 'teacher-home': 1, classroom: 1, student: 1, 'review-queue': 1,
+  var SIMPLE = { dashboard: 1, catalog: 1, map: 1, profile: 1, help: 1, 'robot-body': 1, 'robot-help': 1, 'code-cards': 1, 'teacher-home': 1, classroom: 1, student: 1, 'review-queue': 1,
                  'gc-import': 1, google: 1, feedback: 1, reports: 1, standards: 1, videos: 1, 'check-report': 1 };
   var FULL_LOAD = new RegExp('^[/](lessons[/]|arcade|student-view[/]|exit-student-view|check[/]|teacher[/]review[/][^/]+[/])|[/]screen$|[/]check[/]paper$');
   var hist = null;

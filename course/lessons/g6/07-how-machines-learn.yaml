@@ -6,9 +6,9 @@ minutes: 90          # about two class periods
 mission:
   big_question: How can a computer learn from examples instead of rules?
   goal: |
-    Teach the micro:bit to **recognize your moves**. You will show it examples of each move.
+    Teach the micro:bit to **recognize your moves**. You show it examples of each move.
     The computer finds the pattern by itself. That's called **machine learning**.
-    At the end, your micro:bit will guess what you are doing, live!
+    At the end, your micro:bit guesses what you are doing, live!
   picture:
     type: compare
     items:
@@ -23,30 +23,28 @@ mission:
     - "**training data**: the examples you give the computer"
     - "**model**: what the computer builds from the examples"
     - "**confidence**: how sure the model is about its guess"
-  talk: Your phone can unlock when it sees your face. Do you think a person wrote a rule for every face? How else could it work?
+  talk: A phone can unlock when it sees your face. Did a person write a rule for every face? How else could it work?
 
 build:
   - part: "Part 1: Rules or examples?"
     title: Try to write a rule
     say: |
-      Computers usually follow **rules** that a person writes, like "if button A is pressed, show a heart." Let's try writing a rule for something harder.
+      Computers usually follow **rules** that a person writes, like "if button A is pressed, show a heart."
 
-      Your job is a rule that tells a computer when someone is **waving**.
+      Try a harder rule: one that tells a computer when someone is **waving**.
 
-      Wave your hand a few times, and watch your partner wave. Talk about what makes a wave a wave. Then write your best rule in the box below.
+      Wave, and watch your partner wave. Talk about what makes a wave a wave. Then write your best rule below.
     test:
       - We wrote a rule for "waving"
     fields: ["Our rule for waving"]
-    ask: Does your rule work for a slow wave AND a fast wave? For a big wave AND a tiny wave?
+    ask: Does your rule work for slow waves AND fast waves? For big waves AND tiny waves?
 
   - part: "Part 1: Rules or examples?"
     title: Examples are easier
     say: |
-      Rules get hard fast, because every person moves a little differently. **Machine learning** works another way: you show the computer lots of **examples**, and it finds the pattern by itself.
+      Rules get hard fast, because everyone moves a little differently. In **machine learning**, you show the computer lots of **examples**. It finds the pattern by itself.
 
-      It works in a loop. You collect examples, train, test, then add more examples where it goes wrong.
-
-      Read the four steps in the picture with your partner. Say each step out loud in your own words.
+      Machine learning is a loop. Read its four steps in the picture with your partner. Say each step out loud in your own words.
     picture:
       type: flow
       steps: ["Collect examples", "Train a model", "Test it", "Add more examples"]
@@ -59,9 +57,9 @@ build:
   - part: "Part 2: Collect data"
     title: Connect your micro:bit
     say: |
-      **micro:bit CreateAI** is a free website for machine learning. It reads the micro:bit's **accelerometer**, the movement sensor from your step counter, and draws its numbers as a graph.
+      **micro:bit CreateAI** is a free website for machine learning. It draws a graph from the micro:bit's **accelerometer**, its movement sensor.
 
-      Open **createai.microbit.org** in Chrome and start a **new session**. Click **Connect** and follow the steps. Then plug in the battery pack, so you can move freely. Can't connect? Ask your teacher: some Chromebooks need a second micro:bit as a **radio bridge**.
+      Open **createai.microbit.org** in Chrome. Start a **new session**. Click **Connect** and follow the steps. Plug in the battery pack so you can move freely. Can't connect? Ask your teacher about a **radio bridge**.
     tip: "**Strap it on!** Hold the micro:bit the same way every time, or wear it on your wrist. That makes your data cleaner."
     test:
       - CreateAI says my micro:bit is connected
@@ -71,11 +69,11 @@ build:
   - part: "Part 2: Collect data"
     title: Name your actions
     say: |
-      An **action** is one move you want the computer to learn. Each action is one group in your data.
+      An **action** is one move for the computer to learn. Each action is one group in your data.
 
-      We also need a **still** action. It teaches the model what NOT moving looks like, so it won't guess "wave" when you just stand there.
+      We also need a **still** action. It shows the model what NOT moving looks like. Then it won't guess "wave" when you stand still.
 
-      Make three actions. Type **wave**, **shake** and **still** in the action boxes.
+      Make three actions: type **wave**, **shake** and **still** in the action boxes.
     picture:
       type: compare
       items:
@@ -84,16 +82,14 @@ build:
         - {icon: "🧘", title: "still", text: "Not moving"}
     test:
       - I made 3 actions with names
-    ask: Why do you think we need a "still" action?
+    ask: Why do we need a "still" action?
 
   - part: "Part 2: Collect data"
     title: Record your training data
     say: |
-      Now the computer needs examples. Each recording of a move is a **sample**. All your samples together are your **training data**.
+      Each recording of a move is a **sample**. All your samples together are your **training data**. The computer learns from them.
 
-      Bad examples teach bad habits, so delete a messed-up sample with its **X**.
-
-      Click an action, then click **Record**. After the countdown, do the move until the recording stops. Record at least 3 samples for each action, and take turns with your partner.
+      Click an action, then click **Record**. After the countdown, do the move until the recording stops. Record at least 3 samples for each action. Take turns with your partner.
     tip: "**Messed up a sample?** Delete it with the **X**. Bad examples teach the model bad habits."
     test:
       - Every action has at least 3 samples
@@ -104,11 +100,11 @@ build:
   - part: "Part 3: Train and test"
     title: Train the model
     say: |
-      **Training** means the computer studies your examples and finds the pattern that tells your moves apart. What it builds is called a **model**.
+      **Training** means the computer studies your examples. It finds the pattern that tells your moves apart. What it builds is called a **model**.
 
-      The model makes all the guesses from now on. It can only be as good as the examples you gave it.
+      The model makes all the guesses from now on. It can only be as good as your examples.
 
-      Click **Train model** and wait a few seconds while it trains.
+      Click **Train model** and wait a few seconds.
     test:
       - The model finished training
     ask: In your own words, what is a model?
@@ -116,11 +112,11 @@ build:
   - part: "Part 3: Train and test"
     title: Test it live
     say: |
-      Time to see what the model learned. When you move the micro:bit, CreateAI shows its **estimated action**, its best guess at what you are doing.
+      Move the micro:bit, and CreateAI shows its **estimated action**. That is the model's best guess at your move.
 
       It also shows its **confidence**: how sure it is, from 0% to 100%.
 
-      Do each move 3 times while you watch the guess and the confidence. Write how sure it was for each move in the boxes.
+      Do each move 3 times. Watch the guess and the confidence. Write how sure it was for each move.
     test:
       - The model guessed wave when I waved
       - The model guessed still when I held still
@@ -130,11 +126,11 @@ build:
   - part: "Part 3: Train and test"
     title: Make it better with more data
     say: |
-      Is your model making mistakes? **More and better examples** usually help. Make them a little different: fast and slow, big and small, and your partner's moves too.
+      Is your model making mistakes? **More and better examples** usually help. Make them a little different: fast and slow, big and small, your partner's too.
 
-      The model only learns from new samples when you train it again.
+      The model only learns from new samples when you train again.
 
-      Find the action with the most mistakes and record **3 more samples** for it. Click **Train model** again, then test again.
+      Record **3 more samples** for the action with the most mistakes. Click **Train model**, then test again.
     test:
       - I added more samples and trained again
       - The model is better at my hardest move
@@ -143,11 +139,11 @@ build:
   - part: "Part 3: Train and test"
     title: "Checkpoint: does it work for everyone?"
     say: |
-      A good model works for **lots of people**, not just the ones who trained it. Someone new shows if it learned the move, or only your way of doing it.
+      A good model works for **lots of people**, not just you. Someone new shows if it learned the move or only your way.
 
-      Your project saves in your browser, so it will be there next time.
+      Your project saves in your browser for next time.
 
-      Ask someone from another pair to try your model, and watch the guesses. Then save your project, and ask your teacher if you should also download it.
+      Ask someone from another pair to try your model. Watch the guesses. Save your project and ask your teacher about downloading it.
     stuck:
       - "**Always guesses one action?** Record more samples for the other actions."
       - "**Wave and shake get mixed up?** Make your waves slower and your shakes faster when you record."
@@ -155,7 +151,7 @@ build:
     test:
       - Someone else tested our model
       - Our project is saved
-    ask: Did the model work for the other person? What could you add to the training data so it works for more people?
+    ask: Did the model work for the other person? What training data could you add so it works for more people?
 
 quiz:
   - question: What is **training data**?
@@ -173,11 +169,11 @@ quiz:
   - question: Your model keeps mixing up wave and shake. What should you try first?
     choices: ["Unplug the micro:bit", "Add more, clearer samples of both moves and train again", "Delete the still action", "Give up"]
     answer: 1
-    why: Better and more varied training data is the main way to improve a model.
+    why: Better training data, with more different examples, is the main way to improve a model.
   - question: Why test your model with another person?
     choices: ["To make it train faster", "To check it works for people who didn't train it", "To use less battery", "It doesn't matter"]
     answer: 1
-    why: A model can learn only one person's style. Testing with others shows if it's fair and works for everyone.
+    why: A model can learn only one person's way of moving. Testing with others shows if it's fair and works for everyone.
 
 ship:
   extensions:
@@ -195,7 +191,7 @@ ship:
       hints: ["Try a wave that's very slow, or upside down.", "Record samples of the tricky move and train again."]
     - title: Too much or too little?
       level: Challenge
-      goal: Make a model with only 1 sample per action. Compare it with your model that has 6 or more. Write down what changed.
+      goal: Make a model with only 1 sample per action. Compare it with your model that has 6 or more. Write what changed.
       hints: ["Start a new session for the small model so you don't lose your good one.", "Test both models with the same 3 moves."]
   reflect:
     - In your own words, how is machine learning different from writing rules?

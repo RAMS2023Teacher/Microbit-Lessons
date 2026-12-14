@@ -130,12 +130,27 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--b
 .box-test { background: var(--good-soft); } .box-stuck { background: var(--bad-soft); } .box-ask { background: #fff; border-style: dashed; }
 .goal { font-size: 1.15rem; }
 .need-list, .learn-list { margin: 6px 0 0; padding-left: 1.2em; }
-/* 🧰 parts with their station number in front (lesson.js needList) */
-.need-list.by-station { list-style: none; padding-left: 0; }
-.need-list.by-station li { display: flex; gap: 10px; align-items: flex-start; margin: 5px 0; }
-.need-list.by-station .stns { flex: 0 0 auto; display: inline-flex; gap: 4px; min-width: 2em; justify-content: flex-end; }
+/* 🧺 "Get these first": the parts to fetch, grouped by the station they come from, to tick off (lesson.js needList) */
+.need-box { background: #fff8e1; border: 3px solid var(--outline); box-shadow: 0 4px 0 var(--outline); margin: 14px 0; }
+.need-box > h3 { font-size: 1.3rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.need-count { font: 800 .9rem var(--body); background: #fff; border: 2px solid var(--outline); border-radius: 999px; padding: 2px 12px; }
+.need-count.all { background: var(--good-soft); }
+.need-how { margin: 0 0 8px; }
+.need-group { margin: 10px 0 0; }
+.need-stn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 1.05rem; }
+.need-stn-name { color: var(--ink-2); font-weight: 700; }
 .stn { display: inline-block; min-width: 1.75em; padding: 1px 5px; border-radius: 7px; background: var(--navy); color: #fff; font: 900 .92rem/1.45 var(--body); text-align: center; }
-.need-key { margin: 8px 0 0; }
+.stn.big { min-width: 2.1em; padding: 3px 8px; font-size: 1.15rem; border-radius: 10px; }
+.need-stn.seat .stn { background: #fff; border: 2px solid var(--outline); }
+.need-box .need-list { list-style: none; margin: 0; padding: 0; }
+.need-box .need-list li { margin: 5px 0; }
+.need-box .need-list label { display: flex; gap: 12px; align-items: flex-start; padding: 8px 12px; background: #fff; border: 2px solid var(--line, #dfe3ee); border-radius: 12px; cursor: pointer; font-size: 1.05rem; }
+.need-box .need-list input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; }
+.need-box .need-list input:checked + span { color: var(--ink-2); text-decoration: line-through; }
+.need-key { margin: 10px 0 0; font-weight: 700; }
+.need-side summary { cursor: pointer; font-weight: 800; }
+.need-side .need-group { margin-top: 8px; } .need-side .need-stn { font-size: .95rem; gap: 6px; } .need-side .stn.big { font-size: .95rem; min-width: 1.8em; padding: 1px 6px; }
+.need-side .need-list.plain { margin: 2px 0 0; padding-left: 1.2em; font-size: .95rem; }
 
 /* one build step per screen */
 .step-dots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; padding: 0; list-style: none; }
@@ -1335,6 +1350,49 @@ html.mo-less .nav-wait i { animation: none; width: 100%; }
 .plan-ability.wide .plan-lesson { display: inline-flex; width: calc(50% - 14px); min-width: 240px; margin-right: 8px; vertical-align: top; }
 .team-row { grid-template-columns: 56px 132px minmax(0, 1.6fr) minmax(0, 1fr) minmax(80px, .8fr) 90px; }
 
+/* ---- 🃏 Code cards: a stack of small cards, one from each lesson. Tap one to turn it over and see its code */
+.deck-count { display: flex; align-items: center; gap: 14px; font-size: 1.15rem; margin: 4px 0 14px; }
+.deck-count b { font-size: 1.6rem; }
+.deck-pile { position: relative; display: inline-block; width: 38px; height: 46px; flex: none; }
+.deck-pile i { position: absolute; inset: 0; background: #fff; border: 3px solid var(--outline); border-radius: 7px; }
+.deck-pile i:nth-child(1) { transform: rotate(-12deg); background: #ffe9a8; } .deck-pile i:nth-child(2) { transform: rotate(7deg); background: #c9f0e4; }
+.deck-pile i:nth-child(3) { background: #fff; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin: 0 0 14px; }
+.code-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 210px; padding: 12px 14px 12px; text-align: left; text-decoration: none;
+  background: #fff; color: var(--ink); font: inherit; border: 3px solid var(--outline); border-radius: 16px; box-shadow: 0 5px 0 var(--outline); cursor: pointer; transition: transform .12s; }
+.code-card:hover, .code-card:focus-visible { transform: translateY(-3px) rotate(-1deg); }
+.code-card b { font-size: 1.15rem; line-height: 1.2; } .code-card small { color: var(--ink-2); font-size: .92rem; line-height: 1.3; }
+.code-card .card-icon { font-size: 2.6rem; line-height: 1.15; margin: 4px 0 0; }
+.card-open { margin-top: auto; padding-top: 8px; font-weight: 800; font-size: .9rem; color: var(--teal-d); }
+.card-job { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .04em; background: #eef1f8; color: var(--ink); border: 2px solid var(--outline); white-space: nowrap; }
+.card-job.job-plan { background: #e6dcff; } .card-job.job-tool { background: #ffe9a8; } .card-job.job-sense { background: #c9f0e4; }
+.card-job.job-decide { background: #ffd6e0; } .card-job.job-act { background: #cfe3ff; }
+.code-card.job-plan { background: #f6f2ff; } .code-card.job-tool { background: #fffaea; } .code-card.job-sense { background: #f0fbf7; }
+.code-card.job-decide { background: #fff3f6; } .code-card.job-act { background: #f1f7ff; }
+.code-card.locked { background: #f3f4f8; border-style: dashed; box-shadow: none; }
+.code-card.locked .card-icon { filter: grayscale(1); opacity: .55; } .code-card.locked b { color: var(--ink-2); }
+.code-card.locked .card-open { color: var(--ink-2); font-weight: 700; }
+.card-key { line-height: 2.1; color: var(--ink-2); } .cards-h { font-size: 1.2rem; margin: 18px 0 10px; }
+.cards-other { margin: 10px 0; } .cards-other > summary { cursor: pointer; font-weight: 800; padding: 8px 0; } .cards-other .card-grid { margin-top: 10px; }
+.cards-foot { margin-top: 16px; }
+.card-n { font-weight: 700; } #cards-root .help-nav { max-width: 760px; }
+.big-card { max-width: 760px; border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 6px 0 var(--outline); }
+.big-card.job-plan { background: #f6f2ff; } .big-card.job-tool { background: #fffaea; } .big-card.job-sense { background: #f0fbf7; }
+.big-card.job-decide { background: #fff3f6; } .big-card.job-act { background: #f1f7ff; }
+.big-card-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; margin-bottom: 10px; }
+.big-card-head .card-job { grid-column: 1 / -1; justify-self: start; } .big-card-head .card-icon { font-size: 3.2rem; line-height: 1; }
+.big-card-head h1 { margin: 0; font-size: 1.6rem; } .big-card-head h1:focus { outline: none; } .big-card-head p { margin: 2px 0 0; font-size: 1.05rem; }
+.big-card .base-pick { margin: 6px 0 2px; } .big-card .starter pre.code-block { max-height: 420px; }
+.card-use li { font-size: 1.05rem; margin: 5px 0; }
+.cards-banner { margin-top: 10px; }
+.card-earned { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 10px 14px; background: #fffaea; color: var(--ink); text-decoration: none;
+  border: 3px solid var(--outline); border-radius: 14px; box-shadow: 0 4px 0 var(--outline); }
+.card-earned .grow { display: flex; flex-direction: column; } .card-earned small { color: var(--ink-2); font-weight: 700; } .card-earned b { font-size: 1.15rem; }
+.card-earned-icon { font-size: 2.2rem; line-height: 1; transform: rotate(-8deg); }
+.card-prize { margin: 10px 0; padding: 8px 12px; background: #fffaea; border: 2px dashed var(--outline); border-radius: 12px; }
+@media (max-width: 520px) { .card-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .code-card { min-height: 180px; padding: 10px; } .code-card .card-icon { font-size: 2rem; }
+  .code-card b { font-size: 1rem; } .code-card small { font-size: .82rem; } .card-earned { flex-wrap: wrap; } }
+
 /* ---- 🧭 Build help: a menu of big buttons, then one small thing at a time (one step, one shelf, one group of videos) */
 .help-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 8px 0 18px; }
 .help-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 20px 12px; background: #fff; color: var(--ink);
@@ -1414,3 +1472,7 @@ html.mo-less .nav-wait i { animation: none; width: 100%; }
 .help-banner:hover, .help-banner:focus-visible { background: #d9efff; }
 .help-banner-icon { font-size: 1.8rem; line-height: 1; }
 .brief-help { margin: 12px 0 0; }
+
+/* a lesson's title bar on a phone: a long pill wraps, so the bar is never wider than the screen */
+.banner > div { min-width: 0; }
+@media (max-width: 520px) { .banner .pill { white-space: normal; } }

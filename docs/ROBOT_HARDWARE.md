@@ -213,6 +213,22 @@ apply to them as well.
   is fixed in `SHELVES`. "The printed mounts live at this station too" and "VEX Brains, motors, sensors and cables
   stay on the shelf" are course decisions written into the page: change them if the room works differently.
 
+## Code cards (`course/code_cards.py`)
+
+Each 7th grade lesson gives a card of code when it is turned in (the page `/code-cards`). A card is a few lines from
+the lesson's own programs, and `tools/build.py` fails if a card uses a command the lesson (or a basics lesson) never
+shows. Two things on the cards are robot facts, and both come from the tables above:
+
+* **Measure distance** and **Dodge obstacles** are built once for each kind of motor. The ultrasonic sensor's pins
+  are Trig 15, Echo 14 on a servo robot and Trig 14, Echo 2 on a DC motor robot, and a DC robot's moves take a speed
+  (`forward(power)`), exactly as in the Build help starter programs.
+* **Servo moves** and **DC motor moves** are taken from `BASES` in `course/robot_help.py`, so a card and a starter
+  program cannot disagree.
+
+The other cards keep the lesson's bench pins (LED on P0, wired button on P1, pulse sensor on P0, soil sensor and
+"my own sensor" on P1). Their tips tell the team to change the pin to match its robot, and Final Assembly's pin map
+is where a team finds a clash. **The cards have not been compiled in MakeCode or run on a robot.**
+
 ## The robot's body (VEX IQ + printed mounts)
 
 The chassis is built from VEX IQ. 3D-printed plates with VEX IQ pin holes hold each micro:bit part; the files, the

@@ -6,9 +6,9 @@ minutes: 100         # about two class periods
 mission:
   big_question: "How do we turn a messy signal into useful information?"
   goal: |
-    Build a **heart-rate monitor**. A pulse sensor uses light to see blood moving in your fingertip.
-    You'll watch your pulse appear as a **wave**, write code that spots each **beat**, and turn the
-    count into **beats per minute**. Then you'll test how accurate it is.
+    Build a **heart-rate monitor**. A pulse sensor uses light to see blood move in your fingertip.
+    You'll watch your pulse as a **wave**. Your code will spot each **beat** and turn the count
+    into **beats per minute**. Then you'll test how accurate it is.
   picture:
     type: graph
     points: [480, 470, 520, 610, 560, 490, 475, 470, 515, 605, 570, 495, 478, 472, 525, 615, 555, 488]
@@ -32,11 +32,11 @@ build:
   - part: "Part 1: Build the sensor"
     title: How the pulse sensor sees blood
     say: |
-      A **pulse sensor** shines a **green light** into your skin. Blood soaks up green light. Each heartbeat pushes extra blood into your fingertip, so **less light bounces back** to the sensor's light detector.
+      A **pulse sensor** shines a **green light** into your skin. Blood soaks it up. Each heartbeat pushes more blood into your fingertip, so **less light bounces back**.
 
-      The sensor turns that changing light into a changing voltage. The micro:bit reads it as a number from **0 to 1023**.
+      The sensor turns that light into a voltage. The micro:bit reads a number from **0 to 1023**.
 
-      Find the three wires on your sensor and the heart on the front. The heart side touches your skin.
+      Find the three wires. The heart side touches your skin.
     picture:
       type: compare
       items:
@@ -51,12 +51,12 @@ build:
   - part: "Part 1: Build the sensor"
     title: Wire it to the micro:bit
     say: |
-      The sensor has three wires. **Signal** carries the number, **power** gives the sensor electricity, and **ground** completes the circuit. Each one clips onto a pad on the edge of the micro:bit.
+      The sensor has three wires. **Signal** carries the number. **Power** gives the sensor electricity. **Ground** completes the circuit. Each one clips onto a pad on the micro:bit's edge.
 
-      With the USB cable unplugged, clip each wire as the list and picture below show. Have your partner check every clip before you plug in the USB.
+      Unplug the USB cable. Then clip each wire as the list and picture show.
     wires: {take: clip-clip, also: [clip-pin]}
     wiring:
-      - Make sure the USB cable is **unplugged**.
+      - Check that the USB cable is **unplugged**.
       - "**Purple** (signal) → pin **0**"
       - "**Red** (power) → **3V**"
       - "**Black** (ground) → **GND**"
@@ -69,27 +69,25 @@ build:
         - {type: wire, color: black, from: mb.GND, to: pulse.ground}
       check: [[mb.P0, pulse.signal], [mb.3V, pulse.power], [mb.GND, pulse.ground]]
       caption: "Match the wire colors: purple to pin 0, red to 3V, black to GND."
-    tip: "**Stop:** have your partner check every clip before you plug in the USB. No clips should touch each other."
+    tip: "**Stop:** your partner checks every clip before you plug in the USB. No clips should touch each other."
     test:
       - Purple goes to 0, red to 3V, black to GND
-      - No clips are touching each other
+      - No clips touch each other
       - My partner checked my wiring
 
   - part: "Part 2: See the signal"
     title: Read the number
     say: |
-      The pulse sensor gives an **analog** signal. Analog means the reading can be any number from 0 to 1023, not just on or off like a button.
+      The pulse sensor gives an **analog** signal. Analog means any number from 0 to 1023. A button is only on or off.
 
-      The simulator has no pulse sensor, so this lesson runs on the real micro:bit.
-
-      Click **Open MakeCode** and start a **New Project** named **Heartbeat** in **Python**, and type this code. Click **Download**, then rest your fingertip gently on the sensor and watch the numbers.
+      Click **Open MakeCode**. Start a **New Project** named **Heartbeat** in **Python**. Type this code. Click **Download**. Then rest your fingertip gently on the sensor and watch the numbers.
     code: |
       while True:
           signal = pins.analog_read_pin(AnalogPin.P0)
           basic.show_number(signal)
           basic.pause(100)
-    what: "`pins.analog_read_pin` reads a number from 0 to 1023. **Analog** means it can be any number in that range, not just on or off like a button."
-    tip: The simulator can't feel your pulse, so this project only works on a real micro:bit. Download after every step.
+    what: "`pins.analog_read_pin` reads the **analog** signal. It gives a number from 0 to 1023."
+    tip: The simulator can't feel your pulse. Use a real micro:bit, and download after every step.
     test:
       - Numbers scroll across the screen
       - The numbers change when I touch the sensor
@@ -98,11 +96,9 @@ build:
   - part: "Part 2: See the signal"
     title: Graph it
     say: |
-      Scrolling numbers are too slow to read. A **graph** shows hundreds of readings at once. `serial.write_value` sends each reading to MakeCode so it can draw one.
+      Scrolling numbers are too slow to read. A **graph** shows hundreds of readings at once. `serial.write_value` sends each reading to MakeCode to draw one.
 
-      The **Show data Device** button under the simulator opens that graph. It only shows up while your micro:bit is connected (paired) to MakeCode.
-
-      Replace your loop with this code and click **Download**. Click **Show data Device**, then hold your fingertip very still on the sensor for 10 seconds.
+      Replace your loop with this code and click **Download**. Click **Show data Device** under the simulator. Then hold your fingertip very still on the sensor for 10 seconds.
     code: |
       while True:
           signal = pins.analog_read_pin(AnalogPin.P0)
@@ -124,22 +120,20 @@ build:
   - part: "Part 2: See the signal"
     title: Make the signal better
     say: |
-      Real sensors pick up **noise**: anything that messes up the signal. How you press, how you move and the light around you can all add noise to your wave.
+      Real sensors pick up **noise**: anything that messes up the signal. Pressing, moving and the light around you can add noise.
 
-      Try four tests for about 30 seconds each, watching the graph: press hard, wiggle your finger, hold it under a bright light, and try your earlobe. Rate each one below: **clear**, **noisy** or **lost**.
+      Try four tests for about 30 seconds each and watch the graph. Press hard. Wiggle your finger. Hold it under a bright light. Try your earlobe. Rate each one below: **clear**, **noisy** or **lost**.
     test:
       - I tried all four tests
     fields: ["Hard press", "Wiggling", "Bright light", "Earlobe"]
-    ask: What gives you the clearest wave? Describe how you will hold the sensor from now on.
+    ask: What gives you the clearest wave? How will you hold the sensor from now on?
 
   - part: "Part 3: Count the beats"
     title: Find your threshold
     say: |
-      The micro:bit sees a stream of numbers, not heartbeats, so it needs a rule. **The rule:** a beat is when the signal goes above a line, called the **threshold**.
+      The micro:bit sees numbers, not heartbeats, so it needs a rule. **The rule:** a beat is when the signal goes above a line, the **threshold**.
 
-      A good threshold sits about halfway between the bottom and the top of your peaks.
-
-      Look at your graph from Step 4. Hover over the lowest point and the top of a peak, write both numbers below, then pick your threshold.
+      On your Step 4 graph, hover over the lowest point and the top of a peak. Write both numbers below. Pick a threshold about halfway between them.
     picture:
       type: graph
       points: [480, 470, 520, 610, 560, 490, 475, 470, 515, 605, 570, 495, 478, 472, 525, 615, 555, 488]
@@ -156,9 +150,7 @@ build:
     say: |
       Now use your threshold to make a **decision**. If the signal is above the line, light the middle LED. If not, turn it off.
 
-      `led.plot(2, 2)` lights the LED at column 2, row 2, the middle of the screen. `led.unplot` turns it off.
-
-      Replace your code with this, changing **550** to **your** threshold. Download it and rest your finger on the sensor.
+      Replace your code with this. Change **550** to **your** threshold. Download it and rest your finger on the sensor.
     code_is: replace
     code: |
       threshold = 550
@@ -173,16 +165,16 @@ build:
     what: "`led.plot(2, 2)` turns on the middle LED (x 2, y 2). `led.unplot` turns it off. These are fast, so the loop can keep reading 50 times a second."
     test:
       - The middle LED blinks in time with my pulse
-    ask: Change the threshold to something much higher, then much lower. What happens each time?
+    ask: Make the threshold much higher, then much lower. What happens each time?
 
   - part: "Part 3: Count the beats"
     title: Count the beats (first try)
     say: |
-      Let's **count** the beats. `beats` starts at 0, and `beats += 1` adds one each time the signal is above the line. Pressing **B** shows the count.
+      Let's **count** the beats. `beats` starts at 0. `beats += 1` adds one each time the signal is above the line. Pressing **B** shows the count.
 
-      **Predict before you run it:** if your heart beats 10 times, what number will it show?
+      **Predict before you run it:** if your heart beats 10 times, what will it show?
 
-      Add the highlighted lines. Download it, hold still for about 10 seconds, then press **B**.
+      Add the highlighted lines. Download it and hold still for about 10 seconds. Then press **B**.
     code: |
       threshold = 550
       beats = 0
@@ -204,11 +196,11 @@ build:
   - part: "Part 3: Count the beats"
     title: Count each beat only once
     say: |
-      One peak stays above the line for many trips through the loop, so it got counted many times.
+      One peak got counted many times while it stayed above the line.
 
-      **The fix:** `was_above` remembers whether the signal was already above the line. A beat counts only when the signal **crosses up**. Dropping back below gets it ready for the next beat.
+      **The fix:** `was_above` remembers if the signal was already above. A beat counts only when it **crosses up**.
 
-      Add the highlighted lines, change the `if` line and download it. Hold still for 15 seconds while your partner counts your wrist pulse, then press **B**.
+      Add the highlighted lines. Change the `if` line. Download it. Hold still for 15 seconds while your partner counts your wrist pulse. Then press **B**.
     code: |
       threshold = 550
       beats = 0
@@ -226,7 +218,7 @@ build:
               basic.show_number(beats)
           basic.pause(20)
     new: "3, 6, 9-10, 12"
-    what: "`was_above` is **True** or **False**. A beat counts only if the signal is above the line **and** it wasn't above a moment ago."
+    what: "`was_above` is **True** or **False**. A beat counts only if the signal is above the line **and** it wasn't above a moment ago. Dropping back below gets it ready for the next beat."
     test:
       - The count goes up by 1 for each heartbeat
       - My count is close to my partner's wrist count
@@ -236,11 +228,11 @@ build:
   - part: "Part 3: Count the beats"
     title: Beats per minute
     say: |
-      Heart rate is measured in **beats per minute (BPM)**. We don't have to wait a whole minute: count for **15 seconds**, then multiply by 4.
+      Heart rate is measured in **beats per minute (BPM)**. Count for only **15 seconds**, then multiply by 4.
 
-      The counting goes in a **function**, `measure()`, that returns the BPM, like `distance()` in the last lesson. `input.running_time()` is a clock that tells it when 15 seconds are up.
+      The counting goes in a **function**, `measure()`, that returns the BPM.
 
-      Replace your code with this, keeping **your** threshold. Download it, press **A**, hold still for 15 seconds and read your BPM.
+      Replace your code with this, but keep **your** threshold. Download it and press **A**. Hold still for 15 seconds and read your BPM.
     code_is: replace
     code: |
       threshold = 550
@@ -269,33 +261,33 @@ build:
           bpm = measure()
           basic.show_number(bpm)
     new: "3-7, 17, 19-25"
-    what: "`input.running_time()` is how many milliseconds since the micro:bit turned on. The inner loop keeps counting until 15,000 ms (15 seconds) have passed. Then `measure()` returns beats × 4."
+    what: "`input.running_time()` is a clock: the milliseconds since the micro:bit turned on. The inner loop counts until 15,000 ms (15 seconds) have passed. Then `measure()` returns beats × 4."
     test:
       - It shows a heart and waits for A
       - After 15 seconds it shows my BPM
-      - I can press A again to measure again
+      - I can press A to measure again
     ask: Why does the code multiply by 4? What would you multiply by if you counted for 30 seconds?
 
   - part: "Part 4: Test it"
     title: How accurate is it?
     say: |
-      Engineers always check how **accurate** their devices are. Measure your BPM on the micro:bit while your partner counts your wrist pulse for the same 15 seconds, then multiplies by 4.
+      Engineers check how **accurate** their devices are. While you measure, your partner counts your wrist pulse for 15 seconds, then multiplies by 4.
 
-      **Percent error** = the difference ÷ the hand count × 100. Hand 72 and micro:bit 76 differ by 4, and 4 ÷ 72 × 100 ≈ **6% error**.
+      **Percent error** = difference ÷ hand count × 100. Hand 72 and micro:bit 76 differ by 4. So 4 ÷ 72 × 100 ≈ **6% error**.
 
-      Do it three times, then swap jobs. Write your best trial below.
-    tip: Nobody has to share their heart rate. You can test the device on your partner, or just report the percent error. This is a class project, **not a medical device**.
+      Do three trials, then swap jobs. Write your best one below.
+    tip: Nobody has to share their heart rate. You can test the device on your partner, or report only the percent error. This is a class project, **not a medical device**.
     test:
       - I measured three times and found my percent error
     fields: ["Hand BPM", "micro:bit BPM", "Percent error"]
-    ask: Name one source of error in your test that has nothing to do with the sensor.
+    ask: Name one cause of error in your test that is not the sensor.
 
   - part: "Part 4: Test it"
     title: "Checkpoint: the whole program"
     say: |
-      Your heart-rate monitor is finished, so this is a good moment to check it. Your threshold may be different, and that's fine.
+      Your heart-rate monitor is finished. Now check it. Your threshold may be different, and that's fine.
 
-      Compare your program with this one, line by line, especially the indentation. Then measure your BPM on the real micro:bit and work out your percent error.
+      Compare your program with this one, line by line. Check the indentation. Then measure your BPM on the real micro:bit and work out your percent error.
     code_is: check
     code: |
       threshold = 550
@@ -324,10 +316,10 @@ build:
           bpm = measure()
           basic.show_number(bpm)
     stuck:
-      - "**BPM is 0:** your threshold is too high, or a clip is loose. Look at the graph again (Step 4)."
+      - "**BPM is 0:** your threshold is too high, or a clip is loose. Check the graph again (Step 4)."
       - "**BPM is way too high:** your threshold is too low, so noise counts as beats. Or check `not was_above`."
       - "**Jumpy results:** rest your arm on the desk, press gently and hold very still."
-      - "**Red error marks:** check the indentation. The lines inside `measure()` are pushed in once, the lines in the inner loop twice."
+      - "**Red error marks:** check the indentation. Lines inside `measure()` are pushed in once, inner loop lines twice."
     test:
       - My code matches and measures my BPM
       - My percent error is under 15%, or I know why it isn't
@@ -336,7 +328,7 @@ quiz:
   - question: How does the pulse sensor detect a heartbeat?
     choices: ["It listens for the sound of your heart", "It measures how much green light bounces back from your skin", "It feels your finger getting warmer", "It counts the LEDs on the micro:bit"]
     answer: 1
-    why: Each beat pushes more blood into your fingertip. Blood soaks up green light, so less light bounces back to the detector.
+    why: Each beat pushes more blood into your fingertip. Blood soaks up green light, so less light bounces back.
   - question: "`pins.analog_read_pin(AnalogPin.P0)` gives a number from..."
     choices: ["0 to 1", "0 to 4", "0 to 255", "0 to 1023"]
     answer: 3
@@ -344,7 +336,7 @@ quiz:
   - question: "Without `was_above`, why was the beat count way too high?"
     choices: ["The sensor was broken", "Each peak stayed above the line for many trips through the loop, so it was counted many times", "The threshold was 0", "The micro:bit can't count past 10"]
     answer: 1
-    why: The loop checks 50 times a second. Counting only when the signal crosses up through the line counts each peak once.
+    why: The loop checks 50 times a second. Counting only when the signal crosses up counts each peak once.
   - question: Your micro:bit counted 18 beats in 15 seconds. What is the BPM?
     choices: ["18", "33", "72", "180"]
     answer: 2
@@ -358,7 +350,7 @@ ship:
   extensions:
     - title: Beep with every beat
       level: Easier
-      goal: Play a short click every time a beat is counted, like a hospital monitor.
+      goal: Play a short click for every beat, like a hospital monitor.
       where: Inside measure(), right after beats += 1.
       code: |
         if signal > threshold and not was_above:
@@ -400,7 +392,7 @@ ship:
       hints: ["You used for loops in Making Music.", "Keep the micro:bit connected and click Show data Device to see the graph.", "Keep any exercise gentle, and skip it if you'd rather not."]
     - title: Ignore impossible beats
       level: Challenge
-      goal: Throw away beats that come too close together to be real (faster than 180 BPM is 333 ms apart).
+      goal: Ignore beats that come too close together to be real (faster than 180 BPM is 333 ms apart).
       where: Inside measure(). Add last_beat = 0 above the inner loop, then change the beat lines.
       code: |
         if signal > threshold and not was_above:
@@ -413,16 +405,16 @@ ship:
       hints: ["now - last_beat is the time since the last beat, in milliseconds.", "A wiggle can make a tiny extra bump. This rule ignores it.", "Test it while wiggling your finger a little. Does the count stay closer to the hand count?"]
     - title: Do our hearts sync?
       level: Challenge
-      goal: With your partner, test a real research question. Both measure BPM every 15 seconds for 2 minutes sitting quietly, then 2 minutes breathing slowly together (in for 5 seconds, out for 5).
+      goal: Test a real research question with your partner. Both measure BPM every 15 seconds. Sit quietly for 2 minutes. Then breathe slowly together for 2 minutes (in for 5 seconds, out for 5).
       where: Use the Heart-rate log code with range(8). Each partner wears their own sensor.
       code: |
         for i in range(8):
             bpm = measure()
             serial.write_value("bpm", bpm)
-      hints: ["Scientists found heart rates rise and fall together when people sing or breathe together.", "The beats themselves don't line up. Look at whether the BPM numbers go up and down at the same times.", "Write both partners' 8 numbers in a table. Do they move together more when you breathe together?"]
+      hints: ["Scientists found heart rates rise and fall together when people sing or breathe together.", "The beats themselves don't line up. Check if the BPM numbers go up and down at the same times.", "Write both partners' 8 numbers in a table. Do they move together more when you breathe together?"]
   reflect:
     - In your own words, how does your code turn a wavy signal into a number of beats?
-    - What was your percent error, and what is one change that would make your monitor more accurate?
+    - What was your percent error? What one change would make your monitor more accurate?
 
 teacher_notes: |
   * **Timing:** two class periods. Parts 1–2 (wiring, graphing, noise tests) on day 1; Parts 3–4 and an extension on day 2.

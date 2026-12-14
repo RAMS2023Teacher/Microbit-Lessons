@@ -59,7 +59,9 @@ def check_calls(where: str, code: str) -> list[str]:
 # How a step's instruction (`say`) is written: docs/LESSONS.md, "Writing step instructions". Students typed code they
 # couldn't explain when steps were one-line fragments, so every step explains itself in whole sentences:
 # the idea first (what it is and why we need it), and the one thing to do now in the last paragraph.
-SAY_MAX_WORDS, SENTENCE_MAX_WORDS = 75, 26
+# December 2026: the steps were still too much reading for 7th graders, so the limits came down from 75 and 26.
+SAY_MAX_WORDS, SENTENCE_MAX_WORDS = 55, 18
+GOAL_MAX_WORDS, ASK_MAX_WORDS, TIP_MAX_WORDS, WHAT_MAX_WORDS, LINE_MAX_WORDS = 50, 30, 40, 55, 22   # LINE: one test, stuck or wiring line
 
 
 def paragraphs(text) -> list[str]:
@@ -246,8 +248,8 @@ def validate(lesson: dict) -> list[str]:
     errs += check_need(lesson)
     if words(m.get("big_question")) > 15:
         errs.append("mission: keep the big_question (the class display's question of the day) to 15 words")
-    if words(m.get("goal")) > 70:
-        errs.append("mission: keep the goal under 70 words")
+    if words(m.get("goal")) > GOAL_MAX_WORDS:
+        errs.append(f"mission: the goal is {words(m.get('goal'))} words; keep it to {GOAL_MAX_WORDS}")
     steps = lesson.get("build") or []
     if not 3 <= len(steps) <= 18:
         errs.append("build: use 3-18 steps")
@@ -270,8 +272,19 @@ def validate(lesson: dict) -> list[str]:
         tests = s.get("test") or []
         if not 1 <= len(tests) <= 4:
             errs.append(f"{where}: give 1-4 'test' checkboxes, so students know it worked")
-        if s.get("ask") and words(s["ask"]) > 40:
-            errs.append(f"{where}: 'ask' is over 40 words")
+        if s.get("ask") and words(s["ask"]) > ASK_MAX_WORDS:
+            errs.append(f"{where}: 'ask' is {words(s['ask'])} words; keep it to {ASK_MAX_WORDS}")
+        for key, most in (("tip", TIP_MAX_WORDS), ("what", WHAT_MAX_WORDS)):
+            if words(s.get(key)) > most:
+                errs.append(f"{where}: '{key}' is {words(s.get(key))} words; keep it to {most}")
+        for key in ("test", "stuck", "wiring"):
+            for line in s.get(key) or []:
+                if not isinstance(line, str):
+                    errs.append(f"{where}: a '{key}' line is not plain text (put it in quotes if it has a colon): {line!r}")
+                elif words(line) > LINE_MAX_WORDS:
+                    errs.append(f"{where}: a '{key}' line is {words(line)} words (max {LINE_MAX_WORDS}): {line[:50]!r}…")
+        if len(s.get("stuck") or []) > 4:
+            errs.append(f"{where}: 'stuck' has {len(s['stuck'])} lines; keep the 4 that matter most")
         if s.get("fields") and (not isinstance(s["fields"], list) or len(s["fields"]) > 4):
             errs.append(f"{where}: 'fields' is a list of up to 4 short labels")
         errs += check_wires(where, s)

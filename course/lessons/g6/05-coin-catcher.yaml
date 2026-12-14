@@ -27,9 +27,9 @@ build:
   - part: Set up
     title: A new project
     say: |
-      Today you make a real game, so you need the **Game** drawer. It holds blocks for game characters, the score and **game over**.
+      A real game needs the **Game** drawer. It holds blocks for game characters, the score and **game over**.
 
-      The Game drawer is hidden at first. It sits under **Advanced**, at the bottom of the list of drawers.
+      It is hidden under **Advanced**, below the other drawers.
 
       Open MakeCode and start a **New Project** named **Coin Catcher**, in **Blocks**. Then click **Advanced** and find the green **Game** drawer.
     test:
@@ -38,11 +38,11 @@ build:
   - part: "Part 1: The game board"
     title: Where is each LED?
     say: |
-      The game needs to know where each LED is. Every LED has an **address**: two numbers, **x** and **y**.
+      Every LED has an **address**: two numbers, **x** and **y**.
 
-      **x** is the column, counted 0 to 4 from left to right. **y** is the row, counted 0 to 4 from top to bottom. So the top-left LED is x 0, y 0.
+      **x** is the column, counted 0 to 4 from the left. **y** is the row, counted 0 to 4 from the top. The top-left LED is x 0, y 0.
 
-      Look at the picture and count from 0. Write the lit LED's x and y in the boxes.
+      Look at the picture. Write the lit LED's x and y.
     picture:
       type: leds
       image: "00000:00000:00000:00000:00900"
@@ -56,9 +56,9 @@ build:
   - part: "Part 1: The game board"
     title: Make the player
     say: |
-      A **sprite** is a game character. Here, a sprite is one glowing LED the game can move.
+      A **sprite** is a game character. Here, it is one glowing LED the game can move.
 
-      The game must remember which LED is you, so we keep your sprite in a variable called **player**. It starts at x 2, y 4, the middle of the bottom row.
+      The game remembers your sprite in a variable called **player**.
 
       Make a variable called **player**. Drag **set player to** into **on start**. Then snap **create sprite at x 2 y 4** from **Game** into it.
     blocks: |
@@ -72,9 +72,9 @@ build:
   - part: "Part 1: The game board"
     title: Move with the buttons
     say: |
-      Your player moves along the bottom row by changing its **x**. **change x by -1** makes x smaller, one step left. **change x by 1** makes it bigger, one step right.
+      Your player moves left and right by changing its **x**. Smaller x is left. Bigger x is right.
 
-      Drag in **on button A pressed** with **player change x by -1** inside. Then drag in **on button B pressed** with **player change x by 1**. Press A and B in the simulator, and walk the player to each edge.
+      Drag in **on button A pressed** with **player change x by -1**. Drag in **on button B pressed** with **player change x by 1**. Press A and B to walk the player to each edge.
     blocks: |
       on start:
         set [player] to (create sprite at x: [2] y: [4])
@@ -93,9 +93,7 @@ build:
   - part: "Part 2: The coin"
     title: Make the coin
     say: |
-      The coin is a second sprite. It starts on the **top row**, so its y is 0. Its column is **random**, so you can't guess where it falls.
-
-      **pick random 0 to 4** chooses one of the five columns by chance.
+      The coin is a second sprite. It starts on the **top row**, so y is 0. Its column is **random**.
 
       Make a variable **coin**. In on start, add **set coin to create sprite**. For x, drop in **pick random 0 to 4** from **Math**. For y, type **0**. Restart the simulator a few times.
     blocks: |
@@ -111,9 +109,9 @@ build:
   - part: "Part 2: The coin"
     title: Make the coin fall
     say: |
-      The coin should fall one row at a time. **forever** runs its blocks over and over, so each time around we move the coin down.
+      The coin should fall. **forever** runs its blocks over and over. Each time around, we move the coin down.
 
-      **y** counts rows down the screen, so **change y by 1** moves the coin one row lower. The **pause** sets how fast it falls.
+      **change y by 1** moves the coin one row lower. The **pause** sets how fast it falls.
 
       In **forever**, add **coin change y by 1**, then **pause 300 ms**. Watch the coin fall.
     blocks: |
@@ -124,16 +122,14 @@ build:
     what: "**y** goes down the screen. Adding 1 to y moves the coin one row lower."
     test:
       - The coin falls one row at a time
-    ask: The coin gets stuck at the bottom. What should happen when it reaches the bottom?
+    ask: The coin gets stuck at the bottom. What should happen when it gets there?
 
   - part: "Part 3: The rules"
     title: "Rule 1: catch it, score a point"
     say: |
-      Games run on **rules**. Rule 1: **if** the coin touches the player, you caught it. You score, and the coin jumps back up in a new column.
+      Games run on **rules**. Rule 1: **if** the coin touches the player, you caught it.
 
-      **coin touching player** is true when both sprites share an LED.
-
-      Under the pause, add **if then** from **Logic**, with **coin touching player** in its slot. Inside, add **change score by 1**, **coin set y to 0** and **coin set x to pick random 0 to 4**.
+      Under the pause, add **if then** from **Logic**. Put **coin touching player** in its slot. Inside, add **change score by 1** and **coin set y to 0**. Then add **coin set x to pick random 0 to 4**.
     blocks: |
       forever:
         {game} (coin) change [y] by [1]
@@ -143,7 +139,7 @@ build:
           {game} (coin) set [y] to [0]
           {game} (coin) set [x] to (pick random [0] to [4])
     new: "4-7"
-    what: When you catch the coin, you score. Then the coin jumps back to the top in a new column.
+    what: "**coin touching player** is true when both sprites share an LED. When you catch the coin, you score. Then the coin jumps back to the top in a new column."
     test:
       - Catching the coin sends it back to the top
       - It comes back in different columns
@@ -152,9 +148,9 @@ build:
   - part: "Part 3: The rules"
     title: "Rule 2: miss it, game over"
     say: |
-      Rule 2: if the coin reaches the bottom, **y = 4**, you missed it. That's **game over**, which shows your score. An **else if** checks this only when Rule 1 was false, so a catch still counts.
+      Rule 2: if the coin reaches the bottom, **y = 4**, you missed it. That's **game over**.
 
-      Click the **+** on the if block until an **else if** appears (an empty **else** is fine). In its slot, build **coin y = 4** with **=** from **Logic** and **coin x** from **Game**, switched to y. Put **game over** inside. Play!
+      Click the **+** on the if block until an **else if** appears (an empty **else** is fine). In its slot, build **coin y = 4**. Use **=** from **Logic** and **coin x** from **Game**, switched to y. Put **game over** inside. Play!
     blocks: |
       forever:
         {game} (coin) change [y] by [1]
@@ -175,9 +171,9 @@ build:
   - part: "Part 3: The rules"
     title: "Checkpoint: the whole game"
     say: |
-      Your game is finished. Each block must be in its place: setting up in **on start**, moving in the button events, and the rules in **forever**.
+      Setting up is in **on start**. Moving is in the button events. The rules are in **forever**.
 
-      Small mix-ups, like **coin** where **player** should be, break the game in surprising ways.
+      Small mix-ups, like **coin** where **player** should be, break the game.
 
       Compare your program with this one, block by block. Then play it in the simulator, or **Download** it to a real micro:bit.
     code_is: check

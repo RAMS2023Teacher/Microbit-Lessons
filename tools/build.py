@@ -127,6 +127,7 @@ def build_data() -> dict:
         "powerups": [{"id": u[0], "icon": u[1], "name": u[2], "desc": u[3], "costs": u[4]} for u in rules.POWERUPS], "default_avatar": rules.DEFAULT_AVATAR, "makecode_url": rules.MAKECODE_URL,
         "robot_body": robot_body(),
         "robot_help": robot_help(),
+        "code_cards": code_cards(),
         "wires": [dict(v, id=k) for k, v in rules.WIRES.items()],
         "diagnostics": diagnostics(lessons, by_id),
         "standards_all": [{"code": c, "topic": v["topic"], "text": v["text"]} for c, v in L.standards_table().items()],
@@ -272,6 +273,91 @@ def robot_help():
     if problems:
         raise SystemExit("course/robot_help.py problems:\n" + "\n".join("  " + x for x in problems))
     return out
+
+
+def code_cards():
+    """Code cards (course/code_cards.py): a card of code for each lesson of the robot course, checked against the
+    lesson it comes from. A card whose code differs by motor kind gets one version for each (robot_help.BASES)."""
+    from course import code_cards as CC, robot_help as RH
+    C = CC.CODE_CARDS
+    if not C:
+        return None
+    H, R = RH.ROBOT_HELP, getattr(rules, "ROBOT", None)
+    problems, out, seen = [], [], set()
+    by_id = {l["id"]: l for l in L.all_lessons()}
+
+    def codes_in(v):                     # every piece of code a lesson shows, wherever it is in the file
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if k == "code" and isinstance(x, str):
+                    yield x
+                else:
+                    yield from codes_in(x)
+        elif isinstance(v, list):
+            for x in v:
+                yield from codes_in(x)
+    commands = lambda text: set(re.findall(r"\b(?:basic|pins|input|music|radio|led|game|control|Math)\.\w+", text))
+    basics = set()
+    for b in (R or {}).get("basics", []):
+        basics |= commands("\n".join(codes_in(by_id.get(b, {}))))
+    words = lambda t: len(re.sub(r"[`*]", "", t).split())
+    need = set((R or {}).get("basics", []) + [l for a in (R or {}).get("abilities", []) for l in a["lessons"]]) if R and R["course"] == C["course"] else set()
+    for c in C["cards"]:
+        lid, name = c["lesson"], c["name"]
+        if lid in seen:
+            problems.append(f"two cards for the lesson {lid!r}. One card for each lesson")
+        seen.add(lid)
+        lesson = by_id.get(lid)
+        if not lesson or lesson.get("course", rules.DEFAULT_COURSE) != C["course"]:
+            problems.append(f"card {name!r}: {lid!r} is not a lesson of the course {C['course']}")
+            continue
+        if c["job"] not in C["jobs"]:
+            problems.append(f"card {name!r}: unknown job {c['job']!r}")
+        code = ""
+        if c.get("from_base"):
+            code += H["bases"][c["from_base"]]["code"]
+        if c.get("from_helper"):
+            code += H["helpers"][c["from_helper"]]
+        code = (code + c.get("code", "")).strip("\n") + "\n"
+        versions = {}
+        for base_id, base in H["bases"].items():
+            v = code.replace("DigitalPin.TRIG", "DigitalPin." + base["trig"]).replace("DigitalPin.ECHO", "DigitalPin." + base["echo"])
+            if base_id == "dc" and c.get("per_base"):       # a DC robot's moves take a speed, as in the Build help starters
+                v = re.sub(r"(?<!def )\b(forward|backward|turn_left|turn_right)\(\)", r"\1(power)", v)
+            versions[base_id] = v
+        if not c.get("per_base") and len(set(versions.values())) > 1:
+            problems.append(f"card {name!r}: the code differs by motor kind. Give it \"per_base\": True")
+        for base_id, v in versions.items():
+            try:
+                compile(v, f"<card {name}>", "exec")
+            except SyntaxError as e:
+                problems.append(f"card {name!r} ({base_id}): {e}")
+            if any(len(line) > 80 for line in v.split("\n")):
+                problems.append(f"card {name!r}: a line of code is over 80 characters")
+            if "TRIG" in v or "ECHO" in v:
+                problems.append(f"card {name!r}: TRIG or ECHO was not given a pin")
+        if len(code.split("\n")) > 50:
+            problems.append(f"card {name!r}: over 50 lines of code. A card is small")
+        known = commands("\n".join(codes_in(lesson))) | basics
+        new = sorted(commands(code) - known)
+        if new:
+            problems.append(f"card {name!r} uses {', '.join(new)}, which the lesson {lid!r} never shows")
+        if len(name) > 26 or words(c["does"]) > 16 or len(c["use"]) > 3 or any(words(u) > 18 for u in c["use"]):
+            problems.append(f"card {name!r}: too long. A name is at most 26 letters, 'does' 16 words, and 3 tips of 18 words")
+        card = {"id": lid, "lesson": lid, "icon": c["icon"], "name": name, "job": c["job"], "does": c["does"],
+                "use": [md_inline(u) for u in c["use"]], "free": bool(c.get("free")), "base": c.get("base", "")}
+        if c.get("per_base"):
+            card["codes"] = versions
+        else:
+            card["code"] = code
+        out.append(card)
+    for lid in sorted(need - seen):
+        problems.append(f"the lesson {lid!r} has no code card")
+    if problems:
+        raise SystemExit("course/code_cards.py problems:\n" + "\n".join("  " + x for x in problems))
+    order = [l["id"] for l in L.all_lessons()]
+    out.sort(key=lambda c: (not c["free"], order.index(c["lesson"])))          # the free card first, then lesson order
+    return {"course": C["course"], "jobs": C["jobs"], "cards": out}
 
 
 def robot_plan(cid, ids):

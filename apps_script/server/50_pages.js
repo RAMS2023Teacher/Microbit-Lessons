@@ -92,6 +92,7 @@ function studentPage_(me, path, preview) {
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPlan_(courseOf_(rec, cfg))) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotFor_(rec, cfg, courseOf_(rec, cfg), true) }) };
   if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: pictured_('robot_body') }) };
+  if ((m = /^\/code-cards(?:\/([\w-]+))?$/.exec(path)) && codeCards_(courseOf_(rec, cfg))) return { name: 'code-cards', title: 'Code cards', data: merge_(base, { deck: codeCardsPage_(rec, cfg, courseOf_(rec, cfg), m[1]) }) };
   if (path === '/robot-help' && robotHelp_(courseOf_(rec, cfg))) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(rec, courseOf_(rec, cfg))) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
@@ -135,6 +136,7 @@ function teacherPage_(path) {
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
+  if ((m = /^\/code-cards(?:\/([\w-]+))?$/.exec(path)) && DATA.code_cards) return { name: 'code-cards', title: 'Code cards', data: merge_(base, { deck: codeCardsPage_(null, cfg, DATA.code_cards.course, m[1]) }) };
   if (path === '/robot-help' && DATA.robot_help) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(null, DATA.robot_help.course)) };
   if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: pictured_('robot_body') }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
@@ -191,7 +193,7 @@ function catalogData_(rec, cid, cfg) {
   var group = !robot || !rec ? null : { basics: R.basics.slice(), plan: robot.plan.set ? robot.plan.lessons.filter(function (id) { return robot.plan.queue.indexOf(id) < 0; }).concat(robot.plan.queue) : [], final: R.final.lesson,
                                          stage: robot.stage, next: robot.plan.next, final_open: robot.final.open };
   return { course: courseCards_(rec, cid).map(function (c) { c.ability = (robot && robot.ability_of[c.id]) || null; c.waiting = sent(c.id); return c; }), course_name: DATA.courses[cid].name,
-    body: !!robotBody_(cid), build_help: !!robotHelp_(cid), robot_group: group };
+    body: !!robotBody_(cid), build_help: !!robotHelp_(cid), cards: rec ? codeCardCount_(rec, cid) : null, robot_group: group };
 }
 /** The teacher sees every course. */
 function allCourses_() {
@@ -277,6 +279,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
                                 shipped_by: p && rec && p.shipped_by && p.shipped_by !== rec.email ? partnerName_(cfg, p.shipped_by) : null,
                                 review: p && p.review ? reviewForStudent_(L, p.review) : (p && p.shipped_at ? { status: 'approved', legacy: true } : null),
                                 next: rec && !teacher ? lessonNext_(rec, cfg, L) : null,          // 👉 where to go when this lesson is turned in
+                                card: (function () { var c = codeCardOf_(L); return c ? merge_(c, { earned: !!rec && cardEarned_(rec.progress, lid) }) : null; })(),   // 🃏 the code card this lesson gives
                                 build_help: !!(robotHelp_(L.course) && (robotPlan_(L.course) || { final: {} }).final.lesson === lid),   // 🧭 on Final Assembly
                                 video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
                                 key: teacher ? { quiz: L.quiz.map(function (q) { return q.choices[q.answer]; }), notes: L.teacher_notes || '',

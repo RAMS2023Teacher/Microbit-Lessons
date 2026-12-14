@@ -27,39 +27,39 @@ build:
   - part: Set up
     title: Open MakeCode in Python
     say: |
-      **MakeCode** is the website where you write programs for the micro:bit. We use its **Python** mode, where you type code instead of dragging blocks.
+      **MakeCode** is the website for writing micro:bit programs. We type **Python** code there.
 
-      The micro:bit picture on the left is the **simulator**: a pretend micro:bit that runs your code on the screen.
+      The **simulator** on the left is a pretend micro:bit that runs your code.
 
-      Click the green **Open MakeCode** button and start a **New Project** named **Warm-ups**. Switch from **Blocks** to **Python** at the top, then delete any starter code.
-    tip: "**Python cares about spaces.** Lines that belong inside a loop or an `if` must be pushed in (indented) the same amount. If something breaks, check the spaces first."
+      Click the green **Open MakeCode** button. Start a **New Project** named **Warm-ups**. Switch from **Blocks** to **Python** at the top. Then delete any starter code.
+    tip: "**Python cares about spaces.** Lines inside a loop or an `if` must be pushed in (indented) the same amount. If something breaks, check the spaces first."
     test:
       - MakeCode is open in Python, with an empty editor
 
   - part: "Part 1: Warm-ups"
     title: A loop that counts
     say: |
-      A **while loop** repeats some lines **as long as** its condition is True. Before every trip through the loop, it checks the condition again. When the condition turns False, the loop stops.
+      A **while loop** repeats some lines **as long as** its condition is True. It checks the condition before every trip. When the condition turns False, the loop stops.
 
-      Here the condition is `count < 5`. Each trip adds 1 to `count`, so the loop knows when to stop.
+      Here the condition is `count < 5`. Each trip adds 1 to `count`.
 
-      Type this code, watching the indentation. Answer the question below before you run it, then run it.
+      Type this code. Watch the indentation. Answer the question below. Then run it.
     code: |
       count = 0
       while count < 5:
           basic.show_number(count)
           count += 1
       basic.show_string("Done!")
-    what: "`count < 5` is the condition. `count += 1` adds 1 each trip. When count reaches 5 the condition is False, so the loop stops and the last line runs."
+    what: "`count += 1` adds 1 each trip. When count reaches 5, the condition `count < 5` is False. The loop stops and the last line runs."
     test:
       - It shows 0, 1, 2, 3, 4
       - Then it shows "Done!"
-    ask: "Predict: what would happen if you deleted the line count += 1? Then try it. Were you right?"
+    ask: "Predict: what happens if you delete the line count += 1? Then try it. Were you right?"
 
   - part: "Part 1: Warm-ups"
     title: A loop that never stops
     say: |
-      `while True` makes a loop whose condition is always True, so it runs **forever**. Games need a loop like this. They keep checking the buttons and redrawing the screen until you stop them.
+      In `while True`, the condition is always True. So the loop runs **forever**. Games need a loop like this. They keep checking the buttons and redrawing the screen.
 
       Delete your counting code. Then type this beating heart and run it.
     code: |
@@ -77,17 +77,17 @@ build:
   - part: "Part 1: Warm-ups"
     title: Wait for a button
     say: |
-      Games often wait for you to press a button before they start. `input.button_is_pressed(Button.A)` answers **True** or **False**: is button A being pressed right now?
+      Games often wait for a button before they start. `input.button_is_pressed(Button.A)` answers **True** or **False**: is button A pressed right now?
 
-      `while not` flips that answer around. The loop keeps waiting **until** the button is pressed, and then the code below it runs.
+      `while not` flips that answer. The loop waits **until** the button is pressed. Then the code below it runs.
 
-      Replace your heart code with this code and run it. Then press button A in the simulator.
+      Replace your heart code with this. Run it and press button A in the simulator.
     code: |
       basic.show_string("Press A")
       while not input.button_is_pressed(Button.A):
           basic.pause(20)
       basic.show_icon(IconNames.YES)
-    what: The loop does nothing except wait. The moment A is pressed, the condition becomes False, the loop ends, and the checkmark appears. This is how games say "Press A to start."
+    what: The loop does nothing but wait. When A is pressed, the condition turns False and the loop ends. Then the checkmark shows. This is how games say "Press A to start."
     test:
       - Nothing happens until I press A
       - After I press A, a checkmark shows
@@ -96,9 +96,9 @@ build:
   - part: "Part 1: Warm-ups"
     title: Read the tilt
     say: |
-      The **accelerometer** is a sensor that feels which way the micro:bit is **leaning**. It gives one number for left and right. The number is about **0** when it is flat, **negative** when it leans left and **positive** when it leans right.
+      The **accelerometer** is a sensor that feels which way the micro:bit is **leaning**. Its number is about **0** when flat. Left is **negative** and right is **positive**.
 
-      Replace your code with this and run it. Hold it flat, then lean it left, then right, holding still until each number shows. Write the three numbers below.
+      Replace your code with this and run it. Hold it flat, then lean left, then right. Hold still until each number shows. Write the three numbers.
     picture:
       type: tilt
       caption: "Lean it more and the number moves further from 0."
@@ -109,7 +109,7 @@ build:
           basic.pause(1000)
           basic.clear_screen()
           basic.pause(300)
-    what: "Line 2 reads the tilt and keeps it in `x`. Line 3 rounds it to the nearest hundred, so it's easier to read, and shows it. The pauses give you time: you get **one** number about every two seconds."
+    what: "Line 2 reads the tilt and keeps it in `x`. Line 3 rounds it to the nearest hundred and shows it. That makes it easier to read. The pauses give you **one** number about every two seconds."
     tip: "**In the simulator:** move your mouse left and right over the micro:bit picture to lean it. Keep the mouse still while a number scrolls past."
     stuck:
       - "A long number like -1000 **scrolls** across the screen. Wait for it to finish before you move."
@@ -123,11 +123,11 @@ build:
   - part: "Part 1: Warm-ups"
     title: Build a tilt sensor
     say: |
-      Now the tilt number will make a **decision**. A tiny wobble shouldn't count as a lean, so we choose two **thresholds**. A threshold is a cutoff number the tilt must pass.
+      Now the tilt number makes a **decision**. A tiny wobble shouldn't count, so we pick two **thresholds**. A threshold is a cutoff number the tilt must pass.
 
-      Past **-300** means left, and past **300** means right. Anything in between counts as flat.
+      Past **-300** means left. Past **300** means right.
 
-      Replace your code with this one. It has three levels of indentation, so check the spaces. Run it and tilt left and right.
+      Replace your code with this. Check its three levels of indentation. Run it and tilt left and right.
     picture:
       type: tilt
       threshold: 300
@@ -153,11 +153,11 @@ build:
   - part: "Part 2: Build the game"
     title: "The game plan: every LED has an address"
     say: |
-      The game's 🙂 player sits on the bottom row, and a 💧 raindrop falls from the top. To move them, the game uses each LED's **address**.
+      The 🙂 player sits on the bottom row. To move it, the game uses each LED's **address**.
 
-      An address is two numbers. **x** is the column, counted across from the left. **y** is the row, counted down from the top. Both start at 0.
+      An address is two numbers. **x** is the column, counted across. **y** is the row, counted down. Both start at 0.
 
-      Write both addresses in the boxes. In a **New Project** named **Dodge the Drop**, type the code with your numbers and run it.
+      Write both addresses below. In a **New Project** named **Dodge the Drop**, type the code and run it.
     picture:
       type: coords
       marks:
@@ -170,7 +170,7 @@ build:
     code: |
       led.plot(1, 4)
       led.plot(3, 0)
-    what: "`led.plot(x, y)` lights **one** LED. The first number is **x** (the column) and the second is **y** (the row). Line 1 is the player: column 1, row 4. Line 2 is the raindrop: column 3, row 0."
+    what: "`led.plot(x, y)` lights **one** LED. The first number is **x** (the column). The second is **y** (the row). Line 1 is the player: column 1, row 4. Line 2 is the raindrop: column 3, row 0."
     tip: "**Memory trick:** x is a cross, so it goes **across**. y has a tail that hangs **down**."
     ask: The player always has the same row number (y). What is it, and why?
     test: [My two LEDs lit up in the same places as the 🙂 and the 💧 in the picture, My new project is named Dodge the Drop]
@@ -178,17 +178,17 @@ build:
   - part: "Part 2: Build the game"
     title: Make the two sprites
     say: |
-      A **sprite** is a game character: one LED that the game can move and check. Our game needs two sprites, the player and the raindrop.
+      A **sprite** is a game character: one LED the game can move and check. Our game needs two sprites, the player and the raindrop.
 
-      `randint(0, 4)` picks a random whole number from 0 to 4. We use it so the drop starts in a different column each game.
+      `randint(0, 4)` starts the drop in a random column, 0 to 4.
 
-      Delete your two `led.plot` lines. Type these two lines instead, then run it a few times and watch where the drop starts.
+      Replace your two `led.plot` lines with these two. Run it a few times and watch where the drop starts.
     code_is: new
     code: |
       player = game.create_sprite(2, 4)
       drop = game.create_sprite(randint(0, 4), 0)
     new: "1-2"
-    what: "`game.create_sprite(2, 4)` makes the player at column 2, row 4: the middle of the bottom row. `randint(0, 4)` picks a random whole number from 0 to 4, so the drop starts in a random column on the top row."
+    what: "`game.create_sprite(2, 4)` makes the player at column 2, row 4. That is the middle of the bottom row. `randint(0, 4)` picks a random whole number from 0 to 4. The drop starts in that column on the top row."
     test:
       - I see one LED on the bottom row, in the middle
       - I see one LED somewhere on the top row
@@ -197,11 +197,11 @@ build:
   - part: "Part 2: Build the game"
     title: Tilt to move
     say: |
-      Now the player needs to move. This is your tilt sensor from the warm-up, but instead of showing arrows, it moves the player one column left or right.
+      Now the player needs to move. Use your tilt sensor from the warm-up. This time it moves the player one column left or right.
 
-      `while not game.is_game_over()` keeps the game running until it ends. Each trip through the loop reads the tilt again.
+      `while not game.is_game_over()` keeps the game running until it ends. Each trip reads the tilt again.
 
-      Add the highlighted lines under your two sprite lines. Run it and tilt left and right.
+      Add the highlighted lines under your sprite lines. Run it and tilt left and right.
     code: |
       player = game.create_sprite(2, 4)
       drop = game.create_sprite(randint(0, 4), 0)
@@ -214,7 +214,7 @@ build:
           basic.pause(300)
     new: "3-9"
     tip: "**Careful:** lowercase `x` is your tilt number. Capital `X` in `LedSpriteProperty.X` means left and right."
-    what: This is your tilt sensor from the last warm-up, but instead of showing an arrow it moves the player. -1 moves left, 1 moves right. The loop keeps going until the game is over.
+    what: "-1 moves the player left. 1 moves it right. The loop keeps going until the game is over."
     test:
       - Tilting left moves my player left
       - Tilting right moves my player right
@@ -224,7 +224,7 @@ build:
   - part: "Part 2: Build the game"
     title: Make the drop fall
     say: |
-      The raindrop should fall one row on every trip through the loop. **Y** is the up-and-down direction, so adding 1 to the drop's Y moves it one row down.
+      The raindrop should fall one row on each trip through the loop. **Y** is the up-and-down direction. Adding 1 to the drop's Y moves it one row down.
 
       Add one new line at the bottom of the loop, under `basic.pause`. Run it and watch the drop.
     code: |
@@ -239,18 +239,18 @@ build:
           basic.pause(300)
           drop.change(LedSpriteProperty.Y, 1)
     new: "10"
-    what: "`LedSpriteProperty.Y` means up and down. Adding 1 to Y moves the drop one row down each trip through the loop."
+    what: "`LedSpriteProperty.Y` means up and down. Adding 1 to Y moves the drop one row down each trip."
     test:
       - The drop falls one row at a time
       - The drop reaches the bottom row and stays there
-    ask: The drop gets stuck at the bottom. What do you think we need to add next to fix that?
+    ask: The drop gets stuck at the bottom. What should we add next to fix that?
 
   - part: "Part 2: Build the game"
     title: Score a point and send the drop back up
     say: |
-      When the drop reaches row 4, the bottom, you dodged it. The game should give you a point, then send the drop back to the top in a new random column.
+      When the drop reaches row 4, the bottom, you dodged it. The game adds a point and sends the drop back to the top.
 
-      `==` with two equals signs asks **is it equal?** One equals sign would change the number instead of checking it.
+      Two equals signs, `==`, ask **is it equal?** One would change the number.
 
       Add the highlighted lines at the bottom of the loop. Run it and dodge a few drops.
     code: |
@@ -269,7 +269,7 @@ build:
               drop.set(LedSpriteProperty.Y, 0)
               drop.set(LedSpriteProperty.X, randint(0, 4))
     new: "11-14"
-    what: If the drop has reached row 4 (the bottom), you dodged it. Add 1 point, move the drop back to row 0, and give it a new random column.
+    what: If the drop is on row 4, add 1 point. Then move the drop back to row 0 and give it a new random column.
     test:
       - The drop falls, then starts again at the top
       - It comes back in different columns
@@ -278,9 +278,9 @@ build:
   - part: "Part 2: Build the game"
     title: Game over!
     say: |
-      If the drop lands on the player, the game should end. `drop.is_touching(player)` is True when both sprites are on the same LED. `game.game_over()` ends the game and shows your score.
+      When the drop hits the player, the game should end. `drop.is_touching(player)` is True when both sprites are on the same LED. `game.game_over()` ends the game.
 
-      Add the two highlighted lines above your score lines. Change the `if` on the next line to `elif`, so a hit can't also score. Then run it and let a drop hit you.
+      Add the two highlighted lines above your score lines. Change the next `if` to `elif`, so a hit can't also score. Run it and let a drop hit you.
     code: |
       player = game.create_sprite(2, 4)
       drop = game.create_sprite(randint(0, 4), 0)
@@ -299,7 +299,7 @@ build:
               drop.set(LedSpriteProperty.Y, 0)
               drop.set(LedSpriteProperty.X, randint(0, 4))
     new: "11-13"
-    what: "`drop.is_touching(player)` is True when the two sprites are on the same LED. `game.game_over()` ends the game and shows your score. We check for a hit first, then check for a dodge."
+    what: "`game.game_over()` also shows your score. We check for a hit first, then check for a dodge."
     test:
       - Getting hit ends the game
       - My score shows after the game ends
@@ -309,9 +309,9 @@ build:
   - part: "Part 2: Build the game"
     title: "Checkpoint: the whole game"
     say: |
-      Your game is finished, so this is a good moment to check it. Small differences, like a missing space or a single equals sign, can break a game in surprising ways.
+      Your game is finished, so check it now. A small difference, like a missing space or a single equals sign, can break a game.
 
-      Compare your program with this one, line by line, especially the indentation. Then play it in the simulator. On a real micro:bit, plug it in and click **Download**, which copies your program onto it.
+      Compare your program with this one, line by line. Look closely at the indentation. Then play it in the simulator. For a real micro:bit, plug it in and click **Download**.
     code_is: check
     code: |
       player = game.create_sprite(2, 4)
@@ -331,7 +331,7 @@ build:
               drop.set(LedSpriteProperty.Y, 0)
               drop.set(LedSpriteProperty.X, randint(0, 4))
     stuck:
-      - "**Indentation:** lines inside the loop are pushed in once; lines inside `if` / `elif` are pushed in twice."
+      - "**Indentation:** lines inside the loop are pushed in once. Lines inside `if` / `elif` are pushed in twice."
       - "**Capital X and Y** after `LedSpriteProperty`, lowercase `x` for your tilt number."
       - "**Two equals signs** in `== 4`."
     test:
@@ -350,7 +350,7 @@ quiz:
   - question: When the drop goes back to the top, why do we use `randint(0, 4)` again?
     choices: ["To add a point", "To make it fall faster", "So it comes back in a random column", "To end the game"]
     answer: 2
-    why: Without it the drop would fall in the same column every time, and the game would be too easy.
+    why: Without it the drop would fall in the same column every time. The game would be too easy.
   - question: Lines that belong inside a while loop must be...
     choices: ["typed in capital letters", "indented the same amount", "numbered", "all on one line"]
     answer: 1

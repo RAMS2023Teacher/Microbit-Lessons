@@ -48,7 +48,7 @@ const shots = process.argv[2] || '';
   assert.match(await f.textContent('h1'), /Build help/);
 
   // ---- a menu first: a few big buttons and nothing else
-  assert.deepStrictEqual(await f.locator('.help-tile b').allTextContents(), ['My challenge', 'Find a part', 'Lab rules', 'Videos', 'Mounts']);
+  assert.deepStrictEqual(await f.locator('.help-tile b').allTextContents(), ['My challenge', 'Find a part', 'Lab rules', 'Videos', 'My code cards', 'Mounts']);
   assert.strictEqual(await f.locator('.starter, .shelf, .rule-card, .video-card').count(), 0);
   if (shots) await p.screenshot({ path: path.join(shots, 'robot-help-menu.png') });
   const words = async (sel) => (await f.textContent(sel)).trim().split(/\s+/).length;

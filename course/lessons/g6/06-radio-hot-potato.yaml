@@ -7,8 +7,8 @@ mission:
   big_question: "How do devices send messages to each other without wires?"
   goal: |
     Play **hot potato** with two micro:bits! The micro:bit holding the potato counts down
-    a secret timer. Press **A** to send the potato to your partner by **radio**. Whoever is
-    holding it when the timer runs out... **BOOM!**
+    a secret timer. Press **A** to send the potato to your partner by **radio**. If you
+    hold it when the timer runs out... **BOOM!**
   picture:
     type: flow
     steps:
@@ -26,34 +26,30 @@ mission:
     - "**radio** sends numbers and words between micro:bits"
     - "a **group** number keeps your messages for your pair"
     - "**events** run when a message arrives"
-  talk: How many ways can you think of that devices send messages without wires? Make a list with your partner.
+  talk: How many ways can devices send messages without wires? Make a list with your partner.
 
 build:
   - part: Set up
     title: A new project
     say: |
-      Today two micro:bits will talk to each other, so you and your partner build the **same program**. One of you builds while the other checks, and you swap halfway.
+      Today two micro:bits talk to each other, so you and your partner build the **same program**. One builds and the other checks. Swap halfway.
 
-      Once you add radio blocks, MakeCode shows **two** simulators, so you can test both micro:bits on one screen.
-
-      Open MakeCode and start a **New Project** named **Hot Potato**, in **Blocks**. Decide who builds first.
-    tip: "**Two simulators:** once you add radio blocks, MakeCode shows **two** micro:bits on the left. They can talk to each other!"
+      Open MakeCode. Start a **New Project** named **Hot Potato**, in **Blocks**. Decide who builds first.
+    tip: "**Two simulators:** with radio blocks, MakeCode shows **two** micro:bits on the left. They can talk to each other, so you can test both."
     test:
       - We have a new project in Blocks
 
   - part: "Part 1: Send a message"
     title: Pick a group
     say: |
-      **Radio** sends messages between micro:bits through the air. Every micro:bit nearby hears it. A **group** number is like a channel: only micro:bits on the same group hear each other.
+      **Radio** sends messages through the air to every micro:bit nearby. A **group** number is like a channel. Only micro:bits on the same group hear each other.
 
-      Your pair needs its own group, so no one grabs your potato.
-
-      Ask your teacher for a group number, or pick one from 1 to 255. From the **Radio** drawer, drag **radio set group** into **on start** and type it.
+      Ask your teacher for a number, or pick one from 1 to 255. From the **Radio** drawer, drag **radio set group** into **on start** and type it.
     blocks: |
       on start:
         radio set group [7]
     new: "2"
-    what: Both micro:bits must use the same group number to hear each other.
+    what: Your pair needs its own group number, so no one grabs your potato. Both micro:bits must use it.
     test:
       - My on start has radio set group with our number
     fields: ["Our group number"]
@@ -61,11 +57,9 @@ build:
   - part: "Part 1: Send a message"
     title: Send and receive
     say: |
-      One micro:bit **sends** a number by radio. The other has an **event**, a block that runs by itself when something happens. **on radio received** runs when a number arrives.
+      One micro:bit **sends** a number by radio. An **event** is a block that runs by itself when something happens. **on radio received** runs when a number arrives.
 
-      For now the number 1 just means "here comes the potato."
-
-      Put **radio send number 1** inside **on button A pressed**. Then add **on radio received receivedNumber** with **show icon** inside, set to the **diamond**. Press **A** on one simulator and watch the other.
+      Put **radio send number 1** in **on button A pressed**. Put **show icon diamond** in **on radio received receivedNumber**. Press **A** on one simulator. Watch the other.
     blocks: |
       on start:
         radio set group [7]
@@ -74,17 +68,17 @@ build:
       on radio received [receivedNumber]:
         show icon [diamond]
     new: "3-6"
-    what: Pressing A sends the number 1 through the air. The other micro:bit gets it and shows the potato.
+    what: Pressing A sends the number 1 through the air. For now, 1 means "here comes the potato." The other micro:bit gets it and shows the potato.
     test:
-      - Pressing A on one micro:bit shows the potato on the other one
+      - Pressing A on one micro:bit shows the potato on the other
     ask: Does the micro:bit that pressed A show the potato too? Why not?
 
   - part: "Part 2: The potato"
     title: Who has the potato?
     say: |
-      Only the micro:bit **holding** the potato should be able to pass it. A variable called **has potato** remembers that: 1 for yes, 0 for no.
+      Only the micro:bit **holding** the potato should pass it. The variable **has potato** remembers that: 1 for yes, 0 for no.
 
-      Make the variable and set it to **0** in on start. When the potato arrives, **set has potato to 1**. In button A, put the send inside **if has potato = 1**, then add **set has potato to 0** and **clear screen**.
+      Make the variable. Set it to **0** in on start and **1** when the potato arrives. In button A, send only **if has potato = 1**. Then set it to **0** and **clear screen**.
     blocks: |
       on start:
         radio set group [7]
@@ -107,11 +101,11 @@ build:
   - part: "Part 2: The potato"
     title: Start the game
     say: |
-      Right now nobody has the potato, so the game can't begin. Button **B** starts a round by giving **you** the potato.
+      Nobody has the potato yet. Button **B** starts a round by giving **you** the potato.
 
-      It does the same two things as catching the potato: remember you have it, then show it.
+      It works like catching the potato: remember it, then show it.
 
-      Drag in **on button B pressed**. Inside, put **set has potato to 1** and **show icon diamond**. Press B on one simulator, then pass the potato with A.
+      Add **on button B pressed** with **set has potato to 1** and **show icon diamond** inside. Press B on one simulator. Then pass the potato with A.
     blocks: |
       on button [B] pressed:
         set [has potato] to [1]
@@ -125,9 +119,7 @@ build:
   - part: "Part 3: The timer"
     title: A secret timer
     say: |
-      The potato carries a secret **timer**. Button B picks a **random** number of seconds, so nobody knows when it blows.
-
-      When you pass it, you send the **time left** instead of 1. The micro:bit that catches it keeps that number.
+      The potato has a secret **timer**. Button B picks a **random** number of seconds. Each pass sends the **time left**.
 
       Make a variable **timer**. In button B, add **set timer to pick random 5 to 15**. In button A, send **timer** instead of 1. When the potato arrives, **set timer to receivedNumber**.
     blocks: |
@@ -145,7 +137,7 @@ build:
         set [has potato] to [1]
         show icon [diamond]
     new: "2, 7, 11"
-    what: The number that flies through the air is now the time left. The potato remembers its time as it travels.
+    what: The number sent through the air is now the time left. The potato remembers its time as it travels.
     tip: "**receivedNumber** is a round block. Drag it out of the event block's top."
     test:
       - Nothing looks different yet, and that's OK
@@ -154,9 +146,9 @@ build:
   - part: "Part 3: The timer"
     title: Tick, tock, BOOM!
     say: |
-      Whoever holds the potato counts down, 1 off the timer every second. At 0 they lose, and their micro:bit sends **"BOOM"** with **radio send string**, which sends words.
+      The holder takes 1 off the timer every second. At 0 they lose. **radio send string** sends the word **"BOOM"**.
 
-      In **forever**, build the blocks shown. Inside **if has potato = 1**, add the pause and **change timer by -1**. Then add **if timer = 0** with the skull, BOOM and **set has potato to 0**. Last, add **on radio received receivedString** showing **happy**.
+      In **forever**, build the blocks shown. Inside **if has potato = 1**, add the pause and **change timer by -1**. Then add **if timer = 0** with its blocks. Add **on radio received receivedString** showing **happy**.
     blocks: |
       forever:
         if ((has potato) [=] [1]) then:
@@ -169,22 +161,20 @@ build:
       on radio received [receivedString]:
         show icon [happy]
     new: "1-10"
-    what: The micro:bit holding the potato counts down. At 0 it shows a skull and sends BOOM. The other micro:bit gets BOOM and shows a happy face.
+    what: The holder counts down. At 0 it shows a skull and sends BOOM. The other micro:bit gets BOOM and shows a happy face.
     test:
       - The holder loses when the timer runs out
       - The other micro:bit shows a happy face
-    ask: Hold the potato and watch. Can you tell how much time is left? Is that a good thing for this game?
+    ask: Hold the potato and watch. Can you tell how much time is left? Is that good for this game?
 
   - part: "Part 4: Play"
     title: Play on real micro:bits
     say: |
-      Now play for real. Each partner **downloads** the program to their own micro:bit and plugs in a battery pack.
+      Now play for real. Check that both micro:bits have the **same group number**, or the potato never arrives.
 
-      Both micro:bits must use the **same group number**, or the potato will never arrive.
-
-      Download to both micro:bits and check that your group numbers match. One player presses **B** to start, and you pass the potato with **A**. Play at least 3 rounds.
+      Each partner **downloads** the program to their own micro:bit and plugs in a battery pack. One player presses **B** to start. Pass the potato with **A**. Play at least 3 rounds.
     stuck:
-      - "**Nothing arrives?** Check both micro:bits have the same group number, then download to both again."
+      - "**Nothing arrives?** Check both micro:bits have the same group number. Then download to both again."
       - "**Someone else's potato shows up?** Another pair is using your group number. Pick a new one."
     test:
       - We played at least 3 rounds on real micro:bits
@@ -193,11 +183,9 @@ build:
   - part: "Part 4: Play"
     title: Who else can hear?
     say: |
-      Radio goes **everywhere** nearby. Any micro:bit on your group number can read your messages, so nothing you send is secret.
+      Radio goes **everywhere** nearby. Any micro:bit on your group number can read your messages. Nothing you send is secret.
 
-      You can see this for yourself by joining another pair's group.
-
-      With the other pair's OK, set your group to **their** number, download it and play one round. Does their potato reach you? Then change it back to your own number.
+      Ask another pair if you can join their group. Set your group to **their** number, download and play one round. Does their potato reach you? Then change back to your own number.
     picture:
       type: compare
       items:
@@ -210,11 +198,11 @@ build:
   - part: "Part 4: Play"
     title: "Checkpoint: the whole game"
     say: |
-      Both micro:bits run this **same program**. The blocks that send the potato on one micro:bit are the same blocks that catch it on the other.
+      Both micro:bits run this **same program**. Each one can send the potato and catch it.
 
-      Bugs often hide in small places, like a different group number or a missing minus sign.
+      Bugs hide in small places, like a different group number or a missing minus sign.
 
-      Compare your program with this one, event by event. Fix any differences, then download it to both micro:bits again.
+      Compare your program with this one, event by event. Fix any differences. Then download to both micro:bits again.
     code_is: check
     blocks: |
       on start:

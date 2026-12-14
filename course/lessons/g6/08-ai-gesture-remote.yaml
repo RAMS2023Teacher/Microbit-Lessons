@@ -7,7 +7,7 @@ mission:
   big_question: How can a program use what an AI model decides?
   goal: |
     Put your AI model **inside your own code**. When the model sees a wave, the micro:bit shows a picture.
-    When it sees a shake, it plays a sound. Then use your moves to play **Rock, Paper, Scissors**
+    When it sees a shake, it plays a sound. Then play **Rock, Paper, Scissors**
     with gestures. No buttons allowed!
   picture:
     type: flow
@@ -27,22 +27,20 @@ build:
   - part: "Part 1: Model to MakeCode"
     title: Open your model
     say: |
-      Last lesson you trained a **model** in CreateAI. A model is what the computer built from your examples, so it can guess your moves. Today you will use it in your own MakeCode program.
+      Last lesson you trained a **model**. The computer built it from your examples to guess your moves. Today you use it in your own code.
 
-      First, check that the model still works. Open **createai.microbit.org**, open your project from last lesson and connect your micro:bit. Test wave, shake and still. If it makes mistakes, record a few more samples and train again.
+      Check that it still works. Open your project at **createai.microbit.org** and connect your micro:bit. Test wave, shake and still. If it makes mistakes, record more samples and train again.
     test:
       - My model is open and trained
-      - It guesses my moves correctly most of the time
+      - It guesses my moves right most of the time
     ask: Which of your moves does the model know best?
 
   - part: "Part 1: Model to MakeCode"
     title: Send it to MakeCode
     say: |
-      CreateAI can open your model in **MakeCode**. Then MakeCode adds a new drawer called **ML**, short for machine learning.
+      CreateAI can open your model in **MakeCode**. MakeCode then gets a new drawer called **ML**, short for machine learning. Its blocks let your code react to each move.
 
-      The **ML drawer** is made from your own model. Its dropdowns hold your action names, so your code can react to each move.
-
-      In CreateAI, click **Edit in MakeCode**. It opens in **Blocks**. Open the ML drawer and find a block with one of your action names.
+      In CreateAI, click **Edit in MakeCode**. It opens in **Blocks**. Open the **ML drawer**. Find a block with one of your action names.
     tip: "**The ML drawer is made from YOUR model.** Your action names show up in the dropdowns."
     test:
       - MakeCode is open with my model
@@ -52,11 +50,11 @@ build:
   - part: "Part 2: React to moves"
     title: Show a picture for a wave
     say: |
-      An **event block** waits for something to happen, then runs the blocks inside. **on ML wave start** runs when the model decides you started waving.
+      An **event block** waits for something to happen, then runs its blocks. **on ML wave start** runs when the model decides you started waving.
 
-      The simulator can't wave like you, so it can't really test this. The real test is on the micro:bit.
+      The simulator can't wave, so it can't really test this.
 
-      From the ML drawer, drag in an **on ML start** block and pick **wave**. Put a **show icon** block inside and pick the happy face.
+      From the ML drawer, drag in **on ML start** and pick **wave**. Put **show icon** inside and pick the happy face.
     blocks: |
       {ml} on ML [wave] start:
         show icon [happy face]
@@ -68,11 +66,11 @@ build:
   - part: "Part 2: React to moves"
     title: One block for every move
     say: |
-      Each action can have its own event block, so every move gets its own reaction.
+      Each action can have its own event block and reaction.
 
-      Running a model takes a fast processor, so the ML blocks only work on a **micro:bit V2**.
+      A model needs a fast processor, so ML blocks need a **micro:bit V2**.
 
-      Add an **on ML start** block for **shake** that plays a sound, and one for **still** that clears the screen. Download to your V2, unplug it, add the battery pack and try each move.
+      Add **on ML start** for **shake** with a sound, and one for **still** that clears the screen. Download to your V2. Unplug it, add the battery pack and try each move.
     blocks: |
       {ml} on ML [wave] start:
         show icon [happy face]
@@ -82,7 +80,7 @@ build:
         clear screen
     new: "3-6"
     stuck:
-      - "**Nothing happens?** Check that it is a micro:bit V2. It has a gold logo you can touch on the front."
+      - "**Nothing happens?** Check it is a micro:bit V2. It has a gold logo you can touch on the front."
       - "**Wrong reaction?** Check the dropdowns. Each block needs a different action."
     test:
       - Wave shows a happy face on the real micro:bit
@@ -93,11 +91,11 @@ build:
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: The game plan
     say: |
-      Now let's play **Rock, Paper, Scissors** with moves instead of buttons. You **shake** to play, and the micro:bit picks rock, paper or scissors **at random**, by chance.
+      Play **Rock, Paper, Scissors** with moves, not buttons. You **shake**, and the micro:bit picks rock, paper or scissors **at random**, by chance.
 
-      The micro:bit picks a number, so each number stands for one choice. Then you and your partner compare and see who wins.
+      It picks a number, so each number stands for one choice. Then compare with your partner to see who wins.
 
-      Read the plan in the picture with your partner. Then fill in which number means which choice.
+      Read the plan in the picture. Fill in what each number means.
     picture:
       type: compare
       items:
@@ -112,11 +110,11 @@ build:
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: Pick at random on a shake
     say: |
-      A **variable** is a named box that remembers a value. Our variable, **choice**, will remember which hand the micro:bit picked.
+      A **variable** is a named box that remembers a value. Ours, **choice**, remembers which hand the micro:bit picked.
 
-      **pick random 1 to 3** gives 1, 2 or 3 by chance. Setting choice to it gives a new hand on every shake.
+      **pick random 1 to 3** gives 1, 2 or 3 by chance.
 
-      In your shake event, delete the sound block. Make a variable called **choice** in the Variables drawer. Then add **set choice to (pick random 1 to 3)** in the shake event.
+      In your shake event, delete the sound block. Make a variable called **choice**. Then add **set choice to (pick random 1 to 3)** there.
     blocks: |
       {ml} on ML [shake] start:
         set [choice] to (pick random [1] to [3])
@@ -129,11 +127,11 @@ build:
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: Show the choice
     say: |
-      Now the micro:bit must turn the number in choice into a picture. **if / else if / else** asks one question after another and runs the blocks under the first true one.
+      Turn the number in choice into a picture. **if / else if / else** asks questions in order. The first true one runs its blocks.
 
-      The **else** part has no question. It runs when none of the questions above it were true.
+      **else** has no question. It runs when no question above it was true.
 
-      Add an **if** block under the set block. Click its **+** to get **else if** and **else**. Then fill in the checks and the icons.
+      Add **if** under the set block. Click its **+** for **else if** and **else**. Fill in the checks and icons.
     blocks: |
       {ml} on ML [shake] start:
         set [choice] to (pick random [1] to [3])
@@ -152,9 +150,9 @@ build:
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: Wave to say ready
     say: |
-      Each round should start only when both players are ready. Your wave event can do that job: wave, and the micro:bit shows a **question mark** to say a new round is starting.
+      A round should start when both players are ready. Your wave event can do that job. Wave, and the micro:bit shows a **question mark**.
 
-      Change the wave event so it uses **show string** with a question mark instead of the happy face. Download it and play 5 rounds with your partner, keeping score on paper.
+      In the wave event, replace the happy face with **show string** and a question mark. Download it. Play 5 rounds with your partner and keep score on paper.
     blocks: |
       {ml} on ML [wave] start:
         show string ["?"]
@@ -168,11 +166,11 @@ build:
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: "Checkpoint: the whole program"
     say: |
-      Your game is done, so check it against this picture. One wrong dropdown, like the wrong action name, can make the whole game act strangely.
+      Your game is done. One wrong dropdown can make the whole game act strangely.
 
-      **Share** is a MakeCode button that makes a link to your project, so others can open it. You'll paste the link in Ship it.
+      The **Share** button in MakeCode makes a link so others can open your project. The link goes in Ship it.
 
-      Check every block and dropdown, and test the game on the real micro:bit. Then click **Share** and copy the link.
+      Check every block and dropdown against this picture. Test on the real micro:bit. Then click **Share** and copy the link.
     code_is: check
     blocks: |
       {ml} on ML [wave] start:
@@ -190,7 +188,7 @@ build:
     stuck:
       - "**Download won't run the ML blocks?** It needs a micro:bit V2."
       - "**Always shows the same picture?** Check the pick random numbers are 1 and 3."
-      - "**A move doesn't do anything?** Go back to CreateAI, add samples for it, train, and open in MakeCode again."
+      - "**A move does nothing?** Go back to CreateAI, add samples for it, train, and open in MakeCode again."
     test:
       - My program matches, and the game works on the real micro:bit
       - I saved my project and copied the share link
@@ -204,7 +202,7 @@ quiz:
   - question: Which micro:bit do you need to run the ML blocks on the micro:bit itself?
     choices: ["Any micro:bit", "A micro:bit V2", "No micro:bit", "Two micro:bits"]
     answer: 1
-    why: The model runs on the micro:bit's processor, and only the V2 is fast enough.
+    why: The model runs on the micro:bit's processor. Only the V2 is fast enough.
   - question: What can **choice** be after `set choice to pick random 1 to 3`?
     choices: ["Only 1", "1, 2 or 3", "Any number", "Rock"]
     answer: 1
