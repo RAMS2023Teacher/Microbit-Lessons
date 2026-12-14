@@ -443,6 +443,23 @@ function robotTurnedIn_(R, prog, skip) {
   return out.sort(function (x, y) { return x.at < y.at ? -1 : x.at > y.at ? 1 : x.order - y.order; });
 }
 
+/** 🖼️ The pictures are in Assets.gs (PICTURES), not in Data.gs: one file with everything in it grew too big to paste
+ *  into the editor in one piece. DATA holds "pic:<name>" where a picture goes. This gives DATA[key] with the pictures
+ *  put back, for the pages that show them. It is worked out once per run, and only when a page asks. */
+var PICTURED = {};
+function pictured_(key) {
+  if (!DATA[key]) return null;
+  var pics = typeof PICTURES === 'undefined' ? {} : PICTURES;
+  var fill = function (v) {
+    if (typeof v === 'string') return v.indexOf('pic:') === 0 && pics[v.slice(4)] ? pics[v.slice(4)] : v;
+    if (Array.isArray(v)) return v.map(fill);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = fill(v[k]); }); return o; }
+    return v;
+  };
+  if (!PICTURED[key]) PICTURED[key] = fill(DATA[key]);
+  return PICTURED[key];
+}
+
 /** 🛠️ The robot's body for a course: the starter model, the printed mounts and the CAD Studio link (rules.py ROBOT_BODY). */
 function robotBody_(cid) { var B = DATA.robot_body; return B && B.course === (cid || DATA.default_course) ? B : null; }
 
@@ -455,7 +472,7 @@ function robotHelp_(cid) { var H = DATA.robot_help; return H && H.course === (ci
 function robotHelpPage_(rec, cid) {
   var H = robotHelp_(cid), R = robotPlan_(cid), B = rec ? robotBuild_(rec) : {}, plan = B.plan || [], motors = '';
   Object.keys(H.bases).forEach(function (k) { if (plan.indexOf(H.bases[k].lesson) >= 0) motors = k; });
-  return { help: H, mine: { challenge: H.guides[B.challenge] ? B.challenge : '', motors: motors }, body: !!robotBody_(cid),
+  return { help: pictured_('robot_help'), mine: { challenge: H.guides[B.challenge] ? B.challenge : '', motors: motors }, body: !!robotBody_(cid),
            challenges: (R ? R.challenges : []).filter(function (c) { return !!H.guides[c.id]; }).map(function (c) {
              return { id: c.id, icon: c.icon, name: c.name, task: c.task, pass_when: c.pass_when };
            }) };

@@ -91,7 +91,7 @@ function studentPage_(me, path, preview) {
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPlan_(courseOf_(rec, cfg))) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotFor_(rec, cfg, courseOf_(rec, cfg), true) }) };
-  if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
+  if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: pictured_('robot_body') }) };
   if (path === '/robot-help' && robotHelp_(courseOf_(rec, cfg))) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(rec, courseOf_(rec, cfg))) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
@@ -136,7 +136,7 @@ function teacherPage_(path) {
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
   if (path === '/robot-help' && DATA.robot_help) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(null, DATA.robot_help.course)) };
-  if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: DATA.robot_body }) };
+  if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: pictured_('robot_body') }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
     var map = mapData_(null, {}, DATA.courses[m[1]] ? m[1] : DATA.default_course);
     map.courses = DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].short }; });
@@ -255,7 +255,7 @@ function publicLesson_(L) {
 function lessonMounts_(L) {
   var out = {}, B = DATA.robot_body;
   if (B) (L.build || []).forEach(function (s) {
-    if (s.picture && s.picture.type === 'mounts') B.mounts.forEach(function (m) { if ((s.picture.show || []).indexOf(m.id) >= 0) out[m.id] = m; });
+    if (s.picture && s.picture.type === 'mounts') pictured_('robot_body').mounts.forEach(function (m) { if ((s.picture.show || []).indexOf(m.id) >= 0) out[m.id] = m; });
   });
   return out;
 }

@@ -270,6 +270,13 @@ tests/                  lesson checks, and the whole app against fake Google ser
 legacy/flask-site/      the earlier Flask version and its 29 MicroPython lessons (not maintained)
 ```
 
+**File sizes.** Each `.gs` file has to be pasted into the Apps Script editor whole. With the Build help photos in it,
+`Data.gs` reached 1.1 MB and arrived cut short (the editor reported `SyntaxError: Invalid or unexpected token` on
+line 2; a copy cut at 1 MB gives the same error here). So the pictures for the robot pages are kept in `Assets.gs`
+(`PICTURES`), the data holds `pic:<name>` in their place, and the server puts them back for the pages that show them
+(`pictured_` in `32_robot.js`). `Data.gs` is written with one entry on each line, and the build stops if any file is
+over 800 KB. Where exactly the long file was cut (the download, the clipboard or the editor) was not found out.
+
 After changing lessons or code: `python tools/build.py`, then commit `dist/`. `pytest` fails if `dist/` is out of date.
 To click through locally with fake Google: `node tests/apps_script_app/serve.js dist/apps-script 5055`, then open
 http://localhost:5055/exec (you're the teacher; add `?as=sam@students.school.org` to be a student).

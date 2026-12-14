@@ -1134,6 +1134,23 @@ function robotTurnedIn_(R, prog, skip) {
   return out.sort(function (x, y) { return x.at < y.at ? -1 : x.at > y.at ? 1 : x.order - y.order; });
 }
 
+/** 🖼️ The pictures are in Assets.gs (PICTURES), not in Data.gs: one file with everything in it grew too big to paste
+ *  into the editor in one piece. DATA holds "pic:<name>" where a picture goes. This gives DATA[key] with the pictures
+ *  put back, for the pages that show them. It is worked out once per run, and only when a page asks. */
+var PICTURED = {};
+function pictured_(key) {
+  if (!DATA[key]) return null;
+  var pics = typeof PICTURES === 'undefined' ? {} : PICTURES;
+  var fill = function (v) {
+    if (typeof v === 'string') return v.indexOf('pic:') === 0 && pics[v.slice(4)] ? pics[v.slice(4)] : v;
+    if (Array.isArray(v)) return v.map(fill);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = fill(v[k]); }); return o; }
+    return v;
+  };
+  if (!PICTURED[key]) PICTURED[key] = fill(DATA[key]);
+  return PICTURED[key];
+}
+
 /** 🛠️ The robot's body for a course: the starter model, the printed mounts and the CAD Studio link (rules.py ROBOT_BODY). */
 function robotBody_(cid) { var B = DATA.robot_body; return B && B.course === (cid || DATA.default_course) ? B : null; }
 
@@ -1146,7 +1163,7 @@ function robotHelp_(cid) { var H = DATA.robot_help; return H && H.course === (ci
 function robotHelpPage_(rec, cid) {
   var H = robotHelp_(cid), R = robotPlan_(cid), B = rec ? robotBuild_(rec) : {}, plan = B.plan || [], motors = '';
   Object.keys(H.bases).forEach(function (k) { if (plan.indexOf(H.bases[k].lesson) >= 0) motors = k; });
-  return { help: H, mine: { challenge: H.guides[B.challenge] ? B.challenge : '', motors: motors }, body: !!robotBody_(cid),
+  return { help: pictured_('robot_help'), mine: { challenge: H.guides[B.challenge] ? B.challenge : '', motors: motors }, body: !!robotBody_(cid),
            challenges: (R ? R.challenges : []).filter(function (c) { return !!H.guides[c.id]; }).map(function (c) {
              return { id: c.id, icon: c.icon, name: c.name, task: c.task, pass_when: c.pass_when };
            }) };
@@ -3411,7 +3428,7 @@ function studentPage_(me, path, preview) {
   if (path === '/arcade') return { name: 'arcade', title: 'Arcade', data: merge_(base, arcadeData_(rec, cfg, false)) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPlan_(courseOf_(rec, cfg))) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotFor_(rec, cfg, courseOf_(rec, cfg), true) }) };
-  if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: robotBody_(courseOf_(rec, cfg)) }) };
+  if (path === '/robot-body' && robotBody_(courseOf_(rec, cfg))) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: pictured_('robot_body') }) };
   if (path === '/robot-help' && robotHelp_(courseOf_(rec, cfg))) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(rec, courseOf_(rec, cfg))) };
   if ((m = /^\/check\/(pre|post)$/.exec(path)) && diagPlan_(courseOf_(rec, cfg))) return { name: 'check', title: 'Unit check', data: merge_(base, { check: diagPage_(rec, cfg, m[1], !!preview) }) };
   if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) {
@@ -3456,7 +3473,7 @@ function teacherPage_(path) {
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
   if (path === '/robot-help' && DATA.robot_help) return { name: 'robot-help', title: 'Build help', data: merge_(base, robotHelpPage_(null, DATA.robot_help.course)) };
-  if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: DATA.robot_body }) };
+  if (path === '/robot-body' && DATA.robot_body) return { name: 'robot-body', title: 'Design the body', data: merge_(base, { body: pictured_('robot_body') }) };
   if ((m = /^\/map(?:\/(\w+))?$/.exec(path))) {
     var map = mapData_(null, {}, DATA.courses[m[1]] ? m[1] : DATA.default_course);
     map.courses = DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].short }; });
@@ -3575,7 +3592,7 @@ function publicLesson_(L) {
 function lessonMounts_(L) {
   var out = {}, B = DATA.robot_body;
   if (B) (L.build || []).forEach(function (s) {
-    if (s.picture && s.picture.type === 'mounts') B.mounts.forEach(function (m) { if ((s.picture.show || []).indexOf(m.id) >= 0) out[m.id] = m; });
+    if (s.picture && s.picture.type === 'mounts') pictured_('robot_body').mounts.forEach(function (m) { if ((s.picture.show || []).indexOf(m.id) >= 0) out[m.id] = m; });
   });
   return out;
 }
@@ -4402,7 +4419,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "e418ead19b";
-var BUILD_EXPECT = {"Assets": "4a4c9236e3", "Data": "9da4002cc4"};
+var BUILD_ID = "227744798c";
+var BUILD_EXPECT = {"Assets": "5f77fa1790", "Data": "959fff0f2b"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

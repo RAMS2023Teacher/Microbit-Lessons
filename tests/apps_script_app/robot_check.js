@@ -45,8 +45,13 @@ let home = pageData(SAM, '/');
   const B = D.robot_body, page = (who, p) => { const html = w.page(who, p).getContent(); const s = Buffer.from(/<div id="ml-code" hidden>([^<]*)<\/div>/.exec(html)[1].split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'); return JSON.parse(s.slice('window.ML='.length, s.lastIndexOf(';'))); };
   assert.ok(B && B.course === 'g7' && B.mounts.length >= 6);
   assert.match(B.cad, /^https:\/\/script\.google\.com\/.+\/exec\?example=microbit-robot$/);
-  assert.match(B.picture, /^data:image\/webp;base64,/);
-  B.mounts.forEach((m) => { assert.match(m.picture, /^data:image\/webp;base64,/); assert.ok(m.name && m.holds && m.how && /^\d+ × \d+$/.test(m.size), m.id); });
+  // the pictures are kept in Assets.gs (PICTURES), so Data.gs stays small enough to paste; the page gets them put back
+  assert.match(B.picture, /^pic:robot_body\./);
+  assert.match(w.g.PICTURES[B.picture.slice(4)], /^data:image\/webp;base64,/);
+  const shown = page(SAM, '/robot-body').data.body;
+  assert.match(shown.picture, /^data:image\/webp;base64,/);
+  assert.match(page(T, '/robot-body').data.body.picture, /^data:image\/webp;base64,/);
+  shown.mounts.forEach((m) => { assert.match(m.picture, /^data:image\/webp;base64,/); assert.ok(m.name && m.holds && m.how && /^\d+ × \d+$/.test(m.size), m.id); });
   assert.strictEqual(home.robot.body, true, 'the robot card links to the body page');
   let pg = page(SAM, '/robot-body');
   assert.strictEqual(pg.page, 'robot-body');

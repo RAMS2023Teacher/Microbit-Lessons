@@ -51,7 +51,16 @@ assert.match(rescue.code.servo, /DigitalPin\.P15[\s\S]*pulse_in\(DigitalPin\.P14
 assert.match(rescue.code.dc, /DigitalPin\.P14[\s\S]*pulse_in\(DigitalPin\.P2\b/);
 // the room: five photos packed into the page, the rules, and a video library of links
 assert.strictEqual(H.shelves.length, 5);
-H.shelves.forEach((s) => { assert.match(s.photo, /^data:image\/webp;base64,/); assert.ok(s.where && s.items.length >= 3, s.title); });
+H.shelves.forEach((s) => { assert.match(s.photo, /^pic:robot_help\.shelves\./); assert.ok(s.where && s.items.length >= 3, s.title); });
+// the photos themselves are in Assets.gs, so that no file is too big to paste into the editor: with them in Data.gs
+// it passed 1 MB and arrived cut short (a syntax error). Every file stays well under that, on lines of a sane length.
+const fs = require('fs'), path = require('path');
+['Code.gs', 'Data.gs', 'Assets.gs'].forEach((f) => {
+  const text = fs.readFileSync(path.join(process.argv[2], f), 'utf8');
+  assert.ok(Buffer.byteLength(text) < 800 * 1024, f + ' is ' + Math.round(Buffer.byteLength(text) / 1024) + ' KB');
+  assert.ok(text.split('\n').every((line) => line.length < 300000), f + ' has no enormous line');
+});
+assert.doesNotMatch(fs.readFileSync(path.join(process.argv[2], 'Data.gs'), 'utf8'), /data:image\//);
 assert.match(H.shelves.map((s) => s.title).join('|'), /pins.*pin removers.*small parts/i);
 assert.ok(H.rules.length >= 5);
 assert.ok(H.videos.length >= 8);
@@ -59,6 +68,8 @@ H.videos.forEach((v) => { assert.match(v.url, /^https:\/\/(www\.youtube\.com\/wa
 
 // ---- the page: for a student in the robot course and the teacher, not in a course without a robot
 let d = data(SAM, '/robot-help');
+d.help.shelves.forEach((s) => assert.match(s.photo, /^data:image\/webp;base64,/, 'the page gets the photo itself'));
+assert.match(D.robot_help.shelves[0].photo, /^pic:/, 'and the course data is left as it was');
 assert.deepStrictEqual(d.mine, { challenge: '', motors: '' }, 'nothing chosen yet: the student picks on the page');
 assert.deepStrictEqual(d.challenges.map((c) => c.id), J(plan.challenges.map((c) => c.id)));
 assert.ok(d.challenges.every((c) => c.pass_when.length && c.task));
