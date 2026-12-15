@@ -13,7 +13,7 @@ These files are **generated** by `python tools/build.py`. Don't edit them here: 
 
 | File | Add it as | Size |
 |---|---|---|
-| `Assets.gs` | Script (+ → Script), name it `Assets` | 687 KB |
+| `Assets.gs` | Script (+ → Script), name it `Assets` | 689 KB |
 | `Code.gs` | Script (+ → Script), name it `Code` | 274 KB |
 | `Data.gs` | Script (+ → Script), name it `Data` | 685 KB |
 

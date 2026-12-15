@@ -1331,6 +1331,26 @@ html.mo-less .nav-wait i { animation: none; width: 100%; }
 .team-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #16a34a); }
 .team-points { font: 900 1.8rem var(--display, inherit); text-align: right; }
 .teams-list.many { gap: 6px; } .teams-list.many .team-row { padding: 5px 14px; } .teams-list.many .team-name { font-size: 1.15rem; } .teams-list.many .team-sub { font-size: .85rem; }
+/* every team fits on the display at once (screen.js fitTeams): the box has a fixed height, and the list goes to
+   two or three columns of same-size rows when one column is too tall. It reads down each column. */
+.screen-stage .teams-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.teams-wrap[hidden] { display: none; }
+.screen-stage .teams-list, .screen-stage .teams-key { flex: none; }
+.teams-list.cols { display: grid; grid-auto-flow: column; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 8px 12px; }
+.teams-list.cols .team-row { grid-template-columns: 38px calc(34px + (var(--bots, 3) - 1) * 24px) minmax(0, 1fr) auto 62px; gap: 8px; padding: 7px 10px; border-radius: 14px; box-shadow: 0 3px 0 rgba(0, 0, 0, .14); }
+.teams-list.cols .team-bar, .teams-list.cols .team-challenge-name { display: none; }
+.teams-list.cols .team-bot svg { width: 34px; height: 34px; display: block; } .teams-list.cols .team-bot { margin-left: -10px; }
+.teams-list.cols .team-place { font-size: 1.3rem; } .teams-list.cols .team-points { font-size: 1.45rem; }
+.teams-list.cols .team-name { font-size: 1.2rem; } .teams-list.cols .team-sub { font-size: .9rem; }
+.teams-list.cols .team-parts { font-size: 1.05rem; letter-spacing: 0; max-width: 96px; }
+.teams-list.cols.many { gap: 5px 10px; } .teams-list.cols.many .team-row { padding: 3px 10px; }
+.teams-list.cols.many .team-name { font-size: 1.05rem; } .teams-list.cols.many .team-sub { font-size: .82rem; }
+.teams-list.cols.tight .team-row { grid-template-columns: 30px calc(28px + (var(--bots, 3) - 1) * 19px) minmax(0, 1fr) 46px; gap: 6px; padding: 3px 8px; }
+.teams-list.cols.tight .team-parts { display: none; }
+.teams-list.cols.tight .team-bot svg { width: 28px; height: 28px; } .teams-list.cols.tight .team-bot { margin-left: -9px; }
+.teams-list.cols.tight .team-place { font-size: 1.05rem; } .teams-list.cols.tight .team-points { font-size: 1.2rem; }
+.teams-list.cols .team-bot:first-child { margin-left: 0; }
+.screen-stage .teams-key { margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .teams-key, .teams-empty { color: var(--muted, #5b6280); margin: 12px 4px 0; font-size: 1rem; }
 .names-box { margin-top: 16px; }
 .names-card { margin-bottom: 14px; } .names-card .names-box { margin-top: 0; } .names-line { background: #fff; border: 2px solid var(--line, #dfe3ea); border-radius: 12px; padding: 8px 12px; }

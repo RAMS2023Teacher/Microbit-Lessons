@@ -211,7 +211,7 @@
       const box = $('screen-teams'), T = data.teams;
       box.textContent = '';
       if (!T.rows.length) { box.appendChild(el('p', 'teams-empty', 'No robot teams yet. Teams show up here when students choose their team in step 1 of the robot build.')); return; }
-      const list = box.appendChild(el('ol', 'teams-list' + (T.rows.length > 8 ? ' many' : '')));
+      const list = box.appendChild(el('ol', 'teams-list'));
       const top = Math.max(1, T.rows[0].points);
       T.rows.forEach((r) => {
         const li = list.appendChild(el('li', 'team-row' + (r.place <= 3 && r.points ? ' top' + r.place : '') + (r.done ? ' done' : '')));
@@ -224,7 +224,11 @@
         const sub = who.appendChild(el('small', 'team-sub'));
         sub.appendChild(el('span', 'team-robot', '🤖 ' + (r.robot || 'no robot name yet')));
         if (r.team) sub.appendChild(el('span', 'team-people', ' · ' + r.people.join(', ')));
-        if (r.challenge) sub.appendChild(el('span', 'team-challenge', ' · ' + r.challenge.icon + ' ' + r.challenge.name));
+        if (r.challenge) {
+          const ch = sub.appendChild(el('span', 'team-challenge', ' · ' + r.challenge.icon));
+          ch.appendChild(el('span', 'team-challenge-name', ' ' + r.challenge.name));
+          ch.title = r.challenge.name;
+        }
         const parts = li.appendChild(el('span', 'team-parts'));
         parts.textContent = r.parts.join(' ') + (r.pending ? ' ⏳' + (r.pending > 1 ? '×' + r.pending : '') : '') + (r.done ? ' 🚀' : r.final_waiting ? ' 🚀⏳' : '');
         parts.title = r.parts.length + ' parts built' + (r.pending ? ', ' + r.pending + ' waiting for review' : '') + (r.done ? ', robot assembled' : '');
@@ -235,6 +239,33 @@
       const P = T.points;
       box.appendChild(el('p', 'teams-key', `Points: ${P.part} for each part built · ${P.part_waiting} while a part waits for review · ${P.final} for the assembled robot` +
         (T.no_team ? ` · ${T.no_team} student${T.no_team === 1 ? ' has' : 's have'} no team yet` : '')));
+    }
+    // 👀 Every team is on the screen at once, each in a row of the same size, so the teams at the bottom are seen as
+    // much as the ones at the top. The box has a fixed height (the display is a 1600×900 stage), so as the class grows
+    // the rows get smaller, then the list goes to two columns and to three (it reads down each column). A class too
+    // big even for that is shrunk as a whole. Nothing is ever cut off or scrolled away.
+    function fitTeams() {
+      const box = $('screen-teams'), list = box.querySelector('.teams-list');
+      if (!list || box.hidden) return;
+      const n = list.children.length;
+      // the robots' column is as wide as the biggest team needs, so the names line up and no space is wasted
+      list.style.setProperty('--bots', Math.max(1, ...Array.from(list.children).map((li) => li.querySelectorAll('.team-bot').length)));
+      list.style.zoom = '';
+      if (!box.clientHeight) return;                                  // not on the screen yet: the next refresh fits it
+      const fits = () => box.scrollHeight <= box.clientHeight + 1;
+      const tries = [[1, ''], [1, 'many'], [2, 'cols'], [2, 'cols many'], [3, 'cols many tight']];
+      for (let i = 0; i < tries.length; i++) {
+        const cols = tries[i][0];
+        list.className = 'teams-list ' + tries[i][1];
+        list.style.gridTemplateRows = cols > 1 ? `repeat(${Math.ceil(n / cols)}, auto)` : '';
+        list.style.setProperty('--cols', cols);
+        list.setAttribute('data-cols', cols);
+        if (fits()) return;
+      }
+      for (let k = 0; k < 6 && !fits(); k++) {                        // still too tall: shrink the whole list until it fits
+        const z = parseFloat(list.style.zoom) || 1, over = box.scrollHeight - box.clientHeight;
+        list.style.zoom = Math.max(.3, z * (list.offsetHeight - over - 2) / list.offsetHeight).toFixed(3);
+      }
     }
 
     function render() {
@@ -297,7 +328,9 @@
       });
       fillSetup();
       drawClock();
+      fitTeams();                 // last: the room the board has depends on the cards around it, which are filled in above
     }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTeams());   // the display font is taller than the fallback
 
     // ----- Robot Rush: closed unless the teacher opens it here (or on the class page) -----
     let arcadeEnd = null;

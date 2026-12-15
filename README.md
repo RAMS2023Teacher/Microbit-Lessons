@@ -157,6 +157,9 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
   that is turned in and checked is 100 points (50 while it waits for your review), and the finished robot is 300
   (150 while it waits). Teams with the same points share a place. A team appears once one of its members has saved
   anything since this version was installed. The numbers are `TEAM_POINTS_` in `45_teacher.js`.
+  **Every team is on the screen at once, in a row of the same size:** as the class grows the rows get smaller, then
+  the list goes to two columns and to three (it reads down each column), so the teams at the bottom are seen as much
+  as the ones at the top. Nothing is cut off or scrolled away (`fitTeams` in `lib/screen.js`).
 * **Robot lab on the class display:** ⚙ Set up → *Show progress as* → **🤖 Robot lab** (the default once the robot
   build is open). One big robot is built part by part: a part turns from a grey outline to colour when a student
   earns that ability, and each student's character stands at the part they are working on.
