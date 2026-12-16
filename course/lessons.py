@@ -19,7 +19,7 @@ from . import rules
 
 HERE = Path(__file__).resolve().parent
 LEVELS = ("Easier", "Medium", "Challenge")
-STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires"}
+STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout"}
 # What a step's code box is for. The lesson page says it above the code, and it decides what the Copy buttons copy.
 #   new      a whole new program: type every line
 #   add      add or change only the highlighted ('new') lines; the other lines are already in the student's code
@@ -185,21 +185,33 @@ def plan_by_id() -> dict:
     return {c[0]: (cid, c) for cid, (rows, _) in rules.PLANS.items() for c in rows}
 
 
-def wire_kinds(step: dict) -> tuple[list[str], list[str]]:
-    """A step's `wires: {take: id or [ids], also: [ids]}` as (the kinds to use, other kinds shown so they aren't mixed up)."""
+def wire_kinds(step: dict, kit: str = "take") -> tuple[list[str], list[str]]:
+    """A step's `wires: {take: id or [ids], also: [ids], breakout: id or [ids]}` as (the kinds to use, other kinds
+    shown so they aren't mixed up). `take` is for the class's default kit. A step that takes an alligator kind always
+    shows all three alligator kinds. kit="breakout" gives the wires for the breakout board kit (jumper wires)."""
     w = step.get("wires") or {}
-    take = w.get("take") or []
-    return ([take] if isinstance(take, str) else list(take)), list(w.get("also") or [])
+    take = w.get(kit) or []
+    take = [take] if isinstance(take, str) else list(take)
+    if kit == "breakout":
+        return take, [k for k in ("pin-pin", "pin-socket", "socket-socket") if k not in take] if take else []
+    if any(k in rules.CLIP_WIRES for k in take):
+        return take, [k for k in rules.CLIP_WIRES if k not in take]
+    return take, list(w.get("also") or [])
 
 
 def check_wires(where: str, step: dict) -> list[str]:
+    errs = []
+    if "wiring_breakout" in step and not (step.get("wiring") and step.get("breadboard")):
+        errs.append(f"{where}: 'wiring_breakout' (the wiring list for the breakout board kit) goes with 'wiring' and a 'breadboard' picture")
     if "wires" not in step:
-        return []
+        return errs
     w = step["wires"]
-    if not isinstance(w, dict) or set(w) - {"take", "also"} or not w.get("take"):
-        return [f"{where}: 'wires' is {{take: kind, also: [kinds]}}, with kinds from rules.WIRES ({', '.join(rules.WIRES)})"]
-    take, also = wire_kinds(step)
-    errs = [f"{where}: 'wires' has an unknown kind {k!r}; use one of {', '.join(rules.WIRES)}" for k in take + also if k not in rules.WIRES]
+    if not isinstance(w, dict) or set(w) - {"take", "also", "breakout"} or not w.get("take"):
+        return errs + [f"{where}: 'wires' is {{take: kind, also: [kinds], breakout: kind}}, with kinds from rules.WIRES ({', '.join(rules.WIRES)})"]
+    kinds = wire_kinds(step)[0] + list(w.get("also") or []) + wire_kinds(step, "breakout")[0]
+    errs += [f"{where}: 'wires' has an unknown kind {k!r}; use one of {', '.join(rules.WIRES)}" for k in kinds if k not in rules.WIRES]
+    if any(k in rules.CLIP_WIRES for k in wire_kinds(step, "breakout")[0]):
+        errs.append(f"{where}: 'wires.breakout' is for the breakout board kit, which uses jumper wires, not alligator clips")
     if not step.get("wiring"):
         errs.append(f"{where}: 'wires' goes with 'wiring' (it is shown above the wiring list)")
     return errs
@@ -277,7 +289,7 @@ def validate(lesson: dict) -> list[str]:
         for key, most in (("tip", TIP_MAX_WORDS), ("what", WHAT_MAX_WORDS)):
             if words(s.get(key)) > most:
                 errs.append(f"{where}: '{key}' is {words(s.get(key))} words; keep it to {most}")
-        for key in ("test", "stuck", "wiring"):
+        for key in ("test", "stuck", "wiring", "wiring_breakout"):
             for line in s.get(key) or []:
                 if not isinstance(line, str):
                     errs.append(f"{where}: a '{key}' line is not plain text (put it in quotes if it has a colon): {line!r}")

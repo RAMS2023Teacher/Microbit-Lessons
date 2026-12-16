@@ -189,3 +189,39 @@ def test_parts_stations_on_the_you_need_list():
     assert any("station" in e for e in L.validate(bad))
     none = dict(L.get("blink-an-led"), mission=dict(L.get("blink-an-led")["mission"], you_need=["A micro:bit"]))
     assert any("parts station" in e for e in L.validate(none))
+
+
+def test_wiring_steps_use_alligator_clips_by_default():
+    """The class wires with alligator clips. Every wiring step whose picture can be built with clips (off the motor
+    driver board, micro:bit wires only on 0, 1, 2, 3V and GND) marks an alligator wire as the one to take, so the
+    step shows all three alligator wires. The breakout board kit, when a step has it, takes a jumper wire."""
+    assert rules.CLIP_WIRES == ["clip-pin", "clip-socket", "clip-clip"]
+    assert [rules.WIRES[k]["name"] for k in rules.CLIP_WIRES] == ["Male-to-alligator wire", "Female-to-alligator wire", "Alligator-to-alligator wire"]
+    seen = 0
+    for lesson in L.all_lessons():
+        for step in lesson.get("build") or []:
+            bb = step.get("breadboard")
+            if not bb or bb.get("board") == "driver":
+                continue
+            adds = list(bb.get("add") or []) + [p for st in bb.get("steps") or [] for p in st.get("add") or []]
+            pins = {e[3:] for p in adds if p.get("type") == "wire" for e in (p.get("from"), p.get("to")) if str(e).startswith("mb.")}
+            if not pins or not pins <= {"P0", "P1", "P2", "3V", "GND"}:
+                continue
+            where = f"{lesson['id']}: {step['title']}"
+            take, also = L.wire_kinds(step)
+            assert take and all(k in rules.CLIP_WIRES for k in take), f"{where}: 'wires.take' should be an alligator wire, not {take}"
+            assert sorted(take + also) == sorted(rules.CLIP_WIRES), f"{where}: shows {take + also}, not all three alligator wires"
+            other, _ = L.wire_kinds(step, "breakout")
+            assert not any(k in rules.CLIP_WIRES for k in other), where
+            if bb.get("board") is False:
+                assert not other and "wiring_breakout" not in step, f"{where}: no breadboard, so no breakout board kit"
+            else:
+                assert other, f"{where}: say which jumper wire the breakout board kit takes (wires.breakout)"
+            for line in step.get("wiring") or []:
+                assert "breakout" not in line.lower(), f"{where}: the default wiring list is for alligator clips: {line!r}"
+            seen += 1
+    assert seen >= 9, seen
+    # the checker knows the new keys, and catches an alligator wire given to the breakout kit
+    assert L.check_wires("x", {"wiring": ["a"], "wires": {"take": "clip-pin", "breakout": "pin-pin"}}) == []
+    assert any("jumper wires" in e for e in L.check_wires("x", {"wiring": ["a"], "wires": {"take": "clip-pin", "breakout": "clip-clip"}}))
+    assert any("wiring_breakout" in e for e in L.check_wires("x", {"wiring_breakout": ["a"]}))

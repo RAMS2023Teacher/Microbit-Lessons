@@ -29,7 +29,7 @@ build:                          # 3-18 steps, one per screen
 
       Type this code, watching the indentation. Answer the question below before you run it, then run it.
     wiring: [{text: "Clip **3V** to the VCC row"}]   # optional: wiring steps (marks the lesson as a circuit lesson)
-    wires: {take: pin-pin, also: [pin-socket]}       # optional, with wiring: a "Which wire?" box (see "Which wire?")
+    wires: {take: clip-pin, breakout: pin-pin}       # with wiring: a "Which wire?" box (see "Which wire?")
     breadboard:                                      # optional: a wiring picture under the wiring steps (see "Wiring pictures")
       add: [...]
     code: |
@@ -283,32 +283,44 @@ Picture type `tilt` draws a micro:bit leaning left, flat and right over a number
 
 ### Which wire?
 
-Wires are named by what is on each end. Always use these five names (they live in `WIRES` in `course/rules.py`),
+Wires are named by what is on each end. Always use these six names (they live in `WIRES` in `course/rules.py`),
 and say what the ends are the first time a lesson names a wire:
 
 | Kind | Name | Ends |
 |---|---|---|
-| `clip-clip` | Alligator clip wire | a clip on both ends |
-| `clip-pin` | Alligator-clip-to-pin wire | a clip on one end, a pin on the other |
+| `clip-pin` | Male-to-alligator wire | a clip on one end, a pin on the other |
+| `clip-socket` | Female-to-alligator wire | a clip on one end, a socket on the other |
+| `clip-clip` | Alligator-to-alligator wire | a clip on both ends |
 | `pin-pin` | Male-to-male jumper wire | a pin on both ends |
 | `pin-socket` | Male-to-female jumper wire | a pin on one end, a socket on the other |
 | `socket-socket` | Female-to-female jumper wire | a socket on both ends |
 
-A step with `wiring:` can add `wires: {take: pin-pin, also: [pin-socket, socket-socket]}`. It draws a **Which wire?**
-box above the wiring list: a picture of both ends of each wire, with `take` marked "Use this one" and `also` (the
-look-alikes) marked "Not this one". `take` can be a list. The build stops on a kind that isn't in `WIRES`. The Help
-page shows all five.
+A step with `wiring:` adds `wires: {take: clip-pin, breakout: pin-pin}`. It draws a **Which wire?** box above the
+wiring list: a picture of both ends of each wire, with `take` marked "Use this one" and the look-alikes marked "Not
+this one". `take` can be a list. The build stops on a kind that isn't in `WIRES`. The Help page shows all six.
+
+- **The class wires with alligator clips, so `take` is an alligator wire on every step that can use clips.** Such a
+  step always shows all three alligator wires, in the same order (male-to-alligator, female-to-alligator,
+  alligator-to-alligator), so students see what each one is every time they wire. A test checks this.
+- `breakout:` is the jumper wire a student with a breakout board takes instead. It is shown, with the other two
+  jumper wires, when they pick **Breakout board** under *My kit*.
+- A step on the motor driver board has no clips: `wires: {take: socket-socket, also: [pin-socket, pin-pin]}`, where
+  `also` lists the look-alikes.
+- `wiring:` is worded for alligator clips. `wiring_breakout:` is the same list worded for the breakout board
+  (optional; without it, both kits read `wiring`). Both follow the same limits.
 
 ### Two kits on every wiring picture
 
-Students pick **My kit** above a wiring picture (remembered on their device):
+Students pick **My kit** above a wiring picture (remembered on their device). **Alligator clips** is picked until
+they choose another. The "Which wire?" box and the wiring list change with the kit:
 
+- **Alligator clips**: clips on the micro:bit's five big pins (0, 1, 2, 3V, GND). Offered when the step only uses
+  those pins. Pictures with `board: false` always use clips. When nothing in the picture sits in the breadboard (a
+  sensor box wired straight to the pins), the clips view leaves the breadboard out.
 - **Breakout board**: the SparkFun micro:bit Breakout (BOB-13989) plugged into the breadboard. It is one row of 22 pins
   in holes `j1`-`j22`, in this order: GND, GND, 3V3, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20
   (taken from SparkFun's board files). A wire written `from: mb.P0` is drawn starting in another hole of P0's row.
   Because of this, a picture may not put parts or wires in holes `f`-`j` of rows 1-22; the build stops if one does.
-- **Alligator clips**: clips on the micro:bit's five big pins (0, 1, 2, 3V, GND). Offered when the step only uses
-  those pins. Pictures with `board: false` always use clips.
 
 A different breakout board? Change `BREAKOUT_ORDER` in `apps_script/client/lib/breadboard.js` and `BREAKOUT_ROWS` in
 `course/circuits.py`.

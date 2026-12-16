@@ -19,8 +19,8 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A micro:bit in its breakout board, on a breadboard {1}
-    - Male-to-male jumper wires (a pin on both ends) {2}
+    - A micro:bit and a breadboard {1}
+    - 2 male-to-alligator wires (a clip on one end, a pin on the other) {2}
     - An LED and a 220 Ω resistor {3}
     - A flashlight (a phone light works) {7}
   learn:
@@ -115,7 +115,14 @@ build:
       part: led
       color: red
       caption: The long leg (+) goes toward P0. The short leg (–) goes toward GND.
+    wires: {take: clip-pin, breakout: pin-pin}
     wiring:
+      - "Unplug the micro:bit's USB cable while you wire."
+      - "Clip a male-to-alligator wire onto **pin 0**. Push its other end into a row on the breadboard."
+      - "Put the **220 Ω resistor** from that row to a new row."
+      - "Put the LED's **long leg** in the resistor's new row. Put the **short leg** in the next row."
+      - "Clip another wire onto **GND**. Push its other end into the short leg's row."
+    wiring_breakout:
       - "Unplug the micro:bit's USB cable while you wire."
       - "Jumper wire from the breakout's **P0** pin to a row on the breadboard."
       - "Put the **220 Ω resistor** from that row to a new row."

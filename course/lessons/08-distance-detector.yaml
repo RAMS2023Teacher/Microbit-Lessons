@@ -22,7 +22,7 @@ mission:
     - A Chromebook with MakeCode open
     - A **real** micro:bit and USB cable (the simulator can't hear echoes) {1}
     - A breadboard {1}
-    - "4 alligator-clip-to-pin wires (a clip on one end, a pin on the other): red, yellow, green, black {2}"
+    - "4 male-to-alligator wires (a clip on one end, a pin on the other): red, yellow, green, black {2}"
     - An ultrasonic sensor (two round "eyes", four pins) {4}
     - A ruler {7}
   learn:
@@ -80,10 +80,10 @@ build:
   - part: "Part 1: Build the circuit"
     title: Wire it to the micro:bit
     say: |
-      Each wire has an **alligator clip** on one end and a pin on the other. The clip grabs a pad on the micro:bit. The pin goes in the **same row** as its sensor pin. Use any free hole: f, g, h or i.
+      Use **male-to-alligator** wires: an alligator clip on one end, a pin on the other. The clip grabs a pad on the micro:bit. The pin goes in the **same row** as its sensor pin. Use any free hole: f, g, h or i.
 
       Wire it as the list shows. Write each wire's color below.
-    wires: {take: clip-pin, also: [clip-clip]}
+    wires: {take: clip-pin, breakout: pin-pin}
     wiring:
       - "**3V** → the **VCC** row"
       - "**Pin 1** → the **Trig** row"
@@ -361,7 +361,7 @@ ship:
 teacher_notes: |
   * **Timing:** two class periods. Part 1 and Steps 4–5 on day 1; calibration, the function, zones and an extension on day 2.
   * **Real micro:bit only.** The simulator can't hear echoes, so students download after every step.
-  * **Wiring:** alligator-clip-to-pin wires from the micro:bit pads (3V, 1, 2, GND) to pin-ends in the breadboard rows. Most sensors are
+  * **Wiring:** male-to-alligator wires (a clip on one end, a pin on the other) from the micro:bit pads (3V, 1, 2, GND) to pin-ends in the breadboard rows. Most sensors are
     VCC, Trig, Echo, GND, but have students read their own labels (Step 2 table). Use a 3V-friendly sensor; a classic
     5V HC-SR04 can be unreliable on 3V.
   * **Always 0** is almost always a loose clip, Trig/Echo swapped, or an object closer than about 2 cm.

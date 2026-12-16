@@ -20,9 +20,9 @@ mission:
     caption: A traffic light is a loop of three steps.
   you_need:
     - A partner
-    - A micro:bit in a breakout board, on a breadboard {1}
+    - A micro:bit and a breadboard {1}
     - 3 LEDs (red, yellow, green) and 3 resistors (220 Ω) {3}
-    - 4 male-to-male jumper wires (a pin on both ends) {2}
+    - 4 male-to-alligator wires (a clip on one end, a pin on the other) {2}
     - A Chromebook with MakeCode open
   learn:
     - "**functions**: give a name to a group of lines with `def`"
@@ -37,7 +37,13 @@ build:
       A **traffic light** needs three LEDs. You'll wire them one at a time, red first. It's the same circuit as last lesson: pin **P0**, a resistor, the LED, and back to GND.
 
       Follow the wiring steps below for the red LED. Leave room on the breadboard for two more lights.
+    wires: {take: clip-pin, breakout: pin-pin}
     wiring:
+      - "Clip a **black** male-to-alligator wire onto **GND**. Push its other end into the **blue (–) rail**."
+      - "Clip a wire onto **pin 0**. Push its other end into an empty row. Add a **resistor** to a new row."
+      - "Put the **red** LED's **long (+) leg** in the resistor's new row."
+      - "Put the red LED's **short (–) leg** in the **blue (–) rail**."
+    wiring_breakout:
       - "Run a **black** wire from **GND** on the breakout board to the **blue (–) rail**."
       - "Run a wire from **P0** to an empty row. Put a **resistor** from that row to a new row."
       - "Put the **red** LED's **long (+) leg** in the resistor's new row."
@@ -67,7 +73,13 @@ build:
       All three short legs **share** the GND rail, the blue (–) strip.
 
       Follow the steps below to wire yellow to **P1** and green to **P2**.
+    wires: {take: clip-pin, breakout: pin-pin}
     wiring:
+      - "Clip a wire onto **pin 1**. Push its other end into an empty row. Add a **resistor** and the **yellow** LED."
+      - "Clip a wire onto **pin 2**. Push its other end into an empty row. Add a **resistor** and the **green** LED."
+      - "Put both short (–) legs in the **blue (–) rail**."
+      - "Line them up from top to bottom: red, yellow, green, like a real traffic light."
+    wiring_breakout:
       - "Run a wire from **P1** to an empty row. Add a **resistor** and the **yellow** LED, just like red."
       - "Run a wire from **P2** to an empty row. Add a **resistor** and the **green** LED."
       - "Put both short (–) legs in the **blue (–) rail**."
@@ -392,8 +404,9 @@ ship:
 teacher_notes: |
   * **Timing:** two class periods. Day 1: wire and test all three LEDs (Steps 1-3) and start functions. Day 2: Steps 4-10
     and an extension.
-  * **Hardware assumed:** micro:bit in a breakout board with a breadboard, red/yellow/green 5 mm LEDs, three 220 Ω resistors,
-    jumper wires. Pins P0, P1 and P2 are used so it also works with alligator clips on the micro:bit's big edge pins.
+  * **Hardware assumed:** a micro:bit beside a breadboard, red/yellow/green 5 mm LEDs, three 220 Ω resistors and four
+    male-to-alligator wires clipped onto 0, 1, 2 and GND. Four clips sit close together: check that none touch.
+    A student with a breakout board picks **Breakout board** under *My kit* and uses male-to-male jumper wires.
   * **Most common bugs:** a function defined but never called; calling `red_light` without `()`; functions written
     **below** the loop (Python must see `def` first); one LED backwards; two LEDs sharing a row by accident.
   * **Big idea to push:** functions **hide detail** (6-8.CT.d.2). Step 8's question (moving yellow to P8) is a good whole-class

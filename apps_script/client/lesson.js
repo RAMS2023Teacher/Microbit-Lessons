@@ -5,6 +5,12 @@
 (function () {
   'use strict';
 
+  // 🐊 The kit a student wires with, remembered on their device. The class uses alligator clips unless a student picks
+  // the breakout board. (The key is new: the old one, 'ml-kit', defaulted to the breakout board, and a student who had
+  // only looked at the other view would be stuck on it.)
+  const KIT_KEY = 'ml-kit-2';
+  const clipName = (wire, fallback) => (wire && /alligator/i.test(wire.name) ? wire.name.replace(/ wire$/, '').toLowerCase() : fallback);
+
   window.__lessonPage = function () {
     const ML = window.ML, d = ML.data, L = d.lesson, S = d.state, E = ML.esc;
     const main = document.getElementById('main'), base = '/api/lessons/' + L.id;
@@ -377,8 +383,10 @@
         `<div><span class="step-count">Step ${i + 1} of ${L.build.length}</span> <button type="button" class="read-aloud" data-read title="Read to me">🔊</button></div></div>` +
         (St.say ? `<div class="panel-soft box-new">${St.say}</div>` : '') + picture(St.picture) +
         (St.fields_prompt ? fieldsHtml(St, true) : '') +
-        (St.wiring.length ? `<div class="panel-soft box-what"><h3>🔌 Wire it</h3>${St.wires ? `<div class="which-wire"><h4>Which wire?</h4>${picture(St.wires)}</div>` : ''}<ol class="do-list">${St.wiring.map((w) => `<li>${w.text || w}</li>`).join('')}</ol>` +
-          (St.breadboard ? `<figure class="wire-pic"><div class="kit-pick" id="kit-pick" hidden><span>My kit:</span><button type="button" data-kit="breakout">🟥 Breakout board</button><button type="button" data-kit="clips">🐊 Alligator clips</button><button type="button" data-kit="diagram">📐 Circuit diagram</button></div>` +
+        (St.wiring.length ? `<div class="panel-soft box-what"><h3>🔌 Wire it</h3>${St.wires ? `<div class="which-wire"><h4>Which wire?</h4><div data-kit-words="clips">${picture(St.wires)}</div>${St.wires_breakout ? `<div data-kit-words="breakout" hidden>${picture(St.wires_breakout)}</div>` : ''}</div>` : ''}` +
+          `<ol class="do-list" data-kit-words="clips">${St.wiring.map((w) => `<li>${w.text || w}</li>`).join('')}</ol>` +
+          ((St.wiring_breakout || []).length ? `<ol class="do-list" data-kit-words="breakout" hidden>${St.wiring_breakout.map((w) => `<li>${w}</li>`).join('')}</ol>` : '') +
+          (St.breadboard ? `<figure class="wire-pic"><div class="kit-pick" id="kit-pick" hidden><span>My kit:</span><button type="button" data-kit="clips">🐊 Alligator clips</button><button type="button" data-kit="breakout">🟥 Breakout board</button><button type="button" data-kit="diagram">📐 Circuit diagram</button></div>` +
             `<div class="bb" id="wire-bb" translate="no"></div><p class="kit-note" id="kit-note"></p><figcaption>${St.breadboard.caption || ''}</figcaption></figure>` : '') + `</div>` : '') +
         codeBox(St.code, St.new, St.blocks, St.code_is) +
         (St.tip ? `<div class="panel-soft box-tip">${St.tip}</div>` : '') +
@@ -395,11 +403,15 @@
       if (St.breadboard && $('wire-bb') && window.Breadboard) {       // the wiring picture: this step's parts glow, earlier ones are dimmed
         const bb = St.breadboard, pins = new Set();
         bb.steps.forEach((x) => (x.add || []).forEach((q) => { if (q.type === 'wire') [q.from, q.to].forEach((e) => { if (/^mb\./.test(e || '')) pins.add(e.slice(3)); }); }));
-        // Two kits: the breakout board plugged into the breadboard, or alligator clips on the big pins (0, 1, 2, 3V, GND only).
+        // Two kits: alligator clips on the big pins (0, 1, 2, 3V, GND only), which the class uses unless a student
+        // picks the other, or the breakout board plugged into the breadboard.
         const clipsOk = [...pins].every((x) => ['P0', 'P1', 'P2', '3V', 'GND'].includes(x)), both = bb.board !== false && clipsOk && pins.size > 0;
         const onDriver = bb.board === 'driver';             // the micro:bit is in the motor driver board: one view, no kits to pick
-        let kit = 'breakout';
-        try { kit = localStorage.getItem('ml-kit') || 'breakout'; } catch (e) { /* default */ }
+        // nothing of this circuit sits in the breadboard (a sensor box wired straight to the pins): with clips, leave it out
+        const offBoard = bb.steps.every((x) => (x.add || []).every((q) => (q.type === 'wire' ? [q.from, q.to].every((e) => /\./.test(e || '')) : ['module', 'servo', 'dcmotor', 'battery'].includes(q.type))));
+        const take = ((St.wires || {}).wires || []).filter((w) => w.take)[0];        // the wire this step uses with clips
+        let kit = 'clips', words = 'clips';
+        try { kit = localStorage.getItem(KIT_KEY) || 'clips'; } catch (e) { /* default */ }
         const can = { breakout: bb.board !== false, clips: clipsOk && (pins.size > 0 || bb.board === false), diagram: pins.size > 0 && !!window.Schematic };
         const drawWire = () => {
           if (onDriver) {
@@ -409,23 +421,29 @@
             $('kit-note').textContent = '🔌 The micro:bit is plugged into the motor driver board, so its pins need no wires. Your board may look a little different. Go by the labels printed on it.';
             return;
           }
-          const mode = can[kit] ? kit : can.breakout ? 'breakout' : 'clips';
+          const mode = can[kit] ? kit : can.clips ? 'clips' : 'breakout';
           if (mode === 'diagram') window.Schematic.render($('wire-bb'), bb);
-          else window.Breadboard.render($('wire-bb'), Object.assign({}, bb, { mb: mode }), bb.steps.length - 1, { crop: true, plain: bb.steps.length < 2 });
+          else window.Breadboard.render($('wire-bb'), Object.assign({}, bb, { mb: mode }, mode === 'clips' && offBoard ? { board: false } : {}), bb.steps.length - 1, { crop: true, plain: bb.steps.length < 2 });
+          if (mode !== 'diagram') words = mode;                        // the wiring list and "Which wire?" are worded for the kit in the picture
+          box.querySelectorAll('.box-what [data-kit-words]').forEach((x) => {
+            const other = box.querySelector('.box-what ' + (x.tagName === 'OL' ? 'ol' : 'div') + '[data-kit-words="breakout"]');
+            x.hidden = other ? x.dataset.kitWords !== words : false;
+          });
           $('wire-bb').classList.toggle('is-diagram', mode === 'diagram');
           $('wire-bb').querySelector('svg').setAttribute('aria-label', 'Wiring picture: ' + St.wiring.map((w) => String(w.text || w).replace(/<[^>]+>/g, '')).join(' '));
           $('kit-note').textContent = !pins.size ? '' : mode === 'diagram'
             ? '📐 A circuit diagram shows what is joined to what, not where things sit. Every line is a wire or a breadboard row. Follow a line from a pin, through the parts, and back to GND.'
             : mode === 'clips'
-            ? (bb.board === false ? '🐊 Clip one end of each wire onto the big pin on the micro:bit.'
-              : '🐊 With this kit, each wire from the micro:bit is an alligator-clip-to-pin wire. Clip one end onto the big pin on the micro:bit. Push its pin end into the hole shown.')
-            : "🟥 The breakout board's pins are plugged into the breadboard. Every hole in a pin's row is joined to that pin, so wires start in the same row." +
+            ? (bb.board === false ? '🐊 Clip one end of each wire onto the big pin on the micro:bit. No two clips may touch.'
+              : offBoard ? '🐊 Use ' + clipName(take, 'female-to-alligator') + ' wires. Clip one end onto the big pin on the micro:bit. Push the socket end onto the sensor\'s pin. No two clips may touch.'
+              : '🐊 Use ' + clipName(take, 'male-to-alligator') + ' wires. Clip one end onto the big pin on the micro:bit. Push the pin end into the hole shown. No two clips may touch.')
+            : "🟥 The breakout board's pins are plugged into the breadboard. Every hole in a pin's row is joined to that pin, so wires start in the same row. Use jumper wires, not alligator clips." +
               (clipsOk ? '' : ' (This step uses pins that alligator clips can\'t reach.)');
           $('kit-pick').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.kit === mode));
         };
         $('kit-pick').hidden = onDriver || Object.keys(can).filter((k) => can[k]).length < 2;
         $('kit-pick').querySelectorAll('button').forEach((x) => { x.hidden = !can[x.dataset.kit]; });
-        $('kit-pick').querySelectorAll('button').forEach((x) => x.addEventListener('click', () => { kit = x.dataset.kit; try { localStorage.setItem('ml-kit', kit); } catch (e) { /* fine */ } drawWire(); }));
+        $('kit-pick').querySelectorAll('button').forEach((x) => x.addEventListener('click', () => { kit = x.dataset.kit; try { localStorage.setItem(KIT_KEY, kit); } catch (e) { /* fine */ } drawWire(); }));
         drawWire();
       }
       if (St.ask) $('step-ask').value = row.answer || '';

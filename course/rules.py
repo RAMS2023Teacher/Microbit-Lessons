@@ -295,16 +295,21 @@ REQUIRES_6 = {
     "ai-gesture-remote": ["how-machines-learn"], "ai-fitness-coach": ["ai-gesture-remote"],
     "game-jam": ["radio-hot-potato", "ai-fitness-coach"],
 }
-# The five kinds of wire in the kit, named by what is on each end. Lessons use exactly these names, and a wiring step
-# can show them (`wires: {take: clip-clip, also: [clip-pin]}`, drawn by client/lib/visuals.js). The Help page shows all.
+# The six kinds of wire in the kit, named by what is on each end. Lessons use exactly these names, and a wiring step
+# shows them (`wires: {take: clip-pin, breakout: pin-pin}`, drawn by client/lib/visuals.js). The Help page shows all.
 #   ends: "clip" an alligator clip, "pin" a metal pin (a male end), "socket" a hole a pin pushes into (a female end)
+# The class wires with alligator clips by default, so the three alligator kinds come first, and a wiring step that
+# uses one of them always shows all three (CLIP_WIRES), so students learn to tell them apart.
 WIRES = {
-    "clip-clip": {"name": "Alligator clip wire", "ends": ["clip", "clip"], "color": "#d64545",
+    "clip-pin": {"name": "Male-to-alligator wire", "ends": ["clip", "pin"], "color": "#e0a500",
+                 "what": "An alligator clip on one end and a metal pin on the other.",
+                 "use": "Joins one of the micro:bit's big pins to a hole in a breadboard."},
+    "clip-socket": {"name": "Female-to-alligator wire", "ends": ["clip", "socket"], "color": "#0e9aa7",
+                    "what": "An alligator clip on one end and a socket on the other.",
+                    "use": "Joins one of the micro:bit's big pins to a pin on a sensor."},
+    "clip-clip": {"name": "Alligator-to-alligator wire", "ends": ["clip", "clip"], "color": "#d64545",
                   "what": "An alligator clip on both ends.",
-                  "use": "Joins two things a clip can grab, like a micro:bit pad and a headphone plug."},
-    "clip-pin": {"name": "Alligator-clip-to-pin wire", "ends": ["clip", "pin"], "color": "#e0a500",
-                 "what": "An alligator clip on one end and a pin on the other.",
-                 "use": "Joins a micro:bit pad to a hole in a breadboard."},
+                  "use": "Joins two things a clip can grab, like a big pin on the micro:bit and a headphone plug."},
     "pin-pin": {"name": "Male-to-male jumper wire", "ends": ["pin", "pin"], "color": "#2f7fd6",
                 "what": "A pin on both ends.",
                 "use": "Joins two holes in a breadboard."},
@@ -315,6 +320,7 @@ WIRES = {
                       "what": "A socket on both ends.",
                       "use": "Joins two pins, like a pin on a sensor and a pin on the robot's board."},
 }
+CLIP_WIRES = ["clip-pin", "clip-socket", "clip-clip"]
 
 # 🧰 The numbered parts stations in the classroom, by course. The room's station signs and bin labels use the same
 # numbers and names. A line of a lesson's `you_need` list ends with the station its part comes from:

@@ -86,7 +86,7 @@ def lesson_data(lesson: dict) -> dict:
             "code_is": L.code_mode(s),
             "what": md(s.get("what")), "tip": md(s.get("tip")), "stuck": [md_inline(x) for x in s.get("stuck") or []],
             "test": [md_inline(x) for x in s.get("test") or []], "ask": plain(s.get("ask")), "fields": s.get("fields") or [], "fields_prompt": md_inline(s.get("fields_prompt", "")) if s.get("fields_prompt") and s.get("picture") else "",
-            "picture": step_picture(s.get("picture"), f"{lesson['id']}: {s['title']}"), "wires": wires_picture(*L.wire_kinds(s)), "breadboard": breadboard_data(s.get("breadboard")), "wiring": [md_inline(w.get("text", "") if isinstance(w, dict) else w) for w in s.get("wiring") or []],
+            "picture": step_picture(s.get("picture"), f"{lesson['id']}: {s['title']}"), "wires": wires_picture(*L.wire_kinds(s)), "wires_breakout": wires_picture(*L.wire_kinds(s, "breakout")), "wiring_breakout": [md_inline(w) for w in s.get("wiring_breakout") or []], "breadboard": breadboard_data(s.get("breadboard")), "wiring": [md_inline(w.get("text", "") if isinstance(w, dict) else w) for w in s.get("wiring") or []],
         })
     for e in (lesson.get("ship") or {}).get("extensions") or []:
         code = (e.get("code") or "").rstrip("\n")
@@ -466,7 +466,10 @@ def wires_picture(take, also=()):
     """The "Which wire?" picture for a wiring step: the kinds to use (marked), then the kinds not to mix them up with."""
     if not take:
         return None
-    return {"type": "wires", "wires": [dict(rules.WIRES[k], id=k, take=k in take) for k in list(take) + [k for k in also if k not in take]]}
+    kinds = list(take) + [k for k in also if k not in take]
+    if set(kinds) == set(rules.CLIP_WIRES):                      # the three alligator wires, always in the same order
+        kinds = list(rules.CLIP_WIRES)
+    return {"type": "wires", "wires": [dict(rules.WIRES[k], id=k, take=k in take) for k in kinds]}
 
 
 def breadboard_data(b):

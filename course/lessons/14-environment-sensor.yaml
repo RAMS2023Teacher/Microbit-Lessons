@@ -20,8 +20,8 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A **real** micro:bit in its breakout board, on a breadboard, and a USB cable {1}
-    - 3 male-to-female jumper wires (a pin on one end, a socket on the other) {2}
+    - A **real** micro:bit and a USB cable {1}
+    - 3 female-to-alligator wires (a clip on one end, a socket on the other) {2}
     - A soil moisture sensor (two long prongs) {4}
     - A cup of dry soil and a cup of wet soil (or a dry paper towel, a damp one and a cup of water) {7}
     - A paper towel to dry the sensor {7}
@@ -66,8 +66,14 @@ build:
         - {icon: "🔴", title: "V", text: "Power → 3V"}
         - {icon: "🟡", title: "S", text: "Signal: the number → P1"}
       caption: The sensor's three pins
-    wires: {take: pin-socket, also: [pin-pin, socket-socket]}
+    wires: {take: clip-socket, breakout: pin-socket}
     wiring:
+      - "Unplug the micro:bit's USB cable while you wire."
+      - "Use three **female-to-alligator** wires. The socket end pushes onto a sensor pin. The clip grabs a micro:bit pin."
+      - "**G** → **GND**"
+      - "**V** → **3V**"
+      - "**S** → **pin 1**"
+    wiring_breakout:
       - "Unplug the micro:bit's USB cable while you wire."
       - "Use three **male-to-female** jumper wires. The socket end pushes onto a sensor pin. The pin end goes in the breadboard."
       - "**G** → **GND** on the breakout board"

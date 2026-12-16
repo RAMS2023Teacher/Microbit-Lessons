@@ -1,4 +1,4 @@
-// Screenshots of every wiring picture in every view (breakout, clips, circuit diagram): node tests/browser/wiring_pictures.js <folder>   (serve.js running with IFRAME=1)
+// Screenshots of every wiring picture in every view (clips, breakout, circuit diagram): node tests/browser/wiring_pictures.js <folder>   (serve.js running with IFRAME=1)
 const { chromium } = require('playwright');
 const { makeWorld } = require('../apps_script_app/fake_google');
 const D = makeWorld(require('path').join(__dirname, '../../dist/apps-script')).g.DATA;
@@ -22,8 +22,9 @@ const D = makeWorld(require('path').join(__dirname, '../../dist/apps-script')).g
       await (await fr().$('.wire-pic')).screenshot({ path: base + '-a.png' });
       n++;
       if (await fr().isVisible('#kit-pick [data-kit="diagram"]')) { await fr().click('#kit-pick [data-kit="diagram"]'); await p.waitForTimeout(500); await (await fr().$('.wire-pic')).screenshot({ path: base + '-c.png' }); n++;
-        await fr().click((await fr().isVisible('#kit-pick [data-kit="breakout"]')) ? '#kit-pick [data-kit="breakout"]' : '#kit-pick [data-kit="clips"]'); await p.waitForTimeout(300); }
-      if (await fr().isVisible('#kit-pick [data-kit="clips"]') && await fr().isVisible('#kit-pick [data-kit="breakout"]')) { await fr().click('#kit-pick [data-kit="clips"]'); await p.waitForTimeout(900); await (await fr().$('.wire-pic')).screenshot({ path: base + '-b.png' }); await fr().click('#kit-pick [data-kit="breakout"]'); await p.waitForTimeout(300); n++; }
+        await fr().click((await fr().isVisible('#kit-pick [data-kit="clips"]')) ? '#kit-pick [data-kit="clips"]' : '#kit-pick [data-kit="breakout"]'); await p.waitForTimeout(300); }
+      // the class wires with alligator clips unless a student picks the breakout board: -a is the clips view, -b the breakout view
+      if (await fr().isVisible('#kit-pick [data-kit="clips"]') && await fr().isVisible('#kit-pick [data-kit="breakout"]')) { await fr().click('#kit-pick [data-kit="breakout"]'); await p.waitForTimeout(900); await (await fr().$('.wire-pic')).screenshot({ path: base + '-b.png' }); await fr().click('#kit-pick [data-kit="clips"]'); await p.waitForTimeout(300); n++; }
     }
   }
   console.log('pictures', n, 'errors', errs);

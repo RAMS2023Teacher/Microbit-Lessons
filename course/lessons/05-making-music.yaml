@@ -20,7 +20,7 @@ mission:
     - A partner
     - A Chromebook with MakeCode open
     - A micro:bit and USB cable {1}
-    - 2 alligator clip wires, with a clip on both ends {2}
+    - 2 alligator-to-alligator wires (a clip on both ends) {2}
     - Headphones {4}
     - Have a micro:bit V2? It has a speaker, so you can skip the headphones and the clip wires
   learn:
@@ -94,9 +94,9 @@ build:
       A micro:bit **V2** has a speaker and skips the wiring.
 
       Follow the wiring list. **Download** your Step 2 code. Listen with the headphones away from your ears.
-    wires: {take: clip-clip, also: [clip-pin]}
+    wires: {take: clip-clip}
     wiring:
-      - "Take two **alligator clip wires**. They have a clip on both ends."
+      - "Take two **alligator-to-alligator** wires. They have a clip on both ends."
       - "Clip **pin 0** to the **tip** (the very end of the plug)."
       - "Clip **GND** to the **sleeve** (the long base)."
       - "Leave the ring alone. **Never use 3V.**"

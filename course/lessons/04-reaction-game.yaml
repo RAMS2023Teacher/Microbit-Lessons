@@ -21,8 +21,8 @@ mission:
   you_need:
     - A partner
     - A Chromebook with MakeCode open
-    - A micro:bit in its breakout board, on a breadboard {1}
-    - 2 male-to-male jumper wires (a pin on both ends) {2}
+    - A micro:bit and a breadboard {1}
+    - 2 male-to-alligator wires (a clip on one end, a pin on the other) {2}
     - A push button {3}
   learn:
     - "**variables** are labeled boxes that hold a value"
@@ -52,7 +52,13 @@ build:
       type: part
       part: button
       caption: Use two legs that are diagonally across from each other. Diagonal legs always work.
+    wires: {take: clip-pin, breakout: pin-pin}
     wiring:
+      - "Unplug the micro:bit's USB cable while you wire."
+      - "Push the button into the breadboard so it **straddles the middle gap**."
+      - "Clip a male-to-alligator wire onto **pin 1**. Push its other end into the button's **top-left** leg row."
+      - "Clip another onto **GND**. Push its other end into the **bottom-right** leg row, diagonal from the first."
+    wiring_breakout:
       - "Unplug the micro:bit's USB cable while you wire."
       - "Push the button into the breadboard so it **straddles the middle gap**."
       - "Run a wire from the breakout's **P1** pin to the button's **top-left** leg row."
