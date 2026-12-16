@@ -206,16 +206,16 @@
       }
     }
 
-    // 🏆 every robot team, best first. Points come from the robot build only (server: teamBoard_ in 45_teacher.js).
+    // 🏁 every robot team, in a race to finish its three robot parts. The bar is the track: XP earned out of the XP
+    // the three parts are worth (server: teamBoard_ in 45_teacher.js). The team furthest along is first.
     function renderTeams() {
       const box = $('screen-teams'), T = data.teams;
       box.textContent = '';
       if (!T.rows.length) { box.appendChild(el('p', 'teams-empty', 'No robot teams yet. Teams show up here when students choose their team in step 1 of the robot build.')); return; }
       const list = box.appendChild(el('ol', 'teams-list'));
-      const top = Math.max(1, T.rows[0].points);
       T.rows.forEach((r) => {
-        const li = list.appendChild(el('li', 'team-row' + (r.place <= 3 && r.points ? ' top' + r.place : '') + (r.done ? ' done' : '')));
-        li.appendChild(el('span', 'team-place', r.place === 1 && r.points ? '🥇' : r.place === 2 && r.points ? '🥈' : r.place === 3 && r.points ? '🥉' : String(r.place)));
+        const li = list.appendChild(el('li', 'team-row' + (r.place <= 3 && r.xp ? ' top' + r.place : '') + (r.done ? ' done' : '') + (r.finished ? ' finished' : '')));
+        li.appendChild(el('span', 'team-place', r.place === 1 && r.xp ? '🥇' : r.place === 2 && r.xp ? '🥈' : r.place === 3 && r.xp ? '🥉' : String(r.place)));
         const bots = li.appendChild(el('span', 'team-bots'));
         r.avatars.forEach((a) => { bots.appendChild(el('span', 'team-bot')).innerHTML = window.RobotAvatar.svg(a, 40); });
         const who = li.appendChild(el('div', 'team-who'));
@@ -233,11 +233,15 @@
         parts.textContent = r.parts.join(' ') + (r.pending ? ' ⏳' + (r.pending > 1 ? '×' + r.pending : '') : '') + (r.done ? ' 🚀' : r.final_waiting ? ' 🚀⏳' : '');
         parts.title = r.parts.length + ' parts built' + (r.pending ? ', ' + r.pending + ' waiting for review' : '') + (r.done ? ', robot assembled' : '');
         const bar = li.appendChild(el('span', 'team-bar'));
-        bar.appendChild(el('i')).style.width = Math.round(100 * r.points / top) + '%';
-        li.appendChild(el('b', 'team-points', String(r.points)));
+        li.style.setProperty('--pct', r.pct + '%');
+        bar.appendChild(el('i')).style.width = r.pct + '%';
+        bar.title = r.pct + '% of the way to ' + T.parts + ' finished parts';
+        const xp = li.appendChild(el('b', 'team-points', String(r.xp)));
+        xp.appendChild(el('small', 'team-goal', r.finished ? ' 🏁' : ' / ' + r.goal));
+        xp.title = r.xp + ' XP of ' + r.goal;
       });
-      const P = T.points;
-      box.appendChild(el('p', 'teams-key', `Points: ${P.part} for each part built · ${P.part_waiting} while a part waits for review · ${P.final} for the assembled robot` +
+      const P = T.xp;
+      box.appendChild(el('p', 'teams-key', `🏁 Race to finish ${T.parts} robot parts. XP: ${P.mission} mission · ${P.step} each step · ${P.quiz} quiz · ${P.ship} turned in · ${P.complete} approved` +
         (T.no_team ? ` · ${T.no_team} student${T.no_team === 1 ? ' has' : 's have'} no team yet` : '')));
     }
     // 👀 Every team is on the screen at once, each in a row of the same size, so the teams at the bottom are seen as

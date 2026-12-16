@@ -66,22 +66,46 @@ assert.ok(!r.plan.set && /needs Make it see/.test(r.plan.problem) && r.stage ===
 r = w.call(SAM, 'pickRobotChallenge', ['rescue-bot', '']).robot;
 assert.ok(r.plan.set);
 
-// ---- the leaderboard: teams by points from the robot build
+// ---- the leaderboard: a race to finish three robot parts, on the XP those parts are worth
 w.call(BEN, 'robotTeam', ['solo']);
 w.call(BEN, 'nameRobot', ['Rusty', '']);
 w.call(CAT, 'robotTeam', ['solo']);                 // no names yet
-finish(SAM, 'servo-robot');                         // approved: 100 for the team (Ava has it too)
-finish(SAM, 'radio-messenger', false);              // waiting: 50
-finish(BEN, 'servo-robot', false);                  // waiting: 50
+finish(SAM, 'servo-robot');                         // approved: every XP of the lesson, for the team (Ava has it too)
+finish(SAM, 'radio-messenger', false);              // turned in and waiting: all but the last 50
+finish(BEN, 'servo-robot', false);                  // waiting too
 w.advance(61000);
 const board = w.call(T, 'screenData', [cls.id]).teams;
 const row = (name) => board.rows.find((x) => (x.team || x.people.join(' & ')) === name);
-assert.deepStrictEqual(board.rows.map((x) => [x.place, x.team || x.people.join(' & '), x.points]), [[1, 'The Bolts', 150], [2, 'Ben', 50], [3, 'Cat', 0]]);
+const X = D.xp, worth = (lid) => X.mission + X.step * D.lessons[lid].build.length + X.quiz + X.ship + X.complete;
+const plan = rec(SAM).robot_plan.lessons, third = plan.filter((l) => l !== 'servo-robot' && l !== 'radio-messenger');
+assert.ok(plan.indexOf('servo-robot') >= 0 && plan.indexOf('radio-messenger') >= 0 && third.length >= 1, 'the plan: ' + plan);
+const boltsXp = worth('servo-robot') + worth('radio-messenger') - X.complete, boltsGoal = worth('servo-robot') + worth('radio-messenger') + worth(third[0]);
+assert.deepStrictEqual(board.rows.map((x) => [x.place, x.team || x.people.join(' & '), x.xp]), [[1, 'The Bolts', boltsXp], [2, 'Ben', worth('servo-robot') - X.complete], [3, 'Cat', 0]]);
 assert.deepStrictEqual(JSON.parse(JSON.stringify(row('The Bolts'))), { team: 'The Bolts', robot: 'Sparky', people: ['Ava', 'Sam'], avatars: row('The Bolts').avatars,
-  challenge: { icon: '🚑', name: 'Rescue bot' }, parts: ['🦿'], pending: 1, done: false, final_waiting: false, points: 150, place: 1 });
+  challenge: { icon: '🚑', name: 'Rescue bot' }, parts: ['🦿'], pending: 1, done: false, final_waiting: false,
+  xp: boltsXp, goal: boltsGoal, pct: Math.floor(100 * boltsXp / boltsGoal), finished: false, place: 1 });
+assert.ok(row('The Bolts').pct > row('Ben').pct && row('Ben').pct > 0 && row('Ben').pct < 40, 'one part waiting is under 40% of three: ' + row('Ben').pct);
+assert.ok(row('Ben').goal > worth('servo-robot') * 2, 'parts not chosen yet still count in the finish line: ' + row('Ben').goal);
+assert.deepStrictEqual([row('Cat').xp, row('Cat').pct, row('Cat').finished], [0, 0, false]);
+assert.ok(row('Cat').goal > 0);
 assert.strictEqual(row('Ben').robot, 'Rusty');
 assert.strictEqual(board.no_team, 1, 'Dot has no team yet');
-assert.deepStrictEqual(JSON.parse(JSON.stringify(board.points)), { part: 100, part_waiting: 50, final: 300, final_waiting: 150 });
+assert.strictEqual(board.parts, 3);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(board.xp)), { mission: X.mission, step: X.step, quiz: X.quiz, ship: X.ship, complete: X.complete });
+// bonus XP is not in the race, and a half-built part moves the team along
+const stepOnly = (who, lid, n) => { for (let i = 0; i < n; i++) { const st = D.lessons[lid].build[i]; w.call(who, 'api', [`/api/lessons/${lid}/step`, JSON.stringify({ i, tests: st.test.map((_, k) => k), answer: st.ask ? 'my answer' : '', fields: st.fields.map(() => '7') })]); } };
+w.call(CAT, 'pickRobotChallenge', ['robot-pet', '']);
+stepOnly(CAT, 'servo-robot', 2);
+w.advance(61000);
+const cat = w.call(T, 'screenData', [cls.id]).teams.rows.find((x) => x.people.join() === 'Cat');
+assert.strictEqual(cat.xp, 2 * X.step, 'two steps: ' + JSON.stringify(cat));
+assert.ok(cat.pct >= 1 && cat.place === 3);
+// all three parts approved: the finish line
+finish(SAM, 'radio-messenger');
+finish(SAM, third[0]);
+w.advance(61000);
+const bolts = w.call(T, 'screenData', [cls.id]).teams.rows[0];
+assert.deepStrictEqual([bolts.team, bolts.xp, bolts.goal, bolts.pct, bolts.finished, bolts.place], ['The Bolts', boltsGoal, boltsGoal, 100, true, 1]);
 // the display keeps the view the teacher picks
 assert.strictEqual(w.call(T, 'screenSave', [cls.id, { view: 'teams' }]).settings.view, 'teams');
 assert.strictEqual(w.call(T, 'screenData', [cls.id]).settings.view, 'teams');

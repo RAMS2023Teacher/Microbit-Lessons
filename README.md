@@ -153,10 +153,15 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
 * **Start the robot build now:** a class page has a **🤖 Start the robot build now** switch. With it on, that class
   chooses abilities straight away, without lessons 1-4 (for a class that already covered the basics).
 * **🏆 Team leaderboard on the class display:** ⚙ Set up → *Show progress as* → **🏆 Team leaderboard**. One row for
-  each robot team: its place, the team and robot names, its challenge, the parts it has built, and points. A part
-  that is turned in and checked is 100 points (50 while it waits for your review), and the finished robot is 300
-  (150 while it waits). Teams with the same points share a place. A team appears once one of its members has saved
-  anything since this version was installed. The numbers are `TEAM_POINTS_` in `45_teacher.js`.
+  each robot team: its place, the team and robot names, its challenge, the parts it has built, and its XP. The
+  board is a **race to finish three robot parts** (the drive lesson and two more). A team's XP is what it has earned
+  on its three parts, out of what all three are worth, and the bar shows how far along the track it is. The XP is
+  the XP every lesson gives: 10 for the mission, 10 for each build step, 30 for the quiz, 50 for turning the
+  project in and 50 when you approve it. Bonus XP (a perfect quiz, extensions, badges) is left out, so three
+  finished parts are exactly 100%. The team furthest along is first, and teams level with each other share a place.
+  Final Assembly is not in the race: an assembled robot gets a 🚀. A team appears once one of its members has saved
+  anything since this version was installed, and its chosen lessons count once a member next saves. The scoring is
+  `teamBoard_` in `45_teacher.js`.
   **Every team is on the screen at once, in a row of the same size:** as the class grows the rows get smaller, then
   the list goes to two columns and to three (it reads down each column), so the teams at the bottom are seen as much
   as the ones at the top. Nothing is cut off or scrolled away (`fitTeams` in `lib/screen.js`).

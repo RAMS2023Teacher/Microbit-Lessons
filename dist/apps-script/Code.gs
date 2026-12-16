@@ -314,7 +314,8 @@ function studentSummary_(rec) {
            xp_recent: recentXp_(rec), fb: fbSummary_(rec), diag: rec.diag || null,
            // 🏆 the robot team, for the class display's team leaderboard (45_teacher.js teamBoard_)
            robot: rec.robot_team ? { mates: (rec.robot_team.mates || []).slice(), name: (rec.robot_names || {}).robot || '', team: (rec.robot_names || {}).team || '',
-                                     challenge: (rec.robot_challenge || {}).id || '' } : null,
+                                     challenge: (rec.robot_challenge || {}).id || '',
+                                     plan: ((rec.robot_plan || {}).lessons || []).slice() } : null,
            arcade: rec.arcade ? { best: rec.arcade.best || 0, day: rec.arcade.day || '', day_best: rec.arcade.day_best || 0, games: rec.arcade.games || null } : null };
 }
 
@@ -2610,12 +2611,28 @@ function labPayload_(R, students) {
                     done: students.filter(function (s) { return labDone_(s, R.final.lesson); }).length } };
 }
 
-/** 🏆 The team leaderboard on the class display: every robot team (a student working alone is a team of one), with
- *  the names it chose and its points. Points come only from the robot build, and a team's lessons are shared, so a
- *  team of three scores the same as a student alone: 100 for each part built (its lesson approved), 50 while a part
- *  waits for review, 300 for the assembled robot (150 while it waits). Ties share a place.
+/** 🏁 The team leaderboard on the class display: a race to finish the robot's three parts. Every robot team is a
+ *  row (a student working alone is a team of one), with the names it chose, the XP it has earned on its three parts
+ *  and the XP all three are worth. The bar is how far along the track the team is, and the team that is furthest
+ *  along is first. A team's lessons are shared, so a team of three scores the same as a student alone.
+ *  The XP is the XP every finished lesson gives (DATA.xp): the mission, each build step, the quiz, turning the
+ *  project in, and the lesson being finished (approved). Bonus XP (a perfect quiz, extensions, badges) is left out,
+ *  so finishing the three parts is exactly 100%.
+ *  The three parts: the team's drive lesson and its two other lessons with the most XP, from the lessons it chose in
+ *  step 3 or has started. A part not chosen yet counts as an average lesson, so the finish line doesn't jump.
+ *  Final Assembly is not part of the race; a team with an assembled robot gets a rocket and wins a tie.
  *  shown: the display's name for each student (first names, or robot avatar names). */
-var TEAM_POINTS_ = { part: 100, part_waiting: 50, final: 300, final_waiting: 150 };
+function raceGoal_(L) { var X = DATA.xp; return X.mission + X.step * L.build.length + X.quiz + X.ship + X.complete; }
+function raceXp_(g, lid) {
+  var X = DATA.xp, best = 0;
+  g.forEach(function (s) {
+    var l = (s.lessons || {})[lid];
+    if (!l) return;
+    var st = l.stages || {};
+    best = Math.max(best, (st.mission ? X.mission : 0) + X.step * (l.steps_done || 0) + (st.quiz ? X.quiz : 0) + (l.shipped ? X.ship : 0) + (l.pct === 100 ? X.complete : 0));
+  });
+  return best;
+}
 function teamBoard_(R, sum, students, shown) {
   var by = {}, root = {}, teamed = {};
   students.forEach(function (s) { by[s.email] = s; root[s.email] = s.email; });
@@ -2630,23 +2647,45 @@ function teamBoard_(R, sum, students, shown) {
   students.forEach(function (s) { if (teamed[s.email]) (groups[find(s.email)] = groups[find(s.email)] || []).push(s); });
   var waiting = function (s, id) { return ((s.lessons || {})[id] || {}).review === 'submitted'; };
   var first = function (text) { return String(text || '').split(' ')[0]; };
+  var need = 1 + (R.final.more || 0), moveIds = [], partIds = [];
+  R.abilities.forEach(function (a) { a.lessons.forEach(function (l) { if (DATA.lessons[l]) (R.final.needs.indexOf(a.id) >= 0 ? moveIds : partIds).push(l); }); });
+  var all = moveIds.concat(partIds);
+  var typical = all.length ? Math.round(all.reduce(function (t, l) { return t + raceGoal_(DATA.lessons[l]); }, 0) / all.length / 10) * 10 : 0;
   var rows = Object.keys(groups).map(function (k) {
-    var g = groups[k], info = {};
-    g.forEach(function (s) { var rb = (sum.students[s.email] || {}).robot || {}; ['name', 'team', 'challenge'].forEach(function (f) { if (!info[f] && rb[f]) info[f] = rb[f]; }); });
-    var points = 0, parts = [], pending = 0;
-    R.abilities.forEach(function (a) {
-      if (g.some(function (s) { return a.lessons.some(function (l) { return labDone_(s, l); }); })) { points += TEAM_POINTS_.part; parts.push(a.icon); }
-      else if (g.some(function (s) { return a.lessons.some(function (l) { return waiting(s, l); }); })) { points += TEAM_POINTS_.part_waiting; pending++; }
+    var g = groups[k], info = {}, plan = {};
+    g.forEach(function (s) {
+      var rb = (sum.students[s.email] || {}).robot || {};
+      ['name', 'team', 'challenge'].forEach(function (f) { if (!info[f] && rb[f]) info[f] = rb[f]; });
+      (rb.plan || []).forEach(function (l) { plan[l] = 1; });
+      all.forEach(function (l) { if ((s.lessons || {})[l]) plan[l] = 1; });           // started counts as chosen
     });
+    var parts = [], pending = 0;
+    R.abilities.forEach(function (a) {
+      if (g.some(function (s) { return a.lessons.some(function (l) { return labDone_(s, l); }); })) parts.push(a.icon);
+      else if (g.some(function (s) { return a.lessons.some(function (l) { return waiting(s, l); }); })) pending++;
+    });
+    // the three parts in the race: the drive lesson, then the other lessons with the most XP
+    var score = function (l) { return { xp: raceXp_(g, l), goal: raceGoal_(DATA.lessons[l]) }; };
+    var best = function (ids, n) {
+      return ids.filter(function (l) { return plan[l]; }).map(score).sort(function (a, b) { return b.xp - a.xp; }).slice(0, n);
+    };
+    var race = best(moveIds, 1).concat(best(partIds, need - 1)), xp = 0, goal = 0;
+    race.forEach(function (x) { xp += x.xp; goal += x.goal; });
+    goal += typical * (need - race.length);
     var done = g.some(function (s) { return labDone_(s, R.final.lesson); }), sent = !done && g.some(function (s) { return waiting(s, R.final.lesson); });
-    points += done ? TEAM_POINTS_.final : sent ? TEAM_POINTS_.final_waiting : 0;
     var c = (R.challenges || []).filter(function (x) { return x.id === info.challenge; })[0];
     var people = g.map(function (s) { return shown[s.email] || first(s.name); });
     return { team: info.team || '', robot: info.name || '', people: people, avatars: g.map(function (s) { return s.avatar || null; }),
-             challenge: c ? { icon: c.icon, name: c.name } : null, parts: parts, pending: pending, done: done, final_waiting: sent, points: points };
-  }).sort(function (a, b) { return b.points - a.points || (a.team || a.people.join()).toLowerCase().localeCompare((b.team || b.people.join()).toLowerCase()); });
-  rows.forEach(function (r, i) { r.place = i && rows[i - 1].points === r.points ? rows[i - 1].place : i + 1; });
-  return { rows: rows, no_team: students.length - Object.keys(teamed).length, points: TEAM_POINTS_ };
+             challenge: c ? { icon: c.icon, name: c.name } : null, parts: parts, pending: pending, done: done, final_waiting: sent,
+             xp: xp, goal: goal, pct: goal ? Math.min(100, Math.floor(100 * xp / goal)) : 0, finished: goal > 0 && race.length === need && xp >= goal };
+  }).sort(function (a, b) {
+    return b.pct - a.pct || (b.done ? 1 : 0) - (a.done ? 1 : 0) || b.xp - a.xp ||
+      (a.team || a.people.join()).toLowerCase().localeCompare((b.team || b.people.join()).toLowerCase());
+  });
+  rows.forEach(function (r, i) { var u = rows[i - 1]; r.place = i && u.pct === r.pct && u.done === r.done && u.xp === r.xp ? u.place : i + 1; });
+  var X = DATA.xp;
+  return { rows: rows, no_team: students.length - Object.keys(teamed).length, parts: need,
+           xp: { mission: X.mission, step: X.step, quiz: X.quiz, ship: X.ship, complete: X.complete } };
 }
 
 /** Race-track stops: the four stages of a lesson. */
@@ -4478,7 +4517,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "997c23d9a7";
-var BUILD_EXPECT = {"Assets": "8678daf6b5", "Data": "5505bd9e64"};
+var BUILD_ID = "116fbb8e29";
+var BUILD_EXPECT = {"Assets": "c89f1e5426", "Data": "5505bd9e64"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

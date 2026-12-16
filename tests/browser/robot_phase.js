@@ -335,7 +335,7 @@ const shots = process.argv[2] || '';
   assert.strictEqual(await f.locator('#screen-teams').isVisible(), true);
   assert.ok(await f.locator('.team-row').count() >= 1, 'a row for each team');
   const board = await f.textContent('#screen-teams');
-  assert.match(board, /Sparky/); assert.match(board, /Points: 100 for each part built/);
+  assert.match(board, /Sparky/); assert.match(board, /Race to finish 3 robot parts/);
   assert.match(await f.textContent('.team-row'), /\d+\s*(pts|points)?/);
   await shot('display-teams');
 
