@@ -402,11 +402,11 @@ build:
           basic.clear_screen()
 
       while True:
-          cm = distance()               # SENSE 1
-          light = input.light_level()   # SENSE 2
-          if cm > 0 and cm < 20:        # DECIDE: the most urgent check first
+          cm = distance()                     # SENSE 1
+          light_level = input.light_level()   # SENSE 2
+          if cm > 0 and cm < 20:              # DECIDE: the most urgent check first
               react()
-          elif light < threshold:
+          elif light_level < threshold:
               react_dark()
           else:
               carry_on()
@@ -611,13 +611,13 @@ ship:
         # EXAMPLE: tilt as a third ability. If the robot tips over, stop the wheels.
         while True:
             cm = distance()
-            light = input.light_level()
+            light_level = input.light_level()
             x = input.acceleration(Dimension.X)
             if x > 600:
                 stop()
             elif cm > 0 and cm < 20:
                 react()
-            elif light < threshold:
+            elif light_level < threshold:
                 react_dark()
             else:
                 carry_on()
