@@ -1585,3 +1585,5 @@ body { background-image: none; font-weight: 500; }
 #stage-view .panel-soft + .panel-soft, #stage-view .code-box + .panel-soft { margin-top: 16px; }
 .step-title { font-size: 1.6rem; }
 .pill-xp { border-width: 2px; box-shadow: none; }
+.quiz-q { border: 2px solid var(--edge); box-shadow: none; }
+.robot-now { border: 2px solid var(--edge); border-left: 6px solid #f0b429; }
