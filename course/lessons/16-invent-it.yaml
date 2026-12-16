@@ -197,11 +197,11 @@ build:
   - part: "Part 2: Build the body"
     title: Pin on the motor mounts
     say: |
-      A **mount** is a 3D printed plate with VEX IQ pin holes. It holds parts that aren't VEX.
+      A **mount** is a 3D printed plate with VEX IQ pin holes.
 
-      Your motors use **servo mounts** or **geared motor mounts**, in mirror-image pairs.
+      Your motors already sit in their mounts, on your test chassis.
 
-      Switch the battery pack off. Build a VEX frame. Pin a mount to each side with two or more pins. Click your motors in.
+      Switch the battery pack off. Build a VEX frame. Take the chassis pins out with a **pin remover**. Pin a mount to each side with two or more pins.
     picture:
       type: mounts
       show: [servo-mount, gear-mount]

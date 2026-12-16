@@ -251,6 +251,14 @@ on their own board.
 holds, its size and how the part goes in. The ids and the words come from `ROBOT_BODY` in `course/rules.py`; the
 build stops on an id that isn't there.
 
+### Classroom photos (`picture: {type: photo}`)
+
+`picture: {type: photo, show: [chassis-pins, chassis-servos]}` shows photos of something built in the classroom,
+side by side, each with a short title and line of words. Add `mounts: [gear-mount]` to show printed mount cards under
+them. The photos are `hardware/vexiq/pictures/lab/<id>.webp` (720 pixels wide, under 40 KB) and their words are in
+`LESSON_PHOTOS` in `course/rules.py`. To change a photo, replace the file and rebuild; the build stops on an id that
+isn't there or a file that is too big.
+
 ### When steps move (`steps_moved:`)
 
 A student's answers are saved by step number. If you add, remove or reorder build steps in a lesson that students

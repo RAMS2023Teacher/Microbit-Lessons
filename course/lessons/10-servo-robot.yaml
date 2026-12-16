@@ -1,6 +1,6 @@
 id: servo-robot
 title: Servo Motors
-tagline: Plug in two servos, test them on a stand, and write your own move commands
+tagline: Plug in two servos, build a small test chassis, and write your own move commands
 minutes: 90           # about two class periods
 steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
   - [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
@@ -10,13 +10,13 @@ mission:
   big_question: "How do simple moves add up to complex behavior?"
   goal: |
     A **continuous servo** is a motor that can drive a robot. Plug two into the motor driver board and test
-    them on a **test stand**. You'll write your own move commands (`forward()`, `turn_left()` and more) and a
+    them on a small **test chassis**. You'll write your own move commands (`forward()`, `turn_left()` and more) and a
     `square()` routine. No robot body yet. You build that in **Final Assembly**.
   picture:
     type: flow
     steps:
       - {icon: "🔌", label: Plug in the servos}
-      - {icon: "🧪", label: Build a test stand}
+      - {icon: "🧪", label: Build a test chassis}
       - {icon: "🧩", label: Make move functions}
       - {icon: "🔁", label: Code a routine}
     caption: Your plan for this lesson.
@@ -26,11 +26,12 @@ mission:
     - The motor driver board (Keyestudio KS4033) {5}
     - Two continuous servos, and two wheels that fit them {5}
     - The battery pack (charged or fresh batteries) and a small screwdriver {5}
-    - A book or a small box for your test stand, and a little tape {7}
-    - "Curious about the body? [Design the body](/robot-body) shows the mounts your servos will click into later"
+    - A VEX 4x12 plate, four 2x1 pins and a pin remover {6}
+    - Two printed servo mounts {6}
+    - "Curious about the body? [Design the body](/robot-body) shows every printed mount for your robot"
   learn:
     - "**continuous servos** spin like motors, and the number sets speed and direction"
-    - "a **test stand**: test a part before it goes into a robot"
+    - "a **test chassis**: a small frame for testing parts before you build the robot"
     - "**functions** (`def`) give a name to a group of moves"
     - "**variables** let you tune your robot in one place"
   talk: Factory robots repeat the same moves all day. Name one move a robot (or a person) does again and again. What smaller steps is it made of?
@@ -92,7 +93,7 @@ build:
       caption: "Each servo plug covers one column of three pins. Left servo on column 2, right servo on column 8, battery on VM and G."
     tip: "**A backward plug** sends power down the wrong wire. Check that brown or black is on **G** before you switch on."
     stuck:
-      - "**Which servo is left?** You choose. Mark them **L** and **R** with tape."
+      - "**Which servo is left?** You choose. The one on column 2 is **L**. The one on column 8 is **R**."
       - "**Two blocks of pins?** Use the block with a **5V** row, not the 3V row."
     test:
       - The left plug is on column 2 and the right plug is on column 8
@@ -101,36 +102,35 @@ build:
     fields: ["Left servo pin", "Right servo pin"]
 
   - part: "Part 1: Power it up"
-    title: Build a test stand
+    title: Build a test chassis
     say: |
-      Engineers try each part on a **test stand** before building the machine.
+      Your **test chassis** is a small frame. It holds both servos for testing.
 
-      Your servos lie on a book, **back to back**, as on a robot. Each wheel hangs past the edge and can spin.
+      Push four pins into the plate, as in the picture. Press a servo mount onto each pair.
 
-      Push a wheel onto each servo. Lay both on the book. Sit behind it, with servo L on your left.
+      Click a servo into each mount and push a wheel on. Sit behind it, with servo L on your left.
     picture:
-      type: compare
-      items:
-        - {icon: "📕", title: "A book", text: "The servos lie on top, back to back."}
-        - {icon: "🛞", title: "Wheels in the air", text: "Each wheel hangs past the edge of the book."}
-        - {icon: "🏷️", title: "Tape flags", text: "A bit of tape on each wheel shows which way it turns."}
-      caption: Your test stand. You sit behind it, as if you were riding the robot.
-    tip: "A wheel rolls a robot **forward** when its top moves **away from you**."
+      type: photo
+      show: [chassis-pins, chassis-servos]
+      caption: Your test chassis. You sit behind it, as if you were riding the robot.
+    tip: "A wheel rolls a robot **forward** when its top moves **away from you**. Watch the spokes to see which way it turns."
     stuck:
-      - "**A servo slides off?** Tape it down, or let your partner hold it."
+      - "**A pin is in the wrong hole?** Take it out with a **pin remover**. Never use teeth, pencils or scissors."
+      - "**The servo won't click in?** Lay it on its side. Two ears drop into the grooves. The hook clicks over the end."
+      - "**A wheel points in, toward the plate?** Swap the two mounts. They are a mirror-image pair."
       - "**A cable is too short?** Move the driver board closer."
     test:
-      - Both servos lie back to back, with servo L on my left
-      - Both wheels hang in the air and spin freely
-      - Each wheel has a tape flag
-    ask: Why test the servos on a stand before you build the whole robot?
+      - Both mounts are pinned to the plate and do not wiggle
+      - Both servos are clicked in, with servo L on my left
+      - Both wheels point out and spin freely when my partner lifts the chassis
+    ask: Why test the servos on a small chassis before you build the whole robot?
 
   - part: "Part 1: Power it up"
     title: Spin one wheel
     say: |
       `pins.servo_write_pin` sends a number to a servo. It needs the servo's pin and the number.
 
-      The simulator can't spin a servo, so you test on your **test stand**.
+      The simulator can't spin a servo, so you test on your **test chassis**.
 
       Make a **New Project** named **Robot** in Python. Type this and download it. Switch the batteries on, then press A and B. Watch the left wheel.
     code: |
@@ -143,7 +143,7 @@ build:
               pins.servo_write_pin(AnalogPin.P2, 90)
           basic.pause(20)
     what: Holding A sends 180, holding B sends 0, and letting go sends 90.
-    tip: "**Keep both wheels in the air.** A wheel that touches the table drags its servo away."
+    tip: "**Keep both wheels in the air.** Your partner lifts the chassis. A wheel on the table drives it away."
     stuck:
       - "**Nothing spins?** Is the battery pack on? Is the left plug on column 2, with brown or black on G?"
       - "**The right wheel spins instead?** The two plugs are swapped. Switch off, then swap them."
@@ -297,7 +297,7 @@ build:
               square()
           basic.pause(20)
     new: "1, 3-12, 17"
-    what: "500 is only a guess. On a stand you can't see how far a robot turns. You will **tune** `turn_time` on the floor in Final Assembly."
+    what: "500 is only a guess. In the air you can't see how far a robot turns. You will **tune** `turn_time` on the floor in Final Assembly."
     stuck:
       - "**Red error mark on `square()`?** Every `def` must be above the `while True` loop."
       - "**It never stops?** Check both `stop()` lines are inside the for loop, lined up under `forward()`."
@@ -363,9 +363,9 @@ build:
       - "**One wheel looks faster?** That is normal. You will tune it in Final Assembly."
       - "**A servo twitches or the micro:bit restarts?** The batteries are weak, or a battery wire is loose."
     test:
-      - My program matches, and A runs the square on my test stand
+      - My program matches, and A runs the square on my test chassis
       - I shared my project in MakeCode and copied the link
-      - Our drive kit is in our team's bin, switched off and still plugged together
+      - Our drive kit is in our team's bin, on its chassis, switched off and still plugged together
 
 quiz:
   - question: You send a continuous servo the number 90. What does it do?
@@ -431,7 +431,7 @@ ship:
                 turn_right()
                 basic.pause(turn_time * ___)
                 stop()
-      hints: ["How many sides does a triangle have?", "120 degrees is 120 ÷ 90 = about 1.33 times a right-angle turn.", "On a stand you can only check the pattern. Tune the turn on the floor later."]
+      hints: ["How many sides does a triangle have?", "120 degrees is 120 ÷ 90 = about 1.33 times a right-angle turn.", "In the air you can only check the pattern. Tune the turn on the floor later."]
     - title: Choose the speed
       level: Medium
       goal: Shake the micro:bit to switch between slow and fast. Show S or F so you know which.
@@ -457,18 +457,23 @@ ship:
             stop()
             basic.pause(200)
             # now turn, and drive the short side...
-      hints: ["Draw the letter on paper first. Write each move and its time.", "Later, tape a marker to your robot's back to really draw the letter!", "Some letters need 45° turns: try turn_time / 2."]
+      hints: ["Draw the letter on paper first. Write each move and its time.", "Later, fix a marker to your robot's back to really draw the letter!", "Some letters need 45° turns: try turn_time / 2."]
   reflect:
     - In your own words, what is a function? Give an example from your robot code.
     - What was hardest to get right with the real servos, and how did you fix it?
 
 teacher_notes: |
   * **No robot body in this lesson.** Students learn the servo as a part: they plug two servos into the driver board,
-    test them on a **test stand** (a book, with the wheels hanging past its edges) and write their move functions.
+    test them on a **test chassis** and write their move functions.
     The body is built once, in **Final Assembly**, after every lesson the team chose. The team keeps its board, servos
     and battery pack plugged together as a **drive kit** in its bin until then.
-  * **The test stand has not been tried with a class.** If the servos slide about, tape them to the book or have a
-    partner hold them. A servo already clicked into a printed mount can stand on the mount instead.
+  * **The test chassis** (Step 3) is the one you built: a VEX 4x12 plate, four 2x1 pins, and a printed servo mount
+    pinned on each end. The two photos in Step 3 are yours. Students get the plate, the pins, a pin remover and the
+    mounts from Station 6, and take pins out with the pin remover only. No book and no tape.
+  * **Guesses to check:** the wheels touch the table, so the lesson has a partner **lift the chassis** for every
+    test. If you would rather prop it up or let it drive, tell students. The lesson also has the chassis stay with
+    the drive kit in the team's bin for Robot with Eyes and Final Assembly. If the plates must go back each day,
+    students take the four pins out with a pin remover.
   * **Wiring this lesson assumes.** The micro:bit is plugged into the Keyestudio KS4033 motor driver board. Each servo's
     plug goes straight onto the board's 5 V pins: **left servo on column 2, right servo on column 8** (rows S, 5V, G).
     The battery pack goes on the screw terminals, **red to VM and black to G**. There is no breadboard, breakout board
@@ -486,10 +491,10 @@ teacher_notes: |
       micro:bit its own battery pack.
   * **Continuous servos:** 90 stops, 0 and 180 are full speed in opposite directions. Most stop somewhere from
     88 to 93; Step 5 has students find each servo's own stop number.
-  * **Direction:** "forward" on the stand means the top of the wheel moves away from the student, who sits behind the
-    stand with servo L on their left. If both wheels run backward in Step 6, swapping `+` and `-` in the move functions
+  * **Direction:** "forward" on the chassis means the top of the wheel moves away from the student, who sits behind
+    it with servo L on their left. If both wheels run backward in Step 6, swapping `+` and `-` in the move functions
     fixes it. A robot built the other way round later needs the same swap.
-  * **`turn_time` is a guess here.** Nobody can see a quarter turn on a stand. Students tune it on the floor in Final
+  * **`turn_time` is a guess here.** Nobody can see a quarter turn with the wheels in the air. Students tune it on the floor in Final
     Assembly, where the first drive is this lesson's square.
   * **Timing:** about two periods. Day 1: Part 1 (plugging in, one wheel, stop numbers). Day 2: Parts 2 and 3
     (functions, the square) and an extension.
@@ -503,4 +508,4 @@ standards:
   - code: 6-8.CT.b.3
     how: Students break driving a square into sides and moves, and code a sub-solution (function) for each part.
   - code: 6-8.CS.a.5
-    how: Students connect two servos and a battery pack to a motor driver board, test each one on a test stand and program them to run a square routine.
+    how: Students connect two servos and a battery pack to a motor driver board, test each one on a small test chassis and program them to run a square routine.

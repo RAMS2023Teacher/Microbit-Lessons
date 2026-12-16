@@ -242,13 +242,15 @@ the board. The layout of the board's pins was read from Keyestudio's drawing and
 board: see `docs/ROBOT_HARDWARE.md`.
 
 **The parts are learned on the bench; the body is built once, in Final Assembly.** Servo Motors, DC Motors and Robot
-with Eyes are done on a **test stand**: the motors are taped to a book with the wheels hanging past the edge, so a
-team can see which way each wheel turns without a robot driving off the desk. The team keeps the board, motors and
+with Eyes are done on a small **test chassis**, the way the teacher builds it: a VEX IQ 4x12 plate, four 2x1 pins,
+and a printed motor mount pinned on each end, holding the motors and wheels (the two photos in the step are in
+`hardware/vexiq/pictures/lab/`). No book and no tape; pins come out with a pin remover. A partner lifts the chassis
+so a team can see which way each wheel turns without it driving off the desk. The team keeps the board, motors and
 battery pack connected as its **drive kit** in the Team Garage. Final Assembly then has a part "Build the body":
 students make the design choices themselves (which end is the front, where the wheels go, what the third point is,
 where the board and battery sit), pin the printed mounts (`hardware/vexiq/`) to VEX IQ, give every part a place, and
-tune straight lines and turns on the floor. The test stand is a course decision that has not been tried with a
-class yet; the teacher notes in those lessons say so.
+tune straight lines and turns on the floor. The chassis with **geared** motors, and lifting it to test, have not
+been tried with a class yet; the teacher notes in those lessons say so.
 
 **Parts stations and "Get these first".** Every lesson's mission page says what to fetch before anything else:
 **🧺 Get these first**, straight under the goal, as a list to tick off. In 7th grade the parts are grouped by the

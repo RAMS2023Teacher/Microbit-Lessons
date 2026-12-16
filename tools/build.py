@@ -127,6 +127,7 @@ def build_data() -> dict:
         "powerups": [{"id": u[0], "icon": u[1], "name": u[2], "desc": u[3], "costs": u[4]} for u in rules.POWERUPS], "default_avatar": rules.DEFAULT_AVATAR, "makecode_url": rules.MAKECODE_URL,
         "robot_body": robot_body(),
         "robot_help": robot_help(),
+        "photos": lesson_photos(),
         "code_cards": code_cards(),
         "wires": [dict(v, id=k) for k, v in rules.WIRES.items()],
         "diagnostics": diagnostics(lessons, by_id),
@@ -425,12 +426,36 @@ def robot_plan(cid, ids):
                            for c in R.get("challenges") or []]}
 
 
+def lesson_photos():
+    """The photos lesson steps can show (rules.LESSON_PHOTOS), packed in as data: links."""
+    folder = ROOT / "hardware" / "vexiq" / "pictures" / "lab"
+    out = {}
+    for pid, p in (getattr(rules, "LESSON_PHOTOS", None) or {}).items():
+        f = folder / f"{pid}.webp"
+        if not f.exists():
+            raise SystemExit(f"LESSON_PHOTOS: the photo {f.relative_to(ROOT)} is missing")
+        if f.stat().st_size > 40 * 1024:
+            raise SystemExit(f"LESSON_PHOTOS: {f.relative_to(ROOT)} is over 40 KB. Make it smaller: it is packed into Assets.gs")
+        if not p.get("alt") or not p.get("title"):
+            raise SystemExit(f"LESSON_PHOTOS: {pid!r} needs a title and an alt (what the photo shows, for a student who can't see it)")
+        out[pid] = {"id": pid, "title": p["title"], "text": p.get("text", ""), "alt": p["alt"],
+                    "picture": "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode("ascii")}
+    return out
+
+
 def step_picture(pic, where):
-    """A step's picture. `type: mounts` shows printed robot mounts by id; the ids must be in rules.ROBOT_BODY."""
-    if not isinstance(pic, dict) or pic.get("type") != "mounts":
+    """A step's picture. `type: mounts` shows printed robot mounts by id; the ids must be in rules.ROBOT_BODY.
+    `type: photo` shows photos by id (rules.LESSON_PHOTOS), and after them any printed mounts listed in `mounts:`."""
+    if not isinstance(pic, dict) or pic.get("type") not in ("mounts", "photo"):
         return pic
     body = robot_body() or {"mounts": []}
     known = {m["id"]: m for m in body["mounts"]}
+    if pic["type"] == "photo":
+        photos = getattr(rules, "LESSON_PHOTOS", None) or {}
+        missing = [i for i in pic.get("show") or [] if i not in photos] + [i for i in pic.get("mounts") or [] if i not in known]
+        if missing or not pic.get("show"):
+            raise SystemExit(f"{where}: picture type photo needs 'show:' with ids from rules.LESSON_PHOTOS, and 'mounts:' ids from rules.ROBOT_BODY (unknown: {missing})")
+        return {"type": "photo", "caption": pic.get("caption", ""), "show": list(pic["show"]), "mounts": list(pic.get("mounts") or [])}
     missing = [i for i in pic.get("show") or [] if i not in known]
     if missing or not pic.get("show"):
         raise SystemExit(f"{where}: picture type mounts needs 'show:' with mount ids from rules.ROBOT_BODY (unknown: {missing})")
@@ -474,7 +499,7 @@ def build_assets() -> dict:
                          "var ASSETS_GZ = " + json.dumps(packed) + ";\n"}
 
 
-PICTURE_HOLDERS = ("robot_body", "robot_help")
+PICTURE_HOLDERS = ("robot_body", "robot_help", "photos")
 MAX_FILE_KB = 800
 
 

@@ -1,6 +1,6 @@
 id: dc-robot
 title: DC Motors
-tagline: Connect two motors, test them on a stand, and write move commands that take a speed
+tagline: Connect two motors, build a small test chassis, and write move commands that take a speed
 minutes: 110         # two to three class periods
 steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
   - [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
@@ -10,13 +10,13 @@ mission:
   big_question: "How can one function do many jobs just by changing its input?"
   goal: |
     A **DC motor** is one kind of robot motor. Connect two to the **motor driver board** and test them on a
-    **test stand**. Find out which way each wheel turns. Then write your own move commands with a
+    small **test chassis**. Find out which way each wheel turns. Then write your own move commands with a
     **speed input**, like `forward(600)`. The body comes later, in **Final Assembly**.
   picture:
     type: flow
     steps:
       - {icon: "🔌", label: Connect the motors}
-      - {icon: "🧪", label: Build a test stand}
+      - {icon: "🧪", label: Build a test chassis}
       - {icon: "🧩", label: Make move functions}
       - {icon: "🔁", label: Code a routine}
     caption: Your plan for this lesson.
@@ -27,12 +27,13 @@ mission:
     - The motor driver board (Keyestudio KS4033) {5}
     - Two yellow geared DC motors with wheels {5}
     - The battery pack (charged or fresh batteries) and a small screwdriver {5}
-    - A book or a small box for your test stand, and a little tape {7}
-    - "Curious about the body? [Design the body](/robot-body) shows the mounts your motors will click into later"
+    - A VEX 4x12 plate, four 2x1 pins and a pin remover {6}
+    - Two printed geared motor mounts {6}
+    - "Curious about the body? [Design the body](/robot-body) shows every printed mount for your robot"
   learn:
     - "**DC motors**: more power means more speed, and flipping the current flips the spin"
     - "a **motor driver board** lets small pin signals switch big battery power"
-    - "a **test stand**: test a part by itself before it goes into a robot"
+    - "a **test chassis**: a small frame for testing parts before you build the robot"
     - "**parameters**: a function with an input, like `forward(speed)`"
   talk: A fan, an electric scooter and a toy car all have DC motors. Pick one. What must it control (speed, direction or both)? How does the person using it tell it?
 
@@ -111,7 +112,7 @@ build:
       caption: "The micro:bit sits in the board's slot, so it has no wires. Left motor on A1 and A2, right motor on B1 and B2, battery on VM and G."
     tip: "**Check with your teacher** that this matches your board. Motors already wired? Check each connection against the list."
     stuck:
-      - "**Which motor is left?** You choose. Mark one **L** and one **R** with tape, so they never get mixed up."
+      - "**Which motor is left?** You choose. The one on motor A is **L**. The one on motor B is **R**."
       - "Your board may look different from the picture. Go by the **labels printed beside the terminals**."
       - "A wire that pulls out was not under the screw. Loosen the screw more, push the wire further in and tighten it."
     test:
@@ -120,29 +121,29 @@ build:
       - Battery red goes to VM and black to G, and my teacher checked it
 
   - part: "Part 2: One wheel"
-    title: Build a test stand
+    title: Build a test chassis
     say: |
-      Engineers try a part on a **test stand** before it goes into a machine.
+      Your **test chassis** is a small frame. It holds both motors for testing.
 
-      Your stand is a book. The motors lie **back to back**, as on a robot. Each wheel hangs past the edge so it can spin.
+      Hold a mount on one end of the plate. Push two pins into plate holes that line up. Press the mount on. Do the other end.
 
-      Lay both motors on the book. Sit behind your stand, with motor L on your left.
+      Click a motor into each mount. Sit behind it, with motor L on your left.
     picture:
-      type: compare
-      items:
-        - {icon: "📕", title: "A book", text: "The motors lie on top, back to back."}
-        - {icon: "🛞", title: "Wheels in the air", text: "Each wheel hangs past the edge of the book."}
-        - {icon: "🏷️", title: "Tape flags", text: "A bit of tape on each wheel shows which way it turns."}
-      caption: Your test stand. You sit behind it, as if you were riding the robot.
-    tip: "A wheel rolls a robot **forward** when its top moves **away from you**."
+      type: photo
+      show: [chassis-pins, chassis-servos]
+      mounts: [gear-mount]
+      caption: The photos show servos. Yours is the same, with a geared motor mount on each end.
+    tip: "A wheel rolls a robot **forward** when its top moves **away from you**. Watch the spokes to see which way it turns."
     stuck:
-      - "**A motor slides off the book?** Tape it down, or let your partner hold it."
-      - "**A wire is too short?** Move the driver board closer to the book."
+      - "**A pin is in the wrong hole?** Take it out with a **pin remover**. Never use teeth, pencils or scissors."
+      - "**The motor won't click in?** Push it straight down until four fingers click. The wheel shaft sticks out past the edge."
+      - "**A wheel points in, toward the plate?** Turn that mount around, or try the mirror-image mount."
+      - "**A wire is too short?** Move the driver board closer to the chassis."
     test:
-      - Both motors lie back to back, with motor L on my left
-      - Both wheels hang in the air and can spin freely
-      - Each wheel has a tape flag
-    ask: Why test the motors on a stand before you build the whole robot?
+      - Both mounts are pinned to the plate and do not wiggle
+      - Both motors are clicked in, with motor L on my left
+      - Both wheels point out and spin freely when my partner lifts the chassis
+    ask: Why test the motors on a small chassis before you build the whole robot?
 
   - part: "Part 2: One wheel"
     title: Spin one wheel
@@ -156,7 +157,7 @@ build:
       pins.digital_write_pin(DigitalPin.P12, 0)
       pins.analog_write_pin(AnalogPin.P13, 600)
     what: "Line 1 holds pin P12 at 0. Line 2 sends 600 to pin P13. The wheel spins until you switch the battery pack off. Switch it off when you have your answers."
-    tip: "**Keep both wheels in the air.** A wheel that touches the table drags its motor away. The simulator can't spin a real motor, so test on your stand."
+    tip: "**Keep both wheels in the air.** Your partner lifts the chassis. A wheel on the table drives it away. The simulator can't spin a real motor."
     stuck:
       - "**Nothing turns?** Is the battery pack switched on? Is the micro:bit pushed all the way into the board?"
       - "**The right wheel turned?** Switch the battery off and swap where the two motors connect."
@@ -300,7 +301,7 @@ build:
       - Pressing A rolls the right wheel forward, then the left wheel backward
       - I wrote down which pin gets the speed in each forward function
     fields: ["left_forward: pin that gets the speed", "right_forward: pin that gets the speed"]
-    ask: Your two motors lie back to back on the stand. Why might the right motor need its pins the other way around from the left one?
+    ask: Your two motors sit back to back on the chassis. Why might the right motor need its pins the other way around from the left one?
 
   - part: "Part 3: Your own move commands"
     title: forward() and stop()
@@ -428,7 +429,7 @@ build:
           side()
       input.on_button_pressed(Button.A, on_button_pressed_a)
     new: "1-3, 6-7, 9-17, 20-23"
-    what: "The three numbers go at the very top of your program. `side()` goes under your move functions. A stand can't show a robot curving or turning too far, so the numbers are guesses. You will **calibrate** them on the floor in Final Assembly: measure the error, then correct it."
+    what: "The three numbers go at the very top of your program. `side()` goes under your move functions. With the wheels in the air you can't see a robot curving or turning too far, so the numbers are guesses. You will **calibrate** them on the floor in Final Assembly: measure the error, then correct it."
     stuck:
       - "**Red error mark on `side()`?** Every `def` must be above the button code that calls it."
       - "**You have two `forward` functions now?** Change your old one. Don't add a second."
@@ -510,9 +511,9 @@ build:
       - "**One wheel looks faster?** That is normal. You will tune `left_extra` and `right_extra` on the floor in Final Assembly."
       - "**A motor twitches, or the micro:bit restarts?** The batteries are weak, or a motor wire is loose."
     test:
-      - My program matches, and A runs the square on my test stand
+      - My program matches, and A runs the square on my test chassis
       - I shared my project in MakeCode and copied the link
-      - Our drive kit is in our team's bin, switched off and still connected
+      - Our drive kit is in our team's bin, on its chassis, switched off and still connected
 
 quiz:
   - question: Why does the micro:bit need a motor driver board to run a DC motor?
@@ -636,10 +637,16 @@ teacher_notes: |
     other. Both end with the same thing: a **drive kit** (board, motors and battery pack, connected) and reusable
     move functions (`forward`, `backward`, `turn_left`, `turn_right`, `stop`). Students only need lessons 1-4, so the
     square uses `side()` four times, not a `for` loop.
-  * **No robot body in this lesson.** Students learn the motor as a part and test it on a **test stand** (a book,
-    with the wheels hanging past its edges). The body is built once, in **Final Assembly**, after every lesson the
-    team chose. The test stand has not been tried with a class: if the motors slide about, tape them to the book or
-    have a partner hold them. A motor already clicked into a printed mount can stand on the mount instead.
+  * **No robot body in this lesson.** Students learn the motor as a part and test it on a **test chassis**. The
+    body is built once, in **Final Assembly**, after every lesson the team chose.
+  * **The test chassis** (Step 4) is the one you built: a VEX 4x12 plate, four 2x1 pins, and a printed mount pinned
+    on each end. Students get the plate, the pins, a pin remover and the mounts from Station 6, and take pins out
+    with the pin remover only. No book and no tape.
+  * **Guesses to check:** the two photos show your **servo** chassis. The geared motor mount is a different size
+    (3 x 3 holes), so its pins may go in different holes. The step has students hold the mount on the plate and use
+    holes that line up. Please build one with geared motors before class. The wheels touch the table, so a partner
+    **lifts the chassis** for every test. The chassis stays with the drive kit in the team's bin. If the plates must
+    go back each day, students take the four pins out with a pin remover.
   * **Hardware facts this lesson relies on** (Keyestudio's KS4033 page, see `docs/ROBOT_HARDWARE.md`): the KS4033 is a
     DRV8833 board that the micro:bit plugs straight into. **Motor A is P13 + P12 and motor B is P15 + P16.** Motor
     supply (VM) is DC 5-10.8 V, so use a battery pack in that range. Up to 700 mA per motor. The board has its own
@@ -658,8 +665,8 @@ teacher_notes: |
       that in Final Assembly). If it doesn't, give the micro:bit its own battery pack.
     * **The wiring picture** shows the board the way Keyestudio draws it: the micro:bit at one end, the six screw
       terminals (G, VM, A1, A2, B1, B2) at the other. It was drawn from that drawing, not from a real board.
-  * **Wiring assumed:** left motor on A, right motor on B. "Forward" on the stand means the top of the wheel moves
-    away from the student, who sits behind the stand with motor L on their left. You can pre-wire the boards;
+  * **Wiring assumed:** left motor on A, right motor on B. "Forward" on the chassis means the top of the wheel moves
+    away from the student, who sits behind it with motor L on their left. You can pre-wire the boards;
     students then check the connections in Step 3 instead of making them.
   * **Why the 0 comes first:** each motor function writes the 0 with `digital_write_pin` before it sends the speed to
     the other pin, so only two pins are ever in analog (PWM) mode. The micro:bit can run only a few PWM pins at once,
@@ -667,9 +674,9 @@ teacher_notes: |
   * **Speeds:** each robot has a slowest number that still turns the wheel (Step 6). Below it the motor hums and
     stalls; don't let students leave a motor stalled. `speed` plus `left_extra` or `right_extra` must stay at 1023 or less.
   * **The three tuning numbers are guesses here** (`left_extra`, `right_extra`, `turn_time`). Nobody can see a curve
-    or a quarter turn on a stand. Students calibrate them on the floor in Final Assembly, where the first drive is
+    or a quarter turn with the wheels in the air. Students calibrate them on the floor in Final Assembly, where the first drive is
     this lesson's square.
-  * **Timing:** two to three periods. Day 1: Parts 1-2 (connecting, the stand, one wheel). Day 2: the motor and move
+  * **Timing:** two to three periods. Day 1: Parts 1-2 (connecting, the test chassis, one wheel). Day 2: the motor and move
     functions. Then the square and an extension.
   * **Batteries** are the #1 cause of weird behavior (curving, uneven turns, restarts). Keep spares.
   * **Safety:** battery pack off while connecting wires; wheels in the air for every test; keep fingers and hair
@@ -685,4 +692,4 @@ standards:
   - code: 6-8.CS.a.4
     how: Students explain why a motor (an actuator) needs a driver board between it and the micro:bit, and control two motors through it.
   - code: 6-8.CT.d.6
-    how: Students test which way each wheel turns on a test stand, fix it in code, and test again after every change.
+    how: Students test which way each wheel turns on a small test chassis, fix it in code, and test again after every change.

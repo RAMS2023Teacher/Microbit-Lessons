@@ -575,7 +575,16 @@
       `<p><b>Size:</b> ${esc(m.size)} VEX holes</p><p class="small">${esc(m.how)}</p></div>`).join('') + '</div>';
   }
 
-  const R = { leds, coords, tilt, part, circuit, flow, wave, scale, compare, bits, dial, graph, board, mounts, wires, try: tryIt };
+  // 📷 Photos of a real build (rules.LESSON_PHOTOS), in order, each with a short title. `show` lists photo ids; the
+  // lesson page brings the photos themselves (ML.data.photos). `mounts` adds the cards of printed mounts after them.
+  function photo(v) {
+    const all = (window.ML && window.ML.data && window.ML.data.photos) || {};
+    return '<div class="vz-photos">' + (v.show || []).map((id) => all[id]).filter(Boolean).map((p) =>
+      `<figure class="photo-card"><img src="${esc(p.picture)}" alt="${esc(p.alt)}"><figcaption><b>${esc(p.title)}</b>${p.text ? ' ' + esc(p.text) : ''}</figcaption></figure>`).join('') + '</div>' +
+      ((v.mounts || []).length ? mounts({ show: v.mounts }) : '');
+  }
+
+  const R = { leds, coords, tilt, part, circuit, flow, wave, scale, compare, bits, dial, graph, board, mounts, photo, wires, try: tryIt };
 
   function render(el, v) {
     const fn = R[v.type];

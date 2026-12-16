@@ -241,6 +241,17 @@ ROBOT = {
 # separate Apps Script project (RAMS2023Teacher/cpp-platform, vex-cad-studio/). "" hides the button.
 CAD_STUDIO_URL = "https://script.google.com/a/macros/holliston.k12.ma.us/s/AKfycbwBgf4p4ZOCFAMai8HSgooMJF6lEl5Q1HkMNtp7_zfF8ZxqQruKpXK23X_z-u8CeOeo/exec"
 #   id: the picture hardware/vexiq/pictures/web/<id>.webp     size: the plate, in VEX IQ holes
+# 📷 Photos a lesson step can show: `picture: {type: photo, show: [chassis-pins, chassis-servos]}` (docs/LESSONS.md).
+# The files are hardware/vexiq/pictures/lab/<id>.webp. Keep each under about 30 KB: they are packed into Assets.gs,
+# which has to stay small enough to paste into the Apps Script editor. These two are photos of the test chassis as it
+# is built at RAMS (December 2026): a VEX IQ 4x12 plate, four 2x1 pins and two printed servo mounts.
+LESSON_PHOTOS = {
+    "chassis-pins": {"title": "1. Four pins in the plate", "text": "One near each corner.",
+                     "alt": "A dark gray VEX plate, 4 holes wide and 12 long, with four blue pins standing in it, one near each corner."},
+    "chassis-servos": {"title": "2. A mount on each end", "text": "This one holds servos. The wheels point out.",
+                       "alt": "The plate with a green printed mount pinned on each end. A small blue servo sits in each mount, with a black wheel on the outside."},
+}
+
 ROBOT_BODY = {
     "course": "g7",
     "cad_url": CAD_STUDIO_URL, "cad_example": "microbit-robot", "picture": "starter-robot",

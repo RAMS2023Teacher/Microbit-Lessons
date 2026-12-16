@@ -11,7 +11,7 @@ mission:
   goal: |
     Your wheels can spin, but they are blind. Wire the **ultrasonic sensor** to your drive kit so it can "see".
     Then program **sense → decide → act**: roll until something is close, then back up and turn.
-    Test it on your test stand. The eyes go on your robot in **Final Assembly**.
+    Test it on your test chassis. The eyes go on your robot in **Final Assembly**.
   picture:
     type: flow
     steps:
@@ -27,7 +27,8 @@ mission:
     - 4 female-to-female jumper wires (a socket on both ends) {2}
     - The ultrasonic sensor {4}
     - Fresh batteries {5}
-    - A book for your test stand, a box or a big book for a wall, a ruler and a little tape {7}
+    - "Your test chassis, with both motors on it {G}"
+    - A box or a big book for a wall, and a ruler {7}
     - Your move functions and your Distance Detector code, saved in MakeCode
   learn:
     - "**sense → decide → act**: the loop inside every robot"
@@ -73,7 +74,7 @@ build:
       - "**Trig** → the **S** pin of column **15**."
       - "**Echo** → the **S** pin of column **14**."
       - "**GND** → any pin in the **G** row."
-      - "Tape the sensor to the **front** of your test stand. Its two eyes look away from you."
+      - "Hold the sensor against the **front** of your test chassis. Its two eyes look away from you."
     breadboard:
       board: driver
       add:
@@ -132,7 +133,7 @@ build:
     say: |
       Every robot that reacts to the world runs a loop of **sense → decide → act**. It **senses** the distance. It **decides** if that's too close. It **acts** by driving or stopping.
 
-      Change your loop to this and download it. Press A, and the wheels roll. Slide a box toward the eyes, then away again.
+      Change your loop to this. Download it. Lift the chassis and press A. The wheels roll. Slide a box toward the eyes, then away.
     code: |
       stop()
       basic.show_icon(IconNames.HAPPY)
@@ -407,7 +408,9 @@ ship:
 
 teacher_notes: |
   * **No robot body in this lesson.** Students wire the sensor to their **drive kit** from Servo Motors or DC Motors
-    and test on the same **test stand**: the wheels spin in the air and a box slid toward the sensor is the wall.
+    and test on the same **test chassis** (the VEX plate with a motor mount pinned on each end). One partner lifts it
+    so the wheels spin in the air and holds the sensor against its front. The other slides a box toward the sensor.
+    That is a guess: nobody has tried it. If it is awkward, pin an ultrasonic sensor mount to the plate.
     Mounting the eyes on the robot, and exploring a real course, happen in **Final Assembly**. The bench version of
     this lesson has not been tried with a class.
   * **Wiring this lesson assumes.** The drive kit from Servo Motors: micro:bit in the Keyestudio KS4033 motor driver

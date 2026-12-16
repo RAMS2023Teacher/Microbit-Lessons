@@ -237,6 +237,11 @@ them (`ROBOT_BODY` in `course/rules.py`).
 
 * **What is known:** each mount's size in VEX holes (it is the size of the plate in the design file), and that the
   teacher printed the mounts and reports they work (December 2026).
+* **The test chassis (told by the teacher, with two photos, December 2026):** for Servo Motors and DC Motors,
+  students pin a printed motor mount on each end of a VEX IQ 4x12 plate with four 2x1 pins, and take pins out with
+  a pin remover. No book and no tape. The photos show servo mounts. **Not checked:** the same build with the geared
+  motor mounts (3 x 3 holes, so the pins may go in other holes), and lifting the chassis to test, which is what the
+  lessons tell students to do because the wheels touch the table.
 * **The student page is a design mission, not a lesson.** It has five steps with a box to tick on each. The ticks
   are kept in the student's browser. Nothing is handed in, and it gives no XP: the last step is "show your teacher".
 * **The starter robot in CAD Studio is a picture of an idea, not a tested build.** Nobody has built that exact

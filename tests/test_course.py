@@ -117,13 +117,20 @@ def test_robot_lessons_use_the_driver_board():
         moved = lessons.get(lid)["steps_moved"]
         assert len(moved) == 2 and len(moved[0]) == old and max(moved[0]) == then == len(moved[1])
         assert max(moved[1]) == len(lessons.get(lid)["build"])
-    # the motor lessons teach the part on a test stand; only Final Assembly builds the body
+    # the motor lessons teach the part on a small test chassis; only Final Assembly builds the body
     for lid in ("servo-robot", "dc-robot", "robot-eyes"):
         steps = lessons.get(lid)["build"]
         assert not any((s.get("picture") or {}).get("type") == "mounts" for s in steps), lid
         assert 0 in lessons.get(lid)["steps_moved"][1], lid                    # 0 = a step that was taken out
-    assert any(s["title"] == "Build a test stand" for s in lessons.get("servo-robot")["build"])
-    assert any(s["title"] == "Build a test stand" for s in lessons.get("dc-robot")["build"])
+    assert any(s["title"] == "Build a test chassis" for s in lessons.get("servo-robot")["build"])
+    assert any(s["title"] == "Build a test chassis" for s in lessons.get("dc-robot")["build"])
+    for lid in ("servo-robot", "dc-robot"):                                    # a VEX plate and pins, not a book and tape
+        L = lessons.get(lid)
+        step = next(s for s in L["build"] if s["title"] == "Build a test chassis")
+        assert step["picture"]["type"] == "photo" and step["picture"]["show"] == ["chassis-pins", "chassis-servos"]
+        assert any("pin remover" in line for line in step["stuck"]) and len(step["test"]) == 3
+        need = " ".join(str(x) for x in L["mission"]["you_need"])
+        assert "4x12 plate, four 2x1 pins and a pin remover {6}" in need and "tape" not in need and " book" not in need
     body = [s["title"] for s in lessons.get("invent-it")["build"] if "Build the body" in s.get("part", "")]
     assert body[0] == "Make your design choices" and "Pin on the motor mounts" in body and body[-1] == "First drive: tune it on the floor"
     bad = dict(lessons.get("servo-robot"), steps_moved=[[1, 1, 2]])

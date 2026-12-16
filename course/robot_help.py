@@ -24,7 +24,7 @@ SHELVES = [
     {"photo": "pins", "short": "Pins", "title": "The pins",
      "where": "Station 6, shelf 2. Boxes with red lids. The size is on the box.",
      "items": ["**1x1** joins 2 pieces, like a mount on a beam. You will use this one most.",
-               "**2x1** joins 3 pieces.",
+               "**2x1** joins 3 pieces. Your test chassis uses four of these.",
                "**2x2** joins 4 pieces."],
      "tip": "Push a pin in until it clicks."},
     {"photo": "pin-removers", "short": "Pin removers", "title": "The pin removers",

@@ -1130,6 +1130,14 @@ html.mo-less .nudge-glow, html.mo-less .nudge-hand, html.mo-less .nudge-bubble {
 .mount-card p { margin: 3px 0; }
 .vz-mounts { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; text-align: left; }
 .vz-mounts .mount-card { flex: 0 1 250px; }
+/* 📷 photos of a real build in a lesson step (picture type "photo"): side by side, one under the other on a phone */
+.vz-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; text-align: left; margin-bottom: 12px; }
+.photo-card { margin: 0; border: 3px solid var(--outline); border-radius: 14px; overflow: hidden; background: #fff; }
+.photo-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.photo-card figcaption { padding: 8px 12px 10px; font-size: 1rem; }
+.photo-card figcaption b { display: block; }
+.panel .vz:has(.vz-photos), .panel-soft .vz:has(.vz-photos) { max-width: 780px; }
+.vz-photos + .vz-mounts { margin-top: 4px; }
 .body-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 28px; }
 .body-two h2 { margin-top: 0; }
 

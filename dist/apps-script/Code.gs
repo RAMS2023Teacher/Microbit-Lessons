@@ -3640,7 +3640,17 @@ function publicLesson_(L) {
 function lessonMounts_(L) {
   var out = {}, B = DATA.robot_body;
   if (B) (L.build || []).forEach(function (s) {
-    if (s.picture && s.picture.type === 'mounts') pictured_('robot_body').mounts.forEach(function (m) { if ((s.picture.show || []).indexOf(m.id) >= 0) out[m.id] = m; });
+    var want = !s.picture ? null : s.picture.type === 'mounts' ? s.picture.show : s.picture.type === 'photo' ? s.picture.mounts : null;
+    if (want && want.length) pictured_('robot_body').mounts.forEach(function (m) { if (want.indexOf(m.id) >= 0) out[m.id] = m; });
+  });
+  return out;
+}
+
+/** 📷 The photos a lesson's pictures show (picture type "photo", rules.LESSON_PHOTOS), by id. They are kept in Assets.gs. */
+function lessonPhotos_(L) {
+  var out = {};
+  if (DATA.photos) (L.build || []).forEach(function (s) {
+    if (s.picture && s.picture.type === 'photo') (s.picture.show || []).forEach(function (id) { var p = pictured_('photos')[id]; if (p) out[id] = p; });
   });
   return out;
 }
@@ -3655,7 +3665,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
   var state = p ? JSON.parse(JSON.stringify(p)) : newProgress_(L);
   if (p && p.quiz_answers) state.quiz_results = gradeQuiz_(L, p.quiz_answers);
   return { name: 'lesson', title: L.title, mainClass: 'lesson-main',
-           data: merge_(base, { lesson: publicLesson_(L), mounts: lessonMounts_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
+           data: merge_(base, { lesson: publicLesson_(L), mounts: lessonMounts_(L), photos: lessonPhotos_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
                                 lesson_xp: rec ? lessonXp_(rec, lid) : 0, xp_possible: possibleXp_(L), stars: lessonStars_(L, p),
                                 pct: percent_(p, L), feedback: rec ? ((cfg.feedback[rec.email] || {})[lid] || '') : '',
                                 ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),
@@ -4468,7 +4478,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "9aff8830c7";
-var BUILD_EXPECT = {"Assets": "80089a1738", "Data": "ac9e2837c8"};
+var BUILD_ID = "997c23d9a7";
+var BUILD_EXPECT = {"Assets": "8678daf6b5", "Data": "c12780619d"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

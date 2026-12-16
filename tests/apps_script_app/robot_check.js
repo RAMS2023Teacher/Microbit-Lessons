@@ -241,15 +241,26 @@ assert.strictEqual(pageData(SIX, '/map').map.robot, null);
 const cat = pageData(SAM, '/lessons');
 assert.strictEqual(cat.course.find((c) => c.id === 'making-music').ability.name, 'Give it a voice');
 
-// The motor lessons are bench lessons on the motor driver board: no body, so no mounts. Final Assembly builds the body.
+// The motor lessons are bench lessons on the motor driver board. The motors sit on a small test chassis (the teacher's
+// two photos); Final Assembly builds the body.
 const sv = pageData(T, '/lessons/servo-robot');
 assert.strictEqual(sv.lesson.build[1].breadboard.board, 'driver');
 assert.ok(sv.lesson.build[1].breadboard.steps[0].add.some((x) => x.to === 'kb.S2') && !JSON.stringify(sv.lesson.build).includes('mb.P1'));
 assert.deepStrictEqual(Object.keys(sv.mounts), [], 'no body in Servo Motors');
-assert.strictEqual(sv.lesson.build[2].title, 'Build a test stand');
+const chassis = sv.lesson.build[2];
+assert.deepStrictEqual(chassis.picture.show, ['chassis-pins', 'chassis-servos']);
+assert.strictEqual(chassis.picture.type, 'photo');
+for (const id of chassis.picture.show) assert.ok(sv.photos[id].picture.startsWith('data:image/webp') && sv.photos[id].title && sv.photos[id].alt, id);
+assert.ok(!/\b(book|tape)\b/i.test(JSON.stringify(chassis)) && /pin remover/.test(JSON.stringify(chassis)), 'a chassis, not a book and tape');
+assert.ok(sv.lesson.mission.you_need.some((x) => /4x12 plate, four 2x1 pins and a pin remover/.test(JSON.stringify(x))));
+assert.strictEqual(sv.lesson.build[2].title, 'Build a test chassis');
 const dcp = pageData(T, '/lessons/dc-robot');
 assert.strictEqual(dcp.lesson.build[2].breadboard.board, 'driver');
-assert.deepStrictEqual(Object.keys(dcp.mounts), [], 'no body in DC Motors');
+assert.deepStrictEqual(Object.keys(dcp.mounts), ['gear-mount'], 'DC Motors shows only the mount its chassis uses');
+assert.strictEqual(dcp.lesson.build[3].title, 'Build a test chassis');
+assert.deepStrictEqual(dcp.lesson.build[3].picture.mounts, ['gear-mount']);
+assert.ok(dcp.photos['chassis-pins'] && !/\b(book|tape)\b/i.test(JSON.stringify(dcp.lesson.build[3])));
+assert.deepStrictEqual(Object.keys(pageData(T, '/lessons/robot-eyes').photos), [], 'only the chassis steps bring photos');
 assert.ok(!/mount/i.test(JSON.stringify(pageData(T, '/lessons/robot-eyes').lesson.build.map((b) => b.title))), 'the eyes are mounted in Final Assembly');
 const fa = pageData(T, '/lessons/invent-it');
 assert.deepStrictEqual(Object.keys(fa.mounts).sort(), ['battery-mount', 'board-mount', 'breadboard-mount', 'eyes-mount', 'gear-mount', 'servo-mount']);
