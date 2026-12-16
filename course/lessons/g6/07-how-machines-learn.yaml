@@ -23,7 +23,7 @@ mission:
     - "**training data**: the examples you give the computer"
     - "**model**: what the computer builds from the examples"
     - "**confidence**: how sure the model is about its guess"
-  talk: A phone can unlock when it sees your face. Did a person write a rule for every face? How else could it work?
+  talk: "A phone can unlock when it sees your face. How do you think it knows your face?"
 
 build:
   - part: "Part 1: Rules or examples?"
@@ -37,7 +37,8 @@ build:
     test:
       - We wrote a rule for "waving"
     fields: ["Our rule for waving"]
-    ask: Does your rule work for slow waves AND fast waves? For big waves AND tiny waves?
+    ask: "Try slow, fast, big and tiny waves. Which ones does your rule miss?"
+    starter: "My rule misses ..."
 
   - part: "Part 1: Rules or examples?"
     title: Examples are easier
@@ -52,7 +53,8 @@ build:
       caption: Machine learning is a loop. You keep testing and improving.
     test:
       - I can name the four steps
-    ask: Why are examples easier than writing rules for something like waving?
+    ask: "Why are examples easier than rules for waving?"
+    starter: "Examples are easier because ..."
 
   - part: "Part 2: Collect data"
     title: Connect your micro:bit
@@ -64,7 +66,8 @@ build:
     test:
       - CreateAI says my micro:bit is connected
       - When I move the micro:bit, the graph on the screen moves
-    ask: What do you think the wiggly lines on the graph show?
+    ask: "What do the wiggly lines on the graph show?"
+    starter: "The wiggly lines show ..."
 
   - part: "Part 2: Collect data"
     title: Name your actions
@@ -83,6 +86,7 @@ build:
     test:
       - I made 3 actions with names
     ask: Why do we need a "still" action?
+    starter: "Without still, the model ..."
 
   - part: "Part 2: Collect data"
     title: Record your training data
@@ -96,6 +100,7 @@ build:
       - Both partners recorded samples
     fields: ["Samples of wave", "Samples of shake", "Samples of still"]
     ask: Look at the graphs for wave and shake. How are they different?
+    starter: "The shake graph looks ..."
 
   - part: "Part 3: Train and test"
     title: Train the model
@@ -107,7 +112,8 @@ build:
       Click **Train model** and wait a few seconds.
     test:
       - The model finished training
-    ask: In your own words, what is a model?
+    ask: "What does the model do after you train it?"
+    starter: "After training, the model ..."
 
   - part: "Part 3: Train and test"
     title: Test it live
@@ -121,7 +127,8 @@ build:
       - The model guessed wave when I waved
       - The model guessed still when I held still
     fields: ["Wave: how sure?", "Shake: how sure?", "Still: how sure?"]
-    ask: Which move did the model get wrong the most? Why do you think so?
+    ask: "Which move does the model get wrong the most?"
+    starter: "The move it gets wrong most is ..."
 
   - part: "Part 3: Train and test"
     title: Make it better with more data
@@ -134,7 +141,8 @@ build:
     test:
       - I added more samples and trained again
       - The model is better at my hardest move
-    ask: Did more data help? How do you know?
+    ask: "What changes in the model's guesses after you add more samples?"
+    starter: "After more samples, the model ..."
 
   - part: "Part 3: Train and test"
     title: "Checkpoint: does it work for everyone?"
@@ -151,7 +159,8 @@ build:
     test:
       - Someone else tested our model
       - Our project is saved
-    ask: Did the model work for the other person? What training data could you add so it works for more people?
+    ask: "How well does the model guess the other person's moves?"
+    starter: "For the other person, the model ..."
 
 quiz:
   - question: What is **training data**?
@@ -162,11 +171,11 @@ quiz:
     choices: ["The person writes it as a rule", "The computer finds it from examples", "The battery pack", "Nobody"]
     answer: 1
     why: You give examples, and the computer finds the pattern itself. That's the big idea of machine learning.
-  - question: The model says "wave" with 95% **confidence**. What does that mean?
+  - question: "What does it mean when the model says \"wave\" with 95% **confidence**?"
     choices: ["It's very sure you are waving", "You waved 95 times", "It is 95% done training", "It's broken"]
     answer: 0
     why: Confidence is how sure the model is about its guess. 95% is very sure.
-  - question: Your model keeps mixing up wave and shake. What should you try first?
+  - question: "What should you try first when your model mixes up wave and shake?"
     choices: ["Unplug the micro:bit", "Add more, clearer samples of both moves and train again", "Delete the still action", "Give up"]
     answer: 1
     why: Better training data, with more different examples, is the main way to improve a model.

@@ -105,7 +105,7 @@ var RUN_ = {
   removeStudent: function (a) { return removeStudent(a[0], a[1]); },
   saveFeedback: function (a) { return saveFeedback(a[0], a[1], a[2]); },
   giveBonus: function (a) { return giveBonus(a[0], a[1], a[2], a[3]); },
-  saveVideos: function (a) { return saveVideos(a[0]); },
+  saveVideos: function (a) { return saveVideos(a[0], a[1]); },
   teacherHome: function () { return teacherHome(); },
   gradebook: function (a) { return gradebook(a[0]); },
   studentDetail: function (a) { return studentDetail(a[0], a[1]); },

@@ -21,7 +21,7 @@ mission:
     - "**sprites**: game characters you can move"
     - "**x and y** tell where something is on the screen"
     - "**if** blocks check the game's rules"
-  talk: Every game has rules, like "if you touch the coin, you get a point." Pick a game you know. What's one of its rules?
+  talk: "Games have rules, like \"touch the coin, get a point.\" What is one rule in a game you know?"
 
 build:
   - part: Set up
@@ -52,6 +52,7 @@ build:
     fields_prompt: "Look at the picture. Where is the lit LED?"
     fields: ["x", "y"]
     ask: What are the x and y of the LED in the picture?
+    starter: "The LED is at x ..."
 
   - part: "Part 1: The game board"
     title: Make the player
@@ -88,7 +89,8 @@ build:
       - A moves my player left
       - B moves my player right
       - The player stops at the edges
-    ask: What happens when you press A at the left edge? Why doesn't the player disappear?
+    ask: "What happens when you press A at the left edge?"
+    starter: "At the left edge, the player ..."
 
   - part: "Part 2: The coin"
     title: Make the coin
@@ -105,6 +107,7 @@ build:
       - I see a second LED on the top row
       - When I restart, the coin starts in a different place (sometimes)
     ask: Why do we pick a random x for the coin?
+    starter: "A random x makes the coin ..."
 
   - part: "Part 2: The coin"
     title: Make the coin fall
@@ -122,7 +125,8 @@ build:
     what: "**y** goes down the screen. Adding 1 to y moves the coin one row lower."
     test:
       - The coin falls one row at a time
-    ask: The coin gets stuck at the bottom. What should happen when it gets there?
+    ask: "What should happen when the coin reaches the bottom?"
+    starter: "When it reaches the bottom, ..."
 
   - part: "Part 3: The rules"
     title: "Rule 1: catch it, score a point"
@@ -143,7 +147,8 @@ build:
     test:
       - Catching the coin sends it back to the top
       - It comes back in different columns
-    ask: Why do we set y back to 0?
+    ask: "Why do we set the coin's y back to 0 after a catch?"
+    starter: "We set y to 0 so ..."
 
   - part: "Part 3: The rules"
     title: "Rule 2: miss it, game over"
@@ -220,7 +225,7 @@ quiz:
     answer: 1
     why: Our player and coin are both sprites. Each one is one LED.
   - question: Why do we check **touching** before checking **y = 4**?
-    choices: ["It's faster", "So a catch on the bottom row still counts as a catch", "It doesn't matter", "So the coin falls faster"]
+    choices: ["It's faster", "So a catch on the bottom row still counts", "It doesn't matter", "So the coin falls faster"]
     answer: 1
     why: The coin is on row 4 when you catch it too. Checking the catch first means you get the point, not game over.
 
@@ -277,7 +282,7 @@ ship:
       hints: ["Put the bomb's code in a second forever block.", "Use a different pause for the bomb so it falls at a different speed.", "How will players tell the bomb from the coin? Try making it blink."]
   reflect:
     - Write one rule from your game as an if-then sentence.
-    - What would you change to make your game more fun? Why?
+    - "What would you change to make your game more fun?"
 
 teacher_notes: |
   * **Timing:** two class periods. Parts 1-2 on day 1, Part 3 and an extension on day 2.

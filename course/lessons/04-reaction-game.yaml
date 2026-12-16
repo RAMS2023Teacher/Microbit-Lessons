@@ -28,7 +28,7 @@ mission:
     - "**variables** are labeled boxes that hold a value"
     - "**if / else** picks one of two paths"
     - "**randint** picks a random number"
-  talk: Why would the game be easy to cheat if the target always showed after exactly 2 seconds? How could the game stop that?
+  talk: "Pretend the target always shows after exactly 2 seconds. How could a player cheat?"
 
 build:
   - part: Set up
@@ -74,6 +74,7 @@ build:
       - The button sits across the middle gap
       - One wire goes to P1 and the other to GND, on diagonal legs
     ask: Why do we unplug the micro:bit before moving wires?
+    starter: "We unplug it so ..."
 
   - part: "Part 1: The button"
     title: Read the button
@@ -94,7 +95,8 @@ build:
     test:
       - The number changes when I press the button
     fields: ["Not pressed", "Pressed"]
-    ask: Why does pressing the button give 0? Use the word GND in your answer.
+    ask: "Why does P1 read 0 when you press the button?"
+    starter: "P1 reads 0 because ..."
 
   - part: "Part 1: The button"
     title: If / else
@@ -116,7 +118,8 @@ build:
     test:
       - Pressing shows a happy face
       - Letting go shows a sad face
-    ask: Swap HAPPY and SAD. Now what happens? Was it what you expected?
+    ask: "Swap HAPPY and SAD. What shows when you press the button now?"
+    starter: "Pressing the button now shows ..."
 
   - part: "Part 1: The button"
     title: Variables and random numbers
@@ -136,6 +139,7 @@ build:
       - Pressing A shows a number from 1 to 6
       - The numbers change in no pattern
     ask: Change the code to roll a 20-sided die. What did you change?
+    starter: "I changed ..."
 
   - part: "Part 1: The button"
     title: The micro:bit's stopwatch
@@ -159,7 +163,8 @@ build:
     test:
       - Pressing A then my button shows a number
       - Waiting longer gives a bigger number
-    ask: Press A, count to 3, then press the button. About what number should you see? What did you get?
+    ask: "Press A, count to 3, then press the button. What number do you see?"
+    starter: "I see about ..."
 
   - part: "Part 2: Build the game"
     title: The game plan
@@ -178,7 +183,8 @@ build:
         - {icon: "⏱️", label: "Show time"}
     test:
       - My editor is empty and ready
-    ask: Which part of the plan uses randint? Which part uses running_time?
+    ask: "Which part of the plan uses randint?"
+    starter: "The part with randint is ..."
 
   - part: "Part 2: Build the game"
     title: Random wait, then the target
@@ -202,6 +208,7 @@ build:
       - After I press A, the target shows up
       - The wait is different every time
     ask: Why does a random wait make the game fair?
+    starter: "A random wait is fair because ..."
 
   - part: "Part 2: Build the game"
     title: Time the reaction
@@ -229,7 +236,8 @@ build:
       - It shows my reaction time after I press the button
       - The time is a few hundred milliseconds
     fields: ["My time (ms)", "Partner's time (ms)"]
-    ask: Play 3 rounds each. Who is faster? By about how many milliseconds?
+    ask: "Play 3 rounds each. Who has the faster time?"
+    starter: "The faster player is ..."
 
   - part: "Part 2: Build the game"
     title: Fast or slow?
@@ -259,7 +267,8 @@ build:
     test:
       - A fast press shows a happy face
       - A slow press shows a sad face
-    ask: 400 is a threshold. Would 250 make the game harder or easier? Why?
+    ask: "Would a threshold of 250 make the game harder or easier?"
+    starter: "With 250 the game is ..."
 
   - part: "Part 2: Build the game"
     title: Catch the cheaters
@@ -293,7 +302,8 @@ build:
     test:
       - Holding the button shows TOO SOON
       - A normal round still works
-    ask: Draw or describe the two paths the code can take after the random wait.
+    ask: "What two things can the game do after the random wait?"
+    starter: "After the wait it can ..."
 
   - part: "Part 2: Build the game"
     title: "Checkpoint: the whole game"
@@ -311,14 +321,14 @@ build:
 
 quiz:
   - question: What does `roll = randint(1, 6)` do?
-    choices: ["Shows the number 6", "Puts a random number from 1 to 6 in a variable called roll", "Rolls the micro:bit over", "Waits 1 to 6 seconds"]
+    choices: ["Shows the number 6", "Puts a random number from 1 to 6 in roll", "Rolls the micro:bit over", "Waits 1 to 6 seconds"]
     answer: 1
     why: randint picks the random number, and the `=` puts it in the box named roll.
-  - question: "With `set_pull(... PULL_UP)`, what does `pins.digital_read_pin(DigitalPin.P1)` give when the button is pressed?"
+  - question: "What does `pins.digital_read_pin(DigitalPin.P1)` give when the button is pressed?"
     choices: ["1", "0", "400", "True"]
     answer: 1
     why: Pressing connects P1 to GND, so it reads 0. Not pressed reads 1.
-  - question: "`reaction` is 520 and the code says `if reaction < 400:`. Which lines run?"
+  - question: "Which lines run when `reaction` is 520 and the code says `if reaction < 400:`?"
     choices: ["The if lines (happy face)", "The else lines (sad face)", "Both", "Neither"]
     answer: 1
     why: 520 < 400 is False, so the else lines run. if / else always runs exactly one of the two.
@@ -326,7 +336,7 @@ quiz:
     choices: ["To save battery", "So players can't guess when to press", "To make the numbers bigger", "Because the micro:bit is slow"]
     answer: 1
     why: If the wait were always the same, you could count and press early instead of reacting.
-  - question: "`start` is 5000 and `input.running_time()` is now 5320. What is the reaction time?"
+  - question: "What is the reaction time when `start` is 5000 and `input.running_time()` is 5320?"
     choices: ["5320 ms", "10320 ms", "320 ms", "5000 ms"]
     answer: 2
     why: Now minus start = 5320 - 5000 = 320 milliseconds.
@@ -401,8 +411,8 @@ ship:
             basic.show_string("TOO SOON")
       hints: ["The loop keeps going until the random wait is used up.", "cheated is a True / False variable (a Boolean).", "Use if cheated: in place of your old TOO SOON check."]
   reflect:
-    - "Explain what a variable is, using `reaction` from your game as the example."
-    - Why do we need if / else to catch cheaters? What would happen without it?
+    - "What does the variable `reaction` hold in your game?"
+    - "Why does the game need if / else to catch cheaters?"
 
 teacher_notes: |
   * **Timing:** two class periods. Part 1 (wiring and warm-ups) on day 1, Part 2 and an extension on day 2.

@@ -29,7 +29,7 @@ mission:
     - "**analog** readings: a whole range of numbers, not just on or off"
     - "**calibration**: choosing a threshold from your own measurements"
     - "a function that **returns** True or False"
-  talk: How do you decide when a plant needs water? What would a machine need to know to decide the same thing?
+  talk: "What would a machine need to know to decide when a plant needs water?"
 
 build:
   - part: "Part 1: Wire the sensor"
@@ -49,7 +49,8 @@ build:
     test:
       - I found the two prongs
       - I found the pins labeled G, V and S
-    ask: Is the soil sensor an input or an output for the micro:bit? How do you know?
+    ask: "Is the soil sensor an input or an output for the micro:bit?"
+    starter: "The soil sensor is an ..."
 
   - part: "Part 1: Wire the sensor"
     title: "Wire it: G, V and S"
@@ -91,7 +92,8 @@ build:
     test:
       - G goes to GND, V goes to 3V and S goes to P1
       - My partner checked my wiring
-    ask: Which of the three wires carries the reading to the micro:bit? What do the other two do?
+    ask: "Which of the three wires carries the number to the micro:bit?"
+    starter: "The number travels on ..."
 
   - part: "Part 2: Measure"
     title: Read the number
@@ -113,7 +115,8 @@ build:
     test:
       - A number shows on the micro:bit
       - I read the number with the sensor in the air
-    ask: What can an analog sensor tell you that a button can't?
+    ask: "What can an analog sensor tell you that a button can't?"
+    starter: "An analog sensor can tell you ..."
 
   - part: "Part 2: Measure"
     title: "Measure: air, dry and wet"
@@ -128,7 +131,8 @@ build:
       - I measured in the air, in the dry cup and in the wet cup
       - The top of my sensor stayed dry
     fields: ["In the air", "Dry soil", "Wet soil"]
-    ask: Was your prediction right? Does a bigger number mean wetter or drier?
+    ask: "Look at your three readings. Does a bigger number mean wetter or drier?"
+    starter: "A bigger number means ..."
 
   - part: "Part 3: Diagnose"
     title: "Calibrate: choose your number"
@@ -148,7 +152,8 @@ build:
     test:
       - My threshold is between my dry reading and my wet reading
     fields: ["My dry reading", "My wet reading", "My threshold"]
-    ask: How did you choose your threshold? What could go wrong if it were very close to your dry number?
+    ask: "How did you choose your threshold?"
+    starter: "I chose my threshold by ..."
 
   - part: "Part 3: Diagnose"
     title: Sad plant, happy plant
@@ -174,7 +179,8 @@ build:
       - The dry cup shows a sad face
       - The wet cup shows a happy face
       - Changing only line 1 changes when the face flips
-    ask: Why is `dry_below` a better name than `x` or `n`?
+    ask: "Why is `dry_below` a better name than `x` or `n`?"
+    starter: "It is a better name because ..."
 
   - part: "Part 3: Diagnose"
     title: A moisture meter
@@ -198,7 +204,8 @@ build:
     test:
       - The dry cup still shows a sad face
       - The wet cup shows bars, and wetter soil lights more of them
-    ask: Do the bars ever fill the whole display? Change 1023 to your wet reading and try again. What changed, and why?
+    ask: "Change 1023 to your wet reading. What happens to the bars in the wet cup?"
+    starter: "In the wet cup, the bars ..."
 
   - part: "Part 4: A robot sense"
     title: "A function that answers: is_dry()"
@@ -233,7 +240,8 @@ build:
     test:
       - It works exactly like the last step
       - "My loop's `if` line is now `if is_dry():`"
-    ask: Your robot will get wheels and other parts. What could it do when `is_dry()` hands back True?
+    ask: "What could your robot do when `is_dry()` hands back True?"
+    starter: "My robot could ..."
 
   - part: "Part 4: A robot sense"
     title: Test it on real plants
@@ -248,7 +256,8 @@ build:
       - My plant doctor gave the right diagnosis in all three
       - Only the prongs got wet
     fields: ["Place 1: what it showed", "Place 2: what it showed", "Place 3: what it showed"]
-    ask: Did you change `dry_below`? What number works best, and how do you know?
+    ask: "Which `dry_below` number works best on your real plants?"
+    starter: "The best number is ..."
 
   - part: "Part 4: A robot sense"
     title: "Checkpoint: the whole plant doctor"
@@ -284,23 +293,23 @@ build:
 
 quiz:
   - question: "What makes a sensor **analog**?"
-    choices: ["It can only say on or off", "Its reading can be any number in a range, like 0 to 1023", "It needs no wires", "It only works in soil"]
+    choices: ["It can only say on or off", "Its reading can be any number from 0 to 1023", "It needs no wires", "It only works in soil"]
     answer: 1
     why: A digital part like a button has two states. An analog sensor gives a whole range of numbers, so it can say how much.
-  - question: Your dry soil reads 150 and your wet soil reads 650. Which "needs water" threshold is best?
+  - question: "Which threshold is best when dry soil reads 150 and wet soil reads 650?"
     choices: ["100", "160", "400", "900"]
     answer: 2
-    why: 400 sits between the two readings. 160 is so close to the dry reading that slightly dry soil would count as wet. 100 and 900 aren't between them at all.
-  - question: "`dry_below` is 400 and the sensor reads 250. What does `is_dry()` hand back?"
+    why: "400 sits between the two readings. 160 is too close to the dry reading. 100 and 900 are outside them."
+  - question: "What does `is_dry()` hand back when `dry_below` is 400 and the sensor reads 250?"
     choices: ["True", "False", "250", "400"]
     answer: 0
     why: "250 < 400 is True, so the function runs `return True`. The soil is dry."
   - question: "What does `return` do inside a function?"
-    choices: ["Starts the program again", "Hands an answer back to the line that called the function", "Shows a number on the LEDs", "Repeats the function forever"]
+    choices: ["Starts the program again", "Hands an answer back to the line that called it", "Shows a number on the LEDs", "Repeats the function forever"]
     answer: 1
     why: "That's why the loop can say `if is_dry():`. The function hands back True or False, and the `if` uses it."
   - question: Why did you measure your own dry and wet readings instead of copying another pair's threshold?
-    choices: ["Copying is slower", "Sensors and soils differ, so a threshold has to fit your own measurements", "The micro:bit only accepts your own numbers", "Thresholds must always be 500"]
+    choices: ["Copying is slower", "Sensors and soils give different readings", "The micro:bit only accepts your own numbers", "Thresholds must always be 500"]
     answer: 1
     why: That's calibration. A threshold that works for one sensor in one kind of soil can be wrong for another.
 
@@ -372,8 +381,8 @@ ship:
       new: "3"
       hints: ["`serial.write_value` sends each reading down the USB cable to MakeCode, with a name for the graph.", "Keep the micro:bit plugged in and connected, then click **Show data Device** under the simulator.", "No Show data button? Click the three dots next to Download and choose Connect device.", "Pour the water next to the prongs, never over the top of the sensor."]
   reflect:
-    - Explain how your plant doctor decides that a plant needs water. Use the words analog and threshold.
-    - "Your robot now has the sense `is_dry()`. Describe one job on a farm or in a greenhouse that a robot could do with it."
+    - "How does your plant doctor use its threshold to decide a plant needs water?"
+    - "What job could a robot do on a farm with `is_dry()`?"
 
 teacher_notes: |
   * **Timing:** two class periods. Parts 1-2 (wiring and measuring) on day 1; Parts 3-4 and an extension on day 2.

@@ -132,7 +132,7 @@ function teacherPage_(path) {
   if (path === '/teacher/reports') return { name: 'reports', title: 'Problem reports', data: merge_(base, bugList()) };
   if ((m = /^\/teacher\/feedback(?:\/(\w+))?$/.exec(path))) return { name: 'feedback', title: 'Lesson feedback', data: merge_(base, feedbackReport(m[1])) };
   if (path === '/teacher/standards') return { name: 'standards', title: 'Standards', data: merge_(base, standardsData_()) };
-  if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos }) };
+  if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos, ideas: DATA.video_ideas || {}, on: cfg.video_on || {} }) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
@@ -291,7 +291,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
                                 next: rec && !teacher ? lessonNext_(rec, cfg, L) : null,          // 👉 where to go when this lesson is turned in
                                 card: (function () { var c = codeCardOf_(L); return c ? merge_(c, { earned: !!rec && cardEarned_(rec.progress, lid) }) : null; })(),   // 🃏 the code card this lesson gives
                                 build_help: !!(robotHelp_(L.course) && (robotPlan_(L.course) || { final: {} }).final.lesson === lid),   // 🧭 on Final Assembly
-                                video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
+                                videos: lessonVideos_(cfg, lid), vocab: DATA.vocab || {}, makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
                                 key: teacher ? { quiz: L.quiz.map(function (q) { return q.choices[q.answer]; }), notes: L.teacher_notes || '',
                                                  standards: L.standards_full || [] } : null }) };
 }
@@ -301,6 +301,21 @@ function standardsData_() {
 }
 
 /** Same rules as before: YouTube, Google Drive, Vimeo, or a direct video file. */
+/** 🎬 The videos a lesson's Mission shows: the teacher's own links first (one or more, saved on the Videos page), then
+ *  the starter videos the teacher has turned on (course/videos.py; none shows until they do). */
+function lessonVideos_(cfg, lid) {
+  var out = [];
+  String((cfg.videos || {})[lid] || '').split(/[\s,]+/).forEach(function (url) {
+    var e = embedInfo_(url);
+    if (e) out.push({ title: '', about: '', mine: true, kind: e.kind, src: e.src, url: url });
+  });
+  var on = (cfg.video_on || {})[lid] || [];
+  ((DATA.video_ideas || {})[lid] || []).forEach(function (v) {
+    var e = on.indexOf(v.url) >= 0 ? embedInfo_(v.url) : null;
+    if (e) out.push({ title: v.title, about: v.about, mine: false, kind: e.kind, src: e.src, url: v.url });
+  });
+  return out;
+}
 function embedInfo_(url) {
   if (!url || !/^https:\/\//.test(url)) return null;
   var m;

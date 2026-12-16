@@ -86,8 +86,12 @@ def lesson_data(lesson: dict) -> dict:
             "code_is": L.code_mode(s),
             "what": md(s.get("what")), "tip": md(s.get("tip")), "stuck": [md_inline(x) for x in s.get("stuck") or []],
             "test": [md_inline(x) for x in s.get("test") or []], "ask": plain(s.get("ask")), "fields": s.get("fields") or [], "fields_prompt": md_inline(s.get("fields_prompt", "")) if s.get("fields_prompt") and s.get("picture") else "",
-            "picture": step_picture(s.get("picture"), f"{lesson['id']}: {s['title']}"), "wires": wires_picture(*L.wire_kinds(s)), "wires_breakout": wires_picture(*L.wire_kinds(s, "breakout")), "wiring_breakout": [md_inline(w) for w in s.get("wiring_breakout") or []], "breadboard": breadboard_data(s.get("breadboard")), "wiring": [md_inline(w.get("text", "") if isinstance(w, dict) else w) for w in s.get("wiring") or []],
+            "picture": step_picture(s.get("picture"), f"{lesson['id']}: {s['title']}"), "wires": wires_picture(*L.wire_kinds(s)), "breadboard": breadboard_data(s.get("breadboard")), "wiring": [md_inline(w.get("text", "") if isinstance(w, dict) else w) for w in s.get("wiring") or []],
         })
+        # fields only some steps have: left out when empty, so the data file stays small
+        extra = {"wires_breakout": wires_picture(*L.wire_kinds(s, "breakout")), "wiring_breakout": [md_inline(w) for w in s.get("wiring_breakout") or []],
+                 "starter": plain(s.get("starter"))}
+        out["build"][-1].update({k: v for k, v in extra.items() if v})
     for e in (lesson.get("ship") or {}).get("extensions") or []:
         code = (e.get("code") or "").rstrip("\n")
         blocks = (e.get("blocks") or "").rstrip("\n")
@@ -129,6 +133,8 @@ def build_data() -> dict:
         "robot_help": robot_help(),
         "photos": lesson_photos(),
         "code_cards": code_cards(),
+        "video_ideas": video_ideas(lessons.values()),
+        "vocab": vocab_data(lessons.values()),
         "wires": [dict(v, id=k) for k, v in rules.WIRES.items()],
         "diagnostics": diagnostics(lessons, by_id),
         "standards_all": [{"code": c, "topic": v["topic"], "text": v["text"]} for c, v in L.standards_table().items()],
@@ -273,6 +279,59 @@ def robot_help():
            "guides": guides}
     if problems:
         raise SystemExit("course/robot_help.py problems:\n" + "\n".join("  " + x for x in problems))
+    return out
+
+
+def vocab_data(lessons):
+    """📖 The course's words (course/vocab.py): {word: {icon, def, also}}, and each lesson's own words (lesson["words"]).
+    The lesson page marks the words in its text and opens a card with the meaning (client/lesson.js)."""
+    from course import vocab as V
+    seen = {}
+    for word, v in V.VOCAB.items():
+        if word != word.lower().strip() or set(v) - {"show"} != {"icon", "def", "also"}:
+            raise SystemExit(f"course/vocab.py: {word!r} needs a lowercase key and icon, def, also")
+        if not 3 <= len(v["def"].split()) <= 20:
+            raise SystemExit(f"course/vocab.py: {word!r}: the definition is one short sentence (20 words at most)")
+        for form in [word] + list(v["also"]):
+            other = seen.setdefault(form.lower(), word)
+            if other != word:
+                raise SystemExit(f"course/vocab.py: {form!r} is a form of both {other!r} and {word!r}")
+    by_id = {l["id"]: l for l in lessons}
+    for lid, words in V.LESSON_WORDS.items():
+        if lid not in by_id:
+            raise SystemExit(f"course/vocab.py: LESSON_WORDS has no lesson {lid!r}")
+        missing = [w for w in words if w not in V.VOCAB]
+        if missing or len(set(words)) != len(words) or len(words) > 8:
+            raise SystemExit(f"course/vocab.py: {lid}: up to 8 different words, all in VOCAB (not there: {missing})")
+        by_id[lid]["words"] = list(words)
+    for word in list(V.ONLY_OWN) + list(V.NOT_IN):
+        if word not in V.VOCAB or any(lid not in by_id for lid in V.NOT_IN.get(word, [])):
+            raise SystemExit(f"course/vocab.py: ONLY_OWN and NOT_IN name words in VOCAB and lessons that exist ({word!r})")
+    for lid, lesson in by_id.items():                         # the words this lesson does not mark (their other meaning)
+        own = set(lesson.get("words") or [])
+        off = sorted({w for w in V.ONLY_OWN if w not in own} | {w for w, lids in V.NOT_IN.items() if lid in lids})
+        if off:
+            lesson["words_off"] = off
+    return {w: {"icon": v["icon"], "def": v["def"], **({"also": list(v["also"])} if v["also"] else {}), **({"show": v["show"]} if v.get("show") else {})}
+            for w, v in V.VOCAB.items()}
+
+
+def video_ideas(lessons):
+    """🎬 Starter videos for lessons (course/videos.py): {lesson id: [{title, url, about}]}. A teacher turns them on."""
+    from course import videos as V
+    ids = {l["id"] for l in lessons}
+    out = {}
+    for lid, vids in V.SUGGESTED.items():
+        if lid not in ids:
+            raise SystemExit(f"course/videos.py: no lesson with the id {lid!r}")
+        for v in vids:
+            if set(v) != {"title", "url", "about"} or not all(str(v[k]).strip() for k in v):
+                raise SystemExit(f"course/videos.py: {lid}: a video needs a title, a url and an about line: {v}")
+            if not re.fullmatch(r"https://www\.youtube\.com/(watch\?v=|shorts/)[\w-]{11}", v["url"]):
+                raise SystemExit(f"course/videos.py: {lid}: not a YouTube link (https://www.youtube.com/watch?v=...): {v['url']}")
+        if len({v["url"] for v in vids}) != len(vids) or not 1 <= len(vids) <= 3:
+            raise SystemExit(f"course/videos.py: {lid}: give 1-3 different videos")
+        out[lid] = [dict(v) for v in vids]
     return out
 
 

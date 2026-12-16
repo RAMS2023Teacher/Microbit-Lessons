@@ -29,7 +29,7 @@ mission:
     - how an **ultrasonic sensor** measures distance
     - "**functions that return a value**: make your own command, like `distance()`"
     - "**calibration**: checking a sensor against a tool you trust"
-  talk: Bats and dolphins use echoes to find things in the dark. Where else does a machine "see" with sound or light?
+  talk: Bats use echoes to find things in the dark. What machine also "sees" with sound or light?
 
 build:
   - part: "Part 1: Build the circuit"
@@ -50,7 +50,8 @@ build:
       caption: The sensor's four pins
     test:
       - I found the 4 labels on my sensor
-    ask: Is the sensor an input or an output for the micro:bit? How do you know?
+    ask: "Is the ultrasonic sensor an input or an output for the micro:bit?"
+    starter: "The sensor is an ..."
 
   - part: "Part 1: Build the circuit"
     title: Plug the sensor into the breadboard
@@ -127,7 +128,8 @@ build:
     test:
       - Numbers scroll across the screen
       - The number changes when I move my hand
-    ask: Is the number bigger when your hand is close or far away? Why?
+    ask: "Is the number bigger when your hand is close or far away?"
+    starter: "The number is bigger when ..."
 
   - part: "Part 2: Code it"
     title: Turn the echo into centimeters
@@ -151,7 +153,8 @@ build:
     test:
       - The numbers are much smaller now
       - Close = small number, far = big number
-    ask: "The echo time is 1160. About how many centimeters away is the object? Show your math."
+    ask: "The echo time is 1160. How many centimeters away is the object?"
+    starter: "The object is about ..."
 
   - part: "Part 2: Code it"
     title: Is it telling the truth? Test it with a ruler
@@ -163,7 +166,8 @@ build:
     test:
       - I measured all four distances
     fields: ["At 5 cm it shows", "At 10 cm it shows", "At 20 cm it shows", "At 30 cm it shows"]
-    ask: How close were your readings to the ruler? Which distance was the most accurate?
+    ask: "Which distance reads closest to the ruler: 5, 10, 20 or 30 cm?"
+    starter: "The closest reading is at ..."
 
   - part: "Part 2: Code it"
     title: Make your own command
@@ -193,7 +197,8 @@ build:
     test:
       - It works exactly like Step 5
       - My loop is now only 4 lines long
-    ask: Why is it helpful to put the ping code inside a function?
+    ask: "Why is it helpful to put the ping lines inside a function?"
+    starter: "It helps because ..."
 
   - part: "Part 2: Code it"
     title: Make the micro:bit react
@@ -226,7 +231,8 @@ build:
       - Far away shows a check mark
       - Getting closer shows a square
       - Very close shows an X
-    ask: Change the two thresholds to make your own zones. What numbers did you pick, and why?
+    ask: "Change the two thresholds to make your own zones. What numbers did you pick?"
+    starter: "I picked ..."
 
   - part: "Part 2: Code it"
     title: "Checkpoint: the whole program"
@@ -262,7 +268,8 @@ build:
     test:
       - My code matches and all three zones work
       - I showed my partner (or teacher) my detector
-    ask: What bug did you have to fix along the way?
+    ask: "What bug did you have to fix?"
+    starter: "I had to fix ..."
 
 quiz:
   - question: How does an ultrasonic sensor measure distance?
@@ -270,10 +277,10 @@ quiz:
     answer: 1
     why: The sensor sends a ping of ultrasound and times the echo. A longer time means a farther object.
   - question: "What does `return` do in `def distance():`?"
-    choices: ["Ends the whole program", "Starts the loop over", "Sends an answer back to the line that used the function", "Shows a number on the screen"]
+    choices: ["Ends the whole program", "Starts the loop over", "Sends an answer back to the line that used it", "Shows a number on the screen"]
     answer: 2
     why: "`return` hands a value back. That's why `cm = distance()` can save the answer in `cm`."
-  - question: The echo time is 580 microseconds. About how far away is the object?
+  - question: About how far away is an object when the echo time is 580 microseconds?
     choices: ["5 cm", "10 cm", "58 cm", "580 cm"]
     answer: 1
     why: Sound takes about 58 microseconds per centimeter there and back, so 580 ÷ 58 = 10 cm.
@@ -354,9 +361,9 @@ ship:
             basic.pause(50)
       hints: ["music.ring_tone plays a pitch until you change it. The number is the frequency.", "200 + cm * 20 turns distance into pitch.", "music.rest stops the sound when nothing is close.", "Can you make it play only while button A is held?"]
   reflect:
-    - Which extension did you add? What job does your detector do now?
-    - "In your own words: how does an ultrasonic sensor measure distance?"
-    - Where is a sensor like this used in real life? Give one example.
+    - What new job does your detector do with your extension?
+    - How does an ultrasonic sensor measure distance?
+    - Where is a sensor like this used in real life?
 
 teacher_notes: |
   * **Timing:** two class periods. Part 1 and Steps 4–5 on day 1; calibration, the function, zones and an extension on day 2.

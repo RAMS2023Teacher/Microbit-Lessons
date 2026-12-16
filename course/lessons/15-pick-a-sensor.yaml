@@ -29,7 +29,7 @@ mission:
     - "**digital** sensors say 0 or 1, and **analog** sensors give a number from 0 to 1023"
     - "**test, don't assume**: find out what a new part's numbers mean"
     - "a function that **returns** True or False"
-  talk: Think of a machine that notices something by itself, like an automatic door or a smoke alarm. What does it sense, and what does it do about it?
+  talk: "An automatic door and a smoke alarm notice things by themselves. What does each one sense?"
 
 build:
   - part: "Part 1: Pick and wire"
@@ -52,7 +52,8 @@ build:
       - My partner and I picked one sensor and collected it
       - I know from the menu whether it should be digital or analog
     fields: ["My sensor", "Digital or analog (from the menu)", "Why I picked it"]
-    ask: What could a robot do with this sensor? Give one idea.
+    ask: "What could a robot do with this sensor?"
+    starter: "A robot could use it to ..."
 
   - part: "Part 1: Pick and wire"
     title: "Wire it: G, V and S"
@@ -89,7 +90,8 @@ build:
     test:
       - G goes to GND, V goes to 3V and S goes to P1
       - My partner checked my wiring
-    ask: Why is it useful that every sensor in the kit uses the same three pins?
+    ask: "Why does it help that every sensor uses the same three pins?"
+    starter: "It helps because ..."
 
   - part: "Part 2: How does it talk?"
     title: "Test 1: a digital read"
@@ -112,7 +114,8 @@ build:
       - I saw the number with nothing happening
       - I saw the number while I set my sensor off
     fields: ["Nothing happening: it shows", "Set off: it shows"]
-    ask: What did you do to set your sensor off? Did the number change?
+    ask: "What did you do to set your sensor off?"
+    starter: "To set it off, I ..."
 
   - part: "Part 2: How does it talk?"
     title: "Test 2: an analog read"
@@ -133,7 +136,8 @@ build:
       - I can say whether my sensor is digital or analog, using my own numbers
       - It matches the menu (or I told my teacher it doesn't)
     fields: ["Lowest number", "Highest number", "Numbers in between? (yes / no)", "So my sensor is..."]
-    ask: What is your evidence that your sensor is digital or analog? Use your numbers.
+    ask: "Which of your numbers show that your sensor is digital or analog?"
+    starter: "My numbers show it is ..."
 
   - part: "Part 3: Make it a robot sense"
     title: "Digital sensors: decide with 0 or 1"
@@ -157,7 +161,8 @@ build:
       - "**Backwards?** If the check mark shows when nothing is happening, swap the 0 on line 2 for 1."
     test:
       - "Digital sensor: a check mark shows only while my sensor is set off. (Analog: I read this step and answered the question.)"
-    ask: Why can't you know whether to type 0 or 1 on line 2 without testing the sensor first?
+    ask: "Why must you test a sensor before you type 0 or 1 on line 2?"
+    starter: "You must test first because ..."
 
   - part: "Part 3: Make it a robot sense"
     title: "Analog sensors: decide with a threshold"
@@ -188,7 +193,8 @@ build:
       - "**Always a check mark, or never?** Go back to Test 2, look at the numbers again and move your threshold."
     test:
       - "Analog sensor: a check mark shows only when the reading passes my threshold. (Digital: I read this step and answered the question.)"
-    ask: A sensor reads about 200 when nothing is happening and 800 when it is set off. What threshold would you choose, and why not 790?
+    ask: "A sensor reads 200 when quiet and 800 when set off. What threshold would you choose?"
+    starter: "I would choose ..."
 
   - part: "Part 3: Make it a robot sense"
     title: "A function that answers: sensed()"
@@ -220,7 +226,8 @@ build:
     test:
       - It works exactly like my last step
       - "My loop's `if` line is now `if sensed():`"
-    ask: Imagine swapping in a different sensor. Which line would you change, and which lines could stay the same?
+    ask: "You swap in a different sensor. Which line of your code must change?"
+    starter: "The line that must change is ..."
 
   - part: "Part 3: Make it a robot sense"
     title: "React: a face and a sound"
@@ -250,7 +257,8 @@ build:
     test:
       - Setting my sensor off changes the face and plays a sound (or lights my LED)
       - I chose my own icons and my own pitch
-    ask: Which icons and pitch did you choose? What do they tell a person standing nearby?
+    ask: "What do your icons and sound tell a person standing nearby?"
+    starter: "They tell a person that ..."
 
   - part: "Part 3: Make it a robot sense"
     title: "Mini-challenge: robot alarm"
@@ -284,7 +292,8 @@ build:
       - It waits quietly until my sensor is set off
       - Then the alarm keeps going until I press reset
       - I changed the alarm to my own pattern
-    ask: What would your robot alarm guard, and where would you put the sensor?
+    ask: "What would your robot alarm guard?"
+    starter: "My robot alarm would guard ..."
 
   - part: "Part 4: Share what you learned"
     title: Make a sensor card
@@ -298,7 +307,8 @@ build:
       - My card comes from my own tests, not from guesses
       - My partner read my card and understood it
     fields: ["Sensor name", "Digital or analog?", "What its numbers mean", "One use for a robot"]
-    ask: What is one tip or warning for the next person who uses this sensor?
+    ask: "What is one tip or warning for the next person who uses this sensor?"
+    starter: "One tip is ..."
 
   - part: "Part 4: Share what you learned"
     title: "Checkpoint: the whole program"
@@ -336,19 +346,19 @@ quiz:
     choices: ["It gives any number from 0 to 1023", "It only ever says 0 or 1", "It needs no power", "It only works with sound"]
     answer: 1
     why: Digital means two states, like on and off. An analog sensor gives a whole range of numbers.
-  - question: You want to know **how loud** a sound is, not just whether there is one. Which line do you need?
+  - question: "Which line tells you **how loud** a sound is?"
     choices: ["`pins.digital_read_pin(DigitalPin.P1)`", "`pins.analog_read_pin(AnalogPin.P1)`", "`basic.show_icon(IconNames.YES)`", "`music.play_tone(262, 200)`"]
     answer: 1
     why: An analog read gives a number from 0 to 1023, so it can say how much. A digital read can only say 0 or 1.
-  - question: An analog sensor reads about 100 when nothing is happening and about 900 when it is set off. Which threshold is best?
+  - question: "Which threshold is best for a sensor that reads 100 when quiet and 900 when set off?"
     choices: ["90", "500", "895", "1023"]
     answer: 1
-    why: 500 is about halfway, so small wobbles in the reading can't fool it. 895 is too close to the high reading. A slightly weaker signal would be missed.
-  - question: Your friend's sensor reads 1 when it is set off. Why should you still test yours before writing your `if` line?
+    why: "500 is about halfway, so small wobbles can't fool it. 895 is too close to the high reading."
+  - question: "Why should you test your own sensor before writing its `if` line?"
     choices: ["Some sensors read 0 when they are set off", "Testing makes the micro:bit faster", "The number changes every day", "MakeCode won't run code that hasn't been tested"]
     answer: 0
-    why: Different parts work in different ways. For some sensors 0 means "I sense something". The only way to be sure is to test the part in your hand.
-  - question: A sensor module has pins G, V and S. Where does **S** go?
+    why: "Different parts work in different ways. For some sensors 0 means \"I sense something\". Testing is the only way to be sure."
+  - question: "Where does pin **S** on a sensor module go?"
     choices: ["To GND", "To 3V", "To the pin your code reads, like P1", "It isn't connected"]
     answer: 2
     why: S is the signal, the wire that carries the reading. G goes to GND and V goes to 3V.
@@ -424,8 +434,8 @@ ship:
       new: "1-5, 9"
       hints: ["Run Test 1 and Test 2 on the new sensor first, on P2, so you know its numbers.", "Line 2 must be the right if line for sensor 2.", "Both sensors share 3V and GND. Clip both sensors' wires onto the same 3V pin and the same GND pin.", "Can you change it so either sensor sets it off?"]
   reflect:
-    - How did you find out whether your sensor was digital or analog? What was your evidence?
-    - "Your robot now has the sense `sensed()`. What will your finished robot do with it?"
+    - "How did you find out whether your sensor is digital or analog?"
+    - "What will your finished robot do with `sensed()`?"
 
 teacher_notes: |
   * **Timing:** two class periods. Parts 1-2 (pick, wire, the two tests) on day 1; Parts 3-4 and an extension on day 2.

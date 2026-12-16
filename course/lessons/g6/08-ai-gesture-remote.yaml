@@ -34,6 +34,7 @@ build:
       - My model is open and trained
       - It guesses my moves right most of the time
     ask: Which of your moves does the model know best?
+    starter: "The model is best at ..."
 
   - part: "Part 1: Model to MakeCode"
     title: Send it to MakeCode
@@ -45,7 +46,8 @@ build:
     test:
       - MakeCode is open with my model
       - I found the ML drawer
-    ask: What action names do you see in the ML blocks dropdown?
+    ask: "Which action names do you see in the ML blocks dropdown?"
+    starter: "I see ..."
 
   - part: "Part 2: React to moves"
     title: Show a picture for a wave
@@ -62,6 +64,7 @@ build:
     test:
       - My blocks match the picture
     ask: Why can't the simulator test this program very well?
+    starter: "The simulator has trouble because ..."
 
   - part: "Part 2: React to moves"
     title: One block for every move
@@ -87,6 +90,7 @@ build:
       - Shake plays a sound
       - Still clears the screen
     ask: Your micro:bit is unplugged. Where is the model running now?
+    starter: "The model is running ..."
 
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: The game plan
@@ -106,6 +110,7 @@ build:
       - We know what each number means
     fields: ["1 means", "2 means", "3 means"]
     ask: Why do we need the micro:bit to pick at random?
+    starter: "A random pick makes the game ..."
 
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: Pick at random on a shake
@@ -122,7 +127,8 @@ build:
     test:
       - I made a variable called choice
       - The shake event sets it to a random number
-    ask: What numbers can choice be after a shake?
+    ask: "Which numbers can choice be after a shake?"
+    starter: "choice can be ..."
 
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: Show the choice
@@ -146,6 +152,7 @@ build:
       - Shaking shows rock, paper or scissors
       - It's different on different shakes
     ask: Why does the last part use else instead of checking for 3?
+    starter: "It uses else because ..."
 
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: Wave to say ready
@@ -161,7 +168,8 @@ build:
       - Wave shows a question mark
       - We played 5 rounds with gestures
     fields: ["My wins", "Partner's wins", "Ties"]
-    ask: Did the model ever mix up wave and shake during the game? What happened when it did?
+    ask: "What happens in the game when the model mixes up wave and shake?"
+    starter: "When it mixes them up, ..."
 
   - part: "Part 3: Gesture Rock, Paper, Scissors"
     title: "Checkpoint: the whole program"
@@ -192,7 +200,8 @@ build:
     test:
       - My program matches, and the game works on the real micro:bit
       - I saved my project and copied the share link
-    ask: Name one way an AI model and the rest of your code work together in this game.
+    ask: "What does your code do after the model sees a shake?"
+    starter: "After a shake, my code ..."
 
 quiz:
   - question: When does an **on ML wave start** block run?
@@ -207,12 +216,12 @@ quiz:
     choices: ["Only 1", "1, 2 or 3", "Any number", "Rock"]
     answer: 1
     why: pick random gives a whole number from the first number to the last, so 1, 2 or 3.
-  - question: The game shows scissors when you wave. What is the most likely problem?
+  - question: "Why might the game show scissors when you wave?"
     choices: ["The battery is full", "The model mixed up wave and shake", "The screen is broken", "Random numbers are wrong"]
     answer: 1
     why: Wave and shake both move the micro:bit. If the model guesses shake, the shake event runs.
   - question: How could you make the model better at telling wave and shake apart?
-    choices: ["Use bigger icons", "Add more clear samples of both, train again and reopen in MakeCode", "Delete the still action", "Play faster"]
+    choices: ["Use bigger icons", "Add clear samples, train again, reopen in MakeCode", "Delete the still action", "Play faster"]
     answer: 1
     why: Better training data makes a better model. Then send the new model to MakeCode.
 
@@ -254,7 +263,7 @@ ship:
       hints: ["Record lots of jump samples from different people.", "Test it: count 10 jumps yourself. Did the micro:bit count 10?"]
   reflect:
     - How did your AI model and your own code work together in this game?
-    - When the model made a mistake, what happened in the game? How could you fix it?
+    - "What happened in the game when the model made a mistake?"
 
 teacher_notes: |
   * **Needs a micro:bit V2** to run the model on the micro:bit. Any version can collect data and train in CreateAI

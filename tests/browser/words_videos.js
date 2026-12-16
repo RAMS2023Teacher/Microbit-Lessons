@@ -1,0 +1,115 @@
+// 📖 🎬 Less reading, more help. On a lesson page:
+//  * the lesson's words are marked in the text; tapping one opens a small card with its meaning (Escape closes it);
+//  * the side has "Word cards" that turn over; a word used in its everyday meaning is not marked;
+//  * every question has a "Start with: ..." button that begins the answer;
+//  * the "Not working?" box starts closed;
+//  * starter videos stay hidden until the teacher ticks them on the Videos page; the teacher's own link comes first.
+// Run: IFRAME=1 node tests/apps_script_app/serve.js dist/apps-script  then  node tests/browser/words_videos.js
+const assert = require('assert');
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await (await b.newContext({ viewport: { width: 1366, height: 1400 } })).newPage();
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  await p.route(/youtube|ytimg/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>video</p>' }));   // no internet needed
+  const H = 'http://localhost:5055', T = H + '/exec', fr = () => p.frames().find((x) => x.url().includes('127.0.0.1'));
+  const run = async (as, fn, args) => { const r = await (await p.request.post(H + '/__run', { data: JSON.stringify({ fn, args, as }) })).json(); if (r.ok === false) throw new Error(fn + ': ' + r.error); return r.value; };
+  const TEACH = 'teacher@school.org', KID = 'sam@students.school.org';
+  await run(TEACH, 'setup', []);
+  const cls = await run(TEACH, 'createClass', ['Period 3', 'g7']);
+  await run(KID, 'joinClass', [cls.code, 'Sam K.']);
+  const go = async (path, as) => {
+    await p.goto(`${T}?as=${as || KID}&p=${encodeURIComponent(path)}`); await p.waitForTimeout(1500);
+    await fr().evaluate(() => { for (let i = 0; i < 20; i++) try { localStorage.setItem('ml-lesson-tour-' + i, '1'); } catch (e) { /* fine */ } });
+  };
+
+  // ---- nothing to watch yet: starter videos are off until the teacher turns them on
+  await go('/lessons/blink-an-led'); await go('/lessons/blink-an-led');
+  let f = fr();
+  assert.strictEqual(await f.locator('.watch-first').count(), 0, 'no videos before the teacher picks any');
+
+  // ---- marked words on the mission, and the card with the meaning
+  const marked = await f.locator('.goal .vocab-word').allInnerTexts();
+  assert.ok(marked.length >= 4, 'words marked in the goal: ' + marked);
+  assert.strictEqual(new Set(marked.map((w) => w.toLowerCase())).size, marked.length, 'each word is marked once');
+  assert.strictEqual(await f.locator('code .vocab-word, pre .vocab-word, h1 .vocab-word, h2 .vocab-word, h3 .vocab-word, button .vocab-word').count(), 0, 'never inside code, headings or buttons');
+  await f.locator('.goal .vocab-word', { hasText: /^circuit$/i }).click(); await p.waitForTimeout(200);
+  assert.match(await f.locator('#vocab-pop').innerText(), /Circuit[\s\S]*A loop that electricity flows around\./);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  assert.strictEqual(await f.locator('#vocab-pop').count(), 0, 'Escape closes the card');
+  await f.locator('.goal .vocab-word').first().click(); await p.waitForTimeout(150);
+  await f.locator('h2').first().click(); await p.waitForTimeout(150);
+  assert.strictEqual(await f.locator('#vocab-pop').count(), 0, 'a click somewhere else closes the card');
+
+  // ---- word cards on the side turn over
+  const cards = f.locator('#words-panel .word-card');
+  assert.ok(await cards.count() >= 4 && await cards.count() <= 8, 'a handful of word cards');
+  assert.deepStrictEqual(await cards.locator('b').allInnerTexts().then((x) => x.slice(0, 2)), ['Circuit', 'LED']);
+  assert.strictEqual(await cards.nth(1).locator('.word-back').isVisible(), false);
+  await cards.nth(1).click();
+  assert.strictEqual(await cards.nth(1).getAttribute('aria-expanded'), 'true');
+  assert.match(await cards.nth(1).locator('.word-back').innerText(), /tiny light/);
+  await cards.nth(1).click();
+  assert.strictEqual(await cards.nth(1).locator('.word-back').isVisible(), false);
+
+  // ---- a build step: sentence starter, closed "Not working?" box, words marked once
+  await go('/lessons/blink-an-led', TEACH); f = fr();
+  await f.click('.stage[data-stage="build"]'); await p.waitForTimeout(400);
+  await f.click('.step-dots button[data-step="5"]'); await p.waitForTimeout(1200);
+  const starter = f.locator('#ask-starter');
+  assert.match(await starter.innerText(), /Start with: .+\.\.\./);
+  const box = f.locator('textarea').first();
+  assert.strictEqual(await box.inputValue(), '');
+  await starter.click();
+  const begun = await box.inputValue();
+  assert.ok(begun.length > 2 && !/\.\.\.$/.test(begun), 'the starter begins the answer: ' + begun);
+  assert.strictEqual(await f.locator('details.box-stuck').count(), 1);
+  assert.strictEqual(await f.locator('details.box-stuck').getAttribute('open'), null, '"Not working?" starts closed');
+  assert.match(await f.locator('details.box-stuck summary').innerText(), /Not working\?.*\d+ things? to check/);
+  await f.locator('details.box-stuck summary').click();
+  assert.ok(await f.locator('details.box-stuck li').first().isVisible());
+  const seen = (await f.locator('.vocab-word').evaluateAll((xs) => xs.filter((x) => x.offsetParent).map((x) => x.dataset.word)));
+  assert.ok(seen.length >= 3 && new Set(seen).size === seen.length, 'each word marked once on the step: ' + seen);
+
+  // ---- a word used in its everyday meaning is not marked ("Call it row A" is not calling a function)
+  for (let n = 0; n < 6; n++) {
+    await f.click(`.step-dots button[data-step="${n}"]`); await p.waitForTimeout(700);
+    assert.strictEqual(await f.locator('.vocab-word[data-word="call"]').count(), 0, 'step ' + n);
+  }
+
+  // ---- the teacher's Videos page: tick one starter video, add an own link, save
+  await go('/teacher/videos', TEACH); f = fr();
+  assert.match(await f.locator('.video-how').innerText(), /none is shown to students until you turn it on/);
+  assert.strictEqual(await f.locator('.vid-on:checked').count(), 0, 'all starter videos start off');
+  const row = f.locator('.video-lesson', { hasText: 'Blink an LED' });
+  assert.ok(await row.locator('.vid-on').count() >= 1);
+  for (const a of await row.locator('a').evaluateAll((as) => as.map((x) => [x.href, x.target, x.rel]))) {
+    assert.match(a[0], /^https:\/\/www\.youtube\.com\/(watch\?v=|shorts\/)[\w-]{11}$/); assert.strictEqual(a[1], '_blank'); assert.match(a[2], /noopener/);
+  }
+  await row.locator('.vid-on').first().check();
+  assert.match(await f.locator('#vid-count').innerText(), /^1 of \d+ ticked/);
+  await f.locator('#vid-go').click(); await p.waitForTimeout(900);
+  await go('/lessons/blink-an-led'); f = fr();
+  assert.strictEqual(await f.locator('.watch-first .watch-card').count(), 1, 'the ticked video shows to students');
+  assert.strictEqual(await f.locator('.watch-first iframe').count(), 0, 'nothing loads until a student presses play');
+  await f.locator('.watch-first .watch-card').first().click(); await p.waitForTimeout(500);
+  assert.match(await f.locator('.watch-first iframe').getAttribute('src'), /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}/);
+
+  await go('/teacher/videos', TEACH); f = fr();
+  assert.strictEqual(await f.locator('.vid-on:checked').count(), 1, 'the tick is remembered');
+  await f.locator('.video-lesson', { hasText: 'Blink an LED' }).locator('.vid').fill('https://youtu.be/abcdefghijk');
+  await f.locator('#vid-go').click(); await p.waitForTimeout(900);
+  await go('/lessons/blink-an-led'); f = fr();
+  assert.strictEqual(await f.locator('.watch-first .watch-card').count(), 2);
+  assert.match(await f.locator('.watch-first .watch-card').first().innerText(), /teacher/i, 'the teacher\'s own video comes first');
+
+  // ---- untick all: back to only the teacher's video
+  await go('/teacher/videos', TEACH); f = fr();
+  await f.locator('#vid-none').click(); await f.locator('#vid-go').click(); await p.waitForTimeout(900);
+  await go('/lessons/blink-an-led'); f = fr();
+  assert.strictEqual(await f.locator('.watch-first .watch-card').count(), 1);
+
+  assert.deepStrictEqual(errs, []);
+  console.log('PASS words_videos');
+  await b.close();
+})().catch((e) => { console.error('FAIL words_videos', e); process.exit(1); });

@@ -27,7 +27,7 @@ mission:
     - "**frequency** sets the pitch of a sound"
     - "**for loops** repeat a set number of times"
     - "a loop **counter** can change a sound each time through"
-  talk: Hum a low note, then a high note. What changes in the air when your note goes higher?
+  talk: "Hum a low note, then a high note. What changes when the note goes higher?"
 
 build:
   - part: Set up
@@ -62,7 +62,8 @@ build:
     test:
       - I hear three notes
       - The second note sounds like the first, only higher
-    ask: What frequency plays C one more octave higher than 523? Add a line to test it.
+    ask: "Play C one octave higher than 523. What frequency did you use?"
+    starter: "I used ..."
 
   - part: "Part 1: How sound works"
     title: Four wave shapes
@@ -84,7 +85,8 @@ build:
       - I can name the wave shape the micro:bit makes
     fields_prompt: "**Hz means times each second.** How many times does pin 0 turn ON each second to play each note?"
     fields: ["C (262 Hz): times ON each second", "A (440 Hz): times ON each second"]
-    ask: Why does the micro:bit make a square wave and not a smooth sine wave?
+    ask: "Why does the micro:bit make a square wave?"
+    starter: "It makes a square wave because ..."
 
   - part: "Part 1: How sound works"
     title: Hook up headphones
@@ -115,7 +117,8 @@ build:
       - "Check the code downloaded. The yellow light on the back flashes while it copies."
     test:
       - I hear the three notes in my headphones (or from the V2 speaker)
-    ask: You only hear sound in one ear. Why? (Hint, the tip is the left ear.)
+    ask: "The tip is the left ear. Why do you hear sound in only one ear?"
+    starter: "Only one ear plays because ..."
 
   - part: "Part 2: Code a song"
     title: Music commands
@@ -135,6 +138,7 @@ build:
     test:
       - I hear C, a short silence, then E and a long G
     ask: Change the tempo to 60, then to 240. What happens to the song?
+    starter: "At 240 the song ..."
 
   - part: "Part 2: Code a song"
     title: A for loop
@@ -152,7 +156,8 @@ build:
     what: Line 3 is indented, so it repeats 4 times. Line 4 is not indented. It plays once, after the loop is done.
     test:
       - I hear four short Cs, then one G
-    ask: What would you change to play C eight times? What if you indent the last line too? Predict, then try it.
+    ask: "What do you change to play C eight times?"
+    starter: "I change ..."
 
   - part: "Part 2: Code a song"
     title: "Hot Cross Buns, part 1"
@@ -171,7 +176,8 @@ build:
     tip: "Anything after a `#` is a **comment**: a note for people. The micro:bit skips it."
     test:
       - "I hear \"Hot cross buns, hot cross buns\""
-    ask: Which lines repeat? How can you tell just by looking?
+    ask: "How can you tell which lines repeat just by looking?"
+    starter: "The lines that repeat are ..."
 
   - part: "Part 2: Code a song"
     title: "Hot Cross Buns, the whole song"
@@ -198,7 +204,8 @@ build:
       - The whole song plays
       - The "one a penny, two a penny" part is fast
     fields: ["Notes in the song", "play_tone lines in my code"]
-    ask: Without loops this song needs 17 play_tone lines. How many does yours have? Why are loops worth it?
+    ask: "This song has 17 notes. Why does your code need fewer play_tone lines?"
+    starter: "It needs fewer lines because ..."
 
   - part: "Part 3: Sound effects"
     title: Sweep the frequency
@@ -215,7 +222,8 @@ build:
     test:
       - I hear the sound slide up
     fields: ["First frequency", "Last frequency"]
-    ask: "`i` stops at 19, not 20. What is the last frequency it plays? Show your math."
+    ask: "`i` stops at 19. What is the last frequency it plays?"
+    starter: "The last frequency is ..."
 
   - part: "Part 3: Sound effects"
     title: Make a siren
@@ -234,7 +242,8 @@ build:
     what: The outside loop runs 3 times. Each time, it does a whole sweep up and a whole sweep down.
     test:
       - The siren goes up and down 3 times
-    ask: "Change 30 to 60. Then change 40 to 100. What happens to the siren each time?"
+    ask: "Change both 40s to 100. What happens to the siren?"
+    starter: "The siren ..."
 
   - part: "Part 3: Sound effects"
     title: Channels
@@ -255,6 +264,7 @@ build:
     test:
       - I can explain what a channel is
     ask: How could you and another team make a song with two channels?
+    starter: "We could ..."
 
   - part: "Part 3: Sound effects"
     title: "Your turn: compose!"
@@ -269,7 +279,8 @@ build:
     test:
       - My song uses at least two for loops
       - I played it for my partner on the real micro:bit (or simulator)
-    ask: What song did you make? Where did you use loops?
+    ask: "Where did you use for loops in your song?"
+    starter: "I used a for loop to ..."
 
 quiz:
   - question: Which frequency makes the highest pitch?
@@ -284,7 +295,7 @@ quiz:
     choices: ["3", "4", "5", "Forever"]
     answer: 1
     why: range(4) means do it 4 times. The counter i goes 0, 1, 2, 3.
-  - question: "In `for i in range(20): music.play_tone(400 + i * 30, 40)`, what frequency plays when i is 2?"
+  - question: "What frequency does `music.play_tone(400 + i * 30, 40)` play when i is 2?"
     choices: ["400 Hz", "430 Hz", "460 Hz", "2 Hz"]
     answer: 2
     why: 400 + 2 × 30 = 460.
@@ -349,8 +360,8 @@ ship:
             music.play_tone(n, music.beat(BeatFraction.HALF))
       hints: ["`for n in notes` gives you each note in the list, one at a time.", "Add notes to the list to make the song longer."]
   reflect:
-    - "Explain a for loop in your own words. When is it better than typing the lines again?"
-    - How does the micro:bit make a sound with a certain pitch?
+    - "When is a for loop better than typing the lines again?"
+    - "How does the micro:bit change the pitch of a sound?"
 
 teacher_notes: |
   * **Timing:** two class periods. Part 1 (sound and headphones) on day 1, Parts 2-3 and composing on day 2.

@@ -19,7 +19,7 @@ from . import rules
 
 HERE = Path(__file__).resolve().parent
 LEVELS = ("Easier", "Medium", "Challenge")
-STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout"}
+STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout", "starter"}
 # What a step's code box is for. The lesson page says it above the code, and it decides what the Copy buttons copy.
 #   new      a whole new program: type every line
 #   add      add or change only the highlighted ('new') lines; the other lines are already in the student's code
@@ -61,7 +61,10 @@ def check_calls(where: str, code: str) -> list[str]:
 # the idea first (what it is and why we need it), and the one thing to do now in the last paragraph.
 # December 2026: the steps were still too much reading for 7th graders, so the limits came down from 75 and 26.
 SAY_MAX_WORDS, SENTENCE_MAX_WORDS = 55, 18
-GOAL_MAX_WORDS, ASK_MAX_WORDS, TIP_MAX_WORDS, WHAT_MAX_WORDS, LINE_MAX_WORDS = 50, 30, 40, 55, 22   # LINE: one test, stuck or wiring line
+GOAL_MAX_WORDS, ASK_MAX_WORDS, TIP_MAX_WORDS, WHAT_MAX_WORDS, LINE_MAX_WORDS = 50, 18, 40, 55, 22   # LINE: one test, stuck or wiring line
+STARTER_MAX_WORDS = 8       # a sentence starter under a step's question: the first words of an answer, ending with ...
+# Questions are short and ask ONE thing (students got lost in two-part questions and long quiz items).
+TALK_MAX_WORDS, QUIZ_Q_MAX_WORDS, QUIZ_CHOICE_MAX_WORDS, QUIZ_WHY_MAX_WORDS, REFLECT_MAX_WORDS = 22, 20, 10, 25, 18
 
 
 def paragraphs(text) -> list[str]:
@@ -286,6 +289,12 @@ def validate(lesson: dict) -> list[str]:
             errs.append(f"{where}: give 1-4 'test' checkboxes, so students know it worked")
         if s.get("ask") and words(s["ask"]) > ASK_MAX_WORDS:
             errs.append(f"{where}: 'ask' is {words(s['ask'])} words; keep it to {ASK_MAX_WORDS}")
+        if s.get("ask") and str(s["ask"]).count("?") != 1:
+            errs.append(f"{where}: 'ask' asks one thing: exactly one question mark, not {str(s['ask']).count('?')}")
+        if s.get("ask") and not str(s.get("starter") or "").rstrip().endswith("..."):
+            errs.append(f"{where}: add 'starter', the first words of an answer to 'ask', ending with ... (\"The LED ...\")")
+        if "starter" in s and (not s.get("ask") or not isinstance(s["starter"], str) or words(s["starter"]) > STARTER_MAX_WORDS):
+            errs.append(f"{where}: 'starter' is the first few words of an answer to 'ask' ({STARTER_MAX_WORDS} words at most, in quotes)")
         for key, most in (("tip", TIP_MAX_WORDS), ("what", WHAT_MAX_WORDS)):
             if words(s.get(key)) > most:
                 errs.append(f"{where}: '{key}' is {words(s.get(key))} words; keep it to {most}")
@@ -314,6 +323,10 @@ def validate(lesson: dict) -> list[str]:
             errs.append(f"quiz {i}: 'answer' must be a 0-based index into choices")
         if not q.get("why"):
             errs.append(f"quiz {i}: add 'why', shown after they answer")
+        if words(q.get("question")) > QUIZ_Q_MAX_WORDS or words(q.get("why")) > QUIZ_WHY_MAX_WORDS:
+            errs.append(f"quiz {i}: keep the question to {QUIZ_Q_MAX_WORDS} words and 'why' to {QUIZ_WHY_MAX_WORDS}")
+        if any(words(c) > QUIZ_CHOICE_MAX_WORDS for c in ch):
+            errs.append(f"quiz {i}: keep each choice to {QUIZ_CHOICE_MAX_WORDS} words")
     ship = lesson.get("ship") or {}
     for i, e in enumerate(ship.get("extensions") or [], 1):
         if not (e.get("title") and e.get("goal")):
@@ -323,6 +336,12 @@ def validate(lesson: dict) -> list[str]:
         errs += _check_code_block(e, f"extension {i}")
     if not 1 <= len(ship.get("reflect") or []) <= 3:
         errs.append("ship: add 1-3 'reflect' questions")
+    for i, r in enumerate(ship.get("reflect") or [], 1):
+        if words(r) > REFLECT_MAX_WORDS or str(r).count("?") > 1:
+            errs.append(f"ship: reflect {i} asks one thing in {REFLECT_MAX_WORDS} words or fewer")
+    talk = (lesson.get("mission") or {}).get("talk")
+    if talk and (words(talk) > TALK_MAX_WORDS or str(talk).count("?") != 1):
+        errs.append(f"mission: 'talk' is one question of {TALK_MAX_WORDS} words or fewer")
     table = standards_table()
     if not lesson.get("standards"):
         errs.append("add 'standards' (MA DLCS codes, each with a 'how')")

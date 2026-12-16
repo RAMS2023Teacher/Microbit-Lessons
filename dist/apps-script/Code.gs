@@ -1952,7 +1952,7 @@ var RUN_ = {
   removeStudent: function (a) { return removeStudent(a[0], a[1]); },
   saveFeedback: function (a) { return saveFeedback(a[0], a[1], a[2]); },
   giveBonus: function (a) { return giveBonus(a[0], a[1], a[2], a[3]); },
-  saveVideos: function (a) { return saveVideos(a[0]); },
+  saveVideos: function (a) { return saveVideos(a[0], a[1]); },
   teacherHome: function () { return teacherHome(); },
   gradebook: function (a) { return gradebook(a[0]); },
   studentDetail: function (a) { return studentDetail(a[0], a[1]); },
@@ -2420,15 +2420,26 @@ function giveBonus(email, amount, reason, badge) {
   return { ok: true, xp: amount };
 }
 
-function saveVideos(map) {
+/** 🎬 The Videos page. map: {lesson id: the teacher's own link, or several with a space between}.
+ *  on: {lesson id: [urls of the starter videos (course/videos.py) to show students]}; left out = no change. */
+function saveVideos(map, on) {
   var cfg = teacher_(), out = {};
   Object.keys(map || {}).forEach(function (lid) {
-    var url = String(map[lid] || '').trim();
-    if (DATA.lessons[lid] && /^https:\/\//.test(url)) out[lid] = url.slice(0, 500);
+    var urls = String(map[lid] || '').split(/[\s,]+/).filter(function (u) { return /^https:\/\//.test(u); }).slice(0, 4);
+    if (DATA.lessons[lid] && urls.length) out[lid] = urls.join(' ').slice(0, 1200);
   });
   cfg.videos = out;
+  if (on && typeof on === 'object') {
+    var shown = {};
+    Object.keys(on).forEach(function (lid) {
+      var ideas = ((DATA.video_ideas || {})[lid] || []).map(function (v) { return v.url; });
+      var keep = (Array.isArray(on[lid]) ? on[lid] : []).map(String).filter(function (u) { return ideas.indexOf(u) >= 0; });
+      if (keep.length) shown[lid] = keep;
+    });
+    cfg.video_on = shown;
+  }
   saveConfig_(cfg);
-  return { ok: true, count: Object.keys(out).length };
+  return { ok: true, count: Object.keys(out).length, on: Object.keys(cfg.video_on || {}).reduce(function (t, k) { return t + cfg.video_on[k].length; }, 0) };
 }
 
 // ---------------------------------------------------------------- gradebook
@@ -3554,7 +3565,7 @@ function teacherPage_(path) {
   if (path === '/teacher/reports') return { name: 'reports', title: 'Problem reports', data: merge_(base, bugList()) };
   if ((m = /^\/teacher\/feedback(?:\/(\w+))?$/.exec(path))) return { name: 'feedback', title: 'Lesson feedback', data: merge_(base, feedbackReport(m[1])) };
   if (path === '/teacher/standards') return { name: 'standards', title: 'Standards', data: merge_(base, standardsData_()) };
-  if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos }) };
+  if (path === '/teacher/videos') return { name: 'videos', title: 'Videos', data: merge_(base, { courses: allCourses_(), urls: cfg.videos, ideas: DATA.video_ideas || {}, on: cfg.video_on || {} }) };
   if (path === '/lessons') return { name: 'catalog', title: 'Lessons', data: merge_(base, { courses: allCourses_() }) };
   if (path === '/help') return { name: 'help', title: 'MakeCode help', data: merge_(base, { makecode: DATA.makecode_url, wires: DATA.wires }) };
   if (path === '/robot' && robotPreview_()) return { name: 'robot', title: 'Build your robot', data: merge_(base, { robot: robotPreview_() }) };
@@ -3713,7 +3724,7 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
                                 next: rec && !teacher ? lessonNext_(rec, cfg, L) : null,          // 👉 where to go when this lesson is turned in
                                 card: (function () { var c = codeCardOf_(L); return c ? merge_(c, { earned: !!rec && cardEarned_(rec.progress, lid) }) : null; })(),   // 🃏 the code card this lesson gives
                                 build_help: !!(robotHelp_(L.course) && (robotPlan_(L.course) || { final: {} }).final.lesson === lid),   // 🧭 on Final Assembly
-                                video: embedInfo_(cfg.videos[lid]), makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
+                                videos: lessonVideos_(cfg, lid), vocab: DATA.vocab || {}, makecode: DATA.makecode_url, help: rec ? !!helpGet_(rec.email) : false, my_fb: myFeedback_(rec, lid),
                                 key: teacher ? { quiz: L.quiz.map(function (q) { return q.choices[q.answer]; }), notes: L.teacher_notes || '',
                                                  standards: L.standards_full || [] } : null }) };
 }
@@ -3723,6 +3734,21 @@ function standardsData_() {
 }
 
 /** Same rules as before: YouTube, Google Drive, Vimeo, or a direct video file. */
+/** 🎬 The videos a lesson's Mission shows: the teacher's own links first (one or more, saved on the Videos page), then
+ *  the starter videos the teacher has turned on (course/videos.py; none shows until they do). */
+function lessonVideos_(cfg, lid) {
+  var out = [];
+  String((cfg.videos || {})[lid] || '').split(/[\s,]+/).forEach(function (url) {
+    var e = embedInfo_(url);
+    if (e) out.push({ title: '', about: '', mine: true, kind: e.kind, src: e.src, url: url });
+  });
+  var on = (cfg.video_on || {})[lid] || [];
+  ((DATA.video_ideas || {})[lid] || []).forEach(function (v) {
+    var e = on.indexOf(v.url) >= 0 ? embedInfo_(v.url) : null;
+    if (e) out.push({ title: v.title, about: v.about, mine: false, kind: e.kind, src: e.src, url: v.url });
+  });
+  return out;
+}
 function embedInfo_(url) {
   if (!url || !/^https:\/\//.test(url)) return null;
   var m;
@@ -4517,7 +4543,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "116fbb8e29";
-var BUILD_EXPECT = {"Assets": "71e8ec4926", "Data": "9f83ad12d1"};
+var BUILD_ID = "00ea6aeb96";
+var BUILD_EXPECT = {"Assets": "a3cf5c51e4", "Data": "256c959f65"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

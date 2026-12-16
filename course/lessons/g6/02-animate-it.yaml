@@ -55,7 +55,8 @@ build:
     test:
       - The heart changes between big and small
       - It never stops
-    ask: How is forever different from on start?
+    ask: "What does forever do when it reaches its last block?"
+    starter: "At the last block, forever ..."
 
   - part: "Part 1: The forever loop"
     title: Control the speed with pause
@@ -75,7 +76,8 @@ build:
     test:
       - The heart beats steadily
     fields: ["Fast heart (ms)", "Slow heart (ms)"]
-    ask: Try two other numbers. Write one that makes it fast and one that makes it slow.
+    ask: "Try a small number and a big number. Which one makes the heart beat fast?"
+    starter: "The heart beats fast with ..."
 
   - part: "Part 2: Draw your own frames"
     title: Draw with show leds
@@ -121,7 +123,8 @@ build:
     test:
       - My dot slides from left to right
       - Then it jumps back and slides again
-    ask: Why does the dot jump back to the left when it reaches the right side?
+    ask: "Why does the dot jump back to the left side?"
+    starter: "The dot jumps back because ..."
 
   - part: "Part 2: Draw your own frames"
     title: Make it bounce
@@ -132,7 +135,8 @@ build:
     test:
       - My dot bounces back and forth without jumping
     fields: ["How many frames?"]
-    ask: How many show leds blocks does your bounce need in total?
+    ask: "How many show leds blocks does your bounce use?"
+    starter: "My bounce uses ..."
 
   - part: "Part 3: Your animation"
     title: Plan your own animation
@@ -178,7 +182,8 @@ build:
     test:
       - My animation loops forever
       - It runs on the real micro:bit
-    ask: What speed (pause) looked best for your animation? Why?
+    ask: "Which pause number looks best for your animation?"
+    starter: "The best pause number is ..."
 
 quiz:
   - question: What does **forever** do?
@@ -189,7 +194,7 @@ quiz:
     choices: ["1 second", "10 seconds", "1 minute", "1000 seconds"]
     answer: 0
     why: ms means milliseconds. 1000 milliseconds is 1 second.
-  - question: You want your animation to go faster. What do you change?
+  - question: "What do you change to make your animation go faster?"
     choices: ["Make the pause numbers bigger", "Make the pause numbers smaller", "Add more forever blocks", "Unplug the micro:bit"]
     answer: 1
     why: A smaller pause means less waiting between frames, so it moves faster.
@@ -197,7 +202,7 @@ quiz:
     choices: ["One picture", "The micro:bit's case", "A loop", "A button"]
     answer: 0
     why: Each show leds block is one frame, like one page of a flip book.
-  - question: "Your dot slides right, then jumps back to the left. Why?"
+  - question: "Why does your dot slide right, then jump back to the left?"
     choices: ["The micro:bit is broken", "forever starts again from the first frame", "The pause is too short", "The dot fell off"]
     answer: 1
     why: After the last frame, forever goes back to the top, so the first frame shows again.

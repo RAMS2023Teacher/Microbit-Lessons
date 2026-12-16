@@ -225,3 +225,64 @@ def test_wiring_steps_use_alligator_clips_by_default():
     assert L.check_wires("x", {"wiring": ["a"], "wires": {"take": "clip-pin", "breakout": "pin-pin"}}) == []
     assert any("jumper wires" in e for e in L.check_wires("x", {"wiring": ["a"], "wires": {"take": "clip-pin", "breakout": "clip-clip"}}))
     assert any("wiring_breakout" in e for e in L.check_wires("x", {"wiring_breakout": ["a"]}))
+
+
+def test_questions_are_short_and_have_a_sentence_starter():
+    """Students found the questions confusing: each one is now a single short question with a way to begin the answer."""
+    import copy
+    asked = 0
+    for lesson in L.all_lessons():
+        assert lesson["mission"]["talk"].count("?") == 1 and len(lesson["mission"]["talk"].split()) <= L.TALK_MAX_WORDS, lesson["_file"]
+        for step in lesson.get("build") or []:
+            if step.get("ask"):
+                asked += 1
+                assert step["ask"].count("?") == 1 and len(step["ask"].split()) <= L.ASK_MAX_WORDS, (lesson["_file"], step["ask"])
+                assert step["starter"].endswith("...") and len(step["starter"].split()) <= L.STARTER_MAX_WORDS, (lesson["_file"], step["starter"])
+        for q in lesson["quiz"]:
+            assert len(str(q["question"]).split()) <= L.QUIZ_Q_MAX_WORDS, (lesson["_file"], q["question"])
+            assert all(len(str(c).split()) <= L.QUIZ_CHOICE_MAX_WORDS for c in q["choices"]), (lesson["_file"], q["question"])
+    assert asked > 150
+    base = L.get("blink-an-led")
+    n = next(i for i, s in enumerate(base["build"]) if s.get("ask"))
+
+    def with_step(**change):
+        bad = copy.deepcopy(base)
+        for k, v in change.items():
+            if v is None:
+                bad["build"][n].pop(k, None)
+            else:
+                bad["build"][n][k] = v
+        return L.validate(bad)
+
+    assert any("starter" in e for e in with_step(starter=None))
+    assert with_step(ask="What does the LED do? Why does it do that?")              # two questions in one
+    assert with_step(ask="When you change the number in the brackets from one to zero and download it again, what happens to the LED?")
+    assert with_step(starter="The LED turns off because the pin is no longer sending any electricity ...")
+
+
+def test_word_cards_and_starter_videos():
+    """course/vocab.py: every lesson has a handful of word cards, and each word is really used in that lesson.
+    course/videos.py: starter videos are plain YouTube links for lessons that exist."""
+    import re
+    import yaml
+    from course import videos, vocab
+    ids = {lesson["id"]: lesson for lesson in L.all_lessons()}
+    assert set(vocab.LESSON_WORDS) == set(ids)
+    forms = {}
+    for word, v in vocab.VOCAB.items():
+        assert word == word.lower() and len(v["def"].split()) <= 20 and v["def"].endswith("."), word
+        for f in [word] + list(v["also"]):
+            assert forms.setdefault(f.lower(), word) == word, f
+    for lid, words in vocab.LESSON_WORDS.items():
+        assert 4 <= len(words) <= 8 and len(set(words)) == len(words), lid
+        text = re.sub(r"[*`]", "", yaml.safe_dump(ids[lid], allow_unicode=True, width=100000)).lower()
+        text = re.sub(r"\s+", " ", text)
+        for w in words:
+            assert any(re.search(r"(?<![a-z0-9_])" + re.escape(f.lower()) + r"(?![a-z0-9_])", text) for f in [w] + list(vocab.VOCAB[w]["also"])), (lid, w)
+        assert not set(words) & {w for w, lids in vocab.NOT_IN.items() if lid in lids}, lid
+    assert vocab.ONLY_OWN <= set(vocab.VOCAB) and set(vocab.NOT_IN) <= set(vocab.VOCAB)
+    for lid, vids in videos.SUGGESTED.items():
+        assert lid in ids and 1 <= len(vids) <= 3, lid
+        for v in vids:
+            assert re.fullmatch(r"https://www\.youtube\.com/(watch\?v=|shorts/)[\w-]{11}", v["url"]), v["url"]
+            assert v["title"] and v["about"], v["url"]

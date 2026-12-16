@@ -1512,3 +1512,76 @@ html.mo-less .nav-wait i { animation: none; width: 100%; }
 /* a lesson's title bar on a phone: a long pill wraps, so the bar is never wider than the screen */
 .banner > div { min-width: 0; }
 @media (max-width: 520px) { .banner .pill { white-space: normal; } }
+
+/* ---- 🎬 Watch first: a lesson's videos as play cards (nothing loads until a student presses play), and the teacher's Videos page */
+.watch-first h3 { margin-bottom: 8px; }
+.watch-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.watch-play { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  background: #fff; border: 2px solid var(--line, #d9def0); border-radius: 12px; }
+.watch-play:hover, .watch-play:focus-visible { border-color: var(--teal-d, #0f8a7a); }
+.watch-play b { display: block; line-height: 1.25; } .watch-play small { display: block; color: var(--ink-2); margin-top: 2px; }
+.watch-icon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #e11d48; color: #fff; font-size: 1rem; padding-left: 3px; }
+.watch-card.playing { grid-column: 1 / -1; } .watch-card.playing .watch-icon { background: var(--ink-2, #5b6280); }
+.watch-card .video-slot:not(:empty) { margin-top: 8px; max-width: 760px; }
+.video-how { padding: 14px 18px; margin-bottom: 14px; } .video-how p { margin: 0 0 8px; }
+.video-lesson { padding: 10px 0; border-top: 1px solid var(--line, #e3e7f2); } .video-lesson:first-of-type { border-top: 0; }
+.video-lesson .field { margin-bottom: 6px; }
+.video-ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.video-ideas li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 6px 10px; background: #f6f8fc; border-radius: 10px; }
+.video-idea { white-space: nowrap; font-weight: 800; } .video-idea-text { flex: 1 1 260px; min-width: 0; } .video-preview { white-space: nowrap; font-weight: 800; }
+
+/* ---- 📖 Vocabulary: a marked word in the lesson text, the card with its meaning, and the Word cards side panel */
+.vocab-word { font: inherit; color: inherit; padding: 0 2px; margin: 0; border: 0; border-bottom: 2px dotted #7a8fd6; border-radius: 4px 4px 0 0; background: #eef2ff; cursor: help; }
+.vocab-word:hover, .vocab-word:focus-visible { background: #dbe4ff; outline: none; border-bottom-style: solid; }
+b .vocab-word, strong .vocab-word { font-weight: inherit; }
+.vocab-pop { position: absolute; z-index: 60; background: #fff; border: 2px solid #b9c5ea; border-radius: 14px; box-shadow: 0 10px 30px rgba(27, 35, 80, .22); padding: 12px 14px; }
+.vocab-pop-head { display: flex; align-items: center; gap: 8px; }
+.vocab-pop-head b { flex: 1; font-size: 1.15rem; } .vocab-pop-icon { font-size: 1.5rem; }
+.vocab-pop-say, .vocab-pop-x { border: 0; background: #eef2fb; border-radius: 8px; padding: 4px 9px; cursor: pointer; font: inherit; }
+.vocab-pop p { margin: 8px 0 0; font-size: 1.05rem; line-height: 1.5; }
+.words-hint { margin: 0 0 8px; font-size: .88rem; color: var(--ink-3); }
+.word-cards { display: grid; gap: 6px; }
+.word-card { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer; padding: 8px 10px; background: #f6f8fd; border: 1.5px solid var(--line); border-radius: 10px; }
+.word-card:hover, .word-card:focus-visible { border-color: #7a8fd6; outline: none; }
+.word-back { display: none; margin-top: 4px; font-size: .95rem; line-height: 1.4; color: var(--ink-2); }
+.word-card.open { background: #fff; border-color: #7a8fd6; } .word-card.open .word-back { display: block; }
+.ask-starter { display: inline-block; margin: 2px 0 4px; padding: 4px 10px; font: inherit; font-size: .95rem; color: var(--ink-2); background: #f3f6fd; border: 1.5px dashed #b9c5ea; border-radius: 10px; cursor: pointer; }
+.ask-starter:hover, .ask-starter:focus-visible { background: #e6ecfb; outline: none; } .ask-starter b { color: var(--ink); }
+
+/* ==== 🌿 A calmer look. The chunky navy outlines, hard drop shadows and dotted sky made every box shout at once, which
+   is tiring to read. From here down: a plain soft background, thin light borders, soft shadows, lighter box colors with
+   one colored edge each, and body text set a little larger with more room between lines. Buttons keep their shape, so
+   what to press still stands out. (The class display, .screen-stage, keeps its own bold look for the projector.) */
+:root { --shadow: 0 1px 2px rgba(27, 35, 80, .06), 0 6px 18px rgba(27, 35, 80, .08); --edge: #d3dbef; }
+html, body { background: #f0f4fa; }
+body { background-image: none; font-weight: 500; }
+.card, .panel, .lesson-card, .class-card, .side-panel { border: 2px solid var(--edge); box-shadow: var(--shadow); }
+.banner { border: 0; box-shadow: var(--shadow); background-image: none; }
+.banner h1 { text-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
+.banner-icon { box-shadow: none; }
+.stage-dot { border-width: 2px; box-shadow: none; }
+.step-dots button { border: 2px solid #aab6da; box-shadow: none; }
+.step-dots button.here { border-color: var(--outline); }
+.read-aloud { border: 2px solid var(--edge); box-shadow: none; }
+.panel-soft { border: 0; border-left: 5px solid #c5cfe8; box-shadow: none; border-radius: 12px; background: #f5f7fc; padding: 14px 18px; }
+.panel-soft h3, .side-panel h3, .side-panel summary, .box-stuck summary b { font-family: var(--body); font-weight: 800; letter-spacing: 0; }
+.box-new { background: #f6f2ff; border-left-color: #b9a3f5; } .box-what { background: #f0f6ff; border-left-color: #94b8f5; }
+.box-tip { background: #fff8e3; border-left-color: #efc34a; } .box-test { background: #eefaf2; border-left-color: #74cf93; }
+.box-stuck { background: #fff3f4; border-left-color: #f0a3ad; }
+.box-ask { background: #fff; border: 2px solid var(--edge); border-left: 5px solid #f0b429; }
+.box-ask h3, .ask-box > b { font-size: 1.12rem; line-height: 1.4; }
+.box-stuck summary { cursor: pointer; list-style: none; } .box-stuck summary::-webkit-details-marker { display: none; }
+.box-stuck summary::before { content: '▸ '; } .box-stuck[open] summary::before { content: '▾ '; }
+.box-stuck .stuck-open { color: var(--ink-2); font-size: .95rem; } .box-stuck[open] .stuck-open { display: none; }
+.box-stuck ul { margin: 8px 0 0; }
+.box-new p.do-now { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #d9cdfb; }
+.code-box { border: 2px solid #c3cde8; box-shadow: none; }
+.need-box { border: 2px solid #ecd9a0; box-shadow: none; }
+.big-q { border: 0; border-left: 5px solid #efc34a; border-radius: 12px; background: #fff8e3; }
+.wire-pic .bb, .vz { box-shadow: none; }
+/* reading text: a little bigger, more air, lines that are not too long */
+#stage-view .panel { font-size: 1.05rem; line-height: 1.65; }
+#stage-view .box-new p, #stage-view .box-what p, #stage-view .goal, #stage-view .box-tip { max-width: 70ch; }
+#stage-view .panel-soft + .panel-soft, #stage-view .code-box + .panel-soft { margin-top: 16px; }
+.step-title { font-size: 1.6rem; }
+.pill-xp { border-width: 2px; box-shadow: none; }

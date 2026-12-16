@@ -183,7 +183,86 @@
       return codeNote(m, 'yellow lines', ext) + `<div class="code-box mode-${m}">${all}<pre>${lines}</pre></div>` + rescue;
     }
     function picture(v) { return v ? `<figure class="vz" data-visual='${E(JSON.stringify(v))}'></figure>` : ''; }
+    // ------------------------------------------------------------ 📖 vocabulary: tap a word to see what it means
+    // The course's words (course/vocab.py) are found in the lesson's own text and turned into small buttons. A word
+    // is marked once on each screen, so the page stays calm. Tapping one opens a card with its meaning; the side
+    // panel "Word cards" holds this lesson's words. Code, headings, buttons and checkbox labels are left alone.
+    const VOCAB = d.vocab || {}, FORMS = {};
+    Object.keys(VOCAB).forEach((k) => [k].concat(VOCAB[k].also || []).forEach((f) => { FORMS[String(f).toLowerCase()] = k; }));
+    const formList = Object.keys(FORMS).sort((a, b) => b.length - a.length).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const WORD_RE = formList.length ? new RegExp('(^|[^A-Za-z0-9_])(' + formList.join('|') + ')(?![A-Za-z0-9_])', 'i') : null;
+    const WORD_AREAS = '.goal, .big-q, .learn-list, .box-new, .box-what, .box-tip, .box-stuck, .do-list, .talk-text';
+    const WORD_SKIP = 'code, pre, a, button, label, textarea, input, select, h1, h2, h3, h4, figure, svg, .code-box, .vz, .vocab-word, summary';
+    function markWords(root) {
+      if (!WORD_RE) return;
+      const seen = {};
+      (L.words_off || []).forEach((w) => { seen[w] = 1; });        // used in its other, everyday meaning in this lesson
+      root.querySelectorAll(WORD_AREAS).forEach((area) => {
+        const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest(WORD_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+        const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach((node) => {
+          let rest = node;
+          for (let guard = 0; rest && guard < 12; guard++) {
+            const m = WORD_RE.exec(rest.nodeValue);
+            if (!m) break;
+            const key = FORMS[m[2].toLowerCase()], at = m.index + m[1].length;
+            const tail = rest.splitText(at + m[2].length);                  // rest = text before + the word; tail = what follows
+            const kit = node.parentElement.closest('[data-kit-words]');
+            const mine = kit ? (kit.__seen = kit.__seen || Object.assign({}, seen)) : seen;   // hidden kits' words don't use up the first mention
+            if (!mine[key]) {
+              mine[key] = 1;
+              const word = rest.splitText(at), b = document.createElement('button');
+              b.type = 'button'; b.className = 'vocab-word'; b.dataset.word = key; b.textContent = word.nodeValue;
+              b.setAttribute('aria-label', word.nodeValue + ': tap to see what it means');
+              word.replaceWith(b);
+            }
+            rest = tail;
+          }
+        });
+      });
+    }
+    const wordName = (key) => (VOCAB[key] && VOCAB[key].show) || key.charAt(0).toUpperCase() + key.slice(1);
+    function closeWord() { const p = document.getElementById('vocab-pop'); if (p) p.remove(); }
+    function showWord(key, anchor) {
+      const v = VOCAB[key]; closeWord();
+      if (!v) return;
+      const p = document.body.appendChild(el('div', 'vocab-pop'));
+      p.id = 'vocab-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'What ' + key + ' means');
+      p.innerHTML = `<div class="vocab-pop-head"><span class="vocab-pop-icon" aria-hidden="true">${E(v.icon || '📖')}</span><b translate="no">${E(wordName(key))}</b>` +
+        `<button type="button" class="vocab-pop-say" title="Read it to me">🔊</button><button type="button" class="vocab-pop-x" aria-label="Close">✕</button></div><p>${E(v.def)}</p>`;
+      const r = anchor.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 24);
+      p.style.width = w + 'px';
+      p.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + window.scrollX + 'px';
+      const below = r.bottom + 8 + p.offsetHeight < window.innerHeight || r.top < p.offsetHeight + 16;
+      p.style.top = (below ? r.bottom + 8 : r.top - p.offsetHeight - 8) + window.scrollY + 'px';
+      p.querySelector('.vocab-pop-x').addEventListener('click', closeWord);
+      p.querySelector('.vocab-pop-say').addEventListener('click', () => {
+        const voice = window.speechSynthesis; if (!voice) return;
+        voice.cancel(); const u = new SpeechSynthesisUtterance(wordName(key) + '. ' + v.def); u.rate = 0.95; voice.speak(u);
+      });
+      p.querySelector('.vocab-pop-x').focus({ preventScroll: true });
+    }
+    main.addEventListener('click', (e) => {
+      const b = e.target.closest('.vocab-word, .word-card');
+      if (b && b.classList.contains('word-card')) { b.classList.toggle('open'); b.setAttribute('aria-expanded', b.classList.contains('open')); return; }
+      if (b) { e.preventDefault(); showWord(b.dataset.word, b); }
+    });
+    if (!window.__vocabClose) {                             // one pair of listeners for the whole visit: outside click and Escape close the card
+      window.__vocabClose = true;
+      document.addEventListener('click', (e) => { if (!e.target.closest('.vocab-word, #vocab-pop')) closeWord(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWord(); });
+    }
+    function wordsSide() {
+      const words = (L.words || []).filter((w) => VOCAB[w]);
+      if (!words.length) return '';
+      return `<div class="side-panel words-panel" id="words-panel"><h3>📖 Word cards</h3><p class="words-hint">Tap a card to turn it over.</p><div class="word-cards">` +
+        words.map((w) => `<button type="button" class="word-card" data-word="${E(w)}" aria-expanded="false"><span class="word-front"><span aria-hidden="true">${E(VOCAB[w].icon || '📖')}</span> <b translate="no">${E(wordName(w))}</b></span>` +
+          `<span class="word-back">${E(VOCAB[w].def)}</span></button>`).join('') + `</div></div>`;
+    }
+
     function afterDraw(root) {
+      closeWord();
+      markWords(root);
       if (window.Visuals) window.Visuals.renderAll(root);
       root.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', () => copy(b)));
       root.querySelectorAll('[data-read]').forEach((b) => b.addEventListener('click', () => readAloud(b)));
@@ -226,7 +305,7 @@
       `<div class="lesson-grid"><div id="stage-view"></div><aside class="lesson-side">` +
       `<a class="btn go makecode-btn" href="${E(d.makecode)}" target="_blank" rel="noopener">🧰 Open MakeCode ↗</a>` +
       (d.build_help ? `<a class="btn ghost build-help-btn" href="/robot-help" target="_blank">🧭 Build help: parts, your walkthrough, videos ↗</a>` : '') +
-      needSide(L.mission) +
+      needSide(L.mission) + wordsSide() +
       (ML.teacher ? '' : `<div class="side-panel help-panel" id="help-box"></div>`) +
       (d.feedback ? `<div class="side-panel"><h3>💬 From your teacher</h3><div id="fb"></div></div>` : '') +
       `<div class="side-panel" id="partner-panel" ${ML.teacher ? 'hidden' : ''}><h3>👥 Partner or group</h3><div id="partner-box"></div></div>` +
@@ -322,17 +401,27 @@
     }
     function drawMission() {
       const m = L.mission, box = $('stage-view');
+      const watch = ((d.videos || []).length ? `<div class="panel-soft watch-first"><h3>🎬 Watch first</h3><div class="watch-list">${d.videos.map((v, k) =>
+          `<div class="watch-card" data-watch="${k}"><button type="button" class="watch-play" data-watch-play="${k}"><span class="watch-icon" aria-hidden="true">▶</span><span><b>${E(v.title || (d.videos.length > 1 && v.mine ? 'Video from your teacher ' + (k + 1) : 'Video from your teacher'))}</b>${v.about ? `<small>${E(v.about)}</small>` : ''}</span></button><div class="video-slot"></div></div>`).join('')}</div></div>` : '');
       box.innerHTML = `<section class="panel" data-readable><div class="step-head"><h2>🎯 Your mission</h2><button type="button" class="read-aloud" data-read title="Read to me">🔊</button></div>` +
-        (m.big_question ? `<p class="big-q">❓ <b>Big question:</b> ${E(m.big_question)}</p>` : '') + `<div class="goal">${m.goal}</div>${picture(m.picture)}${needList(m)}` +
+        (m.big_question ? `<p class="big-q">❓ <b>Big question:</b> ${E(m.big_question)}</p>` : '') + `<div class="goal">${m.goal}</div>${watch}${picture(m.picture)}${needList(m)}` +
         (m.learn.length ? `<div class="panel-soft box-new"><h3>✨ You'll learn</h3><ul class="learn-list">${m.learn.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '') +
         (d.card ? `<p class="card-prize" id="card-prize">🃏 ${d.card.earned ? 'You have this lesson\'s code card:' : 'Finish this lesson to earn a code card:'} <b>${E(d.card.icon)} ${E(d.card.name)}</b>` +
           (d.card.earned ? ` <a href="/code-cards/${E(d.card.id)}">Open it</a>` : '') + `</p>` : '') +
-        (d.video ? `<div class="panel-soft"><h3>🎬 Watch first</h3><div class="video-box" id="video"></div></div>` : '') +
-        `<div class="panel-soft box-ask"><h3>💬 Talk it over with your partner</h3><p>${m.talk}</p>` +
+        `<div class="panel-soft box-ask"><h3>💬 Talk it over with your partner</h3><p class="talk-text">${m.talk}</p>` +
         `<label class="ask-box"><span class="muted small">Write what you decided:</span><textarea id="talk" rows="3"></textarea></label></div>` +
         `<div class="step-nav"><span class="saved" id="talk-saved"></span><button type="button" class="btn go big" id="mission-go">Mission accepted! Start building ▶</button></div></section>`;
       $('talk').value = S.talk || '';
-      if (d.video) drawVideo($('video'), d.video);
+      // nothing loads from outside until a student presses play; one video plays at a time
+      box.querySelectorAll('[data-watch-play]').forEach((b) => b.addEventListener('click', () => {
+        const v = d.videos[+b.dataset.watchPlay], card = b.closest('.watch-card'), open = card.classList.contains('playing');
+        box.querySelectorAll('.watch-card').forEach((c) => { c.classList.remove('playing'); c.querySelector('.video-slot').textContent = ''; });
+        if (open) return;
+        card.classList.add('playing');
+        const slot = card.querySelector('.video-slot'), frame = slot.appendChild(document.createElement('div'));
+        frame.className = 'video-box';
+        drawVideo(frame, v);
+      }));
       afterDraw(box);
       needWatch(m);
       const save = debounce(async () => { const r = await api('mission', { talk: S.talk || '' }); put('talk-saved', r.ok ? 'Saved ✓' : (r.error || '')); }, 700);
@@ -350,7 +439,7 @@
       });
     }
     function drawVideo(box, v) {
-      if (v.kind === 'iframe') { const f = box.appendChild(document.createElement('iframe')); f.src = v.src; f.title = 'Lesson video'; f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; }
+      if (v.kind === 'iframe') { const f = box.appendChild(document.createElement('iframe')); f.src = v.src; f.title = v.title || 'Lesson video'; f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; }
       else if (v.kind === 'video') { const vid = box.appendChild(document.createElement('video')); vid.src = v.src; vid.controls = true; }
       else { const a = box.appendChild(document.createElement('a')); a.href = v.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '▶ Watch the lesson video'; }
     }
@@ -391,11 +480,11 @@
         codeBox(St.code, St.new, St.blocks, St.code_is) +
         (St.tip ? `<div class="panel-soft box-tip">${St.tip}</div>` : '') +
         (St.what ? `<div class="panel-soft box-what"><h3>💡 What it does</h3>${St.what}</div>` : '') +
-        (St.stuck.length ? `<div class="panel-soft box-stuck"><h3>🧯 Not working? Check these</h3><ul>${St.stuck.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '') +
+        (St.stuck.length ? `<details class="panel-soft box-stuck"><summary><b>🧯 Not working?</b> <span class="stuck-open">Tap to see ${St.stuck.length} thing${St.stuck.length === 1 ? '' : 's'} to check</span></summary><ul>${St.stuck.map((x) => `<li>${x}</li>`).join('')}</ul></details>` : '') +
         `<div class="panel-soft box-test"><h3>✅ Test it</h3><div class="tests">${St.test.map((t, k) =>
           `<label><input type="checkbox" data-test="${k}" ${(row.tests || []).includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>` +
         (St.fields.length && !St.fields_prompt ? fieldsHtml(St, false) : '') +
-        (St.ask ? `<div class="panel-soft box-ask ask-box"><h3>✏️ ${E(St.ask)}</h3><textarea id="step-ask" rows="3"></textarea></div>` : '') +
+        (St.ask ? `<div class="panel-soft box-ask ask-box"><h3>✏️ ${E(St.ask)}</h3>${St.starter ? `<button type="button" class="ask-starter" id="ask-starter" title="Start my answer with these words">💬 Start with: <b>${E(St.starter)}</b></button>` : ''}<textarea id="step-ask" rows="3"${St.starter ? ` placeholder="${E(St.starter)}"` : ''}></textarea></div>` : '') +
         `<div class="step-nav"><button type="button" class="btn ghost" id="step-back" ${i ? '' : 'disabled'}>◀ Back</button>` +
         `<span class="need" id="step-need"></span><span class="saved" id="step-saved"></span>` +
         `<button type="button" class="btn go big" id="step-next">${last ? 'Got it! On to the quiz ▶' : 'Got it! Next ▶'}</button></div></section>`;
@@ -471,6 +560,11 @@
         changed();
       }));
       if (St.ask) $('step-ask').addEventListener('input', () => { row.answer = $('step-ask').value; changed(); });
+      if (St.ask && $('ask-starter')) $('ask-starter').addEventListener('click', () => {     // put the sentence starter in the box, ready to finish
+        const t = $('step-ask'), start = St.starter.replace(/\s*(\.\.\.|…)\s*$/, '') + ' ';
+        if (!t.value.trim()) { t.value = start; row.answer = t.value; changed(); }
+        t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+      });
       $('step-back').addEventListener('click', () => { stepAt = Math.max(0, i - 1); drawBuild(); });
       $('step-next').addEventListener('click', async () => {
         if ($('step-next').classList.contains('locked')) {

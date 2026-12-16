@@ -21,7 +21,7 @@ mission:
     - "code runs **in order**, top to bottom"
     - "**events**: code that waits for a button press"
     - "how to **download** your code to the micro:bit"
-  talk: A name badge tells people who you are. What should yours say about you, besides your name?
+  talk: "What should your name badge say about you, besides your name?"
 
 build:
   - part: Set up
@@ -50,7 +50,8 @@ build:
     what: "`basic.show_string` scrolls text. The quotes tell Python this is words, not code."
     test:
       - '"Hello!" scrolls across the simulator once'
-    ask: The message scrolls only once. Why doesn't it keep repeating?
+    ask: "Why does \"Hello!\" scroll only one time?"
+    starter: "It scrolls one time because ..."
 
   - part: "Part 1: Code runs in order"
     title: One thing after another
@@ -68,7 +69,8 @@ build:
     what: "`basic.show_icon` and `basic.show_number` each wait for the line before to finish."
     test:
       - It shows Hello!, then a heart, then 7
-    ask: "Predict: what will you see with the show_number line at the top? Try it. Were you right?"
+    ask: "Move the show_number line to the top. What shows first now?"
+    starter: "First it shows ..."
 
   - part: "Part 1: Code runs in order"
     title: Draw your own picture
@@ -95,7 +97,8 @@ build:
     test:
       - The smiley shows at the end
       - I drew my own picture, and it shows
-    ask: What did you draw? Why did you pick it?
+    ask: "What picture did you draw?"
+    starter: "I drew ..."
 
   - part: "Part 2: Buttons"
     title: Press A for your name
@@ -119,6 +122,7 @@ build:
       - Nothing scrolls until I press A
       - My name scrolls every time I press A
     ask: Delete line 3, then press A. What happens? Put it back after.
+    starter: "When I press A, ..."
 
   - part: "Part 2: Buttons"
     title: Press B for a picture
@@ -139,7 +143,8 @@ build:
     test:
       - A still scrolls my name
       - B shows my icon
-    ask: Which icon did you pick, and what does it say about you?
+    ask: "Which icon shows when you press B?"
+    starter: "Pressing B shows ..."
 
   - part: "Part 2: Buttons"
     title: Press A and B together
@@ -165,7 +170,8 @@ build:
     test:
       - A+B scrolls my fun fact
       - The screen goes blank after it
-    ask: In your A+B event, which line runs first? How do you know?
+    ask: "In your A+B event, which line runs first?"
+    starter: "The first line is ..."
 
   - part: "Part 2: Buttons"
     title: Say hello when it starts
@@ -194,7 +200,8 @@ build:
     test:
       - '"Hi!" scrolls once when the badge starts'
       - All three buttons still work
-    ask: Why does "Hi!" only show once, but your name shows every time you press A?
+    ask: "Your name shows on every A press. Why does \"Hi!\" show only one time?"
+    starter: "It shows one time because ..."
 
   - part: "Part 3: Wear it"
     title: Send it to the micro:bit
@@ -244,24 +251,24 @@ build:
       - My partner tried my badge and it worked
 
 quiz:
-  - question: "In what order does the micro:bit run these lines? `basic.show_number(1)` then `basic.show_number(2)` then `basic.show_number(3)`"
+  - question: "In what order do these lines run: `basic.show_number(1)`, `basic.show_number(2)`, `basic.show_number(3)`?"
     choices: ["3, 2, 1", "1, 2, 3", "All at the same time", "In a random order"]
     answer: 1
     why: Code runs in order, top to bottom. Each line finishes before the next starts.
   - question: What is an **event**?
-    choices: ["A line that runs only once", "Code that waits for something to happen, like a button press", "A picture on the LEDs", "A kind of number"]
+    choices: ["A line that runs only once", "Code that waits for a button press", "A picture on the LEDs", "A kind of number"]
     answer: 1
     why: An event's code runs every time the thing happens. Press A five times and it runs five times.
   - question: "What does `input.on_button_pressed(Button.A, on_button_pressed_a)` do?"
-    choices: ["Presses button A for you", "Shows the letter A", "Connects button A to the recipe called on_button_pressed_a", "Deletes button A"]
+    choices: ["Presses button A for you", "Shows the letter A", "Connects button A to its recipe", "Deletes button A"]
     answer: 2
     why: Without this line, the recipe exists but nothing ever runs it.
   - question: "In `basic.show_leds`, what does a `#` mean?"
     choices: ["The LED is on", "The LED is off", "A number", "A comment"]
     answer: 0
     why: "`#` means on and `.` means off. Five rows of five make the whole screen."
-  - question: Your name doesn't scroll when you press A. What should you check **first**?
-    choices: ["Buy a new micro:bit", "That the line inside the def is pushed in, and the on_button_pressed line is there", "Change the name", "Press B instead"]
+  - question: "What do you do **first** if pressing A shows nothing?"
+    choices: ["Buy a new micro:bit", "Check the indentation and the on_button_pressed line", "Change the name", "Press B instead"]
     answer: 1
     why: Most button bugs come from missing indentation or a missing connecting line.
 
@@ -325,8 +332,8 @@ ship:
       new: "3-6"
       hints: ["Code inside an event still runs in order.", "Next lesson you'll learn a much shorter way to repeat things!"]
   reflect:
-    - How is code inside an event different from code outside an event?
-    - What was one bug you or your partner fixed today? How did you find it?
+    - "Code outside an event runs once. When does code inside an event run?"
+    - "What is one bug you or your partner fixed today?"
 
 teacher_notes: |
   * **Timing:** one class period. Steps 1-4 (code in order) take about 15 minutes; buttons and downloading take the rest.

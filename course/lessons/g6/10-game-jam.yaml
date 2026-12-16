@@ -21,7 +21,7 @@ mission:
     - "game designers **plan** before they build"
     - "**playtesting**: watch real players to find problems"
     - "**iterate**: build, test, fix, repeat"
-  talk: What is your favorite game? What makes it fun to play again and again?
+  talk: "What makes your favorite game fun to play again and again?"
 
 build:
   - part: "Part 1: Design"
@@ -63,6 +63,7 @@ build:
     test:
       - We drew our game screen on paper
     ask: What does the player see when they win or lose?
+    starter: "When the game ends, the player sees ..."
 
   - part: "Part 2: Build"
     title: Grab a starter pattern
@@ -103,7 +104,8 @@ build:
     test:
       - I can play my game from start to finish
       - The game has a way to win or lose
-    ask: Which course idea was the hardest to fit into your game? How did you solve it?
+    ask: "Which course idea is the hardest to fit into your game?"
+    starter: "The hardest idea to fit is ..."
 
   - part: "Part 2: Build"
     title: Try it on the micro:bit
@@ -172,7 +174,7 @@ quiz:
     choices: ["Tell them the answer", "Watch quietly and write what you see", "Play for them", "Turn the micro:bit off"]
     answer: 1
     why: If you help, you can't see where your game is confusing.
-  - question: Building, testing, fixing and then testing again is called...
+  - question: "What do we call building, testing, fixing and then testing again?"
     choices: ["iterating", "downloading", "debugging only once", "sharing"]
     answer: 0
     why: Iterating means going around the build-test-improve loop again and again.
@@ -180,7 +182,7 @@ quiz:
     choices: ["show icon", "game over", "pause (ms)", "on start"]
     answer: 1
     why: The game over block in the Game drawer ends the game and shows the score.
-  - question: Your game works, but it's too easy. What's a good first fix?
+  - question: "What is a good first fix when your game is too easy?"
     choices: ["Delete the score", "Make things faster or shorten the countdown", "Remove the player", "Unplug the micro:bit"]
     answer: 1
     why: Small changes to speed or time are an easy way to tune how hard a game is.
@@ -226,7 +228,7 @@ ship:
       hints: ["Both micro:bits need the same radio group.", "AI gestures need a micro:bit V2."]
   reflect:
     - What did playtesting show you that you didn't notice yourself?
-    - Which 3 course ideas did you use, and where are they in your game?
+    - "Which 3 course ideas did you use in your game?"
 
 teacher_notes: |
   * **Timing:** about three class periods. Day 1: Part 1 and start version 1. Day 2: finish version 1 and playtest.

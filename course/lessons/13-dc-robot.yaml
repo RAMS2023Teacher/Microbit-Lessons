@@ -35,7 +35,7 @@ mission:
     - "a **motor driver board** lets small pin signals switch big battery power"
     - "a **test chassis**: a small frame for testing parts before you build the robot"
     - "**parameters**: a function with an input, like `forward(speed)`"
-  talk: A fan, an electric scooter and a toy car all have DC motors. Pick one. What must it control (speed, direction or both)? How does the person using it tell it?
+  talk: "A fan, an electric scooter and a toy car all have DC motors. Which must control both speed and direction?"
 
 build:
   - part: "Part 1: Meet the motors"
@@ -54,7 +54,8 @@ build:
       caption: Two kinds of robot motor. This lesson uses DC motors.
     test:
       - I found both motors and the two wires on each one
-    ask: A DC motor has only two wires. What two things about its spin must your code control?
+    ask: "What two things about a DC motor's spin can you control?"
+    starter: "You can control ..."
 
   - part: "Part 1: Meet the motors"
     title: Why the micro:bit needs a driver board
@@ -72,7 +73,8 @@ build:
         - {icon: "🔋", title: "Battery pack", text: "supplies the power the motors need"}
     test:
       - "I found the micro:bit slot and the six screw terminals: G, VM, A1, A2, B1, B2"
-    ask: Why can't you wire a motor straight to a micro:bit pin, like you wired an LED?
+    ask: "Why can't a micro:bit pin run a motor by itself?"
+    starter: "A pin can't run a motor because ..."
 
   - part: "Part 1: Meet the motors"
     title: Connect the motors and the battery
@@ -143,7 +145,8 @@ build:
       - Both mounts are pinned to the plate and do not wiggle
       - Both motors are clicked in, with motor L on my left
       - Both wheels point out and spin freely when my partner lifts the chassis
-    ask: Why test the motors on a small chassis before you build the whole robot?
+    ask: "Why test the motors on a small chassis before you build the whole robot?"
+    starter: "Testing on a small chassis first ..."
 
   - part: "Part 2: One wheel"
     title: Spin one wheel
@@ -168,7 +171,8 @@ build:
       - This code turns my left wheel (I swapped the motors if it didn't)
       - I wrote down which way my left wheel rolls
     fields: ["Which wheel turned first?", "My left wheel rolls (forward or backward)"]
-    ask: The code never says left or forward. How did you find out what pins P13 and P12 do?
+    ask: "How did you find out which wheel pins P13 and P12 turn?"
+    starter: "I found out by ..."
 
   - part: "Part 2: One wheel"
     title: How fast?
@@ -196,7 +200,8 @@ build:
       - 1023 spins the wheel clearly faster than 300
       - I found the slowest number that still turns my wheel
     fields: ["Slowest number that still turns the wheel"]
-    ask: At very small numbers the motor gets some power, but the wheel stays still. What might be holding it back?
+    ask: "Why does the wheel stay still when the number is very small?"
+    starter: "The wheel stays still because ..."
 
   - part: "Part 2: One wheel"
     title: Backward and stop
@@ -227,7 +232,8 @@ build:
     test:
       - Pressing A spins the wheel one way, then the other way
       - The wheel stops by itself at the end
-    ask: "Predict: what will the wheel do if you delete lines 5 and 6? Then try it. Were you right?"
+    ask: "Delete lines 5 and 6. What does the wheel do now?"
+    starter: "Now the wheel ..."
 
   - part: "Part 3: Your own move commands"
     title: A function with an input
@@ -256,7 +262,8 @@ build:
     test:
       - Pressing A spins the left wheel slowly, then fast, then it stops
       - The left wheel rolls forward both times
-    ask: left_forward(500) and left_forward(1000) run the same two lines. What is different each time?
+    ask: "What changes when left_forward gets 1000 instead of 500?"
+    starter: "When it gets 1000, ..."
 
   - part: "Part 3: Your own move commands"
     title: Finish the motor functions
@@ -301,7 +308,8 @@ build:
       - Pressing A rolls the right wheel forward, then the left wheel backward
       - I wrote down which pin gets the speed in each forward function
     fields: ["left_forward: pin that gets the speed", "right_forward: pin that gets the speed"]
-    ask: Your two motors sit back to back on the chassis. Why might the right motor need its pins the other way around from the left one?
+    ask: "The motors sit back to back. Why might the right one need its pins swapped?"
+    starter: "It might need a swap because ..."
 
   - part: "Part 3: Your own move commands"
     title: forward() and stop()
@@ -336,7 +344,8 @@ build:
     test:
       - Pressing A spins both wheels for 1 second, then they stop
       - The tops of both wheels move away from me. That is forward
-    ask: When you call forward(600), what value does speed have inside left_forward? How did it get there?
+    ask: "You call forward(600). What value does speed have inside left_forward?"
+    starter: "Inside left_forward, speed is ..."
 
   - part: "Part 3: Your own move commands"
     title: Back and spins
@@ -383,7 +392,8 @@ build:
       - A rolls both wheels backward (their tops come toward me)
       - B rolls the left wheel forward and the right wheel backward. On a robot, that spins right
       - I changed B to turn_left and tested that too
-    ask: Look at turn_left and turn_right. What is the only thing that changes between them?
+    ask: "Look at turn_left and turn_right. Which wheel goes back in each one?"
+    starter: "In turn_left, the ..."
 
   - part: "Part 4: A routine"
     title: "A routine: the square"
@@ -437,7 +447,8 @@ build:
       - Pressing A runs the same four moves, four times
       - Both wheels are still at the end
     fields: ["The four moves of one side, in order"]
-    ask: Both extras are 0 now. Which wheel would get faster if you changed left_extra to 40?
+    ask: "Which wheel gets faster if you change left_extra to 40?"
+    starter: "The faster wheel is the ..."
 
   - part: "Part 4: A routine"
     title: "Checkpoint: the whole program"
@@ -517,22 +528,22 @@ build:
 
 quiz:
   - question: Why does the micro:bit need a motor driver board to run a DC motor?
-    choices: ["A motor needs more current than a micro:bit pin can supply", "The micro:bit has no pins", "Motors only work with servos", "The board makes the code shorter"]
+    choices: ["A motor needs more current than a pin can give", "The micro:bit has no pins", "Motors only work with servos", "The board makes the code shorter"]
     answer: 0
     why: A pin can light an LED, but not turn a motor. The board switches battery power to the motors when the pins tell it to.
-  - question: "This spins a wheel one way: 0 on P12 and `pins.analog_write_pin(AnalogPin.P13, 800)`. How do you make it spin the other way?"
+  - question: "What makes a wheel spin the other way when P12 has 0 and P13 has 800?"
     choices: ["Change 800 to 1023", "Put the 0 on P13 and the 800 on P12", "Write 0 to both pins", "Add a basic.pause"]
     answer: 1
     why: Swapping which pin gets the number makes the current flow the other way. A 0 on both pins stops it.
   - question: "In `def forward(speed):`, what is `speed`?"
-    choices: ["A pin on the micro:bit", "A parameter: a variable that gets its value when the function is called", "A function that makes the robot faster", "A number that is always 600"]
+    choices: ["A pin on the micro:bit", "A parameter, a variable set when the function is called", "A function that makes the robot faster", "A number that is always 600"]
     answer: 1
     why: "`forward(600)` runs the function with speed set to 600. `forward(900)` runs the same lines with speed set to 900."
-  - question: "`left_extra` is 40 and `forward` runs `left_forward(speed + left_extra)`. You call `forward(700)`. What number does the left motor get?"
+  - question: "If `left_extra` is 40, what number does `forward(700)` give the left motor?"
     choices: ["40", "700", "740", "1023"]
     answer: 2
     why: speed is 700 and left_extra is 40, so the left motor gets 700 + 40 = 740.
-  - question: Driving forward, your robot curves to the left. What should you try?
+  - question: "What should you try when your robot curves left as it drives forward?"
     choices: ["Make left_extra bigger", "Make right_extra bigger", "Make turn_time smaller", "Swap the pins in left_forward"]
     answer: 0
     why: A robot that curves left has a slower left wheel. A little extra speed on the left straightens it out.
@@ -629,8 +640,8 @@ ship:
             right_motor(right)
       hints: ["`>=` means greater than or equal to.", "A pin can't take a negative number. `0 - speed` turns -600 into 600.", "Fill in the two blanks in right_motor.", "Now rewrite forward, back and the spins so each one is a single drive(...) line."]
   reflect:
-    - "In your own words, what is a parameter? Use `forward(speed)` from your robot as the example."
-    - You tested which way each wheel turned instead of being told. What did you find, and what did you change to fix it?
+    - "What does the parameter `speed` do in `forward(speed)`?"
+    - "You tested which way each wheel turned. What did you change after testing?"
 
 teacher_notes: |
   * **This is the DC-motor way to "Make it move".** Servo Motors is the other one; a student does one or the

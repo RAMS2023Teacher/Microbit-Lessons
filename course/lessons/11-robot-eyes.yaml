@@ -34,7 +34,7 @@ mission:
     - "**sense → decide → act**: the loop inside every robot"
     - "reusing **functions** you wrote before"
     - "handling a **bad reading** (0 means no echo)"
-  talk: A robot vacuum cleans a room without a map. How do you think it knows when to turn? What would it need to sense?
+  talk: A robot vacuum cleans a room without a map. How do you think it knows when to turn?
 
 build:
   - part: "Part 1: Connect the eyes"
@@ -56,7 +56,8 @@ build:
     test:
       - I found columns 15 and 14 on the driver board
     fields: ["Left wheel pin(s)", "Right wheel pin(s)", "Trig pin", "Echo pin"]
-    ask: Why can't two parts share the same pin?
+    ask: "Why can't two parts share the same pin?"
+    starter: "They can't share because ..."
 
   - part: "Part 1: Connect the eyes"
     title: Wire the sensor
@@ -93,7 +94,8 @@ build:
       - VCC is on the 3V row and GND is on the G row
       - Trig is on S of column 15, and Echo is on S of column 14
       - The eyes look away from me, and no wires touch the wheels
-    ask: Which wire tells the sensor "send a ping now"? Which wire carries the answer back?
+    ask: "Which wire tells the sensor to send a click, Trig or Echo?"
+    starter: "The wire is ..."
 
   - part: "Part 1: Connect the eyes"
     title: Test the eyes
@@ -126,7 +128,8 @@ build:
       - The number gets smaller when my hand gets closer
       - The wheels stay still
     fields: ["Hand close (cm)", "Nothing in front (cm)"]
-    ask: What does the sensor show when nothing is in front of it?
+    ask: "What does the sensor show when nothing is in front of it?"
+    starter: "It shows ..."
 
   - part: "Part 2: Sense, decide, act"
     title: Stop for a wall
@@ -153,7 +156,8 @@ build:
       - The wheels wait until I press A
       - They stop when the wall comes closer than about 20 cm
       - When I move the wall away, they roll again
-    ask: Measure with a ruler. How close was the wall when the wheels stopped? Why might that not be exactly 20 cm?
+    ask: "Measure with a ruler. How close is the wall when the wheels stop?"
+    starter: "The wall is about ..."
 
   - part: "Part 2: Sense, decide, act"
     title: When the sensor says 0
@@ -182,7 +186,8 @@ build:
     test:
       - The wheels no longer stop when nothing is in front
       - They still stop for the wall
-    ask: In your own words, why do we need cm > 0 in the if?
+    ask: "Why does the if line need cm > 0?"
+    starter: "It needs cm > 0 because ..."
 
   - part: "Part 2: Sense, decide, act"
     title: Back up and turn
@@ -215,7 +220,8 @@ build:
     test:
       - When the wall is close, the wheels back up, then turn
       - Then both wheels roll forward again
-    ask: Your robot backs up, then turns. What could go wrong if it turned without backing up first?
+    ask: "What could go wrong if the robot turns without backing up first?"
+    starter: "The robot could ..."
 
   - part: "Part 2: Sense, decide, act"
     title: "Tune it: change one thing"
@@ -233,7 +239,8 @@ build:
       - We measured where the wheels react
       - We changed one number and tested again
     fields: ["Reacts at (cm)", "What we changed", "Reacts at (cm) after"]
-    ask: Did your change do what you expected? How do you know?
+    ask: "What do the wheels do differently after you change one number?"
+    starter: "After the change, the wheels ..."
 
   - part: "Part 2: Sense, decide, act"
     title: "Checkpoint: the whole program"
@@ -308,11 +315,11 @@ quiz:
     choices: ["Start, middle, end", "Sense, decide, act", "Forward, back, turn", "Input, output, battery"]
     answer: 1
     why: The robot senses (reads the distance), decides (if it's close), and acts (drives or turns), over and over.
-  - question: In the Distance Detector the sensor used P1 and P2. Why did it move to P15 and P14 on the drive kit?
+  - question: Why did the sensor move from P1 and P2 to P15 and P14?
     choices: ["P15 and P14 are faster", "P2 is already used by a servo", "The sensor only works on P15", "To save battery"]
     answer: 1
     why: Each pin can only do one job. A servo already uses P2, so the sensor moved to two free pins.
-  - question: "The sensor reads 0. What does that most likely mean?"
+  - question: What does it most likely mean when the sensor reads 0?
     choices: ["Something is touching the sensor", "No echo came back", "The robot is going too fast", "The wall is 0 cm away"]
     answer: 1
     why: A 0 usually means no echo came back, not that something is right there. That's why the if checks `cm > 0`.
@@ -320,7 +327,7 @@ quiz:
     choices: ["Either part", "Both parts", "Neither part", "Only cm < 20"]
     answer: 1
     why: "`and` needs both sides to be True: the reading is real AND it's close."
-  - question: A robot keeps hitting walls when it drives toward them at an angle. What's the best first thing to try?
+  - question: What should you try first when your robot hits walls at an angle?
     choices: ["Delete the avoid() function", "Make the 20 cm distance bigger", "Unplug the sensor", "Make the robot faster"]
     answer: 1
     why: Sound bounces away from walls at an angle, so the robot sees them late. Reacting from farther away gives it more time.
@@ -403,8 +410,8 @@ ship:
       new: "1"
       hints: ["A variable can hold text, like \"E\" or \"F\".", "Show the mode with basic.show_string(mode) when it changes.", "Get each mode working on its own first, then combine them."]
   reflect:
-    - Explain sense → decide → act using your robot. What does it sense, what does it decide, and how does it act?
-    - Name a real machine that uses a sensor to avoid bumping into things. How is it like your robot?
+    - What does your robot sense, decide and then do?
+    - What real machine uses a sensor to avoid bumping into things?
 
 teacher_notes: |
   * **No robot body in this lesson.** Students wire the sensor to their **drive kit** from Servo Motors or DC Motors

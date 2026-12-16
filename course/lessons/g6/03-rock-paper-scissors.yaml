@@ -20,7 +20,7 @@ mission:
     - "**variables** remember a value, like a box with a label"
     - "**pick random** chooses a number by chance"
     - "**if / else** makes a choice"
-  talk: When you play Rock, Paper, Scissors, how do you choose? Is it really random? Can people be easy to guess?
+  talk: "When you play Rock, Paper, Scissors, how do you choose which hand to show?"
 
 build:
   - part: Set up
@@ -42,7 +42,8 @@ build:
       Open the red **Variables** drawer and click **Make a Variable...** Type **hand** and click **OK**.
     test:
       - I have a variable called hand
-    ask: In your own words, what is a variable?
+    ask: "What does the variable hand remember?"
+    starter: "hand remembers ..."
 
   - part: "Part 1: Shake and pick"
     title: Pick a random number
@@ -62,7 +63,8 @@ build:
         - {icon: "✂️", title: "2", text: "scissors"}
     test:
       - My on shake block has set hand to pick random 0 to 2
-    ask: Why 0 to 2 and not 0 to 10?
+    ask: "Why do we change the 10 to 2 in pick random?"
+    starter: "We change it because ..."
 
   - part: "Part 1: Shake and pick"
     title: Peek at the number
@@ -81,7 +83,8 @@ build:
       - Each shake shows 0, 1 or 2
       - The numbers change by chance
     fields: ["Shake 1", "Shake 2", "Shake 3", "Shake 4"]
-    ask: Write the first 4 numbers you got.
+    ask: "Which numbers do you get when you click SHAKE 4 times?"
+    starter: "My numbers are ..."
 
   - part: "Part 2: Make a choice"
     title: If it's 0, show rock
@@ -100,6 +103,7 @@ build:
       - Sometimes a shake shows the rock
       - Sometimes it shows nothing (that's 1 or 2)
     ask: Why does a shake sometimes show nothing right now?
+    starter: "A shake shows nothing when ..."
 
   - part: "Part 2: Make a choice"
     title: Add paper and scissors
@@ -128,6 +132,7 @@ build:
     test:
       - I see rock, paper and scissors when I shake
     ask: Why don't we need to check hand = 2 for scissors?
+    starter: "We don't need to check because ..."
 
   - part: "Part 3: Play!"
     title: Download and play
@@ -139,7 +144,8 @@ build:
       - It works on the real micro:bit
       - We played 10 rounds
     fields: ["My wins", "Partner's wins", "Ties"]
-    ask: Was the game fair? How do you know?
+    ask: "Look at your tally. How can you tell if the game is fair?"
+    starter: "I can tell because ..."
 
   - part: "Part 3: Play!"
     title: "Checkpoint: the whole game"
@@ -173,7 +179,7 @@ quiz:
     choices: ["Only 2", "0, 1 or 2", "Any number", "1 or 2"]
     answer: 1
     why: It picks a whole number from 0 up to 2, by chance.
-  - question: hand is 1. Which picture shows?
+  - question: "Which picture shows when hand is 1?"
     choices: ["Rock", "Paper", "Scissors", "Nothing"]
     answer: 1
     why: The first question (hand = 0) is false. The second (hand = 1) is true, so paper shows.
@@ -243,7 +249,7 @@ ship:
       hints: ["Click + on the if block to add more else if parts.", "Look up the rules: lizard beats paper, Spock beats rock..."]
   reflect:
     - How does the micro:bit decide which picture to show? Use the words variable and if.
-    - Was your game fair? What would make it more fair or more fun?
+    - "What would make your game more fair or more fun?"
 
 teacher_notes: |
   * **Icons:** MakeCode's Rock Paper Scissors tutorial uses small square = rock, square = paper, scissors = scissors. Any icons are fine if students agree.

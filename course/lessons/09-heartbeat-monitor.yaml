@@ -26,7 +26,7 @@ mission:
     - "**analog signals**: a sensor reading that can be any number from 0 to 1023"
     - "**thresholds**: a line that turns a wave into yes / no"
     - "**counting** events in a loop, and checking your device's **accuracy**"
-  talk: Smartwatches can measure your heart rate without a strap or a needle. How do you think they do it?
+  talk: A smartwatch can measure your heart rate. How do you think it does that?
 
 build:
   - part: "Part 1: Build the sensor"
@@ -46,7 +46,8 @@ build:
       caption: The Pulse Sensor's three wires
     test:
       - I found the purple, red and black wires
-    ask: Is the pulse sensor an input or an output for the micro:bit? How do you know?
+    ask: "Is the pulse sensor an input or an output for the micro:bit?"
+    starter: "The pulse sensor is an ..."
 
   - part: "Part 1: Build the sensor"
     title: Wire it to the micro:bit
@@ -91,7 +92,8 @@ build:
     test:
       - Numbers scroll across the screen
       - The numbers change when I touch the sensor
-    ask: Can you see your heartbeat in these numbers? Why is it hard to tell?
+    ask: "Why is it hard to see your heartbeat in the scrolling numbers?"
+    starter: "It is hard because ..."
 
   - part: "Part 2: See the signal"
     title: Graph it
@@ -115,7 +117,8 @@ build:
     test:
       - A wavy line appears on the graph
       - I can see a peak for each heartbeat
-    ask: Count the peaks on your graph for 10 seconds. How many did you see?
+    ask: "Count the peaks on your graph for 10 seconds. How many do you see?"
+    starter: "I count ..."
 
   - part: "Part 2: See the signal"
     title: Make the signal better
@@ -126,7 +129,8 @@ build:
     test:
       - I tried all four tests
     fields: ["Hard press", "Wiggling", "Bright light", "Earlobe"]
-    ask: What gives you the clearest wave? How will you hold the sensor from now on?
+    ask: "What gives you the clearest wave on the graph?"
+    starter: "The wave is clearest when ..."
 
   - part: "Part 3: Count the beats"
     title: Find your threshold
@@ -165,7 +169,8 @@ build:
     what: "`led.plot(2, 2)` turns on the middle LED (x 2, y 2). `led.unplot` turns it off. These are fast, so the loop can keep reading 50 times a second."
     test:
       - The middle LED blinks in time with my pulse
-    ask: Make the threshold much higher, then much lower. What happens each time?
+    ask: "Make the threshold much higher. What does the middle LED do?"
+    starter: "The middle LED ..."
 
   - part: "Part 3: Count the beats"
     title: Count the beats (first try)
@@ -191,7 +196,8 @@ build:
     new: "2, 7, 10-11"
     test:
       - Pressing B shows a number
-    ask: Was the number way too big? The loop checks 50 times a second. How many times does it count one peak?
+    ask: "Press B after about 10 seconds. Is the number too big or too small?"
+    starter: "The number is ..."
 
   - part: "Part 3: Count the beats"
     title: Count each beat only once
@@ -223,7 +229,8 @@ build:
       - The count goes up by 1 for each heartbeat
       - My count is close to my partner's wrist count
     fields: ["My partner counted", "The micro:bit counted"]
-    ask: Why do we need was_above? Explain it like you're telling a friend.
+    ask: "Why does the code need was_above?"
+    starter: "It needs was_above so ..."
 
   - part: "Part 3: Count the beats"
     title: Beats per minute
@@ -266,7 +273,8 @@ build:
       - It shows a heart and waits for A
       - After 15 seconds it shows my BPM
       - I can press A to measure again
-    ask: Why does the code multiply by 4? What would you multiply by if you counted for 30 seconds?
+    ask: "Why does the code multiply the beats by 4?"
+    starter: "It multiplies by 4 because ..."
 
   - part: "Part 4: Test it"
     title: How accurate is it?
@@ -280,7 +288,8 @@ build:
     test:
       - I measured three times and found my percent error
     fields: ["Hand BPM", "micro:bit BPM", "Percent error"]
-    ask: Name one cause of error in your test that is not the sensor.
+    ask: "Other than the sensor, what could cause error in your test?"
+    starter: "One cause of error is ..."
 
   - part: "Part 4: Test it"
     title: "Checkpoint: the whole program"
@@ -326,7 +335,7 @@ build:
 
 quiz:
   - question: How does the pulse sensor detect a heartbeat?
-    choices: ["It listens for the sound of your heart", "It measures how much green light bounces back from your skin", "It feels your finger getting warmer", "It counts the LEDs on the micro:bit"]
+    choices: ["It listens for the sound of your heart", "It measures the green light that bounces back", "It feels your finger getting warmer", "It counts the LEDs on the micro:bit"]
     answer: 1
     why: Each beat pushes more blood into your fingertip. Blood soaks up green light, so less light bounces back.
   - question: "`pins.analog_read_pin(AnalogPin.P0)` gives a number from..."
@@ -334,14 +343,14 @@ quiz:
     answer: 3
     why: Analog pins read any number from 0 to 1023. A button is digital, so it's only on or off.
   - question: "Without `was_above`, why was the beat count way too high?"
-    choices: ["The sensor was broken", "Each peak stayed above the line for many trips through the loop, so it was counted many times", "The threshold was 0", "The micro:bit can't count past 10"]
+    choices: ["The sensor was broken", "Each peak was counted many times", "The threshold was 0", "The micro:bit can't count past 10"]
     answer: 1
     why: The loop checks 50 times a second. Counting only when the signal crosses up counts each peak once.
-  - question: Your micro:bit counted 18 beats in 15 seconds. What is the BPM?
+  - question: What is the BPM when the micro:bit counts 18 beats in 15 seconds?
     choices: ["18", "33", "72", "180"]
     answer: 2
     why: 15 seconds is a quarter of a minute, so multiply by 4. 18 × 4 = 72 BPM.
-  - question: Your partner counted 80 BPM and the micro:bit said 72. What is the percent error?
+  - question: What is the percent error when your partner counts 80 BPM and the micro:bit says 72?
     choices: ["8%", "10%", "72%", "80%"]
     answer: 1
     why: The difference is 8. 8 ÷ 80 × 100 = 10%.
@@ -413,8 +422,8 @@ ship:
             serial.write_value("bpm", bpm)
       hints: ["Scientists found heart rates rise and fall together when people sing or breathe together.", "The beats themselves don't line up. Check if the BPM numbers go up and down at the same times.", "Write both partners' 8 numbers in a table. Do they move together more when you breathe together?"]
   reflect:
-    - In your own words, how does your code turn a wavy signal into a number of beats?
-    - What was your percent error? What one change would make your monitor more accurate?
+    - How does your code turn a wavy signal into a number of beats?
+    - What one change would make your monitor more accurate?
 
 teacher_notes: |
   * **Timing:** two class periods. Parts 1–2 (wiring, graphing, noise tests) on day 1; Parts 3–4 and an extension on day 2.

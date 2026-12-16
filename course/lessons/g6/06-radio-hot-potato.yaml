@@ -71,7 +71,8 @@ build:
     what: Pressing A sends the number 1 through the air. For now, 1 means "here comes the potato." The other micro:bit gets it and shows the potato.
     test:
       - Pressing A on one micro:bit shows the potato on the other
-    ask: Does the micro:bit that pressed A show the potato too? Why not?
+    ask: "Which micro:bit shows the potato when you press A?"
+    starter: "The potato shows on ..."
 
   - part: "Part 2: The potato"
     title: Who has the potato?
@@ -96,7 +97,8 @@ build:
     test:
       - Pressing A without the potato does nothing
       - The potato goes back and forth when we take turns pressing A
-    ask: How do you start the game? Right now no one has the potato!
+    ask: "No one has the potato yet. Why does pressing A do nothing?"
+    starter: "Pressing A does nothing because ..."
 
   - part: "Part 2: The potato"
     title: Start the game
@@ -114,7 +116,8 @@ build:
     test:
       - Pressing B gives me the potato
       - I can pass it to my partner
-    ask: Only one player should press B. What would happen if you both did?
+    ask: "What happens if both players press B?"
+    starter: "If we both press B, ..."
 
   - part: "Part 3: The timer"
     title: A secret timer
@@ -141,7 +144,8 @@ build:
     tip: "**receivedNumber** is a round block. Drag it out of the event block's top."
     test:
       - Nothing looks different yet, and that's OK
-    ask: Why should the timer be random? What if it was always 10?
+    ask: "Why does the game pick a random number for the timer?"
+    starter: "With a random timer, ..."
 
   - part: "Part 3: The timer"
     title: Tick, tock, BOOM!
@@ -165,7 +169,8 @@ build:
     test:
       - The holder loses when the timer runs out
       - The other micro:bit shows a happy face
-    ask: Hold the potato and watch. Can you tell how much time is left? Is that good for this game?
+    ask: "Hold the potato and watch. Can you tell how much time is left?"
+    starter: "When I watch the screen, I ..."
 
   - part: "Part 4: Play"
     title: Play on real micro:bits
@@ -193,7 +198,8 @@ build:
         - {icon: "🔒", title: "Private message", text: "Needs a password or code to stay secret"}
     test:
       - We tried it and changed back to our own group
-    ask: Your phone also sends messages by radio. How do apps keep your messages private?
+    ask: "Phones send messages by radio too. What keeps those messages secret?"
+    starter: "A message stays secret with ..."
 
   - part: "Part 4: Play"
     title: "Checkpoint: the whole game"
@@ -240,14 +246,14 @@ build:
 
 quiz:
   - question: What does **radio set group** do?
-    choices: ["Picks a channel so only micro:bits on the same group hear each other", "Makes the radio louder", "Turns off the screen", "Picks a random number"]
+    choices: ["Picks a channel that your micro:bits share", "Makes the radio louder", "Turns off the screen", "Picks a random number"]
     answer: 0
     why: Micro:bits on the same group number can send and receive messages.
-  - question: Your micro:bit sends a number. Which block runs on your partner's micro:bit?
+  - question: "Which block runs on your partner's micro:bit when yours sends a number?"
     choices: ["on start", "on button A pressed", "on radio received", "forever"]
     answer: 2
     why: The on radio received event runs when a message arrives.
-  - question: The potato arrives with receivedNumber = 6. What does that 6 mean in our game?
+  - question: "What does the 6 mean when the potato arrives with receivedNumber = 6?"
     choices: ["6 players", "6 seconds left on the timer", "Group 6", "6 points"]
     answer: 1
     why: Button A sends the timer, so the number that arrives is the time left.
@@ -255,7 +261,7 @@ quiz:
     choices: ["To count the score", "To remember if this micro:bit is holding the potato", "To pick the group", "To make sound"]
     answer: 1
     why: Only the micro:bit holding the potato can pass it or count down.
-  - question: Another pair uses your group number. What can they do?
+  - question: "What can another pair do when they use your group number?"
     choices: ["Nothing", "Read the messages your micro:bits send", "Only see your score", "Turn off your micro:bit"]
     answer: 1
     why: Radio goes to every micro:bit on that group. That's why private apps use secret codes.
@@ -307,7 +313,7 @@ ship:
             set [has potato] to [0]
       hints: ["Give each micro:bit a player number (1, 2 or 3) in on start.", "Use on radio received name value. Only take the potato if value equals your player number.", "You'll also need to send the timer. Try a second value called time."]
   reflect:
-    - Explain how the potato gets from your micro:bit to your partner's.
+    - "How does the potato get from your micro:bit to your partner's?"
     - Why can't you send a private secret with our radio game?
 
 teacher_notes: |

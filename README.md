@@ -17,6 +17,21 @@ in the teacher's school Google account, and student work stays in the teacher's 
 | 🚀 **Ship it** | Pick at least one extension, answer the reflection questions, paste the **MakeCode share link**, and ship it to the teacher |
 | 📨 **Review** | The teacher opens the project in MakeCode beside a rubric and approves it or sends it back. The lesson is complete (100%, XP, play time, the next lesson) only once it is approved |
 
+**Less reading, more help** (December 2026, after a unit with lots of confused questions):
+
+* **📖 Clickable words and word cards.** The first mention of a course word (circuit, resistor, loop, sensor…) is
+  underlined with dots; a tap opens a small card with its meaning and a 🔊 button. Each lesson also has 4 to 8
+  **Word cards** at the side that turn over. The words and meanings are in `course/vocab.py`.
+* **💬 Short questions with a sentence starter.** Every build question is one short question, with a *Start with:*
+  button that begins the answer ("The LED ...").
+* **🎬 Watch first.** A lesson's videos sit at the top of its Mission. On **More ▾ → Videos** paste your own link for
+  any lesson (YouTube, Drive, Vimeo, .mp4), and tick the **starter videos** you like. Starter videos are YouTube videos
+  picked by their titles; nobody watched them for this course, so each one stays hidden from students until you tick
+  it. Nothing loads from YouTube until a student presses play.
+* **🧯 "Not working?"** starts closed, so a step is the instruction, the code, the test and the question.
+* **🌿 A calmer look.** Flat pale background, thin light outlines and soft shadows in place of thick navy borders, and
+  one colored edge on each box so the eye has one place to start.
+
 ### Teacher review (like Pixel Trail)
 
 - **📨 Review** in the teacher's top bar lists shipped projects, oldest first (a project from a pair or a group of three shows once).
@@ -300,6 +315,8 @@ course/lessons/*.yaml   the lessons (format: docs/LESSONS.md)
 course/rules.py         course plan, XP, levels, badges, avatar parts, skill tree
 course/robot_help.py    the Build help page: shelf photos, lab rules, videos, walkthroughs and starter code
 course/code_cards.py    the code cards: one small card of code for each 7th grade lesson
+course/vocab.py         the word cards and clickable words: each word's meaning, and each lesson's 4 to 8 words
+course/videos.py        starter YouTube videos for lessons (off until you tick them on the Videos page)
 apps_script/server/     the Apps Script server (joined into Code.gs)
 apps_script/client/     the browser code and CSS (packed into Assets.gs)
 tools/build.py          checks the lessons and builds dist/apps-script/

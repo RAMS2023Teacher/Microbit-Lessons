@@ -25,7 +25,7 @@ mission:
     - "AI makes **mistakes**, so we **test** it"
     - "**accuracy**: how often the AI is right"
     - "an AI only knows the people in its **training data**"
-  talk: Have you ever used an app or game that didn't understand you, but worked for a friend? What do you think went wrong?
+  talk: "Think of an app or game that works for a friend but not for you. Why might that happen?"
 
 build:
   - part: "Part 1: Train your coach"
@@ -72,7 +72,8 @@ build:
       Click **Train model** and wait. Then do each exercise. Watch which action CreateAI shows and how sure it is.
     test:
       - CreateAI shows the right action most of the time
-    ask: Which action does the AI mix up the most? Why do you think so?
+    ask: "Which action does the AI mix up the most?"
+    starter: "The AI mixes up ..."
 
   - part: "Part 2: Count the reps"
     title: Open it in MakeCode
@@ -108,7 +109,8 @@ build:
     test:
       - The number goes up when I do the exercise
       - The number stays still when I rest
-    ask: You did 5 jumping jacks. What number did the micro:bit show? Was it right?
+    ask: "You did 5 jumping jacks. What number does the micro:bit show?"
+    starter: "The micro:bit shows ..."
 
   - part: "Part 2: Count the reps"
     title: Count the other exercise too
@@ -134,7 +136,8 @@ build:
     test:
       - Each exercise adds to its own counter
       - Buttons A and B show the right numbers
-    ask: Why do we need two different variables instead of one?
+    ask: "Why does each exercise need its own variable?"
+    starter: "Each exercise needs its own because ..."
 
   - part: "Part 3: Test your AI"
     title: Test it 10 times
@@ -158,7 +161,8 @@ build:
     test:
       - We tested with a person who wasn't in our training data
     fields: ["New tester counted (out of 10)", "Accuracy %"]
-    ask: Was the AI less accurate for the new person? Why might that happen?
+    ask: "Why might the AI be less accurate for a new person?"
+    starter: "It might be less accurate because ..."
 
   - part: "Part 3: Test your AI"
     title: Make it fairer
@@ -173,7 +177,8 @@ build:
       - We added data from a new person and trained again
       - We tested again and wrote the new accuracy
     fields: ["Accuracy before %", "Accuracy after %"]
-    ask: Did more different data help? What does this tell you about how AI should be trained?
+    ask: "What happens to the accuracy after you add the new tester's samples?"
+    starter: "After the new samples, the accuracy ..."
 
   - part: "Part 3: Test your AI"
     title: "Checkpoint: your AI coach"
@@ -206,14 +211,14 @@ build:
 
 quiz:
   - question: "What does `on ML [squats] start` do?"
-    choices: ["Runs once each time the AI decides a new squat started", "Runs every second", "Trains the AI", "Turns the micro:bit off"]
+    choices: ["Runs once when the AI decides a squat started", "Runs every second", "Trains the AI", "Turns the micro:bit off"]
     answer: 0
     why: It runs when the AI's guess changes to squats. That's why it's perfect for counting reps.
-  - question: The AI counted 7 out of 10 jumping jacks. What is its accuracy?
+  - question: "What is the accuracy when the AI counts 7 out of 10 jumping jacks?"
     choices: ["7%", "17%", "70%", "100%"]
     answer: 2
     why: 7 out of 10 is the same as 70 out of 100, so 70%.
-  - question: Your AI works great for you but badly for your friend. What is the best fix?
+  - question: "What is the best fix when your AI works for you but badly for your friend?"
     choices: ["Delete all the data", "Add training samples from your friend and other people", "Do the exercise faster", "Use a different micro:bit"]
     answer: 1
     why: The AI only knows the movements it was trained on. Data from more people makes it work for more people.
@@ -221,7 +226,7 @@ quiz:
     choices: ["So the micro:bit can sleep", "So the AI can tell when you are NOT exercising", "It makes the battery last longer", "MakeCode needs exactly three actions"]
     answer: 1
     why: Without rest, the AI must pick an exercise even when you stand still. It counts reps you never did.
-  - question: When an AI works better for some people than others, we call that...
+  - question: "What do we call it when an AI works better for some people than others?"
     choices: ["a bug in the battery", "bias", "a variable", "a loop"]
     answer: 1
     why: Bias often comes from training data that leaves some people out.
@@ -271,7 +276,7 @@ ship:
       where: In a Google Doc or on paper, then share it with your teacher.
       hints: ["Each person does 10 reps.", "Was the AI fair to everyone? What data would you add next?"]
   reflect:
-    - Was your AI equally good for every tester? What made the difference?
+    - "What made your AI work better for some testers than for others?"
     - Why should the people who build AI test it with many different people?
 
 teacher_notes: |

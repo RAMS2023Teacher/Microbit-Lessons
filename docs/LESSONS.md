@@ -44,7 +44,8 @@ build:                          # 3-18 steps, one per screen
     stuck: [Things to check when it doesn't work]
     test: [It shows 0, 1, 2, 3, 4]               # 1-4 checkboxes: the step counts when all are ticked
     fields: [Tilt left, Flat, Tilt right]        # optional small blanks to fill in
-    ask: One question (≤ 30 words); they must answer it to go on
+    ask: One short question (≤ 18 words, one "?"); they must answer it to go on
+    starter: "It blinks because ..."            # with every ask: how to begin the answer (≤ 8 words, ends with ...)
 
 quiz:                           # 3-6 questions; pass at 75%
   - question: Which way does `player.change(LedSpriteProperty.X, -1)` move?
@@ -136,6 +137,11 @@ and students typed code they couldn't explain. So every step's `say` is written 
 - The other boxes are short too: `tip` at most 40 words, `what` at most 55, and each `test`, `stuck` and `wiring`
   line at most 22 (at most 4 `stuck` lines). The build checks all of these. The limits came down in December 2026,
   when the steps were still too much reading for the class: plain words, short sentences, one idea in each.
+- **Questions are one short question each.** Students were getting lost in them (December 2026), so the build
+  checks: `ask` at most 18 words with exactly one "?", and a `starter` with it (at most 8 words, ending in "...",
+  shown as a *Start with:* button that begins the answer). `mission.talk` is one question of at most 22 words. A quiz
+  `question` is at most 20 words, each choice at most 10 and `why` at most 25. Each `ship.reflect` line is at most 18
+  words. Ask about one thing the student just saw or did; no "and why?" tacked on.
 - **One idea per step.** Don't pack a definition, the syntax and an exception into the same step.
 - **Name a new idea in the instruction itself.** Anything left only in *What it does* (or a tip) goes unread.
 - **The first time a tool or button appears** (the simulator, Download, Share, a drawer of blocks), say what it is and
@@ -328,3 +334,23 @@ A different breakout board? Change `BREAKOUT_ORDER` in `apps_script/client/lib/b
 **Circuit diagram** is the third "My kit" view. `apps_script/client/lib/schematic.js` draws it from the same
 `breadboard:` parts list: two-leg parts (resistor, LED, button) in a line from their pin and back to GND, and parts with
 named pins (sensor, servo, battery, module) as boxes wired to the micro:bit pins they join. Nothing extra to write.
+
+## 📖 Word cards and clickable words (`course/vocab.py`)
+
+The course's words live in one file, not in the lessons:
+
+- `VOCAB` maps a word (small letters) to `icon`, `def` (one sentence, 20 words at most, in the lesson's own plain
+  words), `also` (other forms to mark, like plurals) and, when the word is not plain small letters, `show` (`LED`).
+- `LESSON_WORDS` gives each lesson its 4 to 8 **word cards**, shown at the side of the lesson page. A card turns over
+  to show the meaning. Every word in the list must really appear in that lesson.
+- On a lesson page the **first mention** of any word in `VOCAB` is underlined with dots. A tap opens a small card with
+  the meaning and a 🔊 button. Words inside code, headings, buttons and pictures are never marked.
+- A word with a second, everyday meaning goes in `ONLY_OWN` (marked only where it is a word card) or `NOT_IN`
+  (`{word: [lesson ids]}` where it means something else, like "**Call** it row A").
+
+## 🎬 Starter videos (`course/videos.py`)
+
+`SUGGESTED` lists one to three YouTube videos for a lesson (`title`, `url`, `about`). They were picked from search
+results by their titles, and nobody has watched them for this course. So a starter video is **off** until the teacher
+ticks *Show to students* on **More ▾ → Videos**. The teacher's own link for a lesson always comes first. Videos show
+at the top of the Mission under "Watch first", and nothing loads from YouTube until a student presses play.

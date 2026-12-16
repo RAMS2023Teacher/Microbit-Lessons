@@ -50,6 +50,7 @@ build:
     test:
       - The simulator shows 0
     ask: Why do we start the steps box at 0?
+    starter: "We start at 0 because ..."
 
   - part: "Part 1: Count"
     title: Shake to count
@@ -71,7 +72,8 @@ build:
     test:
       - Each SHAKE click adds 1
       - The number goes 1, 2, 3, ...
-    ask: What would happen if you changed it to change steps by 2?
+    ask: "What happens to the number if you use change steps by 2?"
+    starter: "Each shake ..."
 
   - part: "Part 1: Count"
     title: A reset button
@@ -127,7 +129,8 @@ build:
     test:
       - We both did a 20-step walk test
     fields: ["My count", "My partner's count"]
-    ask: Was the micro:bit count too high, too low, or just right? Why do you think so?
+    ask: "Is the micro:bit count too high, too low or just right?"
+    starter: "The micro:bit count is ..."
 
   - part: "Part 2: Walk test"
     title: Too many or too few?
@@ -146,7 +149,8 @@ build:
     test:
       - We tried at least two places to hold it
     fields: ["Best place to hold it"]
-    ask: Which place counted best? Why do you think it worked better?
+    ask: "Why do you think your best place counts steps better?"
+    starter: "It counts better because ..."
 
   - part: "Part 3: Show off"
     title: "Checkpoint: the whole step counter"
@@ -180,11 +184,11 @@ quiz:
     choices: ["A box with a name that remembers a value", "A type of LED", "A button", "A sound"]
     answer: 0
     why: Our variable is called steps. It remembers how many shakes happened.
-  - question: steps is 5. The code runs **change steps by 1**. What is steps now?
+  - question: "If steps is 5, what is it after **change steps by 1** runs?"
     choices: ["1", "5", "6", "0"]
     answer: 2
     why: Change adds to the number that's already in the box. 5 + 1 = 6.
-  - question: steps is 5. The code runs **set steps to 0**. What is steps now?
+  - question: "If steps is 5, what is it after **set steps to 0** runs?"
     choices: ["5", "0", "6", "1"]
     answer: 1
     why: Set throws away the old number and puts in the new one.
@@ -192,7 +196,7 @@ quiz:
     choices: ["The LED screen", "Button A", "The accelerometer", "The battery pack"]
     answer: 2
     why: The accelerometer senses movement, tilt and shakes.
-  - question: Your step counter says 27 after you walked 20 steps. What's the best next move?
+  - question: "What should you do when your step counter says 27 after 20 steps?"
     choices: ["Give up", "Test again and try a different place to hold it", "Delete the variable", "Press B"]
     answer: 1
     why: Engineers test and change one thing at a time to make things more accurate.
@@ -245,7 +249,7 @@ ship:
             pause (ms) [300]
       hints: ["acceleration (mg) is in Input. Pick strength in its dropdown.", "1500 is a starting number. Try 1300 or 1800 and test with 20 steps.", "The pause stops one step from counting twice.", "Remove your on shake block so steps don't count twice."]
   reflect:
-    - What is the difference between set steps to 0 and change steps by 1?
+    - "How is set steps to 0 different from change steps by 1?"
     - How could you make your step counter more accurate?
 
 teacher_notes: |

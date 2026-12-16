@@ -28,7 +28,7 @@ mission:
     - "**functions**: give a name to a group of lines with `def`"
     - "**calling** a function to run those lines"
     - "wiring **three outputs** that share one GND"
-  talk: Think of a traffic light near school. What order do the colors go in? Which stays on longest, and why?
+  talk: "Think of a traffic light near school. What order do its colors go in?"
 
 build:
   - part: "Part 1: Wire the lights"
@@ -63,7 +63,8 @@ build:
       caption: "Remember: long leg toward the pin, short leg to GND."
     test:
       - "My red LED is wired from P0 to the blue rail"
-    ask: Which leg of the LED goes in the blue rail? How can you tell which it is?
+    ask: "Which leg of the red LED goes in the blue rail?"
+    starter: "The blue rail gets the ..."
 
   - part: "Part 1: Wire the lights"
     title: Add yellow on P1 and green on P2
@@ -109,7 +110,8 @@ build:
       - Yellow is wired from P1, green from P2
       - Each LED has its own resistor
       - All three short legs are in the blue rail
-    ask: Why can all three LEDs share one GND rail, but each needs its own pin?
+    ask: "Why does each LED need its own pin?"
+    starter: "Each LED needs its own pin so ..."
 
   - part: "Part 1: Wire the lights"
     title: Test every light
@@ -126,7 +128,8 @@ build:
       - "**Check the rows:** each resistor must share a row with its LED's long leg."
     test:
       - All three LEDs light up
-    ask: One LED didn't light the first time (or pretend it didn't). What would you check first, and why?
+    ask: "Pretend one LED stays dark. What do you check first?"
+    starter: "First I check ..."
 
   - part: "Part 2: Functions"
     title: Your first function
@@ -151,7 +154,8 @@ build:
     tip: "**Python cares about spaces.** The lines inside `def` are pushed in. The call `all_off()` is not."
     test:
       - All three LEDs are off
-    ask: "Predict: what happens if you delete the last line, all_off()? Try it. Were you right?"
+    ask: "What does the last line, all_off(), do?"
+    starter: "The last line ..."
 
   - part: "Part 2: Functions"
     title: A function for red
@@ -174,7 +178,8 @@ build:
     what: "`red_light()` runs `all_off()` first. So one call now does four things."
     test:
       - Only the red LED is on
-    ask: How many pin lines run when you call red_light() once? Count them.
+    ask: "How many pin lines run when you call red_light() once?"
+    starter: "It runs ..."
 
   - part: "Part 2: Functions"
     title: Yellow and green functions
@@ -205,7 +210,8 @@ build:
     test:
       - green_light() turns on only green
       - yellow_light() turns on only yellow
-    ask: What is the same in all three color functions? What is different?
+    ask: "Which line is the same in all three color functions?"
+    starter: "The same line is ..."
 
   - part: "Part 3: Run the light"
     title: The main loop
@@ -229,7 +235,8 @@ build:
     test:
       - The lights go green, yellow, red, then repeat
       - Only one light is on at a time
-    ask: Read your loop out loud. Could someone who doesn't code understand it? Why?
+    ask: "Read your loop out loud. What makes it easy to understand?"
+    starter: "It is easy to understand because ..."
 
   - part: "Part 3: Run the light"
     title: Why bother with functions?
@@ -247,7 +254,8 @@ build:
     test:
       - I changed the timing and it still works
     fields: ["Green (ms)", "Yellow (ms)", "Red (ms)"]
-    ask: Your yellow LED moved to pin P8. How many lines would you change with functions? How many without?
+    ask: "Pretend yellow moves to pin P8. How many lines do you change in your code?"
+    starter: "I change ..."
 
   - part: "Part 3: Run the light"
     title: A walk sign
@@ -271,7 +279,8 @@ build:
     test:
       - The walking person shows only while the light is red
       - The screen clears when the light turns green
-    ask: You changed the walk sign without touching your loop. Why is that useful?
+    ask: "You added a walk sign. Why did the loop stay the same?"
+    starter: "The loop stays the same because ..."
 
   - part: "Part 3: Run the light"
     title: "Checkpoint: the whole traffic light"
@@ -321,7 +330,7 @@ quiz:
     choices: ["Runs the code right away", "Defines (creates) a function with a name", "Deletes a function", "Turns on an LED"]
     answer: 1
     why: "`def` creates the recipe. The lines inside don't run until you call the function."
-  - question: "You wrote `def red_light():` but the red LED never turns on. What's the most likely problem?"
+  - question: "Why does the red LED stay off after you write `def red_light():`?"
     choices: ["You never called red_light()", "The LED is too bright", "def only works once", "You need more pauses"]
     answer: 0
     why: Defining a function doesn't run it. You must call it by its name.
@@ -330,10 +339,10 @@ quiz:
     answer: 1
     why: The old color goes out before the new one comes on.
   - question: "What is one big reason to use functions?"
-    choices: ["They make the micro:bit faster", "They hide the details, so the main code is short and easy to read", "They use less electricity", "They're the only way to use pins"]
+    choices: ["They make the micro:bit faster", "They make the main code easy to read", "They use less electricity", "They're the only way to use pins"]
     answer: 1
     why: Your loop says green, yellow, red. The pin details are hidden inside the functions.
-  - question: All three LEDs share the GND rail. What does each LED need its own of?
+  - question: "Which parts belong to only one LED?"
     choices: ["GND wire", "Pin and resistor", "Breadboard", "micro:bit"]
     answer: 1
     why: Each LED needs its own pin so the code can control it alone, and its own resistor to protect it.
@@ -398,8 +407,8 @@ ship:
       new: "1, 5, 8-10"
       hints: ["The name inside the brackets, time, is a parameter. It holds whatever number you pass in.", "Change green_light and yellow_light the same way.", "Your loop gets even shorter: no more pause lines!"]
   reflect:
-    - In your own words, what is a function? What's the difference between defining it and calling it?
-    - Your loop calls green_light(). Explain everything that happens on the circuit when it does.
+    - "In your own words, what is a function?"
+    - "Your loop calls green_light(). What happens to each LED?"
 
 teacher_notes: |
   * **Timing:** two class periods. Day 1: wire and test all three LEDs (Steps 1-3) and start functions. Day 2: Steps 4-10

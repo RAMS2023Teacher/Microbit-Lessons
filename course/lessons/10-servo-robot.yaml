@@ -34,7 +34,7 @@ mission:
     - "a **test chassis**: a small frame for testing parts before you build the robot"
     - "**functions** (`def`) give a name to a group of moves"
     - "**variables** let you tune your robot in one place"
-  talk: Factory robots repeat the same moves all day. Name one move a robot (or a person) does again and again. What smaller steps is it made of?
+  talk: Think of one move a robot does again and again. What smaller steps is it made of?
 
 build:
   - part: "Part 1: Power it up"
@@ -53,7 +53,8 @@ build:
         - {angle: 180, label: "180 = full speed ↺"}
     test:
       - I found each servo's plug and its three wires
-    ask: If 90 means stop, what do you think 120 means? What about 60?
+    ask: "If 90 means stop, what do you think 120 means?"
+    starter: "I think 120 means ..."
 
   - part: "Part 1: Power it up"
     title: Plug in the servos
@@ -123,7 +124,8 @@ build:
       - Both mounts are pinned to the plate and do not wiggle
       - Both servos are clicked in, with servo L on my left
       - Both wheels point out and spin freely when my partner lifts the chassis
-    ask: Why test the servos on a small chassis before you build the whole robot?
+    ask: "Why test the servos on a small chassis before you build the whole robot?"
+    starter: "We test first because ..."
 
   - part: "Part 1: Power it up"
     title: Spin one wheel
@@ -151,7 +153,8 @@ build:
       - A spins the left wheel one way
       - B spins it the other way
       - Letting go (almost) stops it
-    ask: "**Forward** means the wheel's top moves away from you. Which number did that for the left wheel, 180 or 0?"
+    ask: "Which number moves the top of the left wheel away from you, 180 or 0?"
+    starter: "The top moves away with ..."
 
   - part: "Part 1: Power it up"
     title: Find your stop numbers
@@ -175,7 +178,8 @@ build:
     test:
       - Both wheels are completely still
     fields: ["Left stop number", "Right stop number"]
-    ask: Why keep the stop numbers in variables instead of typing them everywhere?
+    ask: "Why keep the stop numbers in variables?"
+    starter: "Variables help because ..."
 
   - part: "Part 2: Make your own moves"
     title: Your first function, forward()
@@ -211,7 +215,8 @@ build:
     test:
       - A spins both wheels for 1 second, then they stop
       - The tops of both wheels move away from me. That is forward
-    ask: What is the difference between defining a function and calling it?
+    ask: "Which line makes the wheels spin, `def forward():` or `forward()`?"
+    starter: "The line that spins them is ..."
 
   - part: "Part 2: Make your own moves"
     title: Backward and turns
@@ -257,7 +262,8 @@ build:
     test:
       - A rolls both wheels backward (their tops come toward me)
       - B rolls the left wheel forward and the right one backward. On a robot, that spins right
-    ask: Look at turn_left and turn_right. What is the only thing that changes between them?
+    ask: "Look at turn_left and turn_right. What is the only thing that changes?"
+    starter: "The only change is ..."
 
   - part: "Part 3: A routine"
     title: "A routine: the square"
@@ -305,7 +311,8 @@ build:
       - A runs the same four moves, four times
       - Both wheels are still at the end
     fields: ["The four moves of one side, in order"]
-    ask: Why is square() built from forward(), stop() and turn_right(), instead of eight servo lines?
+    ask: "Why does square() use your move functions instead of servo lines?"
+    starter: "It uses move functions because ..."
 
   - part: "Part 3: A routine"
     title: "Checkpoint: the whole program"
@@ -368,7 +375,7 @@ build:
       - Our drive kit is in our team's bin, on its chassis, switched off and still plugged together
 
 quiz:
-  - question: You send a continuous servo the number 90. What does it do?
+  - question: What does a continuous servo do when you send it the number 90?
     choices: ["Turns to 90 degrees and stops", "Stops (or nearly stops)", "Spins at full speed", "Spins at half speed"]
     answer: 1
     why: The number sets speed and direction. 90 is the middle, so the servo stops. Numbers further from 90 spin faster.
@@ -380,12 +387,12 @@ quiz:
     choices: ["The servos face opposite ways on the robot", "One servo is broken", "To make the robot turn", "To save battery"]
     answer: 0
     why: The servos sit back to back. To roll the same way, they must spin opposite ways.
-  - question: Your robot turns too far. What should you change?
+  - question: What should you change when your robot turns too far?
     choices: ["Make turn_time smaller", "Make turn_time bigger", "Change the stop numbers", "Use turn_left instead"]
     answer: 0
     why: The robot turns for turn_time milliseconds. Less time means a smaller turn.
   - question: Why is the square written as a function that calls other functions?
-    choices: ["It makes the robot faster", "It breaks a big job into small named steps you can read and reuse", "Python needs it", "It uses less battery"]
+    choices: ["It makes the robot faster", "It breaks a big job into small named steps", "Python needs it", "It uses less battery"]
     answer: 1
     why: This is called decomposition. Each small function does one job. You build bigger moves from them.
 
@@ -459,8 +466,8 @@ ship:
             # now turn, and drive the short side...
       hints: ["Draw the letter on paper first. Write each move and its time.", "Later, fix a marker to your robot's back to really draw the letter!", "Some letters need 45° turns: try turn_time / 2."]
   reflect:
-    - In your own words, what is a function? Give an example from your robot code.
-    - What was hardest to get right with the real servos, and how did you fix it?
+    - In your own words, what is a function?
+    - What was hardest to get right with the real servos?
 
 teacher_notes: |
   * **No robot body in this lesson.** Students learn the servo as a part: they plug two servos into the driver board,

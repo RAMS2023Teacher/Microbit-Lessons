@@ -147,15 +147,26 @@ function giveBonus(email, amount, reason, badge) {
   return { ok: true, xp: amount };
 }
 
-function saveVideos(map) {
+/** 🎬 The Videos page. map: {lesson id: the teacher's own link, or several with a space between}.
+ *  on: {lesson id: [urls of the starter videos (course/videos.py) to show students]}; left out = no change. */
+function saveVideos(map, on) {
   var cfg = teacher_(), out = {};
   Object.keys(map || {}).forEach(function (lid) {
-    var url = String(map[lid] || '').trim();
-    if (DATA.lessons[lid] && /^https:\/\//.test(url)) out[lid] = url.slice(0, 500);
+    var urls = String(map[lid] || '').split(/[\s,]+/).filter(function (u) { return /^https:\/\//.test(u); }).slice(0, 4);
+    if (DATA.lessons[lid] && urls.length) out[lid] = urls.join(' ').slice(0, 1200);
   });
   cfg.videos = out;
+  if (on && typeof on === 'object') {
+    var shown = {};
+    Object.keys(on).forEach(function (lid) {
+      var ideas = ((DATA.video_ideas || {})[lid] || []).map(function (v) { return v.url; });
+      var keep = (Array.isArray(on[lid]) ? on[lid] : []).map(String).filter(function (u) { return ideas.indexOf(u) >= 0; });
+      if (keep.length) shown[lid] = keep;
+    });
+    cfg.video_on = shown;
+  }
   saveConfig_(cfg);
-  return { ok: true, count: Object.keys(out).length };
+  return { ok: true, count: Object.keys(out).length, on: Object.keys(cfg.video_on || {}).reduce(function (t, k) { return t + cfg.video_on[k].length; }, 0) };
 }
 
 // ---------------------------------------------------------------- gradebook

@@ -21,7 +21,7 @@ mission:
     - "**while loops** repeat as long as something is True"
     - "the **accelerometer** senses tilt"
     - "**sprites**: game characters you can move"
-  talk: Most games keep going *until* something happens. Name a game you know that runs until you lose. What makes it end?
+  talk: "Think of a game that runs until you lose. What makes it end?"
 
 build:
   - part: Set up
@@ -54,7 +54,8 @@ build:
     test:
       - It shows 0, 1, 2, 3, 4
       - Then it shows "Done!"
-    ask: "Predict: what happens if you delete the line count += 1? Then try it. Were you right?"
+    ask: "Delete the line count += 1. What does the micro:bit show now?"
+    starter: "Now it shows ..."
 
   - part: "Part 1: Warm-ups"
     title: A loop that never stops
@@ -73,6 +74,7 @@ build:
     test:
       - The heart beats and never stops
     ask: Change both 500s to make the heart beat faster. What numbers did you use?
+    starter: "I used ..."
 
   - part: "Part 1: Warm-ups"
     title: Wait for a button
@@ -91,7 +93,8 @@ build:
     test:
       - Nothing happens until I press A
       - After I press A, a checkmark shows
-    ask: What changes if you use Button.B instead? Try it and describe what you had to do.
+    ask: "Change Button.A to Button.B. What do you press to see the checkmark?"
+    starter: "I press ..."
 
   - part: "Part 1: Warm-ups"
     title: Read the tilt
@@ -118,7 +121,8 @@ build:
       - Flat shows a number close to 0
       - Leaning left and leaning right show different numbers
     fields: ["Lean left", "Flat", "Lean right"]
-    ask: Which direction gives negative numbers? Which gives positive numbers?
+    ask: "Which way do you lean to get negative numbers?"
+    starter: "I lean ..."
 
   - part: "Part 1: Warm-ups"
     title: Build a tilt sensor
@@ -148,7 +152,8 @@ build:
       - Tilt left shows a left arrow
       - Tilt right shows a right arrow
       - Flat shows nothing
-    ask: Change 300 to 600 (in both places). Is it more sensitive or less sensitive now? How do you know?
+    ask: "Change 300 to 600 in both places. Do you tilt more or less now?"
+    starter: "Now I have to tilt ..."
 
   - part: "Part 2: Build the game"
     title: "The game plan: every LED has an address"
@@ -172,7 +177,8 @@ build:
       led.plot(3, 0)
     what: "`led.plot(x, y)` lights **one** LED. The first number is **x** (the column). The second is **y** (the row). Line 1 is the player: column 1, row 4. Line 2 is the raindrop: column 3, row 0."
     tip: "**Memory trick:** x is a cross, so it goes **across**. y has a tail that hangs **down**."
-    ask: The player always has the same row number (y). What is it, and why?
+    ask: "The player stays in one row. What is its row number (y)?"
+    starter: "The row number is ..."
     test: [My two LEDs lit up in the same places as the 🙂 and the 💧 in the picture, My new project is named Dodge the Drop]
 
   - part: "Part 2: Build the game"
@@ -192,7 +198,8 @@ build:
     test:
       - I see one LED on the bottom row, in the middle
       - I see one LED somewhere on the top row
-    ask: Run it three more times. Does the drop always start in the same place? Why or why not?
+    ask: "Run it three more times. Why does the drop start in different places?"
+    starter: "It starts in different places because ..."
 
   - part: "Part 2: Build the game"
     title: Tilt to move
@@ -219,7 +226,8 @@ build:
       - Tilting left moves my player left
       - Tilting right moves my player right
       - The player stops at the edges
-    ask: What does basic.pause(300) do here? Try 100 and 600. What changes?
+    ask: "Change basic.pause(300) to 100, then to 600. What changes in the game?"
+    starter: "With 100 the game ..."
 
   - part: "Part 2: Build the game"
     title: Make the drop fall
@@ -244,6 +252,7 @@ build:
       - The drop falls one row at a time
       - The drop reaches the bottom row and stays there
     ask: The drop gets stuck at the bottom. What should we add next to fix that?
+    starter: "We should make the drop ..."
 
   - part: "Part 2: Build the game"
     title: Score a point and send the drop back up
@@ -273,7 +282,8 @@ build:
     test:
       - The drop falls, then starts again at the top
       - It comes back in different columns
-    ask: Why do we use randint(0, 4) again here? What would the game be like without it?
+    ask: "Why does the game use randint(0, 4) again here?"
+    starter: "It makes the drop ..."
 
   - part: "Part 2: Build the game"
     title: Game over!
@@ -304,7 +314,8 @@ build:
       - Getting hit ends the game
       - My score shows after the game ends
       - Dodging still adds points
-    ask: What is your high score? What is your partner's?
+    ask: "Play a few rounds. What is your high score?"
+    starter: "My high score is ..."
 
   - part: "Part 2: Build the game"
     title: "Checkpoint: the whole game"
@@ -339,10 +350,10 @@ build:
       - I downloaded it to the real micro:bit (or tested it in the simulator)
 
 quiz:
-  - question: "What does `while not game.is_game_over():` do?"
+  - question: "What does the `while` line at the top of your game loop do?"
     choices: ["Runs the loop one time", "Keeps looping until the game is over", "Ends the game right away", "Waits for button A"]
     answer: 1
-    why: "`not` flips it: the loop keeps going while the game is NOT over."
+    why: "The line is `while not game.is_game_over():`. `not` flips it, so the loop runs until the game is over."
   - question: "Which way does `player.change(LedSpriteProperty.X, -1)` move the player?"
     choices: ["Left", "Right", "Up", "Down"]
     answer: 0
@@ -355,7 +366,7 @@ quiz:
     choices: ["typed in capital letters", "indented the same amount", "numbered", "all on one line"]
     answer: 1
     why: Python uses the spaces at the start of a line to know which lines are inside the loop.
-  - question: A for loop repeats a set number of times. A while loop repeats...
+  - question: "How long does a while loop keep repeating?"
     choices: ["as long as its condition is True", "exactly 5 times", "only when you press A", "one time"]
     answer: 0
     why: That's why games use while loops. They don't know ahead of time how long you'll last.
@@ -426,7 +437,7 @@ ship:
             # you finish these three lines
       hints: ["Make drop2 at the top, next to your first drop.", "Everything the first drop does, drop2 must do too: fall, check for a hit, and reset.", "Too hard to play? Start drop2 on row 2 so the drops are staggered."]
   reflect:
-    - Explain in your own words. What's the difference between a for loop and a while loop?
+    - "When is a while loop a better choice than a for loop?"
     - Why does this game use while not game.is_game_over()?
 
 teacher_notes: |

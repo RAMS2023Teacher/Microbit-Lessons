@@ -25,7 +25,7 @@ mission:
     - "**while True** loops repeat forever"
     - "a **pin** can switch a circuit on and off"
     - "LEDs have a **+ leg** and a **- leg**"
-  talk: Name three things at home that blink or flash. Why do they blink instead of staying on?
+  talk: "Think of something at home that blinks. Why does it blink?"
 
 build:
   - part: "Part 1: Blink the screen"
@@ -46,7 +46,8 @@ build:
     tip: "**Watch out:** always put a `basic.pause` in a `while True` loop. Without one, the micro:bit is too busy to update."
     test:
       - The square blinks and never stops
-    ask: How many times does the square blink in 1 second? How does the code tell you?
+    ask: "How many times does the square blink in 1 second?"
+    starter: "In 1 second it blinks ..."
 
   - part: "Part 2: Meet the parts"
     title: The LED has a + and a – leg
@@ -62,6 +63,7 @@ build:
     test:
       - I found the long (+) leg and the short (–) leg
     ask: What are two ways to find the **–** leg of an LED?
+    starter: "One way is ..."
 
   - part: "Part 2: Meet the parts"
     title: Why a resistor?
@@ -78,7 +80,8 @@ build:
       caption: The colored stripes tell you how strong the resistor is.
     test:
       - I have a 220 Ω resistor with both legs bent down
-    ask: A friend says "my resistor is in backwards." What would you tell them?
+    ask: "A friend says the resistor is in backwards. What do you tell them?"
+    starter: "I tell them a resistor ..."
 
   - part: "Part 2: Meet the parts"
     title: How a breadboard works
@@ -96,7 +99,8 @@ build:
     test:
       - My micro:bit is ready (beside the breadboard, or in its breakout board)
       - I can point to one row, the middle gap and the blue rail
-    ask: Two legs are in the same row. Are they connected? What if the middle gap is between them?
+    ask: "When are two legs on a breadboard connected?"
+    starter: "They are connected when ..."
 
   - part: "Part 3: Build the circuit"
     title: Wire the LED
@@ -141,7 +145,8 @@ build:
       - P0 goes to the resistor, then the resistor to the LED's long leg
       - The LED's short leg goes to GND
       - My partner checked every wire
-    ask: Trace the path with your finger, from P0 back to GND. What parts does it pass through?
+    ask: "Trace the path from P0 back to GND. Which parts does it pass through?"
+    starter: "It passes through ..."
 
   - part: "Part 3: Build the circuit"
     title: Turn it on
@@ -160,7 +165,8 @@ build:
       - "**Check the rows:** the resistor and the LED's long leg must share a row."
     test:
       - The LED is on and stays on
-    ask: Change the 1 to a 0 and download again. What happens? Why?
+    ask: "Change the 1 to a 0 and download again. What does the LED do?"
+    starter: "The LED ..."
 
   - part: "Part 4: Make it blink"
     title: Blink it forever
@@ -180,7 +186,8 @@ build:
     test:
       - The LED blinks on and off
       - It keeps blinking and never stops
-    ask: Which line turns the LED off? What happens if you delete the second basic.pause?
+    ask: "Which line in the loop turns the LED off?"
+    starter: "The line is ..."
 
   - part: "Part 4: Make it blink"
     title: Fast and slow
@@ -198,7 +205,8 @@ build:
     test:
       - I tried a fast blink and a slow blink
     fields: ["Fastest I can see", "My favorite speed"]
-    ask: Make the LED stay on a long time and off a short time. What numbers did you use?
+    ask: "Make the LED stay on long and off short. Which numbers did you use?"
+    starter: "I used ..."
 
   - part: "Part 4: Make it blink"
     title: Blink the screen too
@@ -219,7 +227,8 @@ build:
     new: "3, 6"
     test:
       - The heart and the LED turn on and off together
-    ask: Swap the two blocks so the LED is on while the screen is off. Which lines did you move?
+    ask: "Make the heart show while the LED is off. Which lines did you move?"
+    starter: "I moved ..."
 
   - part: "Part 4: Make it blink"
     title: "Checkpoint: the blinker"
@@ -249,19 +258,19 @@ quiz:
     choices: ["Runs the code inside one time", "Repeats the code inside forever", "Waits for button A", "Turns on the LED"]
     answer: 1
     why: True is always true, so the loop never stops.
-  - question: Which leg of the LED goes toward the pin (through the resistor)?
+  - question: "Which leg of the LED goes toward the pin?"
     choices: ["The long leg (+)", "The short leg (–)", "Either one", "Neither"]
     answer: 0
     why: Electricity flows into the long + leg and out of the short – leg to GND.
   - question: Why does the LED need a resistor?
-    choices: ["To make it a different color", "To slow down the electricity so the LED doesn't burn out", "To make it blink", "It doesn't need one"]
+    choices: ["To make it a different color", "To slow the electricity and protect the LED", "To make it blink", "To make it brighter"]
     answer: 1
     why: Too much electricity can burn out an LED. The resistor limits it.
   - question: "What does `pins.digital_write_pin(DigitalPin.P0, 0)` do?"
     choices: ["Turns pin P0 on", "Turns pin P0 off", "Reads pin P0", "Waits 0 seconds"]
     answer: 1
     why: 1 is on and 0 is off.
-  - question: Your LED doesn't light up at all. What's the **best** first thing to try?
+  - question: "What is the **best** first thing to try when your LED stays dark?"
     choices: ["Delete all your code", "Flip the LED around", "Get a new breadboard", "Add more pauses"]
     answer: 1
     why: A backwards LED is the most common mistake and the easiest to fix.
@@ -326,8 +335,8 @@ ship:
             basic.pause(500)
       hints: ["Analog means many levels, not just on and off.", "0 is off and 1023 is full brightness.", "Note it's AnalogPin.P0 here, not DigitalPin.P0."]
   reflect:
-    - Explain the path electricity takes in your circuit, from P0 back to GND.
-    - What does while True do, and why does a blinking light need it?
+    - "What path does electricity take from P0 back to GND?"
+    - "Why does a blinking light need a while True loop?"
 
 teacher_notes: |
   * **Timing:** one class period. Part 1 is a quick warm-up; most of the time goes to building and debugging the circuit.

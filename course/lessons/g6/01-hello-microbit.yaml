@@ -53,7 +53,8 @@ build:
       - I opened the Basic drawer
       - I opened the Input drawer
     fields: ["One Basic block", "One Input block"]
-    ask: Name one block you found in Basic and one you found in Input.
+    ask: "Which blocks do you see in Basic and in Input?"
+    starter: "In Basic I see ..."
 
   - part: "Part 1: Your first blocks"
     title: Show a picture
@@ -70,7 +71,8 @@ build:
     tip: "**Snap it in.** A gray or faded block isn't connected, so it won't run. Drag it until it clicks into **on start**."
     test:
       - My picture shows on the simulator
-    ask: Which picture did you pick? Why?
+    ask: "Which picture does your badge show at the start?"
+    starter: "My badge shows ..."
 
   - part: "Part 1: Your first blocks"
     title: Show your name
@@ -88,7 +90,8 @@ build:
     what: First the picture shows. Then your name scrolls across.
     test:
       - The picture shows first, then my name scrolls
-    ask: Predict what happens if you drag show string ABOVE show icon. Try it. Were you right?
+    ask: "Drag show string above show icon. Which one shows first now?"
+    starter: "Now the first one is ..."
 
   - part: "Part 2: Events"
     title: Press A for your name
@@ -108,7 +111,8 @@ build:
     test:
       - My name does NOT show until I press A
       - Pressing A again shows my name again
-    ask: How many times can you press A? Does the name show every time?
+    ask: "What happens each time you press A?"
+    starter: "Each time I press A, ..."
 
   - part: "Part 2: Events"
     title: Press B for a fun fact
@@ -129,7 +133,8 @@ build:
     test:
       - A shows my name
       - B shows my favorite thing
-    ask: What is your favorite thing? Write what your B button shows.
+    ask: "What does your B button show?"
+    starter: "My B button shows ..."
 
   - part: "Part 2: Events"
     title: Press A and B together
@@ -160,7 +165,8 @@ build:
       - Ask your teacher if the micro:bit needs new firmware.
     test:
       - My program runs on the real micro:bit
-    ask: How was the real micro:bit different from the simulator?
+    ask: "What looks or feels different on the real micro:bit?"
+    starter: "On the real micro:bit, ..."
 
   - part: "Part 3: The real micro:bit"
     title: "Checkpoint: your name badge"
@@ -197,11 +203,11 @@ quiz:
     choices: ["A block that is broken", "Something that happens, like a button press", "A picture on the screen", "A kind of cable"]
     answer: 1
     why: Event blocks wait for something to happen, then run their blocks.
-  - question: "You put **show icon** first and **show string** second. What happens?"
+  - question: "Which shows first when **show icon** is above **show string**?"
     choices: ["The words show first", "Both show at the same time", "The icon shows first, then the words", "Nothing shows"]
     answer: 2
     why: Blocks run in order, from top to bottom.
-  - question: A block looks gray and faded. What is wrong?
+  - question: "What is wrong when a block looks gray and faded?"
     choices: ["It is not connected to an event", "The micro:bit is off", "It is the wrong color", "Nothing is wrong"]
     answer: 0
     why: A block must snap into an event block, like on start, to run.
@@ -260,8 +266,8 @@ ship:
           show string ["Secret!"]
       hints: ["Look in Input for **on logo pressed**.", "This only works on the V2 micro:bit. The V2 has a gold logo on the front."]
   reflect:
-    - What does an event block do? Give an example from your badge.
-    - What was the hardest part of today? How did you fix it?
+    - "What does one event block in your badge do?"
+    - "How did you fix the hardest problem you had today?"
 
 teacher_notes: |
   * **First day.** Pair students and have them switch who drives the mouse at each Part.

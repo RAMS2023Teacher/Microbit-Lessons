@@ -1965,19 +1965,43 @@
     }
   };
 
+  // 🎬 Videos for lessons: the teacher's own links, and starter videos from YouTube that show only once the teacher
+  // has previewed them and turned them on (server: saveVideos, lessonVideos_; the list is course/videos.py).
   pages.videos = function () {
-    var h = ['<h1>Lesson videos</h1><p class="muted">Paste a link for any lesson: YouTube, Google Drive ("Anyone with the link" or your school), Vimeo, or a direct .mp4 link. ' +
-      'It appears in the lesson\'s Mission.</p><div class="card" style="padding:18px">'];
+    var ideas = d.ideas || {}, on = d.on || {};
+    var total = Object.keys(ideas).reduce(function (t, k) { return t + ideas[k].length; }, 0);
+    var h = ['<h1>🎬 Lesson videos</h1><p class="muted">A lesson\'s videos show at the top of its <b>Mission</b>, under "Watch first". Nothing plays until a student presses play.</p>' +
+      '<div class="card video-how"><p><b>Your own videos.</b> Paste a link for any lesson: YouTube, Google Drive ("Anyone with the link" or your school), Vimeo, or a direct .mp4 link. ' +
+      'More than one? Put a space between the links. Your videos come first.</p>' +
+      (total ? '<p><b>Starter videos.</b> ' + total + ' YouTube videos picked by their titles to get you started. <b>Nobody has watched them for this course, so none is shown to students until you turn it on.</b> ' +
+        'Preview one, then tick <i>Show to students</i>.</p><p class="row"><button class="btn small ghost" id="vid-all" type="button">Tick every starter video</button> ' +
+        '<button class="btn small ghost" id="vid-none" type="button">Untick all</button> <span class="muted" id="vid-count"></span></p>' : '') + '</div><div class="card" style="padding:18px">'];
     d.courses.forEach(function (co) { h.push('<h2 class="course-head">' + E(co.name) + '</h2>'); co.cards.filter(function (l) { return !l.soon; }).forEach(function (l) {
-      h.push('<label class="field video-field"><span>' + E(l.icon) + ' ' + E(l.number) + '. ' + E(l.title) + '</span><input type="url" class="vid" data-lesson="' + E(l.id) + '" value="' +
-        E((d.urls || {})[l.id] || '') + '" placeholder="https://youtu.be/…"></label>');
+      h.push('<div class="video-lesson"><label class="field video-field"><span>' + E(l.icon) + ' ' + E(l.number) + '. ' + E(l.title) + '</span><input type="text" inputmode="url" class="vid" data-lesson="' + E(l.id) + '" value="' +
+        E((d.urls || {})[l.id] || '') + '" placeholder="Your own video: https://youtu.be/…"></label>' +
+        ((ideas[l.id] || []).length ? '<ul class="video-ideas">' + ideas[l.id].map(function (v) {
+          return '<li><label class="video-idea"><input type="checkbox" class="vid-on" data-lesson="' + E(l.id) + '" value="' + E(v.url) + '"' + ((on[l.id] || []).indexOf(v.url) >= 0 ? ' checked' : '') +
+            '> <span>Show to students</span></label> <span class="video-idea-text"><b>' + E(v.title) + '</b> <small class="muted">' + E(v.about) + '</small></span> ' +
+            '<a class="video-preview" href="' + E(v.url) + '" target="_blank" rel="noopener">Preview ↗</a></li>';
+        }).join('') + '</ul>' : '') + '</div>');
     }); });
     h.push('<button class="btn" id="vid-go" type="button">Save videos</button></div>');
     main.innerHTML = h.join('');
+    var boxes = function () { return Array.prototype.slice.call(document.querySelectorAll('.vid-on')); };
+    var count = function () { var c = document.getElementById('vid-count'); if (c) c.textContent = boxes().filter(function (b) { return b.checked; }).length + ' of ' + total + ' ticked. Save to keep your changes.'; };
+    boxes().forEach(function (b) { b.addEventListener('change', count); });
+    [['vid-all', true], ['vid-none', false]].forEach(function (x) {
+      var b = document.getElementById(x[0]);
+      if (b) b.addEventListener('click', function () { boxes().forEach(function (c) { c.checked = x[1]; }); count(); });
+    });
+    count();
     document.getElementById('vid-go').addEventListener('click', function () {
-      var map = {};
+      var map = {}, shown = {};
       document.querySelectorAll('.vid').forEach(function (i) { if (i.value.trim()) map[i.dataset.lesson] = i.value.trim(); });
-      act(this, 'saveVideos', [map], function (r) { flash('Saved ' + r.count + ' video link(s).', 'success'); document.getElementById('vid-go').disabled = false; });
+      boxes().forEach(function (b) { if (b.checked) (shown[b.dataset.lesson] = shown[b.dataset.lesson] || []).push(b.value); });
+      act(this, 'saveVideos', [map, shown], function (r) {
+        flash('Saved. Your own videos: ' + r.count + ' lesson(s). Starter videos shown to students: ' + r.on + '.', 'success'); document.getElementById('vid-go').disabled = false;
+      });
     });
   };
 

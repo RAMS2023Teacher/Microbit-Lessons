@@ -27,7 +27,7 @@ mission:
     - "a **sensor** turns the real world into a number"
     - "a **threshold** is the cutoff number for a decision"
     - "**variables** make a number easy to change"
-  talk: Name two things that turn on or off by themselves when it gets dark. How do you think they know?
+  talk: Name something that turns on by itself when it gets dark. How does it know?
 
 build:
   - part: Set up
@@ -55,7 +55,8 @@ build:
       - The number is low (maybe 0) in room light
       - The number goes up when I shine a flashlight on the LED display
     fields: ["Room light", "Flashlight far away", "Flashlight close up"]
-    ask: Which reading was the most different from the others? Why do you think so?
+    ask: "Which reading is the biggest: room light, flashlight far away or flashlight close up?"
+    starter: "The biggest reading is ..."
 
   - part: "Part 1: Measure light"
     title: A light meter
@@ -72,7 +73,8 @@ build:
     what: "`255` is the biggest number. It fills the whole LED display."
     test:
       - The bars go up and down as the light changes
-    ask: Why is the second number 255 and not 100?
+    ask: "Why is the second number 255?"
+    starter: "It is 255 because ..."
 
   - part: "Part 1: Measure light"
     title: Choose a threshold
@@ -100,7 +102,8 @@ build:
       - With no flashlight, it shows a sleeping face
       - With the flashlight on the LED display, it shows a happy face
     fields: ["My threshold"]
-    ask: How did you pick your threshold? What happens if it's too close to the room light number?
+    ask: "How do you pick a good threshold number?"
+    starter: "I pick a number that ..."
 
   - part: "Part 2: Wire the LED"
     title: Wire the LED
@@ -138,7 +141,8 @@ build:
       caption: "P0, then the resistor, then the LED's long leg. The short leg's row goes back to GND."
     test:
       - P0 → resistor → long leg. Short leg → GND.
-    ask: What does the resistor do in this circuit?
+    ask: "What does the resistor do in this circuit?"
+    starter: "The resistor ..."
 
   - part: "Part 2: Wire the LED"
     title: Test the LED
@@ -158,7 +162,8 @@ build:
       - "Check the wire goes to GND, not 3V."
     test:
       - My LED is on
-    ask: What line would turn the LED off?
+    ask: "Which number in line 1 would turn the LED off?"
+    starter: "The LED turns off with ..."
 
   - part: "Part 3: Build the night light"
     title: Dark means LED on
@@ -181,7 +186,8 @@ build:
     test:
       - With no flashlight, my LED is on
       - With the flashlight on the LED display, my LED turns off
-    ask: Why does the code check the light over and over in a loop, not just once?
+    ask: "Why does the loop read the light again and again?"
+    starter: "It reads again because ..."
 
   - part: "Part 3: Build the night light"
     title: A variable for the threshold
@@ -203,7 +209,8 @@ build:
     test:
       - The night light still works
       - Changing only line 1 changes when the LED turns on
-    ask: Why is `threshold` a better name than `x` or `n`?
+    ask: "Why is `threshold` a better name than `x` or `n`?"
+    starter: "It is better because ..."
 
   - part: "Part 3: Build the night light"
     title: Test it in the real world
@@ -215,7 +222,8 @@ build:
       - I tested in three places
       - My night light does the right thing in all three
     fields: ["Under a desk", "Room light", "Window or flashlight"]
-    ask: Did you change your threshold? What number works best, and why?
+    ask: "What threshold number works best in all three places?"
+    starter: "The best threshold is ..."
 
   - part: "Part 3: Build the night light"
     title: "Checkpoint: the whole night light"
@@ -249,14 +257,14 @@ quiz:
     choices: ["the brightest the LED can be", "the cutoff number where a decision changes", "a kind of resistor", "how long to pause"]
     answer: 1
     why: Below the threshold is dark, so the LED turns on. Above it is light, so the LED turns off.
-  - question: "The threshold is 90 and the light level is 120. What does the LED do?"
+  - question: What does the LED do when the threshold is 90 and the light level is 120?
     choices: ["Turns on", "Turns off", "Blinks", "Nothing changes"]
     answer: 1
     why: 120 < 90 is False, so the else line runs and turns P0 off.
-  - question: Your room light reading is 10 and your flashlight reading is 150. Which threshold is best?
+  - question: Which threshold is best when room light reads 10 and the flashlight reads 150?
     choices: ["5", "80", "149", "250"]
     answer: 1
-    why: 80 sits between the two readings, so small changes won't fool it. 149 is too close to the flashlight reading. A slightly weaker light would count as dark.
+    why: 80 sits between the two readings, so small changes won't fool it. 149 is too close to the flashlight reading.
   - question: Why put the threshold in a variable at the top?
     choices: ["It makes the LED brighter", "So there's one clear place to change it", "Python needs it", "It makes the code run faster"]
     answer: 1
@@ -327,7 +335,7 @@ ship:
             pins.digital_write_pin(DigitalPin.P0, 0)
       hints: ["Between 80 and 100, neither line runs, so the LED stays the way it was. Use numbers just below and above your own threshold.", "Thermostats use the same trick. It's called hysteresis."]
   reflect:
-    - Explain how your night light decides when to turn on. Use the words sensor and threshold.
+    - How does your night light use the sensor and the threshold to decide?
     - Where else could a light sensor and a threshold be useful in real life?
 
 teacher_notes: |

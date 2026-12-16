@@ -37,7 +37,7 @@ mission:
     - "**sense → decide → act**: one loop that runs the whole robot"
     - "**functions** as building blocks: the main loop just calls them"
     - "assembling in **stages**: one change, one test"
-  talk: A robot vacuum can drive, sense walls and beep. Those are abilities. What is its **job**? What job could your robot do with its abilities?
+  talk: "A robot vacuum can drive, sense walls and beep. What is its **job**?"
 
 build:
   - part: "Part 1: Plan"
@@ -60,7 +60,8 @@ build:
       - I found the old project for each ability
       - I wrote each ability with its function or code
     fields: ["How it moves (servo or DC)", "Ability 2 and its code", "Ability 3 and its code", "Any other abilities"]
-    ask: Which of your abilities **sense** something, and which **do** something?
+    ask: "Which of your abilities **sense** something?"
+    starter: "The abilities that sense are ..."
 
   - part: "Part 1: Plan"
     title: Give your robot a job
@@ -82,7 +83,8 @@ build:
       - Our job is the challenge we picked. It uses moving and at least two other abilities
       - We filled in the design brief
     fields: ["Robot's name", "Who it helps", "What it senses", "What it does about it"]
-    ask: What is one thing your robot will **not** do, so the job stays small?
+    ask: "What is one thing you will leave out to keep the job small?"
+    starter: "We will leave out ..."
 
   - part: "Part 1: Plan"
     title: "One loop: sense, decide, act"
@@ -126,7 +128,8 @@ build:
     test:
       - A happy face shows until I hold button A
       - Holding A shows a surprised face. Letting go brings the happy face back
-    ask: Which line senses, which line decides, and which two lines act?
+    ask: "Which line of the main loop decides what the robot does?"
+    starter: "The line that decides is ..."
 
   - part: "Part 1: Plan"
     title: Plan it in pseudo-code
@@ -146,7 +149,8 @@ build:
       - My pseudo-code has a loop, a sense line and at least one if
       - It uses moving and two other abilities
       - My partner could tell what my robot will do
-    ask: Paste or type your pseudo-code here.
+    ask: "What is your pseudo-code? Paste or type it here."
+    starter: "forever: ..."
 
   - part: "Part 1: Plan"
     title: Make a pin map
@@ -168,7 +172,8 @@ build:
       - Every part that needs a pin has one on my map
       - No pin is used twice
     fields: ["Left wheel pin(s)", "Right wheel pin(s)", "Ability 2 pin(s)", "Ability 3 pin(s)"]
-    ask: Did two parts want the same pin? Which one did you move, and what will you change in its code?
+    ask: "Which part, if any, did you move to a new pin?"
+    starter: "We moved ..."
 
   - part: "Part 2: Build the body"
     title: Make your design choices
@@ -192,7 +197,8 @@ build:
       - We sketched our robot from above
       - We agree on the front, the wheels and the third point
     fields: ["Our robot's front is", "Our wheels go at the (front, middle or back)", "Our third point is"]
-    ask: A robot with only two wheels would tip over. Why does a third point on the floor fix that?
+    ask: "Why does your robot need a third point on the floor?"
+    starter: "It needs a third point because ..."
 
   - part: "Part 2: Build the body"
     title: Pin on the motor mounts
@@ -217,7 +223,8 @@ build:
       - Both motors are clicked in, with a wheel on each
       - Nothing touches either wheel
     fields: ["How many holes apart are our two wheels?"]
-    ask: You chose how far apart the wheels are. What would change if they were closer together?
+    ask: "What would change if your two wheels were closer together?"
+    starter: "With closer wheels, the robot ..."
 
   - part: "Part 2: Build the body"
     title: Mount the board and the battery
@@ -241,7 +248,8 @@ build:
       - The board is under its rubber bands, and the battery pack clicked in
       - I can reach the battery switch, and the micro:bit has room to stick out
     fields: ["Where we put the battery pack, and why"]
-    ask: What might go wrong if the heavy battery pack sat high up, or far from the wheels?
+    ask: "What might go wrong if the heavy battery pack sat far from the wheels?"
+    starter: "The robot might ..."
 
   - part: "Part 2: Build the body"
     title: Give every part a place
@@ -265,7 +273,8 @@ build:
       - Each sensor points at what it senses
       - Nothing is in the way of the wheels
     fields: ["First part, and where it goes", "Second part, and where it goes"]
-    ask: Which part was hardest to place? Why did you put it where you did?
+    ask: "Pick one sensor. Why did you put it where you did?"
+    starter: "I put it there because ..."
 
   - part: "Part 2: Build the body"
     title: Test the body
@@ -287,7 +296,8 @@ build:
       - Nothing touches or rubs on either wheel
       - The robot sits on two wheels and its third point, and does not rock
     fields: ["One thing we changed after testing"]
-    ask: Which test found a problem, and what did you change to fix it?
+    ask: "Which test found a problem with your robot?"
+    starter: "The problem showed up in the ..."
 
   - part: "Part 2: Build the body"
     title: "First drive: tune it on the floor"
@@ -314,7 +324,8 @@ build:
       - It ends close to where it started
       - We changed one number at a time
     fields: ["Our turn_time", "Our other tuning numbers"]
-    ask: Why might your numbers be different from another team's, even with the same code?
+    ask: "Why might your tuning numbers be different from another team's?"
+    starter: "Our numbers might be different because ..."
 
   - part: "Part 3: Assemble"
     title: "Stage 1: make it move"
@@ -355,7 +366,8 @@ build:
       - My settings and move functions are in the new project, above the main loop
       - The wheels do my carry-on move, and holding A makes the robot react
       - It also works on the floor
-    ask: Why keep button A as a pretend sensor for now, and not add your real sensor right away?
+    ask: "Why keep button A as a pretend sensor for now?"
+    starter: "We keep button A because ..."
 
   - part: "Part 3: Assemble"
     title: "Stage 2: add your first ability"
@@ -384,7 +396,8 @@ build:
       - My robot uses its first ability without the pretend button
       - Everything from stage 1 still works
     fields: ["What we added", "How we tested it"]
-    ask: What reading or answer makes your robot react? How did you choose it?
+    ask: "What reading or answer makes your robot react?"
+    starter: "My robot reacts when ..."
 
   - part: "Part 3: Assemble"
     title: "Stage 3: add your second ability"
@@ -423,7 +436,8 @@ build:
       - Everything from stages 1 and 2 still works
       - One program runs the whole robot
     fields: ["What we added", "What we tested again"]
-    ask: "Where did your second ability go: a SENSE line and an elif, or inside a reaction? Why there?"
+    ask: "Did your second ability go in an elif or inside a reaction?"
+    starter: "My second ability went ..."
 
   - part: "Part 3: Assemble"
     title: "Debug it: three usual suspects"
@@ -448,7 +462,8 @@ build:
       - We guessed the cause before we changed anything
       - We changed one thing and tested again
     fields: ["The problem", "What caused it", "What we changed"]
-    ask: Why is it a bad idea to change three things before you test again?
+    ask: "Why change only one thing before you test again?"
+    starter: "If I change only one thing, ..."
 
   - part: "Part 4: Mission"
     title: Mission runs
@@ -463,7 +478,8 @@ build:
       - We ran the whole job three times and wrote down each result
       - We improved one thing and ran the job again
     fields: ["Run 1", "Run 2", "Run 3", "The one thing we improved"]
-    ask: Did your improvement help? How do you know?
+    ask: "How do you know whether your improvement helped?"
+    starter: "After our change, the robot ..."
 
   - part: "Part 4: Mission"
     title: Get ready to present
@@ -476,7 +492,8 @@ build:
     test:
       - We practiced our one-minute presentation with the robot running
       - We can name each ability and the function that runs it
-    ask: What was the hardest part of putting your robot together, and how did you solve it?
+    ask: "What was the hardest part of putting your robot together?"
+    starter: "The hardest part was ..."
 
   - part: "Part 4: Mission"
     title: "Checkpoint: one robot's whole program"
@@ -555,23 +572,23 @@ build:
       - I shared my project in MakeCode and copied the link
 
 quiz:
-  - question: A guard robot measures the distance, checks whether it is under 30 cm, then sounds an alarm. Which part is the **decide**?
+  - question: "In a guard robot's loop, which part is the **decide**?"
     choices: ["Measuring the distance", "Checking whether it is under 30 cm", "Sounding the alarm", "The pause at the end of the loop"]
     answer: 1
     why: Measuring is the sense. The `if` that checks the number is the decide. The alarm is the act.
   - question: "Why does each ability live in its own function, like `distance()` or `forward()`?"
-    choices: ["Functions make the batteries last longer", "Python doesn't allow code outside a function", "The main loop stays short, and you can reuse tested code", "Functions run faster than other code"]
+    choices: ["Functions make the batteries last longer", "Python doesn't allow code outside a function", "The main loop stays short and reuses tested code", "Functions run faster than other code"]
     answer: 2
     why: A function hides the details behind one name. The main loop just calls it, and you reuse tested code.
-  - question: You add a sensor, add a voice **and** change the speed, all before testing. Now the robot doesn't work. What's the problem?
+  - question: "What is the problem with making three changes before you test?"
     choices: ["You can't tell which change broke it", "Three changes use too much memory", "The micro:bit allows only one change per download", "Nothing. More changes at once saves time"]
     answer: 0
     why: Change one thing and test. Then when something breaks, you know what caused it.
-  - question: One of your servos uses P2. The code for your ultrasonic sensor also says P2. What should you do?
-    choices: ["Plug both parts into the same pins", "Take one servo off the robot", "Nothing. The micro:bit shares pins by itself", "Move the sensor to two free pins, and change those pins in distance()"]
+  - question: "What should you do when a servo and your ultrasonic sensor both use P2?"
+    choices: ["Plug both parts into the same pins", "Take one servo off the robot", "Nothing. The micro:bit shares pins by itself", "Move the sensor and change its pins in distance()"]
     answer: 3
     why: A pin can do only one job. Move one part to free pins. Then change the pins in its function.
-  - question: "A main loop says `if cm > 0 and cm < 20: react()`, then `elif is_dry(): beep()`, then `else: carry_on()`. A wall is 10 cm away **and** the soil is dry. What runs?"
+  - question: "A wall is close and the soil is dry. The `if` checks the wall first. What runs?"
     choices: ["react() and then beep()", "Only react()", "Only beep()", "carry_on()"]
     answer: 1
     why: Python checks from the top and runs only the first branch that is True. So the most urgent check goes first.
@@ -672,9 +689,9 @@ ship:
       new: "1-13"
       hints: ["Call it from the main loop with an elif that checks input.button_is_pressed(Button.B).", "On a DC motor robot the turns take a speed: turn_left(600) and turn_right(600).", "The tune plays from a micro:bit V2's speaker, or from headphones on pin 0 and GND.", "Make it yours. Change the moves, the tune and the icon."]
   reflect:
-    - Walk through one trip of your robot's main loop. What does it sense, how does it decide, and what does it do?
-    - Which ability was the hardest to fit into the robot? What did you change to make it work?
-    - If your robot earned one more ability, which should it be, and how would its job change?
+    - "What does your robot sense, decide and do in one trip of its main loop?"
+    - "Which ability was the hardest to fit into the robot?"
+    - "If your robot earned one more ability, which should it be?"
 
 teacher_notes: |
   * **This is where the robot gets built.** The lessons before it are bench lessons: motors and sensors are learned
