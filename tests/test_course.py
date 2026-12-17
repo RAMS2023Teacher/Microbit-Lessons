@@ -286,3 +286,4 @@ def test_word_cards_and_starter_videos():
         for v in vids:
             assert re.fullmatch(r"https://www\.youtube\.com/(watch\?v=|shorts/)[\w-]{11}", v["url"]), v["url"]
             assert v["title"] and v["about"], v["url"]
+    assert re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]{11}", videos.ROBOT_INTRO["url"]) and videos.ROBOT_INTRO["title"]

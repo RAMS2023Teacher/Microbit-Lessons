@@ -3654,7 +3654,7 @@ function dashboardData_(rec, cfg) {
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
   var robot = robotFor_(rec, cfg, cid);                             // 🤖 the robot build: stage, team, challenge and plan
   var check = diagHome_(rec, cfg, cid);                             // 📊 a unit check to take now, or the student's growth after both
-  return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, check: check, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
+  return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, robot_intro: robot ? (DATA.robot_intro || null) : null, check: check, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
 
@@ -4543,7 +4543,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "00ea6aeb96";
-var BUILD_EXPECT = {"Assets": "be489f0552", "Data": "256c959f65"};
+var BUILD_ID = "475286c649";
+var BUILD_EXPECT = {"Assets": "ed8c66306b", "Data": "49a048d907"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

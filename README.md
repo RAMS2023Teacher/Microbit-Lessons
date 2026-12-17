@@ -28,6 +28,8 @@ in the teacher's school Google account, and student work stays in the teacher's 
   any lesson (YouTube, Drive, Vimeo, .mp4), and tick the **starter videos** you like. Starter videos are YouTube videos
   picked by their titles; nobody watched them for this course, so each one stays hidden from students until you tick
   it. Nothing loads from YouTube until a student presses play.
+* **🎬 The intro video.** The teacher's own "Welcome to Maker Lab" video sits at the top of the **Build your robot**
+  card on the home page, before the four steps (`ROBOT_INTRO` in `course/videos.py`).
 * **🧯 "Not working?"** starts closed, so a step is the instruction, the code, the test and the question.
 * **🌿 A calmer look.** Flat pale background, thin light outlines and soft shadows in place of thick navy borders, and
   one colored edge on each box so the eye has one place to start.

@@ -1587,3 +1587,6 @@ body { background-image: none; font-weight: 500; }
 .pill-xp { border-width: 2px; box-shadow: none; }
 .quiz-q { border: 2px solid var(--edge); box-shadow: none; }
 .robot-now { border: 2px solid var(--edge); border-left: 6px solid #f0b429; }
+/* 🎬 the teacher's intro video at the top of the home page's robot card */
+.robot-intro { margin: 0 0 14px; } .robot-intro .watch-play { background: #fff8e3; border-color: #efc34a; }
+.robot-intro .video-slot:not(:empty) { margin-top: 10px; max-width: 760px; }

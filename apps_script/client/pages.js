@@ -203,10 +203,30 @@
     }).join('') + '</ul><p class="muted small">Each part you ship fills the next one, whichever part you choose.</p></div>';
   };
 
+  // 🎬 the teacher's intro video at the top of the robot card (course/videos.py ROBOT_INTRO). Nothing loads from YouTube
+  // until a student presses play; a second press closes it.
+  var introVideo = function (v) {
+    if (!v || !v.id) return '';
+    return '<div class="watch-card robot-intro" id="robot-intro"><button type="button" class="watch-play" data-intro-play="' + E(v.id) + '" data-title="' + E(v.title) + '" aria-expanded="false">' +
+      '<span class="watch-icon" aria-hidden="true">▶</span><span><b>🎬 Watch first: ' + E(v.title) + '</b>' + (v.about ? '<small>' + E(v.about) + '</small>' : '') + '</span></button><div class="video-slot"></div></div>';
+  };
+  var introVideoWire = function () {
+    var b = document.querySelector('[data-intro-play]');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      var card = b.closest('.watch-card'), slot = card.querySelector('.video-slot');
+      if (slot.firstChild) { slot.innerHTML = ''; card.classList.remove('playing'); b.setAttribute('aria-expanded', 'false'); return; }
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-intro-play'); f.title = b.getAttribute('data-title');
+      f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      slot.appendChild(f); card.classList.add('playing'); b.setAttribute('aria-expanded', 'true');
+    });
+  };
+
   // the card on the student's home: the four steps, and one clear thing to do now
   var robotCard = function (R) {
     var F = R.final, stage = R.stage;
-    var h = ['<section class="card robot-card" id="robot-card" data-stage="' + (F.done ? 'done' : stage) + '"><h2>🤖 Build your robot</h2>' +
+    var h = ['<section class="card robot-card" id="robot-card" data-stage="' + (F.done ? 'done' : stage) + '"><h2>🤖 Build your robot</h2>' + introVideo(d.robot_intro) +
       '<p class="robot-lead">Four steps, in order. The yellow box shows what to do now.</p>'];
     h.push('<ol class="robot-steps">' + ROBOT_STEPS.map(function (s) {
       var n = s[0], cls = F.done || n < stage ? 'done' : n === stage ? 'now' : 'later', state = stepState(R, n);
@@ -596,6 +616,7 @@
     h.push('</div><p class="muted small">Hover a badge to see how to earn it. <a href="/me">My robot &amp; badges →</a></p>' +
       '<div class="inline-form" style="margin-top:12px"><input id="join-code" placeholder="Join another class: code" maxlength="10"><button class="btn small" id="join-go" type="button">Join</button></div></section></div>');
     main.innerHTML = h.join('');
+    introVideoWire();
     document.getElementById('join-go').addEventListener('click', function () {
       act(this, 'joinClass', [document.getElementById('join-code').value, '']);
     });

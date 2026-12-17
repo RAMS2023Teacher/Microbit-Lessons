@@ -3,6 +3,7 @@
 //  * the side has "Word cards" that turn over; a word used in its everyday meaning is not marked;
 //  * every question has a "Start with: ..." button that begins the answer;
 //  * the "Not working?" box starts closed;
+//  * the teacher's intro video sits at the top of the home page's robot card;
 //  * starter videos stay hidden until the teacher ticks them on the Videos page; the teacher's own link comes first.
 // Run: IFRAME=1 node tests/apps_script_app/serve.js dist/apps-script  then  node tests/browser/words_videos.js
 const assert = require('assert');
@@ -22,6 +23,19 @@ const { chromium } = require('playwright');
     await p.goto(`${T}?as=${as || KID}&p=${encodeURIComponent(path)}`); await p.waitForTimeout(1500);
     await fr().evaluate(() => { for (let i = 0; i < 20; i++) try { localStorage.setItem('ml-lesson-tour-' + i, '1'); } catch (e) { /* fine */ } });
   };
+
+  // ---- the teacher's intro video opens the "Build your robot" card on the home page
+  await go('/'); let f0 = fr();
+  assert.strictEqual(await f0.locator('#robot-card > *').nth(1).getAttribute('id'), 'robot-intro', 'the video comes first, right under the heading');
+  assert.match(await f0.locator('#robot-intro').innerText(), /Watch first: Welcome to Maker Lab/);
+  assert.strictEqual(await f0.locator('#robot-intro iframe').count(), 0, 'nothing loads until a student presses play');
+  await f0.locator('#robot-intro .watch-play').click(); await p.waitForTimeout(400);
+  assert.strictEqual(await f0.locator('#robot-intro iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/voOH23NgKTc');
+  assert.ok(await f0.locator('#robot-intro iframe').getAttribute('title'));
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/home-intro-open.png' });
+  await f0.locator('#robot-intro .watch-play').click(); await p.waitForTimeout(200);
+  assert.strictEqual(await f0.locator('#robot-intro iframe').count(), 0, 'a second press closes it');
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/home-intro.png' });
 
   // ---- nothing to watch yet: starter videos are off until the teacher turns them on
   await go('/lessons/blink-an-led'); await go('/lessons/blink-an-led');

@@ -354,3 +354,7 @@ The course's words live in one file, not in the lessons:
 results by their titles, and nobody has watched them for this course. So a starter video is **off** until the teacher
 ticks *Show to students* on **More ▾ → Videos**. The teacher's own link for a lesson always comes first. Videos show
 at the top of the Mission under "Watch first", and nothing loads from YouTube until a student presses play.
+
+`ROBOT_INTRO` in the same file is the teacher's own intro video (`title`, `url`, `about`). It shows at the top of the
+"Build your robot" card on a 7th grader's home page, before the four steps, and is always on. Replace the `url` to
+change it, or set `ROBOT_INTRO = None` to take it away.

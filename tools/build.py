@@ -135,6 +135,7 @@ def build_data() -> dict:
         "code_cards": code_cards(),
         "video_ideas": video_ideas(lessons.values()),
         "vocab": vocab_data(lessons.values()),
+        "robot_intro": robot_intro(),
         "wires": [dict(v, id=k) for k, v in rules.WIRES.items()],
         "diagnostics": diagnostics(lessons, by_id),
         "standards_all": [{"code": c, "topic": v["topic"], "text": v["text"]} for c, v in L.standards_table().items()],
@@ -314,6 +315,18 @@ def vocab_data(lessons):
             lesson["words_off"] = off
     return {w: {"icon": v["icon"], "def": v["def"], **({"also": list(v["also"])} if v["also"] else {}), **({"show": v["show"]} if v.get("show") else {})}
             for w, v in V.VOCAB.items()}
+
+
+def robot_intro():
+    """🤖 The teacher's intro video on the home page's "Build your robot" card (course/videos.py ROBOT_INTRO), or None."""
+    from course import videos as V
+    v = getattr(V, "ROBOT_INTRO", None)
+    if not v:
+        return None
+    m = re.fullmatch(r"https://www\.youtube\.com/watch\?v=([\w-]{11})", str(v.get("url") or ""))
+    if not m or not str(v.get("title") or "").strip():
+        raise SystemExit("course/videos.py: ROBOT_INTRO needs a title and a YouTube link (https://www.youtube.com/watch?v=...)")
+    return {"title": v["title"].strip(), "about": str(v.get("about") or "").strip(), "id": m.group(1), "url": v["url"]}
 
 
 def video_ideas(lessons):

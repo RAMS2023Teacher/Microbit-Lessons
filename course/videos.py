@@ -94,3 +94,9 @@ SUGGESTED = {
          "about": "Analog and digital, in one minute."},
     ],
 }
+
+# 🤖 The teacher's own intro video for Maker Lab (recorded by the teacher, December 2026). It sits at the top of the
+# "Build your robot" card on a 7th grader's home page, before the four steps. Always shown; nothing loads from
+# YouTube until a student presses play. To change it, replace the url. To take it away, set ROBOT_INTRO = None.
+ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://www.youtube.com/watch?v=voOH23NgKTc",
+               "about": "A short video from your teacher. Watch it before you start."}

@@ -221,7 +221,7 @@ function dashboardData_(rec, cfg) {
     .map(function (l) { var L = DATA.lessons[l], r = rec.progress[l].review || {}; return { lesson_id: l, title: L.number + '. ' + L.title, icon: L.icon, status: r.status, feedback: r.feedback || '' }; });
   var robot = robotFor_(rec, cfg, cid);                             // 🤖 the robot build: stage, team, challenge and plan
   var check = diagHome_(rec, cfg, cid);                             // 📊 a unit check to take now, or the student's growth after both
-  return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, check: check, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
+  return { rows: rows, next_up: nextUp_(rec, rows, cards, robot), robot: robot, robot_intro: robot ? (DATA.robot_intro || null) : null, check: check, badges: badgeList_(rec, cid), done: done, course_name: DATA.courses[cid].name, reviews: reviews,
            total: cards.length, classes: classes.map(function (c) { return cfg.classes[c].name; }) };
 }
 
