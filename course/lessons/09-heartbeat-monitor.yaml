@@ -51,6 +51,7 @@ build:
 
   - part: "Part 1: Build the sensor"
     title: Wire it to the micro:bit
+    video: pulse-sensor
     say: |
       The sensor has three wires. **Signal** carries the number. **Power** gives the sensor electricity. **Ground** completes the circuit. Each one clips onto a pad on the micro:bit's edge.
 

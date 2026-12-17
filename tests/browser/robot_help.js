@@ -74,6 +74,16 @@ const shots = process.argv[2] || '';
   assert.match(await f.textContent('.help-panel'), /Trig to S of 15, Echo to S of 14/);
   assert.ok(await words('.help-panel') <= 60);
   assert.ok(await f.evaluate(() => document.activeElement && document.activeElement.id === 'step-title'), 'a screen reader lands on the new step');
+  // 🎬 the teacher's how-to videos sit above the wiring list (driver board and battery; a DC robot also gets the DC motor one)
+  const wireVids = await f.locator('.help-panel .wire-video button').allInnerTexts();
+  assert.deepStrictEqual(wireVids, ['🎬 Watch: Board and battery'], 'a servo robot gets the driver board video only');
+  assert.strictEqual(await f.locator('.wire-video iframe').count(), 0);
+  await f.locator('.wire-video [data-play]').first().click(); await p.waitForTimeout(300);
+  assert.strictEqual(await f.locator('.wire-video iframe').first().getAttribute('src'), 'https://www.youtube-nocookie.com/embed/Lcw6j7VJWZk');
+  if (shots) await p.screenshot({ path: path.join(shots, 'robot-help-wire-video.png') });
+  await f.locator('.wire-video [data-play]').first().click(); await p.waitForTimeout(200);
+  assert.strictEqual(await f.locator('.wire-video iframe').count(), 0);
+  assert.deepStrictEqual(await f.locator('.help-panel .wire-video button').allInnerTexts(), wireVids, 'the button gets its words back');
   // step 3: the code. The rescue bot has two programs: the robot's, and the base robot's
   await f.click('.help-nav .btn.go'); await p.waitForTimeout(250);
   assert.match(await f.textContent('#step-title'), /Get the code/);

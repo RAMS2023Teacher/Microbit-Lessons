@@ -867,7 +867,11 @@
       if (stepAt === 0) body = '<p class="help-lead">Put these on your robot.</p>' + ul(g.robot) +
         '<p class="help-links"><button type="button" class="btn small ghost" data-view="parts">📦 Find a part</button>' +
         (d.body ? ' <a class="btn small ghost" href="/robot-body">🛠️ See the mounts</a>' : '') + '</p>';
-      else if (stepAt === 1) body = '<p class="help-warn">⚠️ <b>Battery off. USB out.</b> Then move wires.</p>' + ul(wires);
+      else if (stepAt === 1) body = '<p class="help-warn">⚠️ <b>Battery off. USB out.</b> Then move wires.</p>' +
+        (B.videos || []).map(function (v) {                          // 🎬 the teacher's how-to videos for this kind of robot
+          return '<div class="video-card wire-video"><button type="button" class="btn small go" data-play="' + E(v.id) + '" data-title="' + E(v.title) + '" data-label="🎬 Watch: ' + E(v.short) + '">🎬 Watch: ' + E(v.short) + '</button>' +
+            '<div class="video-slot"></div></div>';
+        }).join('') + ul(wires);
       else if (stepAt === 2) body = '<ol class="help-mini"><li>Open MakeCode. Start a new project. Choose <b>Python</b>.</li><li>Press <b>Copy the code</b>.</li>' +
         '<li>Paste it over everything in MakeCode.</li><li>Put <b>your own numbers</b> in section 1.</li></ol>' +
         codeBox(g.code[base], 'Starter code: ' + B.name.toLowerCase()) +
@@ -958,7 +962,7 @@
       else if (b.hasAttribute('data-copy')) copyStarter(b);
       else if (b.hasAttribute('data-play')) {
         var card = b.closest('.video-card'), slot = card.querySelector('.video-slot');
-        if (slot.firstChild) { slot.innerHTML = ''; card.classList.remove('playing'); b.textContent = '▶ Play here'; return; }
+        if (slot.firstChild) { slot.innerHTML = ''; card.classList.remove('playing'); b.textContent = b.getAttribute('data-label') || '▶ Play here'; return; }
         card.classList.add('playing');
         var f = document.createElement('iframe');
         f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-play'); f.title = b.getAttribute('data-title');

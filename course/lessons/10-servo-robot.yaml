@@ -58,6 +58,7 @@ build:
 
   - part: "Part 1: Power it up"
     title: Plug in the servos
+    video: driver-board
     say: |
       Two wires in the plug bring **power**. One carries the **signal** that says how to spin.
 

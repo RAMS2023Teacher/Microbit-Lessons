@@ -44,6 +44,7 @@ build:                          # 3-18 steps, one per screen
     stuck: [Things to check when it doesn't work]
     test: [It shows 0, 1, 2, 3, 4]               # 1-4 checkboxes: the step counts when all are ticked
     fields: [Tilt left, Flat, Tilt right]        # optional small blanks to fill in
+    video: driver-board         # optional: the teacher's how-to video(s) for this step (course/videos.py HOW_TO), one name or a list
     ask: One short question (≤ 18 words, one "?"); they must answer it to go on
     starter: "It blinks because ..."            # with every ask: how to begin the answer (≤ 8 words, ends with ...)
 
@@ -358,3 +359,13 @@ at the top of the Mission under "Watch first", and nothing loads from YouTube un
 `ROBOT_INTRO` in the same file is the teacher's own intro video (`title`, `url`, `about`). It shows at the top of the
 "Build your robot" card on a 7th grader's home page, before the four steps, and is always on. Replace the `url` to
 change it, or set `ROBOT_INTRO = None` to take it away.
+
+`HOW_TO` holds the teacher's own how-to videos by name. A build step shows one with `video: <name>`, or several with
+`video: [<name>, <name>]`, as play cards right above its wiring list:
+
+| Name | Video | Where it shows |
+|---|---|---|
+| `driver-board` | Connecting the motor driver board and the battery | Servo Motors and DC Motors wiring steps; Build help's "Wire it" step |
+| `dc-motor` | Adding a DC motor | DC Motors wiring step; Build help's "Wire it" step for a DC robot |
+| `pulse-sensor` | Attaching the heartbeat sensor | Heartbeat Monitor, "Wire it to the micro:bit" |
+| `distance-circuit` | Building the distance detector circuit | Distance Detector, both circuit steps |

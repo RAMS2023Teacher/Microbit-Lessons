@@ -55,6 +55,7 @@ build:
 
   - part: "Part 1: Build the circuit"
     title: Plug the sensor into the breadboard
+    video: distance-circuit
     say: |
       On a **breadboard**, five holes in a row on one side of the middle gap are **connected inside**. Holes f, g, h, i and j of row 1 are one connection.
 
@@ -80,6 +81,7 @@ build:
 
   - part: "Part 1: Build the circuit"
     title: Wire it to the micro:bit
+    video: distance-circuit
     say: |
       Use **male-to-alligator** wires: an alligator clip on one end, a pin on the other. The clip grabs a pad on the micro:bit. The pin goes in the **same row** as its sensor pin. Use any free hole: f, g, h or i.
 

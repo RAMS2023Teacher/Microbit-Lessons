@@ -4,6 +4,8 @@
 //  * every question has a "Start with: ..." button that begins the answer;
 //  * the "Not working?" box starts closed;
 //  * the teacher's intro video sits at the top of the home page's robot card;
+//  * the teacher's how-to videos sit on the wiring steps they show (driver board and battery, DC motor, heartbeat
+//    sensor, distance detector circuit);
 //  * starter videos stay hidden until the teacher ticks them on the Videos page; the teacher's own link comes first.
 // Run: IFRAME=1 node tests/apps_script_app/serve.js dist/apps-script  then  node tests/browser/words_videos.js
 const assert = require('assert');
@@ -122,6 +124,38 @@ const { chromium } = require('playwright');
   await f.locator('#vid-none').click(); await f.locator('#vid-go').click(); await p.waitForTimeout(900);
   await go('/lessons/blink-an-led'); f = fr();
   assert.strictEqual(await f.locator('.watch-first .watch-card').count(), 1);
+
+  // ---- the teacher's how-to videos sit on the wiring steps they show, above the wiring list
+  const HOW = { board: ['How to connect the motor driver board and the battery', 'Lcw6j7VJWZk'], dc: ['How to add a DC motor', 'gFRNlUJC3YI'],
+                pulse: ['How to attach the heartbeat sensor', 'I2q1XMGUsv4'], dist: ['How to build the distance detector circuit', 'FjUYXxBfKhQ'] };
+  const WHERE = { 'servo-robot': { 'Plug in the servos': ['board'] }, 'dc-robot': { 'Connect the motors and the battery': ['board', 'dc'] },
+                  'heartbeat-monitor': { 'Wire it to the micro:bit': ['pulse'] },
+                  'distance-detector': { 'Plug the sensor into the breadboard': ['dist'], 'Wire it to the micro:bit': ['dist'] } };
+  for (const id of Object.keys(WHERE)) {
+    await go('/lessons/' + id, TEACH); f = fr();
+    await f.click('.stage[data-stage="build"]'); await p.waitForTimeout(400);
+    const found = {}, steps = await f.locator('.step-dots button').count();
+    for (let n = 0; n < steps; n++) {
+      await f.click(`.step-dots button[data-step="${n}"]`); await p.waitForTimeout(600);
+      const cards = f.locator('.step-video');
+      if (!await cards.count()) continue;
+      const title = await f.locator('.step-title').innerText(), want = WHERE[id][title];
+      assert.ok(want, id + ': no video expected on "' + title + '"');
+      found[title] = 1;
+      assert.deepStrictEqual(await cards.locator('b').allInnerTexts(), want.map((k) => '🎬 Watch how: ' + HOW[k][0]), id + ' ' + title);
+      assert.ok(await f.evaluate(() => document.querySelector('.step-video').compareDocumentPosition(document.querySelector('.box-what')) & 4), 'the video is above the wiring list');
+      assert.strictEqual(await f.locator('.step-video iframe').count(), 0, 'nothing loads until a student presses play');
+      for (let k = 0; k < want.length; k++) {
+        await cards.nth(k).locator('.watch-play').click(); await p.waitForTimeout(350);
+        assert.strictEqual(await f.locator('.step-video iframe').count(), 1, 'one video plays at a time');
+        assert.strictEqual(await cards.nth(k).locator('iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/' + HOW[want[k]][1]);
+      }
+      if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/step-video-' + id + '-' + n + '.png' });
+      await cards.nth(want.length - 1).locator('.watch-play').click(); await p.waitForTimeout(200);
+      assert.strictEqual(await f.locator('.step-video iframe').count(), 0, 'a second press closes it');
+    }
+    assert.deepStrictEqual(Object.keys(found).sort(), Object.keys(WHERE[id]).sort(), id);
+  }
 
   assert.deepStrictEqual(errs, []);
   console.log('PASS words_videos');

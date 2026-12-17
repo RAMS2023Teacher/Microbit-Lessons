@@ -287,3 +287,17 @@ def test_word_cards_and_starter_videos():
             assert re.fullmatch(r"https://www\.youtube\.com/(watch\?v=|shorts/)[\w-]{11}", v["url"]), v["url"]
             assert v["title"] and v["about"], v["url"]
     assert re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]{11}", videos.ROBOT_INTRO["url"]) and videos.ROBOT_INTRO["title"]
+    # the teacher's own how-to videos are on the wiring steps they show
+    for v in videos.HOW_TO.values():
+        assert re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]{11}", v["url"]) and v["title"] and v["about"]
+    with_video = [(lesson["id"], s["title"], s["video"]) for lesson in L.all_lessons() for s in lesson.get("build") or [] if s.get("video")]
+    assert sorted(with_video, key=lambda x: x[:2]) == [
+        ("dc-robot", "Connect the motors and the battery", ["driver-board", "dc-motor"]),
+        ("distance-detector", "Plug the sensor into the breadboard", "distance-circuit"),
+        ("distance-detector", "Wire it to the micro:bit", "distance-circuit"),
+        ("heartbeat-monitor", "Wire it to the micro:bit", "pulse-sensor"),
+        ("servo-robot", "Plug in the servos", "driver-board")]
+    used = {n for _, _, v in with_video for n in (v if isinstance(v, list) else [v])}
+    assert used == set(videos.HOW_TO), "a how-to video nobody sees"
+    bad = dict(L.get("dc-robot"), build=[dict(s, video="no-such-video") if s.get("video") else s for s in L.get("dc-robot")["build"]])
+    assert any("how-to video" in e for e in L.validate(bad))

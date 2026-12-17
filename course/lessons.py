@@ -19,7 +19,7 @@ from . import rules
 
 HERE = Path(__file__).resolve().parent
 LEVELS = ("Easier", "Medium", "Challenge")
-STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout", "starter"}
+STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout", "starter", "video"}
 # What a step's code box is for. The lesson page says it above the code, and it decides what the Copy buttons copy.
 #   new      a whole new program: type every line
 #   add      add or change only the highlighted ('new') lines; the other lines are already in the student's code
@@ -293,6 +293,11 @@ def validate(lesson: dict) -> list[str]:
             errs.append(f"{where}: 'ask' asks one thing: exactly one question mark, not {str(s['ask']).count('?')}")
         if s.get("ask") and not str(s.get("starter") or "").rstrip().endswith("..."):
             errs.append(f"{where}: add 'starter', the first words of an answer to 'ask', ending with ... (\"The LED ...\")")
+        if "video" in s:
+            from course import videos
+            names = s["video"] if isinstance(s["video"], list) else [s["video"]]
+            if not names or len(set(map(str, names))) != len(names) or any(n not in videos.HOW_TO for n in names):
+                errs.append(f"{where}: 'video' names a how-to video in course/videos.py HOW_TO ({', '.join(videos.HOW_TO)}), or a list of them, not {s['video']!r}")
         if "starter" in s and (not s.get("ask") or not isinstance(s["starter"], str) or words(s["starter"]) > STARTER_MAX_WORDS):
             errs.append(f"{where}: 'starter' is the first few words of an answer to 'ask' ({STARTER_MAX_WORDS} words at most, in quotes)")
         for key, most in (("tip", TIP_MAX_WORDS), ("what", WHAT_MAX_WORDS)):

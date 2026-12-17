@@ -90,7 +90,7 @@ def lesson_data(lesson: dict) -> dict:
         })
         # fields only some steps have: left out when empty, so the data file stays small
         extra = {"wires_breakout": wires_picture(*L.wire_kinds(s, "breakout")), "wiring_breakout": [md_inline(w) for w in s.get("wiring_breakout") or []],
-                 "starter": plain(s.get("starter"))}
+                 "starter": plain(s.get("starter")), "video": how_to(s.get("video"))}       # a list: the teacher's how-to videos for this step
         out["build"][-1].update({k: v for k, v in extra.items() if v})
     for e in (lesson.get("ship") or {}).get("extensions") or []:
         code = (e.get("code") or "").rstrip("\n")
@@ -275,7 +275,8 @@ def robot_help():
            "shelves": [{"photo": photo(x["photo"]), "tall": bool(x.get("tall")), "short": x.get("short") or x["title"], "title": x["title"],
                         "where": x["where"], "items": [md_inline(i) for i in x["items"]], "tip": x.get("tip", "")} for x in H["shelves"]],
            "rules": H["rules"], "videos": H["videos"],
-           "bases": {k: {"name": b["name"], "lesson": b["lesson"], "wire": [md_inline(x) for x in b["wire"]], "wire_eyes": md_inline(b["wire_eyes"])}
+           "bases": {k: {"name": b["name"], "lesson": b["lesson"], "wire": [md_inline(x) for x in b["wire"]], "wire_eyes": md_inline(b["wire_eyes"]),
+                         "videos": how_to(b.get("video"))}
                      for k, b in H["bases"].items()},
            "guides": guides}
     if problems:
@@ -315,6 +316,19 @@ def vocab_data(lessons):
             lesson["words_off"] = off
     return {w: {"icon": v["icon"], "def": v["def"], **({"also": list(v["also"])} if v["also"] else {}), **({"show": v["show"]} if v.get("show") else {})}
             for w, v in V.VOCAB.items()}
+
+
+def how_to(name):
+    """🎬 The teacher's how-to videos (course/videos.py HOW_TO) for one name or a list of names: [{title, about, id}]."""
+    from course import videos as V
+    out = []
+    for n in (name if isinstance(name, list) else [name] if name else []):
+        v = V.HOW_TO.get(n)
+        m = re.fullmatch(r"https://www\.youtube\.com/watch\?v=([\w-]{11})", str((v or {}).get("url") or ""))
+        if not m or not str(v.get("title") or "").strip():
+            raise SystemExit(f"course/videos.py: HOW_TO[{n!r}] needs a title and a YouTube link (https://www.youtube.com/watch?v=...)")
+        out.append({"title": v["title"].strip(), "about": str(v.get("about") or "").strip(), "id": m.group(1), "short": str(v.get("short") or v["title"]).strip()})
+    return out
 
 
 def robot_intro():

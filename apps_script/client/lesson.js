@@ -472,6 +472,8 @@
         `<div><span class="step-count">Step ${i + 1} of ${L.build.length}</span> <button type="button" class="read-aloud" data-read title="Read to me">🔊</button></div></div>` +
         (St.say ? `<div class="panel-soft box-new">${St.say}</div>` : '') + picture(St.picture) +
         (St.fields_prompt ? fieldsHtml(St, true) : '') +
+        (St.video || []).map((v, k) => `<div class="watch-card step-video"><button type="button" class="watch-play" data-step-video="${k}" aria-expanded="false"><span class="watch-icon" aria-hidden="true">▶</span>` +
+          `<span><b>🎬 Watch how: ${E(v.title)}</b>${v.about ? `<small>${E(v.about)}</small>` : ''}</span></button><div class="video-slot"></div></div>`).join('') +
         (St.wiring.length ? `<div class="panel-soft box-what"><h3>🔌 Wire it</h3>${St.wires ? `<div class="which-wire"><h4>Which wire?</h4><div data-kit-words="clips">${picture(St.wires)}</div>${St.wires_breakout ? `<div data-kit-words="breakout" hidden>${picture(St.wires_breakout)}</div>` : ''}</div>` : ''}` +
           `<ol class="do-list" data-kit-words="clips">${St.wiring.map((w) => `<li>${w.text || w}</li>`).join('')}</ol>` +
           ((St.wiring_breakout || []).length ? `<ol class="do-list" data-kit-words="breakout" hidden>${St.wiring_breakout.map((w) => `<li>${w}</li>`).join('')}</ol>` : '') +
@@ -537,6 +539,15 @@
       }
       if (St.ask) $('step-ask').value = row.answer || '';
       box.querySelectorAll('[data-field]').forEach((inp) => { inp.value = (row.fields || [])[+inp.dataset.field] || ''; });
+      // 🎬 the teacher's how-to videos: one loads only when a student presses play; a second press closes it; one plays at a time
+      box.querySelectorAll('[data-step-video]').forEach((b) => b.addEventListener('click', () => {
+        const v = St.video[+b.dataset.stepVideo], card = b.closest('.watch-card'), open = !card.classList.contains('playing');
+        box.querySelectorAll('.step-video').forEach((c) => { c.classList.remove('playing'); c.querySelector('.video-slot').textContent = ''; c.querySelector('.watch-play').setAttribute('aria-expanded', 'false'); });
+        if (!open) return;
+        card.classList.add('playing'); b.setAttribute('aria-expanded', 'true');
+        const frame = card.querySelector('.video-slot').appendChild(document.createElement('div')); frame.className = 'video-box';
+        drawVideo(frame, { kind: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + v.id, title: v.title });
+      }));
       afterDraw(box);
       box.querySelectorAll('.step-dots button').forEach((b) => b.addEventListener('click', () => { stepAt = +b.dataset.step; drawBuild(); }));
       const sync = () => {

@@ -93,7 +93,7 @@ VIDEOS = [
 # ---------------------------------------------------------------- starter code: the parts every program shares
 BASES = {
     "servo": {
-        "name": "Servo robot", "lesson": "servo-robot",
+        "name": "Servo robot", "lesson": "servo-robot", "video": ["driver-board"],
         "wire": ["Left servo: column **2**.",
                  "Right servo: column **8**.",
                  "Battery pack: red to **VM**, black to **G**."],
@@ -127,7 +127,7 @@ def stop():
     pins.servo_write_pin(AnalogPin.P8, right_stop)
 '''},
     "dc": {
-        "name": "DC motor robot", "lesson": "dc-robot",
+        "name": "DC motor robot", "lesson": "dc-robot", "video": ["driver-board", "dc-motor"],
         "wire": ["Left motor: screw terminals **A1** and **A2**.",
                  "Right motor: screw terminals **B1** and **B2**.",
                  "Battery pack: red to **VM**, black to **G**."],

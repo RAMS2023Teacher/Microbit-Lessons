@@ -1590,3 +1590,7 @@ body { background-image: none; font-weight: 500; }
 /* 🎬 the teacher's intro video at the top of the home page's robot card */
 .robot-intro { margin: 0 0 14px; } .robot-intro .watch-play { background: #fff8e3; border-color: #efc34a; }
 .robot-intro .video-slot:not(:empty) { margin-top: 10px; max-width: 760px; }
+/* 🎬 a how-to video on a build step (above the wiring list) and on Build help's Wire it step */
+.step-video { margin: 14px 0; } .step-video + .step-video { margin-top: -6px; } .step-video .watch-play { background: #fff8e3; border-color: #efc34a; }
+.wire-video { display: inline-block; vertical-align: top; margin: 0 8px 10px 0; padding: 0; border: 0; background: none; }
+.wire-video.playing { display: block; }

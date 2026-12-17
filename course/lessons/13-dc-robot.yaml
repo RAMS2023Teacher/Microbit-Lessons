@@ -78,6 +78,7 @@ build:
 
   - part: "Part 1: Meet the motors"
     title: Connect the motors and the battery
+    video: [driver-board, dc-motor]
     say: |
       The micro:bit **plugs straight into** the driver board, so it needs no jumper wires.
 
