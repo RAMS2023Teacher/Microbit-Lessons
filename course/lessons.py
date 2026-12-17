@@ -19,7 +19,7 @@ from . import rules
 
 HERE = Path(__file__).resolve().parent
 LEVELS = ("Easier", "Medium", "Challenge")
-STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout", "starter", "video"}
+STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout", "starter", "video", "danger"}
 # What a step's code box is for. The lesson page says it above the code, and it decides what the Copy buttons copy.
 #   new      a whole new program: type every line
 #   add      add or change only the highlighted ('new') lines; the other lines are already in the student's code
@@ -293,6 +293,10 @@ def validate(lesson: dict) -> list[str]:
             errs.append(f"{where}: 'ask' asks one thing: exactly one question mark, not {str(s['ask']).count('?')}")
         if s.get("ask") and not str(s.get("starter") or "").rstrip().endswith("..."):
             errs.append(f"{where}: add 'starter', the first words of an answer to 'ask', ending with ... (\"The LED ...\")")
+        if "danger" in s:                                   # ⚠️ the big red safety box at the top of a step
+            d = s["danger"]
+            if not isinstance(d, list) or not 1 <= len(d) <= 3 or any(not isinstance(x, str) or not 3 <= words(x) <= LINE_MAX_WORDS for x in d):
+                errs.append(f"{where}: 'danger' is 1-3 short safety rules ({LINE_MAX_WORDS} words at most each), shown in a big red box")
         if "video" in s:
             from course import videos
             names = s["video"] if isinstance(s["video"], list) else [s["video"]]

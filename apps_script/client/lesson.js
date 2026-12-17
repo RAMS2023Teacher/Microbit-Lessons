@@ -470,6 +470,7 @@
       box.innerHTML = `<section class="panel" data-readable><ol class="step-dots">${dots}</ol>` +
         `<div class="step-head"><div><div class="step-part">${E(St.part || 'Build')}</div><h2 class="step-title">${E(St.title)}</h2></div>` +
         `<div><span class="step-count">Step ${i + 1} of ${L.build.length}</span> <button type="button" class="read-aloud" data-read title="Read to me">🔊</button></div></div>` +
+        ((St.danger || []).length ? `<div class="danger-box" role="note"><h3><span aria-hidden="true">⚠️</span> Stop! Safety first</h3><ul>${St.danger.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '') +
         (St.say ? `<div class="panel-soft box-new">${St.say}</div>` : '') + picture(St.picture) +
         (St.fields_prompt ? fieldsHtml(St, true) : '') +
         (St.video || []).map((v, k) => `<div class="watch-card step-video"><button type="button" class="watch-play" data-step-video="${k}" aria-expanded="false"><span class="watch-icon" aria-hidden="true">▶</span>` +

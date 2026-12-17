@@ -6,6 +6,7 @@
 //  * the teacher's intro video sits at the top of the home page's robot card;
 //  * the teacher's how-to videos sit on the wiring steps they show (driver board and battery, DC motor, heartbeat
 //    sensor, distance detector circuit);
+//  * the two steps that connect the battery pack open with a big red safety box (batteries out, red and black never touch);
 //  * starter videos stay hidden until the teacher ticks them on the Videos page; the teacher's own link comes first.
 // Run: IFRAME=1 node tests/apps_script_app/serve.js dist/apps-script  then  node tests/browser/words_videos.js
 const assert = require('assert');
@@ -144,6 +145,16 @@ const { chromium } = require('playwright');
       found[title] = 1;
       assert.deepStrictEqual(await cards.locator('b').allInnerTexts(), want.map((k) => '🎬 Watch how: ' + HOW[k][0]), id + ' ' + title);
       assert.ok(await f.evaluate(() => document.querySelector('.step-video').compareDocumentPosition(document.querySelector('.box-what')) & 4), 'the video is above the wiring list');
+      // ⚠️ the steps that connect the battery open with the big safety box, above everything else in the step
+      if (want.includes('board')) {
+        const danger = await f.locator('.danger-box').innerText();
+        assert.match(danger, /Safety first/); assert.match(danger, /No batteries in the pack until everything is connected/); assert.match(danger, /Never let the red and black wires touch\./);
+        assert.match(danger, /Take the batteries out at the end of class/);
+        assert.ok(await f.evaluate(() => document.querySelector('.danger-box').compareDocumentPosition(document.querySelector('.box-new')) & 4), 'the safety box comes first');
+        assert.ok(await f.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.danger-box li')).fontSize) > parseFloat(getComputedStyle(document.querySelector('.box-new p')).fontSize)), 'and it is bigger than the rest');
+        const list = await f.locator('.box-what ol.do-list li').allInnerTexts();
+        assert.match(list[0], /^Take the batteries out of the pack and unplug the USB/); assert.match(list[list.length - 1], /Only then put the batteries back in\./);
+      } else assert.strictEqual(await f.locator('.danger-box').count(), 0);
       assert.strictEqual(await f.locator('.step-video iframe').count(), 0, 'nothing loads until a student presses play');
       for (let k = 0; k < want.length; k++) {
         await cards.nth(k).locator('.watch-play').click(); await p.waitForTimeout(350);
@@ -155,6 +166,10 @@ const { chromium } = require('playwright');
       assert.strictEqual(await f.locator('.step-video iframe').count(), 0, 'a second press closes it');
     }
     assert.deepStrictEqual(Object.keys(found).sort(), Object.keys(WHERE[id]).sort(), id);
+    if (WHERE[id][Object.keys(WHERE[id])[0]].includes('board')) {       // the last step: batteries out before the kit goes away
+      await f.click(`.step-dots button[data-step="${steps - 1}"]`); await p.waitForTimeout(600);
+      assert.match(await f.locator('.danger-box').innerText(), /Take the batteries out of the pack before you put your kit away\./, id);
+    }
   }
 
   assert.deepStrictEqual(errs, []);

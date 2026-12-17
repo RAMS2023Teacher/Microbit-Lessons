@@ -79,12 +79,16 @@ build:
   - part: "Part 1: Meet the motors"
     title: Connect the motors and the battery
     video: [driver-board, dc-motor]
+    danger:
+      - "**No batteries in the pack** until everything is connected and both battery wires are screwed in tight."
+      - "**Never let the red and black wires touch.** That is a short circuit. It gets hot fast."
+      - "**Take the batteries out at the end** of class, before you put your kit away."
     say: |
       The micro:bit **plugs straight into** the driver board, so it needs no jumper wires.
 
       The **screw terminals** hold two motor outputs, **A** and **B**. The left motor goes on A and the right motor on B.
 
-      Switch the battery pack off and unplug the USB cable. Then follow the list and the picture.
+      Take the batteries out and unplug the USB. Then follow the list and the picture.
     picture:
       type: compare
       items:
@@ -92,13 +96,13 @@ build:
         - {icon: "🅱️", title: "Motor B", text: "right motor. Pins P15 + P16"}
       caption: Each motor output listens to its own pair of micro:bit pins.
     wiring:
-      - "**Switch the battery pack off and unplug the USB** before you connect anything."
+      - "**Take the batteries out of the pack and unplug the USB** before you connect anything."
       - "Push the **micro:bit** all the way into the board's slot. Ask your teacher which way it faces."
       - "Loosen a terminal's screw. Push the bare wire end in and tighten the screw. Tug the wire gently to check."
       - "**Left** motor's two wires → **A1** and **A2**. Either wire can go in either one."
       - "**Right** motor's two wires → **B1** and **B2**."
-      - "**Battery pack** → the power terminals: **red to VM, black to G**. Leave the pack switched off."
-      - "Ask your teacher to check the battery wires **before** you switch anything on."
+      - "**Battery pack** → the power terminals: **red to VM, black to G**. Keep the two bare ends apart."
+      - "Ask your teacher to check the battery wires. **Only then** put the batteries back in."
     breadboard:
       board: driver
       add:
@@ -164,7 +168,7 @@ build:
     tip: "**Keep both wheels in the air.** Your partner lifts the chassis. A wheel on the table drives it away. The simulator can't spin a real motor."
     stuck:
       - "**Nothing turns?** Is the battery pack switched on? Is the micro:bit pushed all the way into the board?"
-      - "**The right wheel turned?** Switch the battery off and swap where the two motors connect."
+      - "**The right wheel turned?** Take the batteries out and swap where the two motors connect."
       - "**The wheel hums but doesn't turn?** Change 600 to 800 and download again."
       - "**Forward or backward?** Forward means the top of the wheel moves away from you."
     test:
@@ -304,7 +308,7 @@ build:
     tip: "A wheel's two functions must always be **opposites**. If you swapped `P12` and `P13` in `left_forward`, swap them in `left_back` too."
     stuck:
       - "**The right wheel doesn't move?** Check that its wires are in motor B and that you typed P15 and P16."
-      - "Swapping a motor's two wires on the board also flips its direction. Switch the battery pack off first."
+      - "Swapping a motor's two wires on the board also flips its direction. Take the batteries out first."
     test:
       - Pressing A rolls the right wheel forward, then the left wheel backward
       - I wrote down which pin gets the speed in each forward function
@@ -453,10 +457,12 @@ build:
 
   - part: "Part 4: A routine"
     title: "Checkpoint: the whole program"
+    danger:
+      - "**Take the batteries out of the pack** before you put your kit away."
     say: |
       **Share** makes a link for your teacher. Your motors, board and battery pack stay **connected** as your **drive kit** for Final Assembly.
 
-      Compare your program with this one and run the square. Your pin names may be different. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Switch the battery pack off.
+      Compare your program with this one and run the square. Your pin names may be different. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Take the batteries out.
     code_is: check
     code: |
       left_extra = 0
@@ -525,7 +531,7 @@ build:
     test:
       - My program matches, and A runs the square on my test chassis
       - I shared my project in MakeCode and copied the link
-      - Our drive kit is in our team's bin, on its chassis, switched off and still connected
+      - Our drive kit is in our team's bin, on its chassis, batteries out and still connected
 
 quiz:
   - question: Why does the micro:bit need a motor driver board to run a DC motor?
@@ -645,6 +651,11 @@ ship:
     - "You tested which way each wheel turned. What did you change after testing?"
 
 teacher_notes: |
+  * **Battery safety (your rule, December 2026).** Step 3 opens with a big red box: the batteries stay **out of the
+    pack** until everything is connected and both wires are screwed into VM and G, the red and black wires must
+    **never touch**, and the batteries **come out at the end of class**. The wiring list starts with "take the
+    batteries out" and ends with "only then put the batteries back in". The last step has the red box again:
+    batteries out before the kit goes in the bin.
   * **This is the DC-motor way to "Make it move".** Servo Motors is the other one; a student does one or the
     other. Both end with the same thing: a **drive kit** (board, motors and battery pack, connected) and reusable
     move functions (`forward`, `backward`, `turn_left`, `turn_right`, `stop`). Students only need lessons 1-4, so the

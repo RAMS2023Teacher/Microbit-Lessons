@@ -70,7 +70,8 @@ const shots = process.argv[2] || '';
   // step 2: wiring, with the pins this robot leaves free
   await f.click('.help-nav .btn.go'); await p.waitForTimeout(250);
   assert.match(await f.textContent('#step-title'), /^Step 2 of 6: Wire it$/);
-  assert.match(await f.textContent('.help-panel'), /Battery off\. USB out\./);
+  assert.match(await f.textContent('.help-panel'), /Batteries out\. USB out\./);
+  assert.match(await f.textContent('.help-warn'), /Red and black must never touch\..*Batteries go back in last\./);
   assert.match(await f.textContent('.help-panel'), /Trig to S of 15, Echo to S of 14/);
   assert.ok(await words('.help-panel') <= 60);
   assert.ok(await f.evaluate(() => document.activeElement && document.activeElement.id === 'step-title'), 'a screen reader lands on the new step');
@@ -174,11 +175,12 @@ const shots = process.argv[2] || '';
   await f.click('.help-chip[data-shelf="-1"]'); await p.waitForTimeout(250);
   assert.strictEqual(await f.locator('.shelf-tile').count(), 5);
 
-  // ---- Lab rules: six short cards
+  // ---- Lab rules: seven short cards, the battery rule first
   await f.click('.help-top [data-view="home"]'); await p.waitForTimeout(250);
   assert.match(await f.textContent('h1'), /Build help/);
   await f.click('.help-tile[data-view="rules"]'); await p.waitForTimeout(250);
-  assert.strictEqual(await f.locator('.rule-card').count(), 6);
+  assert.strictEqual(await f.locator('.rule-card').count(), 7);
+  assert.match(await f.locator('.rule-card').first().innerText(), /Batteries go in last[\s\S]*No batteries until every wire is connected\. Take them out at the end\./);
   assert.ok(await words('.help-card') <= 110);
 
   // ---- Videos: one group at a time; a YouTube one plays on the page, and every card opens in a new tab

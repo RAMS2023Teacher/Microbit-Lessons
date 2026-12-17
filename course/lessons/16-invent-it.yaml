@@ -207,7 +207,7 @@ build:
 
       Your motors already sit in their mounts, on your test chassis.
 
-      Switch the battery pack off. Build a VEX frame. Take the chassis pins out with a **pin remover**. Pin a mount to each side with two or more pins.
+      Take the batteries out. Build a VEX frame. Take the chassis pins out with a **pin remover**. Pin a mount to each side with two or more pins.
     picture:
       type: mounts
       show: [servo-mount, gear-mount]
@@ -386,7 +386,7 @@ build:
           basic.pause(50)
     new: "3-4"
     what: "`distance()` from Distance Detector is in section 2. Its pins now match the pin map. `cm > 0` skips a 0 reading, which means no echo. **True or False functions** need no comparing: `if is_dry():` or `if sensed():`. **Light:** compare `input.light_level()` with your threshold. **Tilt:** read `input.acceleration(Dimension.X)`. **A voice:** put `music.play_tone(Note.C5, 200)` inside `react()`. **Remote control** fits stage 3 best."
-    tip: "**Power off first.** Switch the battery pack off and unplug the USB before you move any wire. Sensors get power from the driver board's **3V** and **G** rows."
+    tip: "**Batteries out first.** Take the batteries out and unplug the USB before you move any wire. Sensors get power from the driver board's **3V** and **G** rows."
     stuck:
       - "**It never reacts, or always reacts?** Show the reading with `basic.show_number`. Then pick a better number for your `if`."
       - "**It worked in its own lesson but not here?** The pin in its code must match its wire. Check your pin map."
@@ -497,6 +497,8 @@ build:
 
   - part: "Part 4: Mission"
     title: "Checkpoint: one robot's whole program"
+    danger:
+      - "**Take the batteries out of the pack** before you put your kit away."
     say: |
       This is the whole program of **one example robot**, a night guard. Yours is different, so don't copy it.
 

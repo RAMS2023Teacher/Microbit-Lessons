@@ -48,6 +48,7 @@ SHELVES = [
 ]
 
 RULES = [
+    {"icon": "🔋", "title": "Batteries go in last", "text": "No batteries until every wire is connected. Take them out at the end."},
     {"icon": "🧺", "title": "Take only what you need", "text": "Read the step. Get those parts. No extras."},
     {"icon": "📌", "title": "Pins click in", "text": "Push until it clicks. Use a pin remover to take one out."},
     {"icon": "🧩", "title": "Mount first, part second", "text": "Pin the mount to the robot. Then click the motor or board in."},

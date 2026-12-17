@@ -90,7 +90,7 @@ def lesson_data(lesson: dict) -> dict:
         })
         # fields only some steps have: left out when empty, so the data file stays small
         extra = {"wires_breakout": wires_picture(*L.wire_kinds(s, "breakout")), "wiring_breakout": [md_inline(w) for w in s.get("wiring_breakout") or []],
-                 "starter": plain(s.get("starter")), "video": how_to(s.get("video"))}       # a list: the teacher's how-to videos for this step
+                 "starter": plain(s.get("starter")), "video": how_to(s.get("video")), "danger": [md_inline(x) for x in s.get("danger") or []]}       # a list: the teacher's how-to videos for this step
         out["build"][-1].update({k: v for k, v in extra.items() if v})
     for e in (lesson.get("ship") or {}).get("extensions") or []:
         code = (e.get("code") or "").rstrip("\n")

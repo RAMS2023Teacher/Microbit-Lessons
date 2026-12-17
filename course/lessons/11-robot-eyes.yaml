@@ -66,10 +66,10 @@ build:
 
       The sensor runs on 3V. It goes on the board's second block of pins: rows **G**, **3V** and **S**.
 
-      Switch off the battery pack and unplug the USB. Then follow the list.
+      Take the batteries out and unplug the USB. Then follow the list.
     wires: {take: socket-socket, also: [pin-socket, pin-pin]}
     wiring:
-      - "**Switch off the battery pack and unplug the USB** before you move any wires."
+      - "**Take the batteries out and unplug the USB** before you move any wires."
       - "Use four **female-to-female** jumper wires. Both ends are sockets: one for a sensor pin, one for a board pin."
       - "**VCC** → any pin in the **3V** row."
       - "**Trig** → the **S** pin of column **15**."
@@ -244,6 +244,8 @@ build:
 
   - part: "Part 2: Sense, decide, act"
     title: "Checkpoint: the whole program"
+    danger:
+      - "**Take the batteries out of the pack** before you put your kit away."
     say: |
       Your wheels now sense, decide and act on their own. Your stop numbers are your own. Your `turn_left()` can stay too.
 
@@ -308,7 +310,7 @@ build:
     test:
       - My program matches, and the wheels dodge a wall on their own
       - I shared my project in MakeCode and copied the link
-      - Our drive kit and the sensor are in our team's bin, switched off
+      - Our drive kit and the sensor are in our team's bin, batteries out
 
 quiz:
   - question: What are the three parts of the loop inside a robot that reacts to the world?

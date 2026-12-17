@@ -867,7 +867,7 @@
       if (stepAt === 0) body = '<p class="help-lead">Put these on your robot.</p>' + ul(g.robot) +
         '<p class="help-links"><button type="button" class="btn small ghost" data-view="parts">📦 Find a part</button>' +
         (d.body ? ' <a class="btn small ghost" href="/robot-body">🛠️ See the mounts</a>' : '') + '</p>';
-      else if (stepAt === 1) body = '<p class="help-warn">⚠️ <b>Battery off. USB out.</b> Then move wires.</p>' +
+      else if (stepAt === 1) body = '<p class="help-warn">⚠️ <b>Batteries out. USB out.</b> Then move wires.<br>🔋 <b>Red and black must never touch.</b> Batteries go back in last.</p>' +
         (B.videos || []).map(function (v) {                          // 🎬 the teacher's how-to videos for this kind of robot
           return '<div class="video-card wire-video"><button type="button" class="btn small go" data-play="' + E(v.id) + '" data-title="' + E(v.title) + '" data-label="🎬 Watch: ' + E(v.short) + '">🎬 Watch: ' + E(v.short) + '</button>' +
             '<div class="video-slot"></div></div>';
@@ -886,7 +886,7 @@
         '<h3>Something wrong? Tap your problem.</h3>' +
         g.watch.map(function (t) { return '<details class="help-fix"><summary>' + E(t[0]) + '</summary><p>' + t[1] + '</p></details>'; }).join('');
       else body = '<p class="help-lead">You pass when:</p>' + checks('p', c.pass_when.map(function (t) { return E(t); })) +
-        '<p class="help-done">All ticked? 🎉 Show your teacher.</p>';
+        '<p class="help-done">All ticked? 🎉 Show your teacher.</p><p class="help-warn">🔋 <b>Take the batteries out</b> before you put your robot away.</p>';
       return top('🎯 My challenge') + '<section class="card help-card">' +
         '<div class="guide-pick"><label class="field"><span>' + (mine.challenge ? 'Challenge' : 'Choose a challenge') + '</span><select id="guide-pick">' +
         list.map(function (x) { return '<option value="' + E(x.id) + '"' + (x.id === pick ? ' selected' : '') + '>' + E(x.icon + ' ' + x.name) + (x.id === mine.challenge ? ' (yours)' : '') + '</option>'; }).join('') +

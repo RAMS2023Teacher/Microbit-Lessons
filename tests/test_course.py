@@ -301,3 +301,27 @@ def test_word_cards_and_starter_videos():
     assert used == set(videos.HOW_TO), "a how-to video nobody sees"
     bad = dict(L.get("dc-robot"), build=[dict(s, video="no-such-video") if s.get("video") else s for s in L.get("dc-robot")["build"]])
     assert any("how-to video" in e for e in L.validate(bad))
+
+
+def test_battery_safety_box_where_the_battery_is_connected():
+    """The teacher's rules: no batteries in the pack until everything is connected, red and black never touch, and the
+    batteries come out at the end. The two steps that connect the battery pack open with all three in the big red
+    `danger` box, and the last step of every robot lesson says to take the batteries out before packing up."""
+    with_danger = {(lesson["id"], s["title"]): s["danger"] for lesson in L.all_lessons() for s in lesson.get("build") or [] if s.get("danger")}
+    connect = {("servo-robot", "Plug in the servos"), ("dc-robot", "Connect the motors and the battery")}
+    robot_lessons = ["servo-robot", "dc-robot", "robot-eyes", "invent-it"]
+    last = {(lid, L.get(lid)["build"][-1]["title"]) for lid in robot_lessons}
+    assert set(with_danger) == connect | last
+    for key in connect:
+        text = " ".join(with_danger[key])
+        assert "No batteries in the pack" in text and "Never let the red and black wires touch" in text and "Take the batteries out at the end" in text
+        step = next(s for s in L.get(key[0])["build"] if s["title"] == key[1])
+        first, final = step["wiring"][0], step["wiring"][-1]
+        assert "Take the batteries out" in (first if isinstance(first, str) else first["text"])
+        assert "put the batteries back in" in (final if isinstance(final, str) else final["text"])
+    for key in last:
+        assert "Take the batteries out of the pack" in with_danger[key][0], key
+    for lid in robot_lessons[:3]:                           # the pack-up checkbox says batteries out, not just switched off
+        assert any("batteries out" in t for t in L.get(lid)["build"][-1]["test"]), lid
+    bad = dict(L.get("dc-robot"), build=[dict(s, danger=["x " * 30]) if s.get("danger") else s for s in L.get("dc-robot")["build"]])
+    assert any("danger" in e for e in L.validate(bad))

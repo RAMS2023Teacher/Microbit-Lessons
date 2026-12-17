@@ -59,24 +59,28 @@ build:
   - part: "Part 1: Power it up"
     title: Plug in the servos
     video: driver-board
+    danger:
+      - "**No batteries in the pack** until everything is connected and both battery wires are screwed in tight."
+      - "**Never let the red and black wires touch.** That is a short circuit. It gets hot fast."
+      - "**Take the batteries out at the end** of class, before you put your kit away."
     say: |
       Two wires in the plug bring **power**. One carries the **signal** that says how to spin.
 
       A micro:bit pin can't power a servo. The **motor driver board** passes on battery power. Its pins are signal (**S**), power (**5V**) and ground (**G**).
 
-      Switch the battery pack off and unplug the USB. Then follow the list.
+      Take the batteries out and unplug the USB. Then follow the list.
     picture:
       type: part
       part: servo
       labels: {gnd: "brown or black = G", vcc: "red = 5V", sig: "orange or yellow = S"}
     wiring:
-      - "**Switch the battery pack off and unplug the USB** before you connect anything."
+      - "**Take the batteries out of the pack and unplug the USB** before you connect anything."
       - "Push the **micro:bit** all the way into the driver board's slot. Ask your teacher which way it faces."
       - "Find the block of pins with rows labeled **S**, **5V** and **G**. A pin number is printed beside each column of three."
       - "**Left** servo's plug → the three pins of column **2**. Brown or black goes on **G**, orange or yellow on **S**."
       - "**Right** servo's plug → the three pins of column **8**, the same way around."
       - "**Battery pack** → the blue screw terminals: **red to VM, black to G**. Loosen the screw, push the wire in, tighten it."
-      - "Ask your teacher to check the plugs and battery wires **before** you switch anything on."
+      - "Ask your teacher to check the plugs and battery wires. **Only then** put the batteries back in."
     breadboard:
       board: driver
       add:
@@ -317,12 +321,14 @@ build:
 
   - part: "Part 3: A routine"
     title: "Checkpoint: the whole program"
+    danger:
+      - "**Take the batteries out of the pack** before you put your kit away."
     say: |
       Your program is finished. **Share** makes a link your teacher can open.
 
       Your **drive kit** (servos, board and battery pack) stays **plugged together** for Final Assembly.
 
-      Compare your program with this one. Your stop numbers are your own. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Switch the battery pack off.
+      Compare your program with this one. Your stop numbers are your own. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Take the batteries out.
     code_is: check
     code: |
       left_stop = 90
@@ -373,7 +379,7 @@ build:
     test:
       - My program matches, and A runs the square on my test chassis
       - I shared my project in MakeCode and copied the link
-      - Our drive kit is in our team's bin, on its chassis, switched off and still plugged together
+      - Our drive kit is in our team's bin, on its chassis, batteries out and still plugged together
 
 quiz:
   - question: What does a continuous servo do when you send it the number 90?
@@ -471,6 +477,11 @@ ship:
     - What was hardest to get right with the real servos?
 
 teacher_notes: |
+  * **Battery safety (your rule, December 2026).** Step 2 opens with a big red box: the batteries stay **out of the
+    pack** until everything is connected and both wires are screwed into VM and G, the red and black wires must
+    **never touch**, and the batteries **come out at the end of class**. The wiring list starts with "take the
+    batteries out" and ends with "only then put the batteries back in". The last step has the red box again:
+    batteries out before the kit goes in the bin.
   * **No robot body in this lesson.** Students learn the servo as a part: they plug two servos into the driver board,
     test them on a **test chassis** and write their move functions.
     The body is built once, in **Final Assembly**, after every lesson the team chose. The team keeps its board, servos

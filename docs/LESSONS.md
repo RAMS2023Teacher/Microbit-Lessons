@@ -44,6 +44,7 @@ build:                          # 3-18 steps, one per screen
     stuck: [Things to check when it doesn't work]
     test: [It shows 0, 1, 2, 3, 4]               # 1-4 checkboxes: the step counts when all are ticked
     fields: [Tilt left, Flat, Tilt right]        # optional small blanks to fill in
+    danger: [A safety rule, Another one]   # optional: 1-3 short rules in a big red box at the top of the step
     video: driver-board         # optional: the teacher's how-to video(s) for this step (course/videos.py HOW_TO), one name or a list
     ask: One short question (≤ 18 words, one "?"); they must answer it to go on
     starter: "It blinks because ..."            # with every ask: how to begin the answer (≤ 8 words, ends with ...)
@@ -143,6 +144,11 @@ and students typed code they couldn't explain. So every step's `say` is written 
   shown as a *Start with:* button that begins the answer). `mission.talk` is one question of at most 22 words. A quiz
   `question` is at most 20 words, each choice at most 10 and `why` at most 25. Each `ship.reflect` line is at most 18
   words. Ask about one thing the student just saw or did; no "and why?" tacked on.
+- **`danger` is for real safety rules only.** It is the one box that is meant to shout: big red letters above
+  everything else in the step, 1 to 3 lines of at most 22 words. Today it carries the teacher's battery rules: on the two steps that
+  connect the battery pack (Servo Motors, DC Motors), no batteries in until everything is connected, never let the red
+  and black wires touch, and batteries out at the end; and on the last step of each robot lesson, batteries out before
+  the kit goes away. Use it rarely, or students stop reading it.
 - **One idea per step.** Don't pack a definition, the syntax and an exception into the same step.
 - **Name a new idea in the instruction itself.** Anything left only in *What it does* (or a tip) goes unread.
 - **The first time a tool or button appears** (the simulator, Download, Share, a drawer of blocks), say what it is and

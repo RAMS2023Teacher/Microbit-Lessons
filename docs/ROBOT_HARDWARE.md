@@ -28,7 +28,7 @@ jumper wires that have a socket on each end. Their pictures use `board: driver` 
 | Right servo | 3-wire plug on column **8** of the 5 V block | `AnalogPin.P8` |
 | Left DC motor (DC Motors) | screw terminals **A1, A2** | P13 + P12 |
 | Right DC motor | screw terminals **B1, B2** | P15 + P16 |
-| Battery pack | screw terminals **VM** (red) and **G** (black) | |
+| Battery pack | screw terminals **VM** (red) and **G** (black) | **No batteries in the pack until everything is connected. Red and black must never touch. Batteries out at the end of class.** (the teacher's rules, December 2026) |
 | Ultrasonic sensor on a servo robot | VCC → a 3V pin, Trig → S of **15**, Echo → S of **14**, GND → a G pin | `DigitalPin.P15`, `P14` |
 | Ultrasonic sensor on a DC robot | Trig → S of **14**, Echo → S of **2** (S pin only) | `DigitalPin.P14`, `P2` |
 
