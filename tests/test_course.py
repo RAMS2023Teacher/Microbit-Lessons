@@ -296,6 +296,7 @@ def test_word_cards_and_starter_videos():
         ("distance-detector", "Plug the sensor into the breadboard", "distance-circuit"),
         ("distance-detector", "Wire it to the micro:bit", "distance-circuit"),
         ("heartbeat-monitor", "Wire it to the micro:bit", "pulse-sensor"),
+        ("robot-eyes", "Wire the sensor", "driver-board"),
         ("servo-robot", "Plug in the servos", "driver-board")]
     used = {n for _, _, v in with_video for n in (v if isinstance(v, list) else [v])}
     assert used == set(videos.HOW_TO), "a how-to video nobody sees"

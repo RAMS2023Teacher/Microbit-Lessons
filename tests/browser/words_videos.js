@@ -130,7 +130,7 @@ const { chromium } = require('playwright');
   const HOW = { board: ['How to connect the motor driver board and the battery', 'Lcw6j7VJWZk'], dc: ['How to add a DC motor', 'gFRNlUJC3YI'],
                 pulse: ['How to attach the heartbeat sensor', 'I2q1XMGUsv4'], dist: ['How to build the distance detector circuit', 'FjUYXxBfKhQ'] };
   const WHERE = { 'servo-robot': { 'Plug in the servos': ['board'] }, 'dc-robot': { 'Connect the motors and the battery': ['board', 'dc'] },
-                  'heartbeat-monitor': { 'Wire it to the micro:bit': ['pulse'] },
+                  'heartbeat-monitor': { 'Wire it to the micro:bit': ['pulse'] }, 'robot-eyes': { 'Wire the sensor': ['board'] },
                   'distance-detector': { 'Plug the sensor into the breadboard': ['dist'], 'Wire it to the micro:bit': ['dist'] } };
   for (const id of Object.keys(WHERE)) {
     await go('/lessons/' + id, TEACH); f = fr();
@@ -146,7 +146,7 @@ const { chromium } = require('playwright');
       assert.deepStrictEqual(await cards.locator('b').allInnerTexts(), want.map((k) => '🎬 Watch how: ' + HOW[k][0]), id + ' ' + title);
       assert.ok(await f.evaluate(() => document.querySelector('.step-video').compareDocumentPosition(document.querySelector('.box-what')) & 4), 'the video is above the wiring list');
       // ⚠️ the steps that connect the battery open with the big safety box, above everything else in the step
-      if (want.includes('board')) {
+      if (want.includes('board') && id !== 'robot-eyes') {      // (Robot with Eyes adds a sensor to a board that is already wired: the video is a reminder)
         const danger = await f.locator('.danger-box').innerText();
         assert.match(danger, /Safety first/); assert.match(danger, /No batteries in the pack until everything is connected/); assert.match(danger, /Never let the red and black wires touch\./);
         assert.match(danger, /Take the batteries out at the end of class/);

@@ -371,7 +371,7 @@ change it, or set `ROBOT_INTRO = None` to take it away.
 
 | Name | Video | Where it shows |
 |---|---|---|
-| `driver-board` | Connecting the motor driver board and the battery | Servo Motors and DC Motors wiring steps; Build help's "Wire it" step |
+| `driver-board` | Connecting the motor driver board and the battery | Servo Motors, DC Motors and Robot with Eyes wiring steps; Build help's "Wire it" step |
 | `dc-motor` | Adding a DC motor | DC Motors wiring step; Build help's "Wire it" step for a DC robot |
 | `pulse-sensor` | Attaching the heartbeat sensor | Heartbeat Monitor, "Wire it to the micro:bit" |
 | `distance-circuit` | Building the distance detector circuit | Distance Detector, both circuit steps |

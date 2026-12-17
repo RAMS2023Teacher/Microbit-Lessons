@@ -31,7 +31,7 @@ in the teacher's school Google account, and student work stays in the teacher's 
 * **🎬 The intro video.** The teacher's own "Welcome to Maker Lab" video sits at the top of the **Build your robot**
   card on the home page, before the four steps (`ROBOT_INTRO` in `course/videos.py`).
 * **🎬 How-to videos on a step.** The teacher's own videos play right above the wiring list on the steps they show:
-  the motor driver board and battery (Servo Motors, DC Motors, Build help), adding a DC motor (DC Motors, Build help),
+  the motor driver board and battery (Servo Motors, DC Motors, Robot with Eyes, Build help), adding a DC motor (DC Motors, Build help),
   the heartbeat sensor (Heartbeat Monitor) and the distance detector circuit (Distance Detector). They are listed in
   `HOW_TO` in `course/videos.py`.
 * **🧯 "Not working?"** starts closed, so a step is the instruction, the code, the test and the question.
@@ -177,6 +177,9 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
   with the day and how long is left (*Today*, *Tomorrow*, *in 5 days*), and one row for what was due in the last
   week. It reads the dates you set for lesson assignments (the due date calendar) and for the robot build posted to
   Google Classroom. No dates, no box. When it is there, fewer *Recent wins* show so the column still fits the screen.
+* **🔁 Robot lab and leaderboard take turns:** ⚙ Set up → *Show progress as* → **🔁 Robot lab, then leaderboard
+  (takes turns)**. The display shows the robot lab for 20 seconds, then the team leaderboard for 20 seconds, and keeps
+  swapping. A small "🔁 Next: ..." note says what is coming. A class with no robot build keeps the race track.
 * **🏆 Team leaderboard on the class display:** ⚙ Set up → *Show progress as* → **🏆 Team leaderboard**. One row for
   each robot team: its place, the team and robot names, its challenge, the parts it has built, and its XP. The
   board is a **race to finish three robot parts** (the drive lesson and two more). A team's XP is what it has earned

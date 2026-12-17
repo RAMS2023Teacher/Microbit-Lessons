@@ -38,12 +38,12 @@
       '<option value="total">Class total only</option><option value="hide">Hide XP</option></select></label>' +
       '<label class="field"><span>Class XP goal for today</span><input type="number" id="set-goal" min="0" step="50" ' +
       'placeholder="Auto: 60 per student"><small class="muted">0 turns the goal off</small></label>' +
-      '<label class="field"><span>Show progress as</span><select id="set-view"><option value="track">Race track</option><option value="lab">🤖 Robot lab (the robot build)</option><option value="teams">🏆 Team leaderboard (the robot build)</option>' +
+      '<label class="field"><span>Show progress as</span><select id="set-view"><option value="track">Race track</option><option value="lab">🤖 Robot lab (the robot build)</option><option value="teams">🏆 Team leaderboard (the robot build)</option><option value="cycle">🔁 Robot lab, then leaderboard (takes turns)</option>' +
       '<option value="cards">Cards</option></select></label></div>' +
       '<div class="row"><button type="button" class="btn" id="set-save">Save</button><button type="button" class="btn ghost" id="set-done">Done</button>' +
       '<span class="muted small" id="set-status"></span></div></section>' +
       '<div class="screen-grid"><div class="screen-left"><section class="card screen-roster" aria-label="Where everyone is">' +
-      '<div class="screen-roster-head"><h2 id="roster-title">Where everyone is</h2><span class="muted" id="screen-counts"></span></div>' +
+      '<div class="screen-roster-head"><h2 id="roster-title">Where everyone is</h2><span class="muted screen-turn" id="screen-turn" hidden></span><span class="muted" id="screen-counts"></span></div>' +
       '<div class="screen-students" id="screen-students"></div><div class="track-wrap" id="screen-track"></div><div class="lab-wrap" id="screen-lab" hidden></div><div class="teams-wrap" id="screen-teams" hidden></div>' +
       '<div class="track-elsewhere" id="screen-elsewhere"></div></section>' +
       '<section class="card"><h2>🎯 Standards we\'re working on</h2><ul class="screen-stds" id="screen-standards"></ul></section></div>' +
@@ -273,10 +273,26 @@
       }
     }
 
+    // 🔁 "Takes turns": the robot lab and the team leaderboard swap by themselves, so one screen shows both.
+    // With only one of them to show (no robot plan, or lab.js missing) it stays on that one.
+    let turn = 'lab';
+    function canTurn() { return data.settings.view === 'cycle' && !!data.lab && !!window.RobotLab && !!data.teams; }
+    function shownView() {
+      if (data.settings.view !== 'cycle') return data.settings.view;
+      if (canTurn()) return turn;
+      return data.teams ? 'teams' : data.lab && window.RobotLab ? 'lab' : 'track';
+    }
+    function takeTurn() {
+      if (document.hidden || !data || !canTurn()) return;
+      turn = turn === 'lab' ? 'teams' : 'lab';
+      render();
+    }
+
     function render() {
-      const cards = data.settings.view === 'cards';
-      const lab = data.settings.view === 'lab' && !!data.lab && !!window.RobotLab;        // 🤖 the robot build (lib/lab.js)
-      const teams = data.settings.view === 'teams' && !!data.teams;                       // 🏆 the robot teams, by points
+      const view = shownView();
+      const cards = view === 'cards';
+      const lab = view === 'lab' && !!data.lab && !!window.RobotLab;                      // 🤖 the robot build (lib/lab.js)
+      const teams = view === 'teams' && !!data.teams;                                     // 🏆 the robot teams, by points
       const box = $('screen-students');
       box.textContent = '';
       box.hidden = !cards;
@@ -293,6 +309,8 @@
       } else if (data.students.length && !teams) renderTrack();
       if (teams) $('roster-title').textContent = '🏆 Team leaderboard';
       else if (!lab) $('roster-title').textContent = cards ? 'Where everyone is' : `🏎️ Race to the finish: ${data.lesson.number}. ${data.lesson.title}`;
+      $('screen-turn').hidden = !canTurn();                            // 🔁 says what is coming, so the swap is no surprise
+      $('screen-turn').textContent = canTurn() ? (turn === 'lab' ? '🔁 Next: 🏆 leaderboard' : '🔁 Next: 🤖 robot lab') : '';
       const n = (st) => data.students.filter((s) => s.status === st).length;
       $('screen-counts').textContent = data.students.length ? `${n('working')} working · ${n('done')} done · ${n('waiting')} not started` + (data.students.some((x) => x.idle) ? ` · 💤 ${data.students.filter((x) => x.idle).length} idle` : '') : '';
       $('screen-total').hidden = data.settings.xp === 'hide';
@@ -533,6 +551,7 @@
 
     refresh();
     setInterval(refresh, C.refreshMs || 20000);
+    setInterval(takeTurn, C.turnMs || 20000);                       // 🔁 each view gets 20 seconds
     document.addEventListener('visibilitychange', refresh);
   }
 

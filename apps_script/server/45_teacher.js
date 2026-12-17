@@ -475,7 +475,7 @@ function screenPayload_(cfg, cid) {
   var settings = { lesson_id: saved.lesson_id || '', question: saved.question || '', names: saved.names || 'first',
                    xp: saved.xp || 'each', bell: saved.bell || '',
                    // the robot lab is the default once the robot build is open for the class and nothing else was picked
-                   view: ['cards', 'lab', 'track', 'teams'].indexOf(saved.view) >= 0 ? saved.view : (c.robot_open && robotPlan_(courseOfClass_(cfg, cid)) ? 'lab' : 'track'),
+                   view: ['cards', 'lab', 'track', 'teams', 'cycle'].indexOf(saved.view) >= 0 ? saved.view : (c.robot_open && robotPlan_(courseOfClass_(cfg, cid)) ? 'lab' : 'track'),
                    goal: saved.goal == null ? '' : saved.goal };
   var sum = summary_(), students = classStudents_(cfg, sum, cid), names = shownNames_(students, settings.names), wins = [];
   var wheres = {}, working = {};
@@ -545,7 +545,7 @@ function screenSave(cid, d) {
   if (!c) throw new Error('No such class.');
   d = d || {};
   c.screen = { lesson_id: DATA.lessons[d.lesson_id] ? d.lesson_id : '', question: String(d.question || '').trim().slice(0, 300),
-               names: d.names === 'robot' ? 'robot' : 'first', view: ['cards', 'lab', 'teams'].indexOf(d.view) >= 0 ? d.view : 'track',
+               names: d.names === 'robot' ? 'robot' : 'first', view: ['cards', 'lab', 'teams', 'cycle'].indexOf(d.view) >= 0 ? d.view : 'track',
                xp: ['each', 'total', 'hide'].indexOf(d.xp) >= 0 ? d.xp : 'each',
                bell: /^\d{1,2}:\d{2}$/.test(String(d.bell || '')) ? d.bell : '',
                goal: String(d.goal == null ? '' : d.goal).trim() === '' ? '' : Math.max(0, Math.min(100000, Math.round(Number(d.goal)) || 0)) };

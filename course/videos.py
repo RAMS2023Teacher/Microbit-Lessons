@@ -105,7 +105,7 @@ ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://www.youtube.com/
 # (docs/LESSONS.md), right above its wiring list. "short" is the few words on the button in Build help, whose screens
 # stay under 60 words. Always shown; nothing loads from YouTube until a student presses play.
 #   driver-board: on every step where students connect the motor driver board and the battery pack (Servo Motors,
-#   DC Motors), and on Build help's "Wire it" step.
+#   DC Motors), as a reminder on Robot with Eyes "Wire the sensor", and on Build help's "Wire it" step.
 #   dc-motor: where students add a DC motor (the same DC Motors step, and Build help's "Wire it" step for a DC robot).
 #   pulse-sensor: where students attach the heartbeat (pulse) sensor: Heartbeat Monitor, "Wire it to the micro:bit".
 #   distance-circuit: the ultrasonic distance detector circuit: both circuit steps of Distance Detector.

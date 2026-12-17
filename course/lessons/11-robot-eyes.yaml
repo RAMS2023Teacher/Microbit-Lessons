@@ -61,6 +61,7 @@ build:
 
   - part: "Part 1: Connect the eyes"
     title: Wire the sensor
+    video: driver-board
     say: |
       Four wires join the sensor to the board. Two bring power. **Trig** tells it to send a click. **Echo** carries the answer back.
 
