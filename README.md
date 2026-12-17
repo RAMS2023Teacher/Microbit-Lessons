@@ -173,6 +173,10 @@ robot, one program that senses, decides and acts. Finishing it finishes the cour
   week), skipping weekends.
 * **Start the robot build now:** a class page has a **🤖 Start the robot build now** switch. With it on, that class
   chooses abilities straight away, without lessons 1-4 (for a class that already covered the basics).
+* **📅 Due dates on the class display:** a *Due dates* box in the side column shows what is coming up for the class,
+  with the day and how long is left (*Today*, *Tomorrow*, *in 5 days*), and one row for what was due in the last
+  week. It reads the dates you set for lesson assignments (the due date calendar) and for the robot build posted to
+  Google Classroom. No dates, no box. When it is there, fewer *Recent wins* show so the column still fits the screen.
 * **🏆 Team leaderboard on the class display:** ⚙ Set up → *Show progress as* → **🏆 Team leaderboard**. One row for
   each robot team: its place, the team and robot names, its challenge, the parts it has built, and its XP. The
   board is a **race to finish three robot parts** (the drive lesson and two more). A team's XP is what it has earned

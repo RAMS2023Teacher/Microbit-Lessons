@@ -2727,6 +2727,22 @@ function raceStage_(here) {
   return 0;
 }
 
+/** 📅 The class's due dates for the class display: lesson assignments and the robot build's Google Classroom slots that
+ *  have a date, from a week ago on, soonest first. `left` is whole days until the date (0 = today, negative = past). */
+function screenDues_(cfg, cid) {
+  var today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), out = [];
+  var left = function (d) { return Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000); };
+  var add = function (due, icon, title) { if (/^\d{4}-\d{2}-\d{2}$/.test(due || '')) out.push({ due: due, icon: icon, title: title, left: left(due) }); };
+  cfg.assignments.forEach(function (a) {
+    var L = DATA.lessons[a.lesson_id];
+    if (a.class_id === cid && L) add(a.due, L.icon, L.number + '. ' + L.title);
+  });
+  var R = robotPlan_(courseOfClass_(cfg, cid)), rw = cfg.classes[cid].robot_work || {};
+  if (R) (rw.slots || []).forEach(function (sl) { add(sl.due, '🤖', robotSlotTitle_(R, sl.key, rw)); });
+  return out.filter(function (d) { return d.left >= -7; })
+    .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : a.title.localeCompare(b.title); });
+}
+
 function screenPayload_(cfg, cid) {
   var c = cfg.classes[cid], saved = c.screen || {};
   var settings = { lesson_id: saved.lesson_id || '', question: saved.question || '', names: saved.names || 'first',
@@ -2785,7 +2801,8 @@ function screenPayload_(cfg, cid) {
            track: trackStops_(), question: settings.question || L.mission.big_question || '', big_idea: L.idea_label + ': ' + L.python,
            standards: standardsInPlay_(working, L.id), arcade: arcadeTeacher_(cfg, cid), help: helpList_(cfg, cid),
            lab: plan ? labPayload_(plan, students) : null,
-           teams: plan ? teamBoard_(plan, sum, students, names) : null };
+           teams: plan ? teamBoard_(plan, sum, students, names) : null,
+           dues: screenDues_(cfg, cid) };
 }
 
 function screenData(cid) {
@@ -4543,7 +4560,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "475286c649";
-var BUILD_EXPECT = {"Assets": "2086d81773", "Data": "ab15f05c24"};
+var BUILD_ID = "6d0130a6ca";
+var BUILD_EXPECT = {"Assets": "3f19771e74", "Data": "ab15f05c24"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

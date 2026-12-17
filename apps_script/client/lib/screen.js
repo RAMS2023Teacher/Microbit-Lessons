@@ -56,6 +56,7 @@
       '</section>' +
       '<section class="card"><h2>❓ Question of the day</h2><p class="screen-big" id="screen-question"></p>' +
       '<p class="screen-bigidea" id="screen-bigidea"></p></section>' +
+      '<section class="card screen-dues-card" id="screen-dues-card" hidden><h2>📅 Due dates</h2><ul class="screen-dues" id="screen-dues"></ul></section>' +
       '<section class="card"><h2 id="wins-title">🏆 Recent wins</h2><ul class="screen-wins" id="screen-wins"></ul></section>' +
       '</aside></div></div>';
     const $ = (id) => document.getElementById(id);
@@ -320,11 +321,25 @@
         li.title = st.lessons.join(', ');
       });
       if (!(data.standards || []).length) stds.appendChild(el('li', 'muted', 'This lesson has no standards listed.'));
+      // 📅 due dates: what was due in the last few days (at most one), then what is coming up; four rows at most
+      const dues = data.dues || [], past = dues.filter((x) => x.left < 0).slice(-1), next = dues.filter((x) => x.left >= 0);
+      const shownDues = past.concat(next).slice(0, 4), dueList = $('screen-dues');
+      $('screen-dues-card').hidden = !shownDues.length;
+      dueList.textContent = '';
+      shownDues.forEach((x) => {
+        const li = dueList.appendChild(el('li', x.left < 0 ? 'past' : x.left === 0 ? 'today' : x.left === 1 ? 'soon' : ''));
+        const day = new Date(x.due + 'T12:00:00');
+        li.appendChild(el('span', 'due-day', day.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })));
+        li.appendChild(el('span', 'due-what', x.icon + ' ' + x.title));
+        li.appendChild(el('b', 'due-left', x.left === 0 ? 'Today' : x.left === 1 ? 'Tomorrow' : x.left > 1 ? 'in ' + x.left + ' days' : x.left === -1 ? 'Yesterday' : -x.left + ' days ago'));
+      });
+      const later = past.length + next.length - shownDues.length;
+      if (later > 0) dueList.appendChild(el('li', 'more muted', '+ ' + later + ' more later'));
       const wins = $('screen-wins');
       wins.textContent = '';
       drawArcade();
       if (!(data.wins || []).length) wins.appendChild(el('li', 'muted', 'Badges, finished lessons and perfect quizzes show up here.'));
-      (data.wins || []).slice(0, 5).forEach((w) => {
+      (data.wins || []).slice(0, shownDues.length ? Math.max(2, 5 - shownDues.length) : 5).forEach((w) => {
         const li = wins.appendChild(el('li'));
         li.appendChild(el('span', 'win-icon', w.icon));
         li.appendChild(el('span', 'win-text', w.text));
@@ -332,6 +347,12 @@
       });
       fillSetup();
       drawClock();
+      if (shownDues.length) {     // the due dates took room in the side column: show fewer wins if it no longer fits the screen
+        const side = document.querySelector('.screen-side'), over = () => side.getBoundingClientRect().bottom > window.innerHeight - 4;
+        while (over() && wins.children.length > 1) wins.lastChild.remove();
+        const more = dueList.querySelector('.more');
+        if (over() && more) more.remove();
+      }
       fitTeams();                 // last: the room the board has depends on the cards around it, which are filled in above
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTeams());   // the display font is taller than the fallback

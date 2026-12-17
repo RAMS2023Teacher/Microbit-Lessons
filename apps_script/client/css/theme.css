@@ -1600,3 +1600,13 @@ body { background-image: none; font-weight: 500; }
 .danger-box ul { margin: 0; padding-left: 1.2em; } .danger-box li { font-size: 1.22rem; line-height: 1.45; font-weight: 600; margin: 6px 0; }
 .danger-box li b, .danger-box li strong { font-weight: 900; color: #b3121d; }
 .help-warn { line-height: 1.5; }
+/* 📅 due dates on the class display: the day, what is due, and how long is left */
+.screen-dues { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.screen-dues li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 1.1rem; }
+.screen-dues .due-day { font-weight: 800; font-size: .95rem; padding: 4px 10px; border-radius: 999px; background: #e8edfb; color: var(--ink); white-space: nowrap; }
+.screen-dues .due-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.screen-dues .due-left { font-size: .95rem; color: var(--ink-2); white-space: nowrap; }
+.screen-dues li.today .due-day { background: #ffd23f; } .screen-dues li.today .due-left { color: #b3121d; }
+.screen-dues li.soon .due-day { background: #ffe9a8; }
+.screen-dues li.past { opacity: .65; } .screen-dues li.past .due-day { background: #f3d9dc; }
+.screen-dues li.more { display: block; font-size: .95rem; }
