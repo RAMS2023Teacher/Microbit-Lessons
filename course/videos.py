@@ -97,13 +97,15 @@ SUGGESTED = {
 
 # 🤖 The teacher's own intro video for Maker Lab (recorded by the teacher, December 2026). It sits at the top of the
 # "Build your robot" card on a 7th grader's home page, before the four steps. Always shown; nothing loads from
-# YouTube until a student presses play. To change it, replace the url. To take it away, set ROBOT_INTRO = None.
-ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://www.youtube.com/watch?v=voOH23NgKTc",
+# the video site until a student presses play. To change it, replace the url. To take it away, set ROBOT_INTRO = None.
+# The teacher's videos are on Vimeo (the school blocks YouTube): a link is https://vimeo.com/<number>, or
+# https://vimeo.com/<number>/<code> for an unlisted video. A YouTube link (https://www.youtube.com/watch?v=...) works too.
+ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://vimeo.com/1256563842",
                "about": "A short video from your teacher. Watch it before you start."}
 
 # 🎬 The teacher's own how-to videos. A build step shows them with `video: <name>` or `video: [<name>, <name>]`
 # (docs/LESSONS.md), right above its wiring list. "short" is the few words on the button in Build help, whose screens
-# stay under 60 words. Always shown; nothing loads from YouTube until a student presses play.
+# stay under 60 words. Always shown; nothing loads from the video site until a student presses play.
 #   driver-board: on every step where students connect the motor driver board and the battery pack (Servo Motors,
 #   DC Motors), as a reminder on Robot with Eyes "Wire the sensor", and on Build help's "Wire it" step.
 #   dc-motor: where students add a DC motor (the same DC Motors step, and Build help's "Wire it" step for a DC robot).
@@ -111,15 +113,15 @@ ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://www.youtube.com/
 #   distance-circuit: the ultrasonic distance detector circuit: both circuit steps of Distance Detector.
 HOW_TO = {
     "driver-board": {"title": "How to connect the motor driver board and the battery", "short": "Board and battery",
-                     "url": "https://www.youtube.com/watch?v=Lcw6j7VJWZk",
+                     "url": "https://vimeo.com/1256563886",
                      "about": "A video from your teacher. Watch it, then follow the list."},
     "dc-motor": {"title": "How to add a DC motor", "short": "Add a DC motor",
-                 "url": "https://www.youtube.com/watch?v=gFRNlUJC3YI",
+                 "url": "https://vimeo.com/1256563909",
                  "about": "A video from your teacher. It shows how a DC motor goes on."},
     "pulse-sensor": {"title": "How to attach the heartbeat sensor", "short": "Heartbeat sensor",
-                     "url": "https://www.youtube.com/watch?v=I2q1XMGUsv4",
+                     "url": "https://vimeo.com/1256564069",
                      "about": "A video from your teacher. Watch it, then follow the list."},
     "distance-circuit": {"title": "How to build the distance detector circuit", "short": "Distance detector circuit",
-                         "url": "https://www.youtube.com/watch?v=FjUYXxBfKhQ",
+                         "url": "https://vimeo.com/1256567708",
                          "about": "A video from your teacher. Watch it, then follow the list."},
 }

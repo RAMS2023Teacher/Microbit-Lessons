@@ -439,7 +439,7 @@
       });
     }
     function drawVideo(box, v) {
-      if (v.kind === 'iframe') { const f = box.appendChild(document.createElement('iframe')); f.src = v.src; f.title = v.title || 'Lesson video'; f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; }
+      if (v.kind === 'iframe') { const f = box.appendChild(document.createElement('iframe')); f.src = v.src; f.title = v.title || 'Lesson video'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; }
       else if (v.kind === 'video') { const vid = box.appendChild(document.createElement('video')); vid.src = v.src; vid.controls = true; }
       else { const a = box.appendChild(document.createElement('a')); a.href = v.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '▶ Watch the lesson video'; }
     }
@@ -547,7 +547,7 @@
         if (!open) return;
         card.classList.add('playing'); b.setAttribute('aria-expanded', 'true');
         const frame = card.querySelector('.video-slot').appendChild(document.createElement('div')); frame.className = 'video-box';
-        drawVideo(frame, { kind: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + v.id, title: v.title });
+        drawVideo(frame, { kind: 'iframe', src: v.src, title: v.title });
       }));
       afterDraw(box);
       box.querySelectorAll('.step-dots button').forEach((b) => b.addEventListener('click', () => { stepAt = +b.dataset.step; drawBuild(); }));

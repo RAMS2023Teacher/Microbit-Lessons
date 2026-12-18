@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 1366, height: 1400 } })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.route(/youtube|ytimg/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>video</p>' }));   // no internet needed
+  await p.route(/youtube|ytimg|vimeo/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>video</p>' }));   // no internet needed
   const H = 'http://localhost:5055', T = H + '/exec', fr = () => p.frames().find((x) => x.url().includes('127.0.0.1'));
   const run = async (as, fn, args) => { const r = await (await p.request.post(H + '/__run', { data: JSON.stringify({ fn, args, as }) })).json(); if (r.ok === false) throw new Error(fn + ': ' + r.error); return r.value; };
   const TEACH = 'teacher@school.org', KID = 'sam@students.school.org';
@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
   assert.match(await f0.locator('#robot-intro').innerText(), /Watch first: Welcome to Maker Lab/);
   assert.strictEqual(await f0.locator('#robot-intro iframe').count(), 0, 'nothing loads until a student presses play');
   await f0.locator('#robot-intro .watch-play').click(); await p.waitForTimeout(400);
-  assert.strictEqual(await f0.locator('#robot-intro iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/voOH23NgKTc');
+  assert.strictEqual(await f0.locator('#robot-intro iframe').getAttribute('src'), 'https://player.vimeo.com/video/1256563842?dnt=1');
   assert.ok(await f0.locator('#robot-intro iframe').getAttribute('title'));
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/home-intro-open.png' });
   await f0.locator('#robot-intro .watch-play').click(); await p.waitForTimeout(200);
@@ -114,11 +114,13 @@ const { chromium } = require('playwright');
 
   await go('/teacher/videos', TEACH); f = fr();
   assert.strictEqual(await f.locator('.vid-on:checked').count(), 1, 'the tick is remembered');
-  await f.locator('.video-lesson', { hasText: 'Blink an LED' }).locator('.vid').fill('https://youtu.be/abcdefghijk');
+  await f.locator('.video-lesson', { hasText: 'Blink an LED' }).locator('.vid').fill('https://vimeo.com/123456789/abcdef1234?share=copy');   // an unlisted Vimeo video, as its Share button gives it
   await f.locator('#vid-go').click(); await p.waitForTimeout(900);
   await go('/lessons/blink-an-led'); f = fr();
   assert.strictEqual(await f.locator('.watch-first .watch-card').count(), 2);
   assert.match(await f.locator('.watch-first .watch-card').first().innerText(), /teacher/i, 'the teacher\'s own video comes first');
+  await f.locator('.watch-first .watch-card').first().click(); await p.waitForTimeout(500);
+  assert.strictEqual(await f.locator('.watch-first iframe').first().getAttribute('src'), 'https://player.vimeo.com/video/123456789?h=abcdef1234&dnt=1', 'a pasted Vimeo link plays in Vimeo\'s player');
 
   // ---- untick all: back to only the teacher's video
   await go('/teacher/videos', TEACH); f = fr();
@@ -127,8 +129,8 @@ const { chromium } = require('playwright');
   assert.strictEqual(await f.locator('.watch-first .watch-card').count(), 1);
 
   // ---- the teacher's how-to videos sit on the wiring steps they show, above the wiring list
-  const HOW = { board: ['How to connect the motor driver board and the battery', 'Lcw6j7VJWZk'], dc: ['How to add a DC motor', 'gFRNlUJC3YI'],
-                pulse: ['How to attach the heartbeat sensor', 'I2q1XMGUsv4'], dist: ['How to build the distance detector circuit', 'FjUYXxBfKhQ'] };
+  const HOW = { board: ['How to connect the motor driver board and the battery', '1256563886'], dc: ['How to add a DC motor', '1256563909'],
+                pulse: ['How to attach the heartbeat sensor', '1256564069'], dist: ['How to build the distance detector circuit', '1256567708'] };
   const WHERE = { 'servo-robot': { 'Plug in the servos': ['board'] }, 'dc-robot': { 'Connect the motors and the battery': ['board', 'dc'] },
                   'heartbeat-monitor': { 'Wire it to the micro:bit': ['pulse'] }, 'robot-eyes': { 'Wire the sensor': ['board'] },
                   'distance-detector': { 'Plug the sensor into the breadboard': ['dist'], 'Wire it to the micro:bit': ['dist'] } };
@@ -159,7 +161,7 @@ const { chromium } = require('playwright');
       for (let k = 0; k < want.length; k++) {
         await cards.nth(k).locator('.watch-play').click(); await p.waitForTimeout(350);
         assert.strictEqual(await f.locator('.step-video iframe').count(), 1, 'one video plays at a time');
-        assert.strictEqual(await cards.nth(k).locator('iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/' + HOW[want[k]][1]);
+        assert.strictEqual(await cards.nth(k).locator('iframe').getAttribute('src'), 'https://player.vimeo.com/video/' + HOW[want[k]][1] + '?dnt=1');
       }
       if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/step-video-' + id + '-' + n + '.png' });
       await cards.nth(want.length - 1).locator('.watch-play').click(); await p.waitForTimeout(200);

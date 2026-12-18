@@ -203,11 +203,11 @@
     }).join('') + '</ul><p class="muted small">Each part you ship fills the next one, whichever part you choose.</p></div>';
   };
 
-  // 🎬 the teacher's intro video at the top of the robot card (course/videos.py ROBOT_INTRO). Nothing loads from YouTube
+  // 🎬 the teacher's intro video at the top of the robot card (course/videos.py ROBOT_INTRO). Nothing loads from the video site
   // until a student presses play; a second press closes it.
   var introVideo = function (v) {
-    if (!v || !v.id) return '';
-    return '<div class="watch-card robot-intro" id="robot-intro"><button type="button" class="watch-play" data-intro-play="' + E(v.id) + '" data-title="' + E(v.title) + '" aria-expanded="false">' +
+    if (!v || !v.src) return '';
+    return '<div class="watch-card robot-intro" id="robot-intro"><button type="button" class="watch-play" data-intro-play="' + E(v.src) + '" data-title="' + E(v.title) + '" aria-expanded="false">' +
       '<span class="watch-icon" aria-hidden="true">▶</span><span><b>🎬 Watch first: ' + E(v.title) + '</b>' + (v.about ? '<small>' + E(v.about) + '</small>' : '') + '</span></button><div class="video-slot"></div></div>';
   };
   var introVideoWire = function () {
@@ -217,8 +217,8 @@
       var card = b.closest('.watch-card'), slot = card.querySelector('.video-slot');
       if (slot.firstChild) { slot.innerHTML = ''; card.classList.remove('playing'); b.setAttribute('aria-expanded', 'false'); return; }
       var f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-intro-play'); f.title = b.getAttribute('data-title');
-      f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.src = b.getAttribute('data-intro-play'); f.title = b.getAttribute('data-title');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
       slot.appendChild(f); card.classList.add('playing'); b.setAttribute('aria-expanded', 'true');
     });
   };
@@ -869,7 +869,7 @@
         (d.body ? ' <a class="btn small ghost" href="/robot-body">🛠️ See the mounts</a>' : '') + '</p>';
       else if (stepAt === 1) body = '<p class="help-warn">⚠️ <b>Batteries out. USB out.</b> Then move wires.<br>🔋 <b>Red and black must never touch.</b> Batteries go back in last.</p>' +
         (B.videos || []).map(function (v) {                          // 🎬 the teacher's how-to videos for this kind of robot
-          return '<div class="video-card wire-video"><button type="button" class="btn small go" data-play="' + E(v.id) + '" data-title="' + E(v.title) + '" data-label="🎬 Watch: ' + E(v.short) + '">🎬 Watch: ' + E(v.short) + '</button>' +
+          return '<div class="video-card wire-video"><button type="button" class="btn small go" data-play="' + E(v.src) + '" data-title="' + E(v.title) + '" data-label="🎬 Watch: ' + E(v.short) + '">🎬 Watch: ' + E(v.short) + '</button>' +
             '<div class="video-slot"></div></div>';
         }).join('') + ul(wires);
       else if (stepAt === 2) body = '<ol class="help-mini"><li>Open MakeCode. Start a new project. Choose <b>Python</b>.</li><li>Press <b>Copy the code</b>.</li>' +
@@ -926,7 +926,7 @@
         '<div class="video-grid">' + (byGroup[vgroup] || []).map(function (v) {
           var yt = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{6,20})$/.exec(v.url);
           return '<div class="video-card"><h3>' + E(v.title) + '</h3><p>' + E(v.about) + '</p><p class="video-links">' +
-            (yt ? '<button type="button" class="btn small go" data-play="' + E(yt[1]) + '" data-title="' + E(v.title) + '">▶ Play here</button> ' : '') +
+            (yt ? '<button type="button" class="btn small go" data-play="https://www.youtube-nocookie.com/embed/' + E(yt[1]) + '" data-title="' + E(v.title) + '">▶ Play here</button> ' : '') +
             '<a href="' + E(v.url) + '" target="_blank" rel="noopener">' + (yt ? 'Open on YouTube' : 'Open the page') + ' ↗</a> <small class="muted">' + E(v.from) + '</small></p><div class="video-slot"></div></div>';
         }).join('') + '</div><p class="small muted">These show VEX IQ robots. Your robot uses the same pieces.</p></section>';
     };
@@ -965,8 +965,8 @@
         if (slot.firstChild) { slot.innerHTML = ''; card.classList.remove('playing'); b.textContent = b.getAttribute('data-label') || '▶ Play here'; return; }
         card.classList.add('playing');
         var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-play'); f.title = b.getAttribute('data-title');
-        f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+        f.src = b.getAttribute('data-play'); f.title = b.getAttribute('data-title');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
         slot.appendChild(f); b.textContent = '✖ Close the video';
       }
     });
@@ -1996,14 +1996,14 @@
     var ideas = d.ideas || {}, on = d.on || {};
     var total = Object.keys(ideas).reduce(function (t, k) { return t + ideas[k].length; }, 0);
     var h = ['<h1>🎬 Lesson videos</h1><p class="muted">A lesson\'s videos show at the top of its <b>Mission</b>, under "Watch first". Nothing plays until a student presses play.</p>' +
-      '<div class="card video-how"><p><b>Your own videos.</b> Paste a link for any lesson: YouTube, Google Drive ("Anyone with the link" or your school), Vimeo, or a direct .mp4 link. ' +
+      '<div class="card video-how"><p><b>Your own videos.</b> Paste a link for any lesson: Vimeo, YouTube, Google Drive ("Anyone with the link" or your school), or a direct .mp4 link. ' +
       'More than one? Put a space between the links. Your videos come first.</p>' +
       (total ? '<p><b>Starter videos.</b> ' + total + ' YouTube videos picked by their titles to get you started. <b>Nobody has watched them for this course, so none is shown to students until you turn it on.</b> ' +
         'Preview one, then tick <i>Show to students</i>.</p><p class="row"><button class="btn small ghost" id="vid-all" type="button">Tick every starter video</button> ' +
         '<button class="btn small ghost" id="vid-none" type="button">Untick all</button> <span class="muted" id="vid-count"></span></p>' : '') + '</div><div class="card" style="padding:18px">'];
     d.courses.forEach(function (co) { h.push('<h2 class="course-head">' + E(co.name) + '</h2>'); co.cards.filter(function (l) { return !l.soon; }).forEach(function (l) {
       h.push('<div class="video-lesson"><label class="field video-field"><span>' + E(l.icon) + ' ' + E(l.number) + '. ' + E(l.title) + '</span><input type="text" inputmode="url" class="vid" data-lesson="' + E(l.id) + '" value="' +
-        E((d.urls || {})[l.id] || '') + '" placeholder="Your own video: https://youtu.be/…"></label>' +
+        E((d.urls || {})[l.id] || '') + '" placeholder="Your own video: https://vimeo.com/…"></label>' +
         ((ideas[l.id] || []).length ? '<ul class="video-ideas">' + ideas[l.id].map(function (v) {
           return '<li><label class="video-idea"><input type="checkbox" class="vid-on" data-lesson="' + E(l.id) + '" value="' + E(v.url) + '"' + ((on[l.id] || []).indexOf(v.url) >= 0 ? ' checked' : '') +
             '> <span>Show to students</span></label> <span class="video-idea-text"><b>' + E(v.title) + '</b> <small class="muted">' + E(v.about) + '</small></span> ' +

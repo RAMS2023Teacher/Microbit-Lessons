@@ -286,10 +286,14 @@ def test_word_cards_and_starter_videos():
         for v in vids:
             assert re.fullmatch(r"https://www\.youtube\.com/(watch\?v=|shorts/)[\w-]{11}", v["url"]), v["url"]
             assert v["title"] and v["about"], v["url"]
-    assert re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]{11}", videos.ROBOT_INTRO["url"]) and videos.ROBOT_INTRO["title"]
+    # the teacher's own videos are on Vimeo (the school blocks YouTube): plain links, with no share-tracking tail
+    assert videos.ROBOT_INTRO["url"] == "https://vimeo.com/1256563842" and videos.ROBOT_INTRO["title"]
+    assert {n: v["url"] for n, v in videos.HOW_TO.items()} == {
+        "driver-board": "https://vimeo.com/1256563886", "dc-motor": "https://vimeo.com/1256563909",
+        "pulse-sensor": "https://vimeo.com/1256564069", "distance-circuit": "https://vimeo.com/1256567708"}
     # the teacher's own how-to videos are on the wiring steps they show
     for v in videos.HOW_TO.values():
-        assert re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]{11}", v["url"]) and v["title"] and v["about"]
+        assert re.fullmatch(r"https://vimeo\.com/\d{6,12}", v["url"]) and v["title"] and v["about"]
     with_video = [(lesson["id"], s["title"], s["video"]) for lesson in L.all_lessons() for s in lesson.get("build") or [] if s.get("video")]
     assert sorted(with_video, key=lambda x: x[:2]) == [
         ("dc-robot", "Connect the motors and the battery", ["driver-board", "dc-motor"]),

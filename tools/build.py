@@ -318,16 +318,31 @@ def vocab_data(lessons):
             for w, v in V.VOCAB.items()}
 
 
+def video_embed(url):
+    """The player address for one of the teacher's own videos, or None. Vimeo: https://vimeo.com/<number>, or
+    https://vimeo.com/<number>/<code> for an unlisted video (dnt=1 asks Vimeo not to track the viewer). YouTube:
+    https://www.youtube.com/watch?v=..."""
+    url = str(url or "")
+    m = re.fullmatch(r"https://vimeo\.com/(\d{6,12})(?:/([0-9a-f]{6,16}))?", url)
+    if m:
+        return f"https://player.vimeo.com/video/{m.group(1)}?" + (f"h={m.group(2)}&" if m.group(2) else "") + "dnt=1"
+    m = re.fullmatch(r"https://www\.youtube\.com/watch\?v=([\w-]{11})", url)
+    return "https://www.youtube-nocookie.com/embed/" + m.group(1) if m else None
+
+
+VIDEO_LINK = "a Vimeo link (https://vimeo.com/123456789) or a YouTube link (https://www.youtube.com/watch?v=...)"
+
+
 def how_to(name):
-    """🎬 The teacher's how-to videos (course/videos.py HOW_TO) for one name or a list of names: [{title, about, id}]."""
+    """🎬 The teacher's how-to videos (course/videos.py HOW_TO) for one name or a list of names: [{title, about, src, short}]."""
     from course import videos as V
     out = []
     for n in (name if isinstance(name, list) else [name] if name else []):
         v = V.HOW_TO.get(n)
-        m = re.fullmatch(r"https://www\.youtube\.com/watch\?v=([\w-]{11})", str((v or {}).get("url") or ""))
-        if not m or not str(v.get("title") or "").strip():
-            raise SystemExit(f"course/videos.py: HOW_TO[{n!r}] needs a title and a YouTube link (https://www.youtube.com/watch?v=...)")
-        out.append({"title": v["title"].strip(), "about": str(v.get("about") or "").strip(), "id": m.group(1), "short": str(v.get("short") or v["title"]).strip()})
+        src = video_embed((v or {}).get("url"))
+        if not src or not str(v.get("title") or "").strip():
+            raise SystemExit(f"course/videos.py: HOW_TO[{n!r}] needs a title and {VIDEO_LINK}")
+        out.append({"title": v["title"].strip(), "about": str(v.get("about") or "").strip(), "src": src, "short": str(v.get("short") or v["title"]).strip()})
     return out
 
 
@@ -337,10 +352,10 @@ def robot_intro():
     v = getattr(V, "ROBOT_INTRO", None)
     if not v:
         return None
-    m = re.fullmatch(r"https://www\.youtube\.com/watch\?v=([\w-]{11})", str(v.get("url") or ""))
-    if not m or not str(v.get("title") or "").strip():
-        raise SystemExit("course/videos.py: ROBOT_INTRO needs a title and a YouTube link (https://www.youtube.com/watch?v=...)")
-    return {"title": v["title"].strip(), "about": str(v.get("about") or "").strip(), "id": m.group(1), "url": v["url"]}
+    src = video_embed(v.get("url"))
+    if not src or not str(v.get("title") or "").strip():
+        raise SystemExit(f"course/videos.py: ROBOT_INTRO needs a title and {VIDEO_LINK}")
+    return {"title": v["title"].strip(), "about": str(v.get("about") or "").strip(), "src": src, "url": v["url"]}
 
 
 def video_ideas(lessons):

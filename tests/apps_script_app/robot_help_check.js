@@ -73,8 +73,8 @@ assert.match(H.shelves.map((s) => s.title).join('|'), /pins.*pin removers.*small
 assert.ok(H.rules.length >= 5 && H.rules.every((r) => r.text.split(/\s+/).length <= 14), 'short rules');
 assert.ok(H.videos.length >= 8);
 // the teacher's how-to videos for each kind of robot: driver board and battery, and the DC motor one for a DC robot
-assert.deepStrictEqual(JSON.parse(JSON.stringify(H.bases.servo.videos.map((v) => v.id))), ['Lcw6j7VJWZk']);
-assert.deepStrictEqual(JSON.parse(JSON.stringify(H.bases.dc.videos.map((v) => v.id))), ['Lcw6j7VJWZk', 'gFRNlUJC3YI']);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(H.bases.servo.videos.map((v) => v.src))), ['https://player.vimeo.com/video/1256563886?dnt=1']);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(H.bases.dc.videos.map((v) => v.src))), ['https://player.vimeo.com/video/1256563886?dnt=1', 'https://player.vimeo.com/video/1256563909?dnt=1']);
 H.videos.forEach((v) => { assert.match(v.url, /^https:\/\/(www\.youtube\.com\/watch\?v=[\w-]{11}$|kb\.vex\.com\/|education\.vex\.com\/)/, v.url); assert.ok(v.title && v.group && v.about && v.from); });
 
 // ---- the page: for a student in the robot course and the teacher, not in a course without a robot
