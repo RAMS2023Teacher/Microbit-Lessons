@@ -1613,3 +1613,7 @@ body { background-image: none; font-weight: 500; }
 
 /* 🔁 the class display's "what is next" note when the robot lab and the leaderboard take turns */
 .screen-turn { font-weight: 700; white-space: nowrap; }
+
+/* under a playing video: "Video not playing? Open it in a new tab" */
+.video-open { margin: 6px 0 0; font-size: .92rem; }
+.video-open a { font-weight: 700; }

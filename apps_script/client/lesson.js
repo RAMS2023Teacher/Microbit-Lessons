@@ -421,6 +421,7 @@
         const slot = card.querySelector('.video-slot'), frame = slot.appendChild(document.createElement('div'));
         frame.className = 'video-box';
         drawVideo(frame, v);
+        if (v.kind === 'iframe') openLink(slot, v.url);
       }));
       afterDraw(box);
       needWatch(m);
@@ -437,6 +438,12 @@
         await api('mission', { talk: S.talk });
         show('build');
       });
+    }
+    // under a playing video: a way out when the player will not start inside the page (a school filter, a cookie setting)
+    function openLink(slot, href) {
+      if (!/^https:\/\//.test(href || '')) return;
+      const pr = slot.appendChild(document.createElement('p')), a = document.createElement('a'); pr.className = 'video-open';
+      pr.appendChild(document.createTextNode('Video not playing? ')); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open it in a new tab ↗'; pr.appendChild(a);
     }
     function drawVideo(box, v) {
       if (v.kind === 'iframe') { const f = box.appendChild(document.createElement('iframe')); f.src = v.src; f.title = v.title || 'Lesson video'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; }
@@ -548,6 +555,7 @@
         card.classList.add('playing'); b.setAttribute('aria-expanded', 'true');
         const frame = card.querySelector('.video-slot').appendChild(document.createElement('div')); frame.className = 'video-box';
         drawVideo(frame, { kind: 'iframe', src: v.src, title: v.title });
+        openLink(card.querySelector('.video-slot'), v.open);
       }));
       afterDraw(box);
       box.querySelectorAll('.step-dots button').forEach((b) => b.addEventListener('click', () => { stepAt = +b.dataset.step; drawBuild(); }));

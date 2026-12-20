@@ -286,14 +286,25 @@ def test_word_cards_and_starter_videos():
         for v in vids:
             assert re.fullmatch(r"https://www\.youtube\.com/(watch\?v=|shorts/)[\w-]{11}", v["url"]), v["url"]
             assert v["title"] and v["about"], v["url"]
-    # the teacher's own videos are on Vimeo (the school blocks YouTube): plain links, with no share-tracking tail
-    assert videos.ROBOT_INTRO["url"] == "https://vimeo.com/1256563842" and videos.ROBOT_INTRO["title"]
+    # the teacher's own videos are in Google Drive (the school blocks YouTube and Vimeo): plain /view links
+    drive = lambda fid: "https://drive.google.com/file/d/" + fid + "/view"
+    assert videos.ROBOT_INTRO["url"] == drive("1A5ApLP6W4-o_pG2XkSpgfz7LIDdlZgqJ") and videos.ROBOT_INTRO["title"]
     assert {n: v["url"] for n, v in videos.HOW_TO.items()} == {
-        "driver-board": "https://vimeo.com/1256563886", "dc-motor": "https://vimeo.com/1256563909",
-        "pulse-sensor": "https://vimeo.com/1256564069", "distance-circuit": "https://vimeo.com/1256567708"}
+        "driver-board": drive("1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa"), "dc-motor": drive("1JDyMZrNffXmWifKKLwLBEkK0w1y5jSbc"),
+        "pulse-sensor": drive("1I_rsZwo90GtnRHC1yjCOBqhmuGFDpYVM"), "distance-circuit": drive("1XCll6Gr3bFgPJ6mU5pwy6VJw2iXSVvbv")}
     # the teacher's own how-to videos are on the wiring steps they show
     for v in videos.HOW_TO.values():
-        assert re.fullmatch(r"https://vimeo\.com/\d{6,12}", v["url"]) and v["title"] and v["about"]
+        assert v["title"] and v["about"]
+    # the build makes the player address: Drive's preview page, Vimeo's player, YouTube without cookies; else it stops
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ml_build", "tools/build.py"); B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
+    assert B.video_embed(drive("1A5ApLP6W4-o_pG2XkSpgfz7LIDdlZgqJ")) == "https://drive.google.com/file/d/1A5ApLP6W4-o_pG2XkSpgfz7LIDdlZgqJ/preview"
+    assert B.video_embed("https://vimeo.com/1256563842") == "https://player.vimeo.com/video/1256563842?dnt=1"
+    assert B.video_embed("https://www.youtube.com/watch?v=abcdefghijk") == "https://www.youtube-nocookie.com/embed/abcdefghijk"
+    assert B.video_embed("https://drive.google.com/drive/folders/abcdefghijklmnopqrstuvwxyz") is None and B.video_embed("http://example.com/a.mp4") is None
+    how = B.how_to(["driver-board", "dc-motor"])
+    assert [v["src"] for v in how] == ["https://drive.google.com/file/d/1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa/preview", "https://drive.google.com/file/d/1JDyMZrNffXmWifKKLwLBEkK0w1y5jSbc/preview"]
+    assert [v["open"] for v in how] == [drive("1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa"), drive("1JDyMZrNffXmWifKKLwLBEkK0w1y5jSbc")]
     with_video = [(lesson["id"], s["title"], s["video"]) for lesson in L.all_lessons() for s in lesson.get("build") or [] if s.get("video")]
     assert sorted(with_video, key=lambda x: x[:2]) == [
         ("dc-robot", "Connect the motors and the battery", ["driver-board", "dc-motor"]),

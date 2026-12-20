@@ -98,9 +98,11 @@ SUGGESTED = {
 # 🤖 The teacher's own intro video for Maker Lab (recorded by the teacher, December 2026). It sits at the top of the
 # "Build your robot" card on a 7th grader's home page, before the four steps. Always shown; nothing loads from
 # the video site until a student presses play. To change it, replace the url. To take it away, set ROBOT_INTRO = None.
-# The teacher's videos are on Vimeo (the school blocks YouTube): a link is https://vimeo.com/<number>, or
-# https://vimeo.com/<number>/<code> for an unlisted video. A YouTube link (https://www.youtube.com/watch?v=...) works too.
-ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://vimeo.com/1256563842",
+# The teacher's videos are in Google Drive (the school blocks YouTube and Vimeo), in the folder "Videos", shared with
+# everyone at the school who has the link. A link is https://drive.google.com/file/d/<file id>/view. A Vimeo link
+# (https://vimeo.com/<number>) or a YouTube link (https://www.youtube.com/watch?v=...) works too. Under a playing
+# video there is always an "open it in a new tab" link, for when the player will not start inside the page.
+ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://drive.google.com/file/d/1A5ApLP6W4-o_pG2XkSpgfz7LIDdlZgqJ/view",
                "about": "A short video from your teacher. Watch it before you start."}
 
 # 🎬 The teacher's own how-to videos. A build step shows them with `video: <name>` or `video: [<name>, <name>]`
@@ -113,15 +115,15 @@ ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://vimeo.com/125656
 #   distance-circuit: the ultrasonic distance detector circuit: both circuit steps of Distance Detector.
 HOW_TO = {
     "driver-board": {"title": "How to connect the motor driver board and the battery", "short": "Board and battery",
-                     "url": "https://vimeo.com/1256563886",
+                     "url": "https://drive.google.com/file/d/1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa/view",
                      "about": "A video from your teacher. Watch it, then follow the list."},
     "dc-motor": {"title": "How to add a DC motor", "short": "Add a DC motor",
-                 "url": "https://vimeo.com/1256563909",
+                 "url": "https://drive.google.com/file/d/1JDyMZrNffXmWifKKLwLBEkK0w1y5jSbc/view",
                  "about": "A video from your teacher. It shows how a DC motor goes on."},
     "pulse-sensor": {"title": "How to attach the heartbeat sensor", "short": "Heartbeat sensor",
-                     "url": "https://vimeo.com/1256564069",
+                     "url": "https://drive.google.com/file/d/1I_rsZwo90GtnRHC1yjCOBqhmuGFDpYVM/view",
                      "about": "A video from your teacher. Watch it, then follow the list."},
     "distance-circuit": {"title": "How to build the distance detector circuit", "short": "Distance detector circuit",
-                         "url": "https://vimeo.com/1256567708",
+                         "url": "https://drive.google.com/file/d/1XCll6Gr3bFgPJ6mU5pwy6VJw2iXSVvbv/view",
                          "about": "A video from your teacher. Watch it, then follow the list."},
 }

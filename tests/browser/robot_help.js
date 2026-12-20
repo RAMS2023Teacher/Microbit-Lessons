@@ -13,7 +13,7 @@ const shots = process.argv[2] || '';
   const p = await (await b.newContext({ viewport: { width: 1366, height: 1000 } })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   // the videos come from outside: answer for them here, so the test needs no internet
-  await p.route(/youtube-nocookie\.com|vimeo\.com/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>video</p>' }));
+  await p.route(/youtube-nocookie\.com|vimeo\.com|drive\.google\.com/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>video</p>' }));
   const H = 'http://localhost:5055', T = H + '/exec', fr = () => p.frames().find((x) => x.url().includes('127.0.0.1'));
   const run = async (as, fn, args) => { const r = await (await p.request.post(H + '/__run', { data: JSON.stringify({ fn, args, as }) })).json(); if (r.ok === false) throw new Error(fn + ': ' + r.error); return r.value; };
   const TEACH = 'teacher@school.org', SAM = 'sam@students.school.org', SIX = 'six@students.school.org';
@@ -80,7 +80,8 @@ const shots = process.argv[2] || '';
   assert.deepStrictEqual(wireVids, ['🎬 Watch: Board and battery'], 'a servo robot gets the driver board video only');
   assert.strictEqual(await f.locator('.wire-video iframe').count(), 0);
   await f.locator('.wire-video [data-play]').first().click(); await p.waitForTimeout(300);
-  assert.strictEqual(await f.locator('.wire-video iframe').first().getAttribute('src'), 'https://player.vimeo.com/video/1256563886?dnt=1');
+  assert.strictEqual(await f.locator('.wire-video iframe').first().getAttribute('src'), 'https://drive.google.com/file/d/1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa/preview');
+  assert.strictEqual(await f.locator('.wire-video .video-open a').first().getAttribute('href'), 'https://drive.google.com/file/d/1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa/view');
   if (shots) await p.screenshot({ path: path.join(shots, 'robot-help-wire-video.png') });
   await f.locator('.wire-video [data-play]').first().click(); await p.waitForTimeout(200);
   assert.strictEqual(await f.locator('.wire-video iframe').count(), 0);

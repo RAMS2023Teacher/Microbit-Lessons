@@ -205,9 +205,15 @@
 
   // 🎬 the teacher's intro video at the top of the robot card (course/videos.py ROBOT_INTRO). Nothing loads from the video site
   // until a student presses play; a second press closes it.
+  var videoOpenLink = function (slot, href) {            // under a playing video: a way out when the player will not start inside the page
+    if (!/^https:\/\//.test(href || '')) return;
+    var pr = document.createElement('p'), a = document.createElement('a'); pr.className = 'video-open';
+    pr.appendChild(document.createTextNode('Video not playing? ')); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open it in a new tab ↗';
+    pr.appendChild(a); slot.appendChild(pr);
+  };
   var introVideo = function (v) {
     if (!v || !v.src) return '';
-    return '<div class="watch-card robot-intro" id="robot-intro"><button type="button" class="watch-play" data-intro-play="' + E(v.src) + '" data-title="' + E(v.title) + '" aria-expanded="false">' +
+    return '<div class="watch-card robot-intro" id="robot-intro"><button type="button" class="watch-play" data-intro-play="' + E(v.src) + '" data-open="' + E(v.url || '') + '" data-title="' + E(v.title) + '" aria-expanded="false">' +
       '<span class="watch-icon" aria-hidden="true">▶</span><span><b>🎬 Watch first: ' + E(v.title) + '</b>' + (v.about ? '<small>' + E(v.about) + '</small>' : '') + '</span></button><div class="video-slot"></div></div>';
   };
   var introVideoWire = function () {
@@ -219,7 +225,7 @@
       var f = document.createElement('iframe');
       f.src = b.getAttribute('data-intro-play'); f.title = b.getAttribute('data-title');
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
-      slot.appendChild(f); card.classList.add('playing'); b.setAttribute('aria-expanded', 'true');
+      slot.appendChild(f); videoOpenLink(slot, b.getAttribute('data-open')); card.classList.add('playing'); b.setAttribute('aria-expanded', 'true');
     });
   };
 
@@ -869,7 +875,7 @@
         (d.body ? ' <a class="btn small ghost" href="/robot-body">🛠️ See the mounts</a>' : '') + '</p>';
       else if (stepAt === 1) body = '<p class="help-warn">⚠️ <b>Batteries out. USB out.</b> Then move wires.<br>🔋 <b>Red and black must never touch.</b> Batteries go back in last.</p>' +
         (B.videos || []).map(function (v) {                          // 🎬 the teacher's how-to videos for this kind of robot
-          return '<div class="video-card wire-video"><button type="button" class="btn small go" data-play="' + E(v.src) + '" data-title="' + E(v.title) + '" data-label="🎬 Watch: ' + E(v.short) + '">🎬 Watch: ' + E(v.short) + '</button>' +
+          return '<div class="video-card wire-video"><button type="button" class="btn small go" data-play="' + E(v.src) + '" data-open="' + E(v.open || '') + '" data-title="' + E(v.title) + '" data-label="🎬 Watch: ' + E(v.short) + '">🎬 Watch: ' + E(v.short) + '</button>' +
             '<div class="video-slot"></div></div>';
         }).join('') + ul(wires);
       else if (stepAt === 2) body = '<ol class="help-mini"><li>Open MakeCode. Start a new project. Choose <b>Python</b>.</li><li>Press <b>Copy the code</b>.</li>' +
@@ -967,7 +973,7 @@
         var f = document.createElement('iframe');
         f.src = b.getAttribute('data-play'); f.title = b.getAttribute('data-title');
         f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
-        slot.appendChild(f); b.textContent = '✖ Close the video';
+        slot.appendChild(f); videoOpenLink(slot, b.getAttribute('data-open')); b.textContent = '✖ Close the video';
       }
     });
   };
@@ -1996,14 +2002,14 @@
     var ideas = d.ideas || {}, on = d.on || {};
     var total = Object.keys(ideas).reduce(function (t, k) { return t + ideas[k].length; }, 0);
     var h = ['<h1>🎬 Lesson videos</h1><p class="muted">A lesson\'s videos show at the top of its <b>Mission</b>, under "Watch first". Nothing plays until a student presses play.</p>' +
-      '<div class="card video-how"><p><b>Your own videos.</b> Paste a link for any lesson: Vimeo, YouTube, Google Drive ("Anyone with the link" or your school), or a direct .mp4 link. ' +
+      '<div class="card video-how"><p><b>Your own videos.</b> Paste a link for any lesson: Google Drive (shared with "Anyone with the link" or your school), Vimeo, YouTube, or a direct .mp4 link. ' +
       'More than one? Put a space between the links. Your videos come first.</p>' +
       (total ? '<p><b>Starter videos.</b> ' + total + ' YouTube videos picked by their titles to get you started. <b>Nobody has watched them for this course, so none is shown to students until you turn it on.</b> ' +
         'Preview one, then tick <i>Show to students</i>.</p><p class="row"><button class="btn small ghost" id="vid-all" type="button">Tick every starter video</button> ' +
         '<button class="btn small ghost" id="vid-none" type="button">Untick all</button> <span class="muted" id="vid-count"></span></p>' : '') + '</div><div class="card" style="padding:18px">'];
     d.courses.forEach(function (co) { h.push('<h2 class="course-head">' + E(co.name) + '</h2>'); co.cards.filter(function (l) { return !l.soon; }).forEach(function (l) {
       h.push('<div class="video-lesson"><label class="field video-field"><span>' + E(l.icon) + ' ' + E(l.number) + '. ' + E(l.title) + '</span><input type="text" inputmode="url" class="vid" data-lesson="' + E(l.id) + '" value="' +
-        E((d.urls || {})[l.id] || '') + '" placeholder="Your own video: https://vimeo.com/…"></label>' +
+        E((d.urls || {})[l.id] || '') + '" placeholder="Your own video: a Google Drive link"></label>' +
         ((ideas[l.id] || []).length ? '<ul class="video-ideas">' + ideas[l.id].map(function (v) {
           return '<li><label class="video-idea"><input type="checkbox" class="vid-on" data-lesson="' + E(l.id) + '" value="' + E(v.url) + '"' + ((on[l.id] || []).indexOf(v.url) >= 0 ? ' checked' : '') +
             '> <span>Show to students</span></label> <span class="video-idea-text"><b>' + E(v.title) + '</b> <small class="muted">' + E(v.about) + '</small></span> ' +

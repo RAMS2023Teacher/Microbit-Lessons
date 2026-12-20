@@ -319,10 +319,14 @@ def vocab_data(lessons):
 
 
 def video_embed(url):
-    """The player address for one of the teacher's own videos, or None. Vimeo: https://vimeo.com/<number>, or
-    https://vimeo.com/<number>/<code> for an unlisted video (dnt=1 asks Vimeo not to track the viewer). YouTube:
+    """The player address for one of the teacher's own videos, or None. Google Drive:
+    https://drive.google.com/file/d/<file id>/view (its /preview page is the player). Vimeo: https://vimeo.com/<number>,
+    or https://vimeo.com/<number>/<code> for an unlisted video (dnt=1 asks Vimeo not to track the viewer). YouTube:
     https://www.youtube.com/watch?v=..."""
     url = str(url or "")
+    m = re.fullmatch(r"https://drive\.google\.com/file/d/([\w-]{20,80})/view", url)
+    if m:
+        return f"https://drive.google.com/file/d/{m.group(1)}/preview"
     m = re.fullmatch(r"https://vimeo\.com/(\d{6,12})(?:/([0-9a-f]{6,16}))?", url)
     if m:
         return f"https://player.vimeo.com/video/{m.group(1)}?" + (f"h={m.group(2)}&" if m.group(2) else "") + "dnt=1"
@@ -330,11 +334,12 @@ def video_embed(url):
     return "https://www.youtube-nocookie.com/embed/" + m.group(1) if m else None
 
 
-VIDEO_LINK = "a Vimeo link (https://vimeo.com/123456789) or a YouTube link (https://www.youtube.com/watch?v=...)"
+VIDEO_LINK = ("a Google Drive link (https://drive.google.com/file/d/<file id>/view), a Vimeo link (https://vimeo.com/123456789) "
+              "or a YouTube link (https://www.youtube.com/watch?v=...)")
 
 
 def how_to(name):
-    """🎬 The teacher's how-to videos (course/videos.py HOW_TO) for one name or a list of names: [{title, about, src, short}]."""
+    """🎬 The teacher's how-to videos (course/videos.py HOW_TO) for one name or a list of names: [{title, about, src, open, short}]."""
     from course import videos as V
     out = []
     for n in (name if isinstance(name, list) else [name] if name else []):
@@ -342,7 +347,7 @@ def how_to(name):
         src = video_embed((v or {}).get("url"))
         if not src or not str(v.get("title") or "").strip():
             raise SystemExit(f"course/videos.py: HOW_TO[{n!r}] needs a title and {VIDEO_LINK}")
-        out.append({"title": v["title"].strip(), "about": str(v.get("about") or "").strip(), "src": src, "short": str(v.get("short") or v["title"]).strip()})
+        out.append({"title": v["title"].strip(), "about": str(v.get("about") or "").strip(), "src": src, "open": v["url"], "short": str(v.get("short") or v["title"]).strip()})
     return out
 
 

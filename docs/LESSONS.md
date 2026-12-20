@@ -366,9 +366,11 @@ at the top of the Mission under "Watch first", and nothing loads from YouTube un
 "Build your robot" card on a 7th grader's home page, before the four steps, and is always on. Replace the `url` to
 change it, or set `ROBOT_INTRO = None` to take it away.
 
-The teacher's videos are on Vimeo, because the school blocks YouTube. A link is `https://vimeo.com/<number>`, or
-`https://vimeo.com/<number>/<code>` for an unlisted video; leave off anything after a `?`. A YouTube link
-(`https://www.youtube.com/watch?v=...`) still works. The build stops if a link is neither.
+The teacher's videos are in Google Drive, because the school blocks YouTube and Vimeo. A link is
+`https://drive.google.com/file/d/<file id>/view` (leave off anything after a `?`), and the file must be shared with
+everyone at the school who has the link. A Vimeo link (`https://vimeo.com/<number>`) or a YouTube link
+(`https://www.youtube.com/watch?v=...`) still works. The build stops if a link is none of these. Under a playing
+video the page shows "Video not playing? Open it in a new tab", which opens the same link.
 
 `HOW_TO` holds the teacher's own how-to videos by name. A build step shows one with `video: <name>`, or several with
 `video: [<name>, <name>]`, as play cards right above its wiring list:
