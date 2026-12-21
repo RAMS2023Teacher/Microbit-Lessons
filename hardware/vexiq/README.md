@@ -28,6 +28,8 @@ its **🛠️ Design your robot's body** page. The files and the steps for addin
 | `vexiq_servo_mount_mirror.stl` | The mirror image, for the other side of the robot | 3 × 4 | 15 g |
 | `vexiq_rs_servo_mount.stl` | A standard-size servo: RadioShack 2730766 | 6 × 4 | 21 g |
 | `vexiq_s3003_servo_mount.stl` | A standard-size servo: Futaba S3003 | 6 × 4 | 21 g |
+| `servo_horn_wheel.stl` | **A wheel** for a standard-size servo, bolted to a round aluminium servo horn. Print 2 | 80 mm across | 16 g |
+| `servo_horn_wheel_fit_test.stl` | **Print this before the wheel.** A coin with the wheel's screw holes and seat | 28 mm across | 2 g |
 | `vexiq_dc_mount.stl` | A small DC motor with no gearbox (130 size). Print 2 | 5 × 2 | 14 g |
 | `vexiq_microbit_mount.stl` | A micro:bit on its own | 5 × 4 | 27 g |
 | `vexiq_board_mount.stl` | The Keyestudio KS4033 motor driver board (70 × 58 mm). Any other board: see below | 7 × 6 | 52 g |
@@ -35,6 +37,7 @@ its **🛠️ Design your robot's body** page. The files and the steps for addin
 | `vexiq_battery_mount.stl` | A flat 4×AA battery pack | 6 × 5 | 37 g |
 | `vexiq_eyes_mount.stl` | The ultrasonic sensor (HC-SR04) | 1 × 4 foot | 8 g |
 | `vexiq_mounts.scad` | The design, in OpenSCAD. Every size is a number at the top of the file | | |
+| `servo_horn_wheel.scad` | The wheel's design, in OpenSCAD, with the horn's sizes at the top | | |
 | `pictures/web/` | Small pictures of each mount. Maker Lab's *Design your robot's body* page shows them | | |
 | `cad-studio/` | The mounts and a starter robot for VEX IQ CAD Studio | | |
 
@@ -123,6 +126,27 @@ was not checked on the school's servos: try one before planning a robot around i
 
 **Not printed or tried yet, and drawn without either servo in hand.** See *What has not been checked* before
 printing more than one.
+
+### A wheel for a standard-size servo
+
+![Wheel for a round servo horn](pictures/servo-horn-wheel.png)
+
+A standard-size servo has no wheel of its own. This one bolts to a **round aluminium servo horn**: the small metal
+disc ("25T") that pushes onto the servo's shaft and has screw holes in its face. The picture shows the horn in grey.
+
+1. **Print `servo_horn_wheel_fit_test.stl` first** (a few minutes). Hold it against the flat face of a horn. The horn
+   should drop into the round seat, and you should see a horn hole through each of the four holes. If not, see
+   *Changing a size* below: the horn's sizes are numbers at the top of `servo_horn_wheel.scad`.
+2. Print two wheels, flat, the way the file lies. No supports.
+3. Push the horn onto the servo's shaft and fasten it the way its maker says. Lay the wheel on the horn, seat side
+   towards the servo, and put a screw through each of the four holes into the horn. The screws go in from the
+   outside of the wheel. The hole in the middle is for a screwdriver, to reach the screw in the end of the shaft.
+4. Stretch a wide rubber band into the groove round the tread. That is the tyre. The groove is 6 mm wide.
+
+The wheel is 80 mm across, so it reaches 14 mm below the long edge of the standard-size servo mount. It only makes
+sense on a servo that **spins all the way round** (see the note above about these servos).
+
+**Not printed or tried, and drawn without the horn in hand.** See *What has not been checked*.
 
 ### Small DC motor (no gearbox)
 
@@ -227,7 +251,35 @@ Then make a new file:
 openscad -o vexiq_gear_mount.stl -D 'part="gear_mount"' vexiq_mounts.scad
 ```
 
+### The wheel's sizes
+
+The wheel has its own file, `servo_horn_wheel.scad`, with these numbers at the top:
+
+| Number | What it is | Now |
+|---|---|---|
+| `horn_d` | Across the horn's round face | 20 |
+| `horn_holes` | Screw holes in the horn's face | 4 |
+| `horn_hole_span` | Between two opposite holes, centre to centre | 14 |
+| `screw_d` | A hole the screw slides through (3.4 for M3) | 3.4 |
+| `seat_depth` | How deep the horn sits in the wheel. 0 for no seat | 1 |
+| `center_hole` | The hole in the middle, for a screwdriver | 8 |
+| `wheel_d`, `wheel_w` | Across the wheel, and the width of its tread | 80, 10 |
+| `groove_w`, `groove_depth` | The groove for a rubber band. `groove_w = 0` for a plain tread | 6, 1.2 |
+
+```bash
+openscad -o servo_horn_wheel.stl -D 'part="wheel"' -D 'horn_hole_span=16' servo_horn_wheel.scad
+```
+
+Use `part="fit_test"` to make the coin with the same numbers.
+
 ## What has not been checked
+
+* **The servo horn wheel (21 December 2026) has not been printed, and the horn was not measured.** The teacher
+  ordered round aluminium horns whose listing gives only a screw size (7 × 2.7 mm). The listing could not be opened
+  when the wheel was drawn, so the horn's sizes are the ones several other sellers give for a 25T aluminium disc
+  horn: 20 mm across, four M3 holes, 14 mm between opposite holes. Whether the ordered horn matches, whether its
+  holes are threaded, which screws hold the wheel (the wheel's holes take M3), and whether the school's rubber bands
+  fit the groove are all unknown. The fit test is there to find out before a whole wheel is printed.
 
 * **Which pieces were printed.** The teacher reports the mounts print and work. This file does not record which of
   the pieces were tried, so treat any piece you have not printed yourself as untested.
