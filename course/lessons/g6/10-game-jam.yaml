@@ -46,9 +46,7 @@ build:
     say: |
       Every game needs a **goal**, something the **player does**, and a way to **win or lose**. Plan them first to build the right thing.
 
-      Use at least **3 ideas** from the course too. Pick from events, loops, variables, random, if / else, sprites, radio or AI gestures.
-
-      Fill in the plan with your partner.
+      Use at least **3 ideas** from the course too. Pick from events, loops, variables, random, if / else, sprites, radio or AI gestures. Fill in the plan with your partner.
     test:
       - Our plan has a goal, player actions and a way to win or lose
       - We picked at least 3 course ideas
@@ -122,9 +120,7 @@ build:
     say: |
       **Playtesting** means watching real players try your game. It shows what to fix and keep.
 
-      **Don't help** while they play! If you explain, you can't see what is confusing.
-
-      Give another pair your micro:bit. Tell them only your game's name. Watch them play 2 times. Write what you see. Ask what they would change.
+      **Don't help** while they play! If you explain, you can't see what is confusing. Give another pair your micro:bit. Tell them only your game's name. Watch them play 2 times. Write what you see. Ask what they would change.
     test:
       - Another pair played our game
       - We wrote down what we saw
@@ -157,9 +153,7 @@ build:
     say: |
       Get ready for **demo day**, when everyone shows off their games! New players need a title and short instructions.
 
-      Click **Share** and copy the link for Ship it. Write 2 or 3 sentences on how to play.
-
-      Then practice a **1-minute demo**. Say the name, how to play and the 3 course ideas you used.
+      Click **Share** and copy the link for Ship it. Write 2 or 3 sentences on how to play. Then practice a **1-minute demo**. Say the name, how to play and the 3 course ideas you used.
     test:
       - I copied my share link
       - We practiced our 1-minute demo

@@ -133,11 +133,11 @@ build:
   - part: "Part 3: Train and test"
     title: Make it better with more data
     say: |
-      Is your model making mistakes? **More and better examples** usually help. Make them a little different: fast and slow, big and small, your partner's too.
+      Is your model making mistakes? **More and better examples** usually help.
 
       The model only learns from new samples when you train again.
 
-      Record **3 more samples** for the action with the most mistakes. Click **Train model**, then test again.
+      Record **3 more samples** for the action with the most mistakes. Make them a little different: fast and slow, big and small, your partner's too. Click **Train model**, then test again.
     test:
       - I added more samples and trained again
       - The model is better at my hardest move

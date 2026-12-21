@@ -4562,6 +4562,6 @@ function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
 var BUILD_ID = "bd533fa77d";
-var BUILD_EXPECT = {"Assets": "9e584d83f0", "Data": "684c302a41"};
+var BUILD_EXPECT = {"Assets": "11e8df15b2", "Data": "3c02332251"};
 var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

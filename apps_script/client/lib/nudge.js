@@ -57,7 +57,7 @@
       const tests = [...box.querySelectorAll('[data-test]')], open = tests.filter((t) => !t.checked);
       if (open.length) {
         const now = box.querySelector('.box-new .do-now');
-        if (open.length === tests.length && shown(now)) return { el: now, text: 'Start here: read what this step is about, then do this. Then tick the ✅ Test it boxes.' };
+        if (open.length === tests.length && shown(now)) return { el: now, text: 'Start here: do this. Then tick the ✅ Test it boxes.' };
         return pick(open[0].closest('label'), 'Does this part work? Try it, then tick the box.');
       }
       el = [...box.querySelectorAll('[data-field]')].find(empty);

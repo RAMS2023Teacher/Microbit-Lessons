@@ -1,6 +1,6 @@
 id: dc-robot
 title: DC Motors
-tagline: Connect two motors, build a small test chassis, and write move commands that take a speed
+tagline: Connect two motors, build a starter robot, and write move commands that take a speed
 minutes: 110         # two to three class periods
 steps_moved:          # steps were added in December 2026. Where each step of the earlier build is now:
   - [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
@@ -9,14 +9,14 @@ steps_moved:          # steps were added in December 2026. Where each step of th
 mission:
   big_question: "How can one function do many jobs just by changing its input?"
   goal: |
-    A **DC motor** is one kind of robot motor. Connect two to the **motor driver board** and test them on a
-    small **test chassis**. Find out which way each wheel turns. Then write your own move commands with a
-    **speed input**, like `forward(600)`. The body comes later, in **Final Assembly**.
+    A **DC motor** is one kind of robot motor. Connect two to the **motor driver board** and build a simple
+    **starter robot**. Find out which way each wheel turns. Then write your own move commands with a
+    **speed input**, like `forward(600)`. You design your own body later, in **Final Assembly**.
   picture:
     type: flow
     steps:
       - {icon: "🔌", label: Connect the motors}
-      - {icon: "🧪", label: Build a test chassis}
+      - {icon: "🤖", label: Build a starter robot}
       - {icon: "🧩", label: Make move functions}
       - {icon: "🔁", label: Code a routine}
     caption: Your plan for this lesson.
@@ -27,13 +27,15 @@ mission:
     - The motor driver board (Keyestudio KS4033) {5}
     - Two yellow geared DC motors with wheels {5}
     - The battery pack (charged or fresh batteries) and a small screwdriver {5}
-    - A VEX 4x12 plate, four 2x1 pins and a pin remover {6}
+    - A VEX 4x12 plate, 2x1 pins and a pin remover {6}
     - Two printed geared motor mounts {6}
+    - The printed board mount and battery mount {6}
+    - Any extra VEX pieces your teacher shows you {6}
     - "Curious about the body? [Design the body](/robot-body) shows every printed mount for your robot"
   learn:
     - "**DC motors**: more power means more speed, and flipping the current flips the spin"
     - "a **motor driver board** lets small pin signals switch big battery power"
-    - "a **test chassis**: a small frame for testing parts before you build the robot"
+    - "a **starter robot**: a simple first robot that carries its motors, board and batteries"
     - "**parameters**: a function with an input, like `forward(speed)`"
   talk: "A fan, an electric scooter and a toy car all have DC motors. Which must control both speed and direction?"
 
@@ -102,7 +104,7 @@ build:
       - "**Left** motor's two wires → **A1** and **A2**. Either wire can go in either one."
       - "**Right** motor's two wires → **B1** and **B2**."
       - "**Battery pack** → the power terminals: **red to VM, black to G**. Keep the two bare ends apart."
-      - "Ask your teacher to check the battery wires. **Only then** put the batteries back in."
+      - "Ask your teacher to check the battery wires. **Keep the batteries out** until Step 5."
     breadboard:
       board: driver
       add:
@@ -128,44 +130,43 @@ build:
       - Battery red goes to VM and black to G, and my teacher checked it
 
   - part: "Part 2: One wheel"
-    title: Build a test chassis
+    title: Build your starter robot
+    video: starter-robot
     say: |
-      Your **test chassis** is a small frame. It holds both motors for testing.
+      Your **starter robot** is a plate that carries the motors, the board and the batteries.
 
-      Hold a mount on one end of the plate. Push two pins into plate holes that line up. Press the mount on. Do the other end.
+      Start like the photos, with a motor mount on each end. Then add the other two mounts.
 
-      Click a motor into each mount. Sit behind it, with motor L on your left.
+      Pin all four mounts on, the way your teacher shows. Click in the motors, the board and the battery pack.
     picture:
       type: photo
       show: [chassis-pins, chassis-servos]
-      mounts: [gear-mount]
-      caption: The photos show servos. Yours is the same, with a geared motor mount on each end.
-    tip: "A wheel rolls a robot **forward** when its top moves **away from you**. Watch the spokes to see which way it turns."
+      mounts: [gear-mount, board-mount, battery-mount]
+      caption: The photos show servos. Yours has a geared motor mount on each end. Then add the board mount and the battery mount.
+    tip: "**Sit behind your robot**, with motor L on your left. A wheel rolls **forward** when its top moves **away from you**."
     stuck:
       - "**A pin is in the wrong hole?** Take it out with a **pin remover**. Never use teeth, pencils or scissors."
       - "**The motor won't click in?** Push it straight down until four fingers click. The wheel shaft sticks out past the edge."
+      - "**The board slides?** Its cut corner fits the stepped corner. Stretch a rubber band over each end."
       - "**A wheel points in, toward the plate?** Turn that mount around, or try the mirror-image mount."
-      - "**A wire is too short?** Move the driver board closer to the chassis."
     test:
-      - Both mounts are pinned to the plate and do not wiggle
+      - All four mounts are pinned to the plate and do not wiggle
       - Both motors are clicked in, with motor L on my left
-      - Both wheels point out and spin freely when my partner lifts the chassis
-    ask: "Why test the motors on a small chassis before you build the whole robot?"
-    starter: "Testing on a small chassis first ..."
+      - The board and the battery pack sit in their mounts, and both wheels spin freely
+    ask: "Why build a simple starter robot before you design your own?"
+    starter: "We build a simple one first because ..."
 
   - part: "Part 2: One wheel"
     title: Spin one wheel
     say: |
       Motor A listens to pins **P13** and **P12**. Hold one at 0, send the other a number, and the motor spins.
 
-      Which wheel, and which way? Test it.
-
-      Make a **New Project** named **DC Robot** in Python. Type this. Plug in the USB and click **Download**. Switch the battery pack on. Write what you see.
+      Make a **New Project** named **DC Robot** in Python. Type this and download it. Put the batteries in and switch the pack on. Write which wheel spins and which way. Switch the pack off.
     code: |
       pins.digital_write_pin(DigitalPin.P12, 0)
       pins.analog_write_pin(AnalogPin.P13, 600)
-    what: "Line 1 holds pin P12 at 0. Line 2 sends 600 to pin P13. The wheel spins until you switch the battery pack off. Switch it off when you have your answers."
-    tip: "**Keep both wheels in the air.** Your partner lifts the chassis. A wheel on the table drives it away. The simulator can't spin a real motor."
+    what: "Line 1 holds pin P12 at 0. Line 2 sends 600 to pin P13. The wheel spins until you switch the battery pack off."
+    tip: "**Keep both wheels in the air.** Your partner lifts the robot. A wheel on the table drives it away. The simulator can't spin a real motor."
     stuck:
       - "**Nothing turns?** Is the battery pack switched on? Is the micro:bit pushed all the way into the board?"
       - "**The right wheel turned?** Take the batteries out and swap where the two motors connect."
@@ -392,7 +393,8 @@ build:
           stop()
       input.on_button_pressed(Button.B, on_button_pressed_b)
     new: "1-3, 5-7, 9-11, 14, 19-23"
-    what: Keep your motor functions, `forward` and `stop` above this code. Button B gets its own event with its own name, `on_button_pressed_b`.
+    tip: "**Keep** your motor functions, `forward` and `stop` above this code."
+    what: "Button B gets its own event with its own name, `on_button_pressed_b`."
     test:
       - A rolls both wheels backward (their tops come toward me)
       - B rolls the left wheel forward and the right wheel backward. On a robot, that spins right
@@ -460,7 +462,7 @@ build:
     danger:
       - "**Take the batteries out of the pack** before you put your kit away."
     say: |
-      **Share** makes a link for your teacher. Your motors, board and battery pack stay **connected** as your **drive kit** for Final Assembly.
+      **Share** makes a link for your teacher. Your starter robot stays **connected** in your team's bin.
 
       Compare your program with this one and run the square. Your pin names may be different. Click **Share**, then **Share Project**, and copy the link for **Ship it**. Take the batteries out.
     code_is: check
@@ -529,9 +531,9 @@ build:
       - "**One wheel looks faster?** That is normal. You will tune `left_extra` and `right_extra` on the floor in Final Assembly."
       - "**A motor twitches, or the micro:bit restarts?** The batteries are weak, or a motor wire is loose."
     test:
-      - My program matches, and A runs the square on my test chassis
+      - My program matches, and A runs the square on my starter robot
       - I shared my project in MakeCode and copied the link
-      - Our drive kit is in our team's bin, on its chassis, batteries out and still connected
+      - Our starter robot is in our team's bin, batteries out and still connected
 
 quiz:
   - question: Why does the micro:bit need a motor driver board to run a DC motor?
@@ -660,16 +662,19 @@ teacher_notes: |
     other. Both end with the same thing: a **drive kit** (board, motors and battery pack, connected) and reusable
     move functions (`forward`, `backward`, `turn_left`, `turn_right`, `stop`). Students only need lessons 1-4, so the
     square uses `side()` four times, not a `for` loop.
-  * **No robot body in this lesson.** Students learn the motor as a part and test it on a **test chassis**. The
-    body is built once, in **Final Assembly**, after every lesson the team chose.
-  * **The test chassis** (Step 4) is the one you built: a VEX 4x12 plate, four 2x1 pins, and a printed mount pinned
-    on each end. Students get the plate, the pins, a pin remover and the mounts from Station 6, and take pins out
-    with the pin remover only. No book and no tape.
-  * **Guesses to check:** the two photos show your **servo** chassis. The geared motor mount is a different size
-    (3 x 3 holes), so its pins may go in different holes. The step has students hold the mount on the plate and use
-    holes that line up. Please build one with geared motors before class. The wheels touch the table, so a partner
-    **lifts the chassis** for every test. The chassis stays with the drive kit in the team's bin. If the plates must
-    go back each day, students take the four pins out with a pin remover.
+  * **The starter robot (Step 4, December 2026).** Students build a simple robot that carries everything: your VEX
+    4x12 plate with a motor mount pinned on each end, plus the printed **board mount** and **battery mount** and the
+    extra pieces you choose. **The lesson does not say where the board mount and battery mount go, or which extra
+    pieces to use. Your video and your example robot do.** Step 4 has a place for your video: it appears when its
+    link is added to `course/videos.py` (HOW_TO, "starter-robot"). Students design their own body later, in
+    **Final Assembly**.
+  * **Sizes worth knowing before you build one:** the board mount is 7 x 6 holes and the battery mount is 6 x 5
+    holes. The plate is 4 x 12, and the motor mounts cover its ends. Both mounts will not lie flat side by side on
+    it. One has to overhang, stack, or go on an extra piece. This was worked out from the sizes, not tried.
+  * **Guesses to check:** the two photos show your **servo** build. The geared motor mount is a different size
+    (3 x 3 holes), so its pins may go in different holes. Please build one with geared motors before class. Every
+    test has a partner **lift the robot**, because the USB cable is still in. The batteries first go in at Step 5,
+    after you have checked the wiring and the robot is built.
   * **Hardware facts this lesson relies on** (Keyestudio's KS4033 page, see `docs/ROBOT_HARDWARE.md`): the KS4033 is a
     DRV8833 board that the micro:bit plugs straight into. **Motor A is P13 + P12 and motor B is P15 + P16.** Motor
     supply (VM) is DC 5-10.8 V, so use a battery pack in that range. Up to 700 mA per motor. The board has its own
@@ -688,7 +693,7 @@ teacher_notes: |
       that in Final Assembly). If it doesn't, give the micro:bit its own battery pack.
     * **The wiring picture** shows the board the way Keyestudio draws it: the micro:bit at one end, the six screw
       terminals (G, VM, A1, A2, B1, B2) at the other. It was drawn from that drawing, not from a real board.
-  * **Wiring assumed:** left motor on A, right motor on B. "Forward" on the chassis means the top of the wheel moves
+  * **Wiring assumed:** left motor on A, right motor on B. "Forward" means the top of the wheel moves
     away from the student, who sits behind it with motor L on their left. You can pre-wire the boards;
     students then check the connections in Step 3 instead of making them.
   * **Why the 0 comes first:** each motor function writes the 0 with `digital_write_pin` before it sends the speed to
@@ -699,7 +704,7 @@ teacher_notes: |
   * **The three tuning numbers are guesses here** (`left_extra`, `right_extra`, `turn_time`). Nobody can see a curve
     or a quarter turn with the wheels in the air. Students calibrate them on the floor in Final Assembly, where the first drive is
     this lesson's square.
-  * **Timing:** two to three periods. Day 1: Parts 1-2 (connecting, the test chassis, one wheel). Day 2: the motor and move
+  * **Timing:** two to three periods. Day 1: Parts 1-2 (connecting, the starter robot, one wheel). Day 2: the motor and move
     functions. Then the square and an extension.
   * **Batteries** are the #1 cause of weird behavior (curving, uneven turns, restarts). Keep spares.
   * **Safety:** battery pack off while connecting wires; wheels in the air for every test; keep fingers and hair
@@ -715,4 +720,4 @@ standards:
   - code: 6-8.CS.a.4
     how: Students explain why a motor (an actuator) needs a driver board between it and the micro:bit, and control two motors through it.
   - code: 6-8.CT.d.6
-    how: Students test which way each wheel turns on a small test chassis, fix it in code, and test again after every change.
+    how: Students test which way each wheel turns on a simple starter robot, fix it in code, and test again after every change.

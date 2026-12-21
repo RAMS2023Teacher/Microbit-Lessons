@@ -53,9 +53,7 @@ build:
     say: |
       **Training data** is the examples the AI learns from. Each recording is one **data sample**.
 
-      For clean data, hold the micro:bit the **same way** each time. Move for the whole recording.
-
-      Open **micro:bit CreateAI**, start a new session and connect. Add your three actions. Take turns recording at least **5 samples** of each.
+      For clean data, hold the micro:bit the **same way** each time. Move for the whole recording. Open **micro:bit CreateAI**, start a new session and connect. Add your three actions. Take turns recording at least **5 samples** of each.
     tip: "**Who is in your data?** Write down whose movements you recorded. You'll need this later."
     test:
       - Each action has at least 5 samples

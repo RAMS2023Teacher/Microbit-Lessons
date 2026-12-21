@@ -73,11 +73,12 @@ Each plate is as thick as a VEX IQ beam (6.3 mm) and its holes are 12.7 mm apart
 beam or plate and push ordinary 1 × 1 pins through from the VEX side. Two pins hold a motor mount; use four or more,
 spread out, for the big trays.
 
-**The test chassis (RAMS, December 2026).** For the Servo Motors and DC Motors lessons the teacher pins a motor mount
+**The starter robot's first stage (RAMS, December 2026).** For the Servo Motors and DC Motors lessons the teacher pins a motor mount
 on each end of a VEX IQ **4x12 plate** with **four 2x1 pins**, two per mount, standing up out of the plate. The mount
 sits on top of the plate with the servo and wheel past the end. Photos: `pictures/lab/chassis-pins.webp` and
 `pictures/lab/chassis-servos.webp`. That build was made with servo mounts; nobody has yet reported it with the
-geared motor mounts.
+geared motor mounts. Since 21 December 2026 the lessons also put the board mount and the battery mount on it, to
+make a simple robot. Where they go is the teacher's choice and has not been recorded here.
 
 Some holes are under the part the mount holds. Pin the plate on **before** you click the part in.
 

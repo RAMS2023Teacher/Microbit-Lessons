@@ -175,9 +175,9 @@ build:
   - part: "Part 4: Play"
     title: Play on real micro:bits
     say: |
-      Now play for real. Check that both micro:bits have the **same group number**, or the potato never arrives.
+      Now play for real. Both micro:bits need the **same group number**, or the potato never arrives.
 
-      Each partner **downloads** the program to their own micro:bit and plugs in a battery pack. One player presses **B** to start. Pass the potato with **A**. Play at least 3 rounds.
+      Check the group numbers match. Each partner **downloads** the program to their own micro:bit and plugs in a battery pack. One player presses **B** to start. Pass the potato with **A**. Play at least 3 rounds.
     stuck:
       - "**Nothing arrives?** Check both micro:bits have the same group number. Then download to both again."
       - "**Someone else's potato shows up?** Another pair is using your group number. Pick a new one."

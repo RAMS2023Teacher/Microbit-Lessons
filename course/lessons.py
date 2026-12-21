@@ -19,7 +19,7 @@ from . import rules
 
 HERE = Path(__file__).resolve().parent
 LEVELS = ("Easier", "Medium", "Challenge")
-STEP_KEYS = {"part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout", "starter", "video", "danger"}
+STEP_KEYS = {"what_open", "part", "title", "say", "code", "blocks", "new", "what", "tip", "stuck", "test", "ask", "fields", "picture", "wiring", "breadboard", "fields_prompt", "code_is", "wires", "wiring_breakout", "starter", "video", "danger"}
 # What a step's code box is for. The lesson page says it above the code, and it decides what the Copy buttons copy.
 #   new      a whole new program: type every line
 #   add      add or change only the highlighted ('new') lines; the other lines are already in the student's code

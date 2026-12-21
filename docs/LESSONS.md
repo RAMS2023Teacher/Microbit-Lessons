@@ -134,7 +134,10 @@ and students typed code they couldn't explain. So every step's `say` is written 
 
 - **Whole sentences**, in **two or three short paragraphs** (a blank line between them).
 - **Idea first**, in plain words: what this thing is and why we need it.
-- **Action last**: the final paragraph is the one thing to do now. The page shows it in its own 👉 box.
+- **Action last**: the final paragraph is the one thing to do now. The page shows it in its own 👉 box, and folds
+  the paragraphs before it under **📖 Tell me more**. So the action has to make sense without them. `what` is folded
+  too, under **💡 What it does**: never put a must-do there. A step whose `what` is a reference the student needs
+  (Final Assembly's stages) can say `what_open: true` to show it open.
 - **At most 55 words** per step (aim for 40 to 50), and **no sentence over 18 words**.
 - The other boxes are short too: `tip` at most 40 words, `what` at most 55, and each `test`, `stuck` and `wiring`
   line at most 22 (at most 4 `stuck` lines). The build checks all of these. The limits came down in December 2026,

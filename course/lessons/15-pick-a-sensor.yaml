@@ -142,11 +142,9 @@ build:
   - part: "Part 3: Make it a robot sense"
     title: "Digital sensors: decide with 0 or 1"
     say: |
-      **This step is for digital sensors.** Analog? Read it and answer the question.
-
       `==` makes the decision. It asks if the reading equals your "set off" number from Test 1.
 
-      Replace your code with this. If your sensor shows 1 when set off, change the 0 on line 2 to 1. Download and test.
+      **This step is for digital sensors.** Analog? Read it and answer the question. Digital? Replace your code with this. If your sensor shows 1 when set off, change the 0 on line 2 to 1. Download and test.
     code_is: replace
     code: |
       while True:
@@ -167,11 +165,9 @@ build:
   - part: "Part 3: Make it a robot sense"
     title: "Analog sensors: decide with a threshold"
     say: |
-      **This step is for analog sensors.** Digital? Read it and answer the question.
+      A **threshold** is a cutoff number that splits readings into yes and no.
 
-      A **threshold** is a cutoff number that splits readings into yes and no. Put it halfway between your lowest and highest numbers.
-
-      Replace your code. Use your threshold, not 500. To react to **low** numbers, change `>` to `<`. Download and test.
+      **This step is for analog sensors.** Digital? Read it and answer the question. Analog? Replace your code. Use your threshold, not 500: halfway between your lowest and highest numbers. To react to **low** numbers, change `>` to `<`. Download and test.
     picture:
       type: graph
       points: [120, 130, 110, 780, 800, 790, 125, 115]

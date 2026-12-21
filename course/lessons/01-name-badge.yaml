@@ -208,9 +208,7 @@ build:
     say: |
       The simulator is practice. A **download** copies your program to the real micro:bit by USB cable.
 
-      Plug in the micro:bit. The first time, click the **three dots** by **Download**, under the simulator. Choose **Connect device**, then your micro:bit.
-
-      Click **Download**. When the yellow light on the back stops blinking, press the buttons!
+      Plug in the micro:bit. The first time, click the **three dots** by **Download**, under the simulator. Choose **Connect device**, then your micro:bit. Click **Download**. When the yellow light on the back stops blinking, press the buttons!
     tip: "**No micro:bit today?** Your simulator counts. Tick the box once it works there. Download it next time."
     stuck:
       - "**Nothing shows?** Press the reset button on the back."

@@ -121,11 +121,11 @@ build:
   - part: "Part 2: Measure"
     title: "Measure: air, dry and wet"
     say: |
-      Don't guess what the numbers mean: **measure**. Only the prongs may touch soil or water. Keep the top dry.
+      Don't guess what the numbers mean: **measure**.
 
       **Predict first:** will wet soil give a bigger or smaller number?
 
-      Write the air reading. Push the prongs into the dry cup. When the number settles, write it. Wipe the prongs, then measure the wet cup.
+      Only the prongs may touch soil or water. Keep the top dry. Write the air reading. Push the prongs into the dry cup. When the number settles, write it. Wipe the prongs, then measure the wet cup.
     tip: "**No soil?** Wrap a dry paper towel around the prongs, then a damp one. Or dip just the prongs into a cup of water."
     test:
       - I measured in the air, in the dry cup and in the wet cup

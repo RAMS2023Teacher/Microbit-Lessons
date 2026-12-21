@@ -111,26 +111,27 @@ def test_robot_lessons_use_the_driver_board():
         boards = [s["breadboard"].get("board") for s in lessons.get(lid)["build"] if s.get("breadboard")]
         assert boards == ["driver"], (lid, boards)
     text = str(lessons.get("servo-robot")["build"])
-    assert "AnalogPin.P1," not in text and "AnalogPin.P2" in text and "AnalogPin.P8" in text
+    assert "servos.P1" not in text and "servos.P2" in text and "MicrobitPin(DigitalPin.P8)" in text and "servo_write_pin" not in text
     # the steps changed twice (steps added, then the body moved to Final Assembly): saved answers follow their steps
     for lid, old, then in (("servo-robot", 10, 14), ("dc-robot", 13, 16), ("robot-eyes", 8, 9), ("invent-it", 12, 13)):
         moved = lessons.get(lid)["steps_moved"]
         assert len(moved) == 2 and len(moved[0]) == old and max(moved[0]) == then == len(moved[1])
         assert max(moved[1]) == len(lessons.get(lid)["build"])
-    # the motor lessons teach the part on a small test chassis; only Final Assembly builds the body
+    # the motor lessons build a simple starter robot; teams design their own body in Final Assembly
     for lid in ("servo-robot", "dc-robot", "robot-eyes"):
         steps = lessons.get(lid)["build"]
         assert not any((s.get("picture") or {}).get("type") == "mounts" for s in steps), lid
         assert 0 in lessons.get(lid)["steps_moved"][1], lid                    # 0 = a step that was taken out
-    assert any(s["title"] == "Build a test chassis" for s in lessons.get("servo-robot")["build"])
-    assert any(s["title"] == "Build a test chassis" for s in lessons.get("dc-robot")["build"])
+    assert any(s["title"] == "Build your starter robot" for s in lessons.get("servo-robot")["build"])
+    assert any(s["title"] == "Build your starter robot" for s in lessons.get("dc-robot")["build"])
     for lid in ("servo-robot", "dc-robot"):                                    # a VEX plate and pins, not a book and tape
         L = lessons.get(lid)
-        step = next(s for s in L["build"] if s["title"] == "Build a test chassis")
+        step = next(s for s in L["build"] if s["title"] == "Build your starter robot")
         assert step["picture"]["type"] == "photo" and step["picture"]["show"] == ["chassis-pins", "chassis-servos"]
+        assert step["picture"]["mounts"][-2:] == ["board-mount", "battery-mount"] and step["video"] == "starter-robot"   # it carries its board and batteries
         assert any("pin remover" in line for line in step["stuck"]) and len(step["test"]) == 3
         need = " ".join(str(x) for x in L["mission"]["you_need"])
-        assert "4x12 plate, four 2x1 pins and a pin remover {6}" in need and "tape" not in need and " book" not in need
+        assert "4x12 plate, 2x1 pins and a pin remover {6}" in need and "board mount and battery mount {6}" in need and "tape" not in need and " book" not in need
     body = [s["title"] for s in lessons.get("invent-it")["build"] if "Build the body" in s.get("part", "")]
     assert body[0] == "Make your design choices" and "Pin on the motor mounts" in body and body[-1] == "First drive: tune it on the floor"
     bad = dict(lessons.get("servo-robot"), steps_moved=[[1, 1, 2]])
@@ -291,7 +292,8 @@ def test_word_cards_and_starter_videos():
     assert videos.ROBOT_INTRO["url"] == drive("1A5ApLP6W4-o_pG2XkSpgfz7LIDdlZgqJ") and videos.ROBOT_INTRO["title"]
     assert {n: v["url"] for n, v in videos.HOW_TO.items()} == {
         "driver-board": drive("1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa"), "dc-motor": drive("1JDyMZrNffXmWifKKLwLBEkK0w1y5jSbc"),
-        "pulse-sensor": drive("1I_rsZwo90GtnRHC1yjCOBqhmuGFDpYVM"), "distance-circuit": drive("1XCll6Gr3bFgPJ6mU5pwy6VJw2iXSVvbv")}
+        "pulse-sensor": drive("1I_rsZwo90GtnRHC1yjCOBqhmuGFDpYVM"), "distance-circuit": drive("1XCll6Gr3bFgPJ6mU5pwy6VJw2iXSVvbv"),
+        "starter-robot": ""}        # a place kept for the video the teacher is recording: not shown while its link is empty
     # the teacher's own how-to videos are on the wiring steps they show
     for v in videos.HOW_TO.values():
         assert v["title"] and v["about"]
@@ -307,12 +309,15 @@ def test_word_cards_and_starter_videos():
     assert [v["open"] for v in how] == [drive("1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa"), drive("1JDyMZrNffXmWifKKLwLBEkK0w1y5jSbc")]
     with_video = [(lesson["id"], s["title"], s["video"]) for lesson in L.all_lessons() for s in lesson.get("build") or [] if s.get("video")]
     assert sorted(with_video, key=lambda x: x[:2]) == [
+        ("dc-robot", "Build your starter robot", "starter-robot"),
         ("dc-robot", "Connect the motors and the battery", ["driver-board", "dc-motor"]),
         ("distance-detector", "Plug the sensor into the breadboard", "distance-circuit"),
         ("distance-detector", "Wire it to the micro:bit", "distance-circuit"),
         ("heartbeat-monitor", "Wire it to the micro:bit", "pulse-sensor"),
         ("robot-eyes", "Wire the sensor", "driver-board"),
+        ("servo-robot", "Build your starter robot", "starter-robot"),
         ("servo-robot", "Plug in the servos", "driver-board")]
+    assert B.how_to("starter-robot") == [], "a video with no link yet is left out, not shown broken"
     used = {n for _, _, v in with_video for n in (v if isinstance(v, list) else [v])}
     assert used == set(videos.HOW_TO), "a how-to video nobody sees"
     bad = dict(L.get("dc-robot"), build=[dict(s, video="no-such-video") if s.get("video") else s for s in L.get("dc-robot")["build"]])
@@ -334,7 +339,7 @@ def test_battery_safety_box_where_the_battery_is_connected():
         step = next(s for s in L.get(key[0])["build"] if s["title"] == key[1])
         first, final = step["wiring"][0], step["wiring"][-1]
         assert "Take the batteries out" in (first if isinstance(first, str) else first["text"])
-        assert "put the batteries back in" in (final if isinstance(final, str) else final["text"])
+        assert "Keep the batteries out" in (final if isinstance(final, str) else final["text"])     # they go in once the robot is built
     for key in last:
         assert "Take the batteries out of the pack" in with_danger[key][0], key
     for lid in robot_lessons[:3]:                           # the pack-up checkbox says batteries out, not just switched off

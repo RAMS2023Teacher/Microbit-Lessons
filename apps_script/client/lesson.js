@@ -287,6 +287,7 @@
       const box = btn.closest('[data-readable]');
       const copyEl = box.cloneNode(true);
       copyEl.querySelectorAll('button, .code-box, input, textarea, figure').forEach((x) => x.remove());
+      copyEl.querySelectorAll('details:not([open]) > :not(summary)').forEach((x) => x.remove());     // folded text is not read out
       const u = new SpeechSynthesisUtterance(copyEl.textContent.replace(/\s+/g, ' ').trim());
       u.rate = 0.95; if (document.documentElement.lang === 'pt-BR') u.lang = 'pt-BR';
       u.onend = () => { reading = null; btn.textContent = '🔊'; };
@@ -466,6 +467,18 @@
       const row = `<div class="fields-row">${St.fields.map((f, k) => `<label>${E(f)}<input data-field="${k}"></label>`).join('')}</div>`;
       return underPicture ? `<div class="panel-soft box-ask fields-box"><h3>✏️ ${St.fields_prompt}</h3>${row}</div>` : row;
     }
+    // Less to read (December 2026): a step shows the one thing to do, with its 👉. The idea behind it is one tap away,
+    // folded under "Tell me more". The last paragraph of a step's `say` is the thing to do (tools/build.py say_html).
+    function sayBox(html) {
+      if (!html) return '';
+      const t = document.createElement('div'); t.innerHTML = html;
+      const now = t.querySelector('p.do-now');
+      if (!now) return `<div class="panel-soft box-new">${html}</div>`;
+      now.remove();
+      const more = t.innerHTML.trim();
+      return `<div class="panel-soft box-new">${now.outerHTML}` +
+        (more ? `<details class="tell-more"><summary>📖 Tell me more</summary><div class="tell-more-text">${more}</div></details>` : '') + `</div>`;
+    }
     function drawBuild() {
       ML.ctx = { lesson: L.id, stage: 'build', step: stepAt };
       const i = stepAt, St = L.build[i], row = stepRow(i), box = $('stage-view'), last = i === L.build.length - 1;
@@ -478,7 +491,7 @@
         `<div class="step-head"><div><div class="step-part">${E(St.part || 'Build')}</div><h2 class="step-title">${E(St.title)}</h2></div>` +
         `<div><span class="step-count">Step ${i + 1} of ${L.build.length}</span> <button type="button" class="read-aloud" data-read title="Read to me">🔊</button></div></div>` +
         ((St.danger || []).length ? `<div class="danger-box" role="note"><h3><span aria-hidden="true">⚠️</span> Stop! Safety first</h3><ul>${St.danger.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '') +
-        (St.say ? `<div class="panel-soft box-new">${St.say}</div>` : '') + picture(St.picture) +
+        sayBox(St.say) + picture(St.picture) +
         (St.fields_prompt ? fieldsHtml(St, true) : '') +
         (St.video || []).map((v, k) => `<div class="watch-card step-video"><button type="button" class="watch-play" data-step-video="${k}" aria-expanded="false"><span class="watch-icon" aria-hidden="true">▶</span>` +
           `<span><b>🎬 Watch how: ${E(v.title)}</b>${v.about ? `<small>${E(v.about)}</small>` : ''}</span></button><div class="video-slot"></div></div>`).join('') +
@@ -489,7 +502,7 @@
             `<div class="bb" id="wire-bb" translate="no"></div><p class="kit-note" id="kit-note"></p><figcaption>${St.breadboard.caption || ''}</figcaption></figure>` : '') + `</div>` : '') +
         codeBox(St.code, St.new, St.blocks, St.code_is) +
         (St.tip ? `<div class="panel-soft box-tip">${St.tip}</div>` : '') +
-        (St.what ? `<div class="panel-soft box-what"><h3>💡 What it does</h3>${St.what}</div>` : '') +
+        (St.what ? `<details class="panel-soft box-what fold-box"${St.what_open ? ' open' : ''}><summary><b>💡 What it does</b> <span class="fold-open">Tap to read</span></summary>${St.what}</details>` : '') +
         (St.stuck.length ? `<details class="panel-soft box-stuck"><summary><b>🧯 Not working?</b> <span class="stuck-open">Tap to see ${St.stuck.length} thing${St.stuck.length === 1 ? '' : 's'} to check</span></summary><ul>${St.stuck.map((x) => `<li>${x}</li>`).join('')}</ul></details>` : '') +
         `<div class="panel-soft box-test"><h3>✅ Test it</h3><div class="tests">${St.test.map((t, k) =>
           `<label><input type="checkbox" data-test="${k}" ${(row.tests || []).includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>` +

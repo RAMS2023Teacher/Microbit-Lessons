@@ -24,8 +24,8 @@ jumper wires that have a socket on each end. Their pictures use `board: driver` 
 
 | Part | Where it goes on the driver board | In code |
 |---|---|---|
-| Left servo (Servo Motors) | 3-wire plug on column **2** of the 5 V block (S, 5V, G) | `AnalogPin.P2` |
-| Right servo | 3-wire plug on column **8** of the 5 V block | `AnalogPin.P8` |
+| Left servo (Servo Motors) | 3-wire plug on column **2** of the 5 V block (S, 5V, G) | `left = servos.P2` (the servo extension) |
+| Right servo | 3-wire plug on column **8** of the 5 V block | `right = servos.PinServo(MicrobitPin(DigitalPin.P8))` |
 | Left DC motor (DC Motors) | screw terminals **A1, A2** | P13 + P12 |
 | Right DC motor | screw terminals **B1, B2** | P15 + P16 |
 | Battery pack | screw terminals **VM** (red) and **G** (black) | **No batteries in the pack until everything is connected. Red and black must never touch. Batteries out at the end of class.** (the teacher's rules, December 2026) |
@@ -177,7 +177,7 @@ magnetic (taught by Pick a Sensor). All are plain analog or digital reads at 3 V
 into the pot, so the robot takes the reading by itself. What is known and what is not:
 
 * The kit has a micro servo. Whether it is a 180° servo and what angles suit an arm are **not confirmed**: students
-  find the "up" and "down" angles by testing `pins.servo_write_pin`.
+  find the "up" and "down" angles by testing `set_angle` from the servo extension (or `pins.servo_write_pin`).
 * **Which pin.** A servo needs a column of the driver board's 5 V block. On a **DC motor robot**, column 8 is free
   (column 2 too, unless the ultrasonic sensor's Echo is on it). On a **servo robot**, 2 and 8 drive the wheels. The
   other columns are shared with the LED display or button A, except that column 9 is free on a micro:bit V2. So
@@ -237,11 +237,23 @@ them (`ROBOT_BODY` in `course/rules.py`).
 
 * **What is known:** each mount's size in VEX holes (it is the size of the plate in the design file), and that the
   teacher printed the mounts and reports they work (December 2026).
-* **The test chassis (told by the teacher, with two photos, December 2026):** for Servo Motors and DC Motors,
-  students pin a printed motor mount on each end of a VEX IQ 4x12 plate with four 2x1 pins, and take pins out with
-  a pin remover. No book and no tape. The photos show servo mounts. **Not checked:** the same build with the geared
-  motor mounts (3 x 3 holes, so the pins may go in other holes), and lifting the chassis to test, which is what the
-  lessons tell students to do because the wheels touch the table.
+* **The starter robot (told by the teacher, December 2026):** for Servo Motors and DC Motors, students pin a
+  printed motor mount on each end of a VEX IQ 4x12 plate with 2x1 pins (the teacher's two photos, which show servo
+  mounts), and take pins out with a pin remover. No book and no tape. On 21 December 2026 the teacher asked for the
+  printed **board mount**, the **battery mount** and "a couple other pieces" to go on too, so that it is a simple
+  robot, and said a video of the build is coming. **Not known:** where the board mount and battery mount go and
+  which extra pieces are used, so the lessons leave that to the teacher's video and example robot. The board mount
+  is 7 x 6 holes and the battery mount 6 x 5; the plate is 4 x 12 with a motor mount over each end, so both cannot
+  lie flat side by side on it (worked out from the sizes, not tried). **Not checked:** the build with the geared
+  motor mounts (3 x 3 holes, so the pins may go in other holes), whether the robot drives on the floor without
+  tipping, and whether the micro:bit stays on from the battery pack with the USB unplugged.
+* **Servo code (December 2026):** the servo lessons use MakeCode's own **servo** extension (`servos`), because the
+  teacher reported the `pins.servo_write_pin` code was not working and asked for the extension. `left.run(speed)`
+  takes -100 to 100 and `left.stop()` switches the signal off. The extension names only pins 0, 1 and 2, so the
+  right servo on pin 8 is made with `servos.PinServo(MicrobitPin(DigitalPin.P8))`. **Checked:** every servo program
+  in the lessons compiles with MakeCode's compiler (the `pxt-microbit` 9.1.3 package, run from the command line).
+  **Not checked:** a real servo on a real board. The extension sends the same kind of signal as
+  `pins.servo_write_pin`, so it does not fix a wiring or power fault.
 * **The student page is a design mission, not a lesson.** It has five steps with a box to tick on each. The ticks
   are kept in the student's browser. Nothing is handed in, and it gives no XP: the last step is "show your teacher".
 * **The starter robot in CAD Studio is a picture of an idea, not a tested build.** Nobody has built that exact

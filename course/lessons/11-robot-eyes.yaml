@@ -11,7 +11,7 @@ mission:
   goal: |
     Your wheels can spin, but they are blind. Wire the **ultrasonic sensor** to your drive kit so it can "see".
     Then program **sense → decide → act**: roll until something is close, then back up and turn.
-    Test it on your test chassis. The eyes go on your robot in **Final Assembly**.
+    Test it on your starter robot. The eyes go on your robot in **Final Assembly**.
   picture:
     type: flow
     steps:
@@ -27,7 +27,7 @@ mission:
     - 4 female-to-female jumper wires (a socket on both ends) {2}
     - The ultrasonic sensor {4}
     - Fresh batteries {5}
-    - "Your test chassis, with both motors on it {G}"
+    - "Your starter robot, with both motors on it {G}"
     - A box or a big book for a wall, and a ruler {7}
     - Your move functions and your Distance Detector code, saved in MakeCode
   learn:
@@ -76,7 +76,7 @@ build:
       - "**Trig** → the **S** pin of column **15**."
       - "**Echo** → the **S** pin of column **14**."
       - "**GND** → any pin in the **G** row."
-      - "Hold the sensor against the **front** of your test chassis. Its two eyes look away from you."
+      - "Hold the sensor against the **front** of your starter robot. Its two eyes look away from you."
     breadboard:
       board: driver
       add:
@@ -124,7 +124,7 @@ build:
     what: This is the same distance() as before, but Trig is now P15 and Echo is P14. The loop only shows the distance. stop() keeps the wheels still.
     stuck:
       - "**Always 0:** a wire is loose, or Trig and Echo are swapped (P15 → Trig, P14 → Echo)."
-      - "**Wheels spin:** check your stop numbers are still in the variables at the top."
+      - "**Wheels won't stop:** check `stop()` still has `left.stop()` and `right.stop()` in it."
     test:
       - The number gets smaller when my hand gets closer
       - The wheels stay still
@@ -137,7 +137,7 @@ build:
     say: |
       Every robot that reacts to the world runs a loop of **sense → decide → act**. It **senses** the distance. It **decides** if that's too close. It **acts** by driving or stopping.
 
-      Change your loop to this. Download it. Lift the chassis and press A. The wheels roll. Slide a box toward the eyes, then away.
+      Change your loop to this. Download it. Lift the robot and press A. The wheels roll. Slide a box toward the eyes, then away.
     code: |
       stop()
       basic.show_icon(IconNames.HAPPY)
@@ -248,31 +248,31 @@ build:
     danger:
       - "**Take the batteries out of the pack** before you put your kit away."
     say: |
-      Your wheels now sense, decide and act on their own. Your stop numbers are your own. Your `turn_left()` can stay too.
+      Your wheels now sense, decide and act on their own. Your `turn_left()` can stay too.
 
       Compare your program with this one, line by line. Check that every `def` sits above the loops. Then click **Share** in MakeCode and copy the link for **Ship it**.
     code_is: check
     code: |
-      left_stop = 90
-      right_stop = 90
-      speed = 90
+      left = servos.P2
+      right = servos.PinServo(MicrobitPin(DigitalPin.P8))
+      speed = 100
       turn_time = 500
 
       def forward():
-          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
+          left.run(speed)
+          right.run(-speed)
 
       def backward():
-          pins.servo_write_pin(AnalogPin.P2, left_stop - speed)
-          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
+          left.run(-speed)
+          right.run(speed)
 
       def turn_right():
-          pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
-          pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
+          left.run(speed)
+          right.run(speed)
 
       def stop():
-          pins.servo_write_pin(AnalogPin.P2, left_stop)
-          pins.servo_write_pin(AnalogPin.P8, right_stop)
+          left.stop()
+          right.stop()
 
       def distance():
           pins.digital_write_pin(DigitalPin.P15, 0)
@@ -372,7 +372,7 @@ ship:
             speed = 40
             forward()
         else:
-            speed = 90
+            speed = 100
             forward()
       new: "3-8"
       hints: ["This uses three zones, just like the Distance Detector.", "Your move functions all use the speed variable, so changing it changes them all."]
@@ -418,7 +418,7 @@ ship:
 
 teacher_notes: |
   * **No robot body in this lesson.** Students wire the sensor to their **drive kit** from Servo Motors or DC Motors
-    and test on the same **test chassis** (the VEX plate with a motor mount pinned on each end). One partner lifts it
+    and test on the same **starter robot** (the VEX plate with a motor mount pinned on each end). One partner lifts it
     so the wheels spin in the air and holds the sensor against its front. The other slides a box toward the sensor.
     That is a guess: nobody has tried it. If it is awkward, pin an ultrasonic sensor mount to the plate.
     Mounting the eyes on the robot, and exploring a real course, happen in **Final Assembly**. The bench version of

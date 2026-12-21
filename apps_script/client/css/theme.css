@@ -1617,3 +1617,17 @@ body { background-image: none; font-weight: 500; }
 /* under a playing video: "Video not playing? Open it in a new tab" */
 .video-open { margin: 6px 0 0; font-size: .92rem; }
 .video-open a { font-weight: 700; }
+
+/* Less to read (December 2026): a build step shows the one thing to do. The idea is folded under "Tell me more",
+   and "What it does" is folded under the code. One tap opens either. */
+.box-new p.do-now { margin: 0; }
+.tell-more { margin: 10px 0 0; }
+.tell-more summary, .fold-box summary { cursor: pointer; list-style: none; font-weight: 800; color: var(--ink-2); }
+.tell-more summary::-webkit-details-marker, .fold-box summary::-webkit-details-marker { display: none; }
+.tell-more summary::before, .fold-box summary::before { content: '▸ '; } .tell-more[open] summary::before, .fold-box[open] summary::before { content: '▾ '; }
+.tell-more summary { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #d9cdfb; font-size: .95rem; }
+.tell-more summary:hover, .tell-more summary:focus-visible { box-shadow: inset 0 0 0 2px #b9a3f5; }
+.tell-more-text { margin-top: 10px; } .tell-more-text p:last-child { margin-bottom: 0; }
+.fold-box summary b { font-family: var(--body); color: var(--ink); } .fold-box .fold-open { font-size: .95rem; font-weight: 400; }
+.fold-box[open] .fold-open { display: none; } .fold-box[open] summary { margin-bottom: 8px; }
+.side-panel code { overflow-wrap: anywhere; }      /* a long line of code in the teacher's notes wraps, not runs off the panel */

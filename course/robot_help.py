@@ -24,7 +24,7 @@ SHELVES = [
     {"photo": "pins", "short": "Pins", "title": "The pins",
      "where": "Station 6, shelf 2. Boxes with red lids. The size is on the box.",
      "items": ["**1x1** joins 2 pieces, like a mount on a beam. You will use this one most.",
-               "**2x1** joins 3 pieces. Your test chassis uses four of these.",
+               "**2x1** joins 3 pieces. Your starter robot uses these.",
                "**2x2** joins 4 pieces."],
      "tip": "Push a pin in until it clicks."},
     {"photo": "pin-removers", "short": "Pin removers", "title": "The pin removers",
@@ -100,32 +100,32 @@ BASES = {
                  "Battery pack: red to **VM**, black to **G**."],
         "wire_eyes": "Ultrasonic sensor: VCC to 3V, Trig to S of **15**, Echo to S of **14**, GND to G.",
         "trig": "P15", "echo": "P14",
-        "code": '''# ---- 1. SETTINGS: put in YOUR numbers from Servo Motors
-left_stop = 90
-right_stop = 90
-speed = 90
+        "code": '''# ---- 1. SETTINGS (add the servo extension first: Extensions, search "servo")
+left = servos.P2
+right = servos.PinServo(MicrobitPin(DigitalPin.P8))
+speed = 100
 turn_time = 500          # time for a quarter turn
 
 # ---- 2. MOVES: from Servo Motors (left servo on 2, right servo on 8)
 def forward():
-    pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
-    pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
+    left.run(speed)
+    right.run(-speed)
 
 def backward():
-    pins.servo_write_pin(AnalogPin.P2, left_stop - speed)
-    pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
+    left.run(-speed)
+    right.run(speed)
 
 def turn_left():
-    pins.servo_write_pin(AnalogPin.P2, left_stop - speed)
-    pins.servo_write_pin(AnalogPin.P8, right_stop - speed)
+    left.run(-speed)
+    right.run(-speed)
 
 def turn_right():
-    pins.servo_write_pin(AnalogPin.P2, left_stop + speed)
-    pins.servo_write_pin(AnalogPin.P8, right_stop + speed)
+    left.run(speed)
+    right.run(speed)
 
 def stop():
-    pins.servo_write_pin(AnalogPin.P2, left_stop)
-    pins.servo_write_pin(AnalogPin.P8, right_stop)
+    left.stop()
+    right.stop()
 '''},
     "dc": {
         "name": "DC motor robot", "lesson": "dc-robot", "video": ["driver-board", "dc-motor"],

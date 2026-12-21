@@ -92,7 +92,7 @@ const shots = process.argv[2] || '';
   assert.strictEqual(await f.locator('.help-mini li').count(), 4);
   assert.strictEqual(await f.locator('.starter').count(), 2);
   let code = await f.textContent('.starter >> nth=0 >> pre');
-  assert.match(code, /servo_write_pin\(AnalogPin\.P2, left_stop \+ speed\)/);
+  assert.match(code, /left = servos\.P2/); assert.match(code, /left\.run\(speed\)/);
   assert.match(code, /radio\.send_string\("HELP"\)/);
   assert.match(await f.textContent('.starter >> nth=1 >> pre'), /radio\.on_received_string/);
   assert.match(await f.textContent('.starter-foot'), new RegExp('^' + code.split('\n').length + ' lines'));
@@ -112,7 +112,7 @@ const shots = process.argv[2] || '';
   assert.strictEqual((await f.textContent('.base-pick .go')).trim(), 'DC motor robot');
   assert.match(await f.textContent('#step-title'), /Get the code/, 'still on the same step');
   code = await f.textContent('.starter >> nth=0 >> pre');
-  assert.match(code, /def forward\(speed\)/); assert.match(code, /forward\(power\)/); assert.doesNotMatch(code, /servo_write_pin/);
+  assert.match(code, /def forward\(speed\)/); assert.match(code, /forward\(power\)/); assert.doesNotMatch(code, /servos\./);
   await f.click('.help-step[data-step="1"]'); await p.waitForTimeout(250);
   assert.match(await f.textContent('.help-panel'), /Trig to S of 14, Echo to S of 2\b/);
 

@@ -47,7 +47,8 @@ Object.keys(H.guides).forEach((id) => {
       if (/^[a-z_0-9]+$/.test(name)) assert.ok(new RegExp('\\b' + name + '\\b').test(code), id + ' ' + b + ': ' + name + ' is in the code');
     }));
   });
-  assert.match(g.code.servo, /servo_write_pin\(AnalogPin\.P2/);
+  assert.match(g.code.servo, /left = servos\.P2\n/); assert.match(g.code.servo, /right = servos\.PinServo\(MicrobitPin\(DigitalPin\.P8\)\)/);
+  assert.doesNotMatch(g.code.servo, /servo_write_pin|left_stop/);      // the servo extension, not servo write pin
   assert.match(g.code.dc, /analog_write_pin\(AnalogPin\.P1[36]|digital_write_pin\(DigitalPin\.P1[2356]/);
 });
 // the rescue bot comes with the base robot's program, which listens on the same radio group

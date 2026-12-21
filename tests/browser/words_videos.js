@@ -160,7 +160,7 @@ const { chromium } = require('playwright');
         assert.ok(await f.evaluate(() => document.querySelector('.danger-box').compareDocumentPosition(document.querySelector('.box-new')) & 4), 'the safety box comes first');
         assert.ok(await f.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.danger-box li')).fontSize) > parseFloat(getComputedStyle(document.querySelector('.box-new p')).fontSize)), 'and it is bigger than the rest');
         const list = await f.locator('.box-what ol.do-list li').allInnerTexts();
-        assert.match(list[0], /^Take the batteries out of the pack and unplug the USB/); assert.match(list[list.length - 1], /Only then put the batteries back in\./);
+        assert.match(list[0], /^Take the batteries out of the pack and unplug the USB/); assert.match(list[list.length - 1], /Keep the batteries out until Step \d\./);
       } else assert.strictEqual(await f.locator('.danger-box').count(), 0);
       assert.strictEqual(await f.locator('.step-video iframe').count(), 0, 'nothing loads until a student presses play');
       for (let k = 0; k < want.length; k++) {

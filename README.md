@@ -278,12 +278,21 @@ and the ultrasonic sensor reaches its 3 V pins with four jumper wires (Trig P15,
 the board. The layout of the board's pins was read from Keyestudio's drawing and has not been checked on a real
 board: see `docs/ROBOT_HARDWARE.md`.
 
-**The parts are learned on the bench; the body is built once, in Final Assembly.** Servo Motors, DC Motors and Robot
-with Eyes are done on a small **test chassis**, the way the teacher builds it: a VEX IQ 4x12 plate, four 2x1 pins,
-and a printed motor mount pinned on each end, holding the motors and wheels (the two photos in the step are in
-`hardware/vexiq/pictures/lab/`). No book and no tape; pins come out with a pin remover. A partner lifts the chassis
-so a team can see which way each wheel turns without it driving off the desk. The team keeps the board, motors and
-battery pack connected as its **drive kit** in the Team Garage. Final Assembly then has a part "Build the body":
+**The motor lessons build a simple starter robot; teams design their own body in Final Assembly.** Servo Motors, DC
+Motors and Robot with Eyes are done on a **starter robot**, the way the teacher builds it: a VEX IQ 4x12 plate with a
+printed motor mount pinned on each end (the two photos in the step are in `hardware/vexiq/pictures/lab/`), plus the
+printed board mount and battery mount, so it carries its own board and batteries. Where those two mounts go is shown
+by the teacher's video (a place is kept for it: `course/videos.py`, HOW_TO "starter-robot") and example robot, not
+by the lesson. No book and no tape; pins come out with a pin remover. A partner lifts the robot for tests while the
+USB cable is in. The team keeps it connected in the Team Garage.
+
+**Servo code uses MakeCode's servo extension.** Students add the **servo** extension and write `left.run(speed)` and
+`left.stop()` (speed is -100 to 100; no stop numbers to find). The right servo is on pin 8, which the extension has
+no ready-made name for, so one line makes it: `right = servos.PinServo(MicrobitPin(DigitalPin.P8))`. Every servo
+program in the lessons was compiled with MakeCode's compiler; none was run on a real robot.
+
+**Less to read on a step.** A build step shows the one thing to do (the 👉 line). The idea behind it is folded under
+**📖 Tell me more**, and **💡 What it does** is folded under the code. Safety boxes, wiring lists and tips stay open. Final Assembly then has a part "Build the body":
 students make the design choices themselves (which end is the front, where the wheels go, what the third point is,
 where the board and battery sit), pin the printed mounts (`hardware/vexiq/`) to VEX IQ, give every part a place, and
 tune straight lines and turns on the floor. The chassis with **geared** motors, and lifting it to test, have not

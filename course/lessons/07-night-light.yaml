@@ -81,9 +81,7 @@ build:
     say: |
       A **threshold** is the cutoff number for a decision. Below it is **dark**. Above it is **light**.
 
-      Pick one between your **Room light** and **Flashlight close up** numbers. For 10 and 200, **90** works.
-
-      Write your threshold below. Replace your code with this, using your number, not 90. Run it with and without the flashlight.
+      Pick one between your **Room light** and **Flashlight close up** numbers. For 10 and 200, **90** works. Write your threshold below. Replace your code with this, using your number, not 90. Run it with and without the flashlight.
     picture:
       type: graph
       points: [10, 12, 9, 200, 205, 198, 11]
