@@ -382,5 +382,6 @@ video the page shows "Video not playing? Open it in a new tab", which opens the 
 |---|---|---|
 | `driver-board` | Connecting the motor driver board and the battery | Servo Motors, DC Motors and Robot with Eyes wiring steps; Build help's "Wire it" step |
 | `dc-motor` | Adding a DC motor | DC Motors wiring step; Build help's "Wire it" step for a DC robot |
+| `starter-robot` | Building the starter robot | Servo Motors and DC Motors, "Build your starter robot" |
 | `pulse-sensor` | Attaching the heartbeat sensor | Heartbeat Monitor, "Wire it to the micro:bit" |
 | `distance-circuit` | Building the distance detector circuit | Distance Detector, both circuit steps |

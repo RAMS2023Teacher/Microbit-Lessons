@@ -247,7 +247,7 @@ const sv = pageData(T, '/lessons/servo-robot');
 assert.strictEqual(sv.lesson.build[1].breadboard.board, 'driver');
 assert.ok(sv.lesson.build[1].breadboard.steps[0].add.some((x) => x.to === 'kb.S2') && !JSON.stringify(sv.lesson.build).includes('mb.P1'));
 assert.deepStrictEqual(Object.keys(sv.mounts), ['board-mount', 'battery-mount'], 'the starter robot carries its board and batteries');
-assert.ok(!(sv.lesson.build[2].video || []).length, 'the starter robot video has no link yet, so nothing is shown');
+for (const id of ['servo-robot', 'dc-robot']) assert.deepStrictEqual(pageData(T, '/lessons/' + id).lesson.build.find((s) => s.title === 'Build your starter robot').video.map((v) => v.src), ['https://drive.google.com/file/d/1aYaYkEtRrdjblf7bukowIUL7Q3_O0Cqe/preview'], id + ': the starter robot video');
 const chassis = sv.lesson.build[2];
 assert.deepStrictEqual(chassis.picture.show, ['chassis-pins', 'chassis-servos']);
 assert.strictEqual(chassis.picture.type, 'photo');

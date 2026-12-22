@@ -265,6 +265,7 @@ def test_word_cards_and_starter_videos():
     """course/vocab.py: every lesson has a handful of word cards, and each word is really used in that lesson.
     course/videos.py: starter videos are plain YouTube links for lessons that exist."""
     import re
+    import pytest
     import yaml
     from course import videos, vocab
     ids = {lesson["id"]: lesson for lesson in L.all_lessons()}
@@ -293,7 +294,7 @@ def test_word_cards_and_starter_videos():
     assert {n: v["url"] for n, v in videos.HOW_TO.items()} == {
         "driver-board": drive("1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa"), "dc-motor": drive("1JDyMZrNffXmWifKKLwLBEkK0w1y5jSbc"),
         "pulse-sensor": drive("1I_rsZwo90GtnRHC1yjCOBqhmuGFDpYVM"), "distance-circuit": drive("1XCll6Gr3bFgPJ6mU5pwy6VJw2iXSVvbv"),
-        "starter-robot": ""}        # a place kept for the video the teacher is recording: not shown while its link is empty
+        "starter-robot": drive("1aYaYkEtRrdjblf7bukowIUL7Q3_O0Cqe")}
     # the teacher's own how-to videos are on the wiring steps they show
     for v in videos.HOW_TO.values():
         assert v["title"] and v["about"]
@@ -317,7 +318,10 @@ def test_word_cards_and_starter_videos():
         ("robot-eyes", "Wire the sensor", "driver-board"),
         ("servo-robot", "Build your starter robot", "starter-robot"),
         ("servo-robot", "Plug in the servos", "driver-board")]
-    assert B.how_to("starter-robot") == [], "a video with no link yet is left out, not shown broken"
+    assert [v["src"] for v in B.how_to("starter-robot")] == ["https://drive.google.com/file/d/1aYaYkEtRrdjblf7bukowIUL7Q3_O0Cqe/preview"]
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setitem(videos.HOW_TO, "starter-robot", dict(videos.HOW_TO["starter-robot"], url=""))
+        assert B.how_to("starter-robot") == [], "a video with no link yet is left out, not shown broken"
     used = {n for _, _, v in with_video for n in (v if isinstance(v, list) else [v])}
     assert used == set(videos.HOW_TO), "a how-to video nobody sees"
     bad = dict(L.get("dc-robot"), build=[dict(s, video="no-such-video") if s.get("video") else s for s in L.get("dc-robot")["build"]])

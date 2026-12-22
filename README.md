@@ -34,6 +34,7 @@ in the teacher's school Google account, and student work stays in the teacher's 
   card on the home page, before the four steps (`ROBOT_INTRO` in `course/videos.py`).
 * **🎬 How-to videos on a step.** The teacher's own videos play right above the wiring list on the steps they show:
   the motor driver board and battery (Servo Motors, DC Motors, Robot with Eyes, Build help), adding a DC motor (DC Motors, Build help),
+  building the starter robot (Servo Motors, DC Motors),
   the heartbeat sensor (Heartbeat Monitor) and the distance detector circuit (Distance Detector). They are listed in
   `HOW_TO` in `course/videos.py`. The intro and how-to videos are in **Google Drive**, because the school blocks YouTube
   and Vimeo: a link is `https://drive.google.com/file/d/<file id>/view`, and the file must be shared with everyone at
@@ -282,7 +283,7 @@ board: see `docs/ROBOT_HARDWARE.md`.
 Motors and Robot with Eyes are done on a **starter robot**, the way the teacher builds it: a VEX IQ 4x12 plate with a
 printed motor mount pinned on each end (the two photos in the step are in `hardware/vexiq/pictures/lab/`), plus the
 printed board mount and battery mount, so it carries its own board and batteries. Where those two mounts go is shown
-by the teacher's video (a place is kept for it: `course/videos.py`, HOW_TO "starter-robot") and example robot, not
+by the teacher's video (`course/videos.py`, HOW_TO "starter-robot") and example robot, not
 by the lesson. No book and no tape; pins come out with a pin remover. A partner lifts the robot for tests while the
 USB cable is in. The team keeps it connected in the Team Garage.
 

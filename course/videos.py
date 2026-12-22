@@ -113,9 +113,8 @@ ROBOT_INTRO = {"title": "Welcome to Maker Lab", "url": "https://drive.google.com
 #   dc-motor: where students add a DC motor (the same DC Motors step, and Build help's "Wire it" step for a DC robot).
 #   pulse-sensor: where students attach the heartbeat (pulse) sensor: Heartbeat Monitor, "Wire it to the micro:bit".
 #   distance-circuit: the ultrasonic distance detector circuit: both circuit steps of Distance Detector.
-#   starter-robot: building the starter robot (Servo Motors and DC Motors, "Build your starter robot"). The teacher is
-#   recording it (December 2026). **Its url is empty until then, and a video with an empty url is not shown.** Paste the
-#   Drive link between the quotes and rebuild, and it appears on both steps.
+#   starter-robot: building the starter robot (Servo Motors and DC Motors, "Build your starter robot").
+# A video with an empty url is not shown: that keeps a place for one that is not recorded yet.
 HOW_TO = {
     "driver-board": {"title": "How to connect the motor driver board and the battery", "short": "Board and battery",
                      "url": "https://drive.google.com/file/d/1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa/view",
@@ -126,7 +125,8 @@ HOW_TO = {
     "pulse-sensor": {"title": "How to attach the heartbeat sensor", "short": "Heartbeat sensor",
                      "url": "https://drive.google.com/file/d/1I_rsZwo90GtnRHC1yjCOBqhmuGFDpYVM/view",
                      "about": "A video from your teacher. Watch it, then follow the list."},
-    "starter-robot": {"title": "How to build your starter robot", "short": "Starter robot", "url": "",
+    "starter-robot": {"title": "How to build your starter robot", "short": "Starter robot",
+                      "url": "https://drive.google.com/file/d/1aYaYkEtRrdjblf7bukowIUL7Q3_O0Cqe/view",
                       "about": "A video from your teacher. Watch it, then build yours."},
     "distance-circuit": {"title": "How to build the distance detector circuit", "short": "Distance detector circuit",
                          "url": "https://drive.google.com/file/d/1XCll6Gr3bFgPJ6mU5pwy6VJw2iXSVvbv/view",
