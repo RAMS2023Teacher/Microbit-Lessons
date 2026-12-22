@@ -757,6 +757,8 @@ standards:
     how: Students decompose the robot's job into abilities, plan it in pseudo-code and reuse one function for each part.
   - code: 6-8.CT.d.2
     how: Each ability is a function that hides its pins and numbers, so the main loop only calls functions.
+  - code: 6-8.CT.d.4
+    how: One Python program runs the robot. It uses a while loop, if / elif / else, comparison expressions, variables for settings and readings, and functions.
   - code: 6-8.CT.d.6
     how: Students assemble in stages, test after each change, run the job three times and improve one thing.
   - code: 6-8.CS.a.7
