@@ -142,6 +142,10 @@ build:
       The **servo extension** adds servo commands to MakeCode. `left.run(100)` is full speed. `left.run(-100)` is full speed the other way.
 
       Make a **New Project** named **Robot**, in Python. Click **Extensions**, search **servo** and click it. Type this code and download it. Put the batteries in and switch the pack on. Hold A, then B.
+    picture:
+      type: photo
+      show: [makecode-extensions, makecode-servo-search, makecode-servo-added]
+      caption: Add the servo extension once in each project.
     code: |
       left = servos.P2
 
@@ -494,6 +498,7 @@ teacher_notes: |
   * **The servo extension (December 2026).** Students add MakeCode's own **servo** extension in Step 4 (Extensions,
     search "servo") and drive each wheel with `left.run(speed)` and `left.stop()`. Speed runs from -100 to 100.
     `stop()` switches the signal off, so a wheel really stops and there are **no stop numbers to find** any more.
+    The three pictures on that step are from MakeCode itself (December 2026).
     Add the extension once per project. A red mark under `servos` means it is missing.
   * **The long line for pin 8.** The extension has ready-made names for pins 0, 1 and 2 only. The right servo is on
     column 8, so Step 5 makes one: `right = servos.PinServo(MicrobitPin(DigitalPin.P8))`. Students type it once.
