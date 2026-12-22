@@ -135,8 +135,9 @@ const { chromium } = require('playwright');
 
   // ---- the teacher's how-to videos sit on the wiring steps they show, above the wiring list
   const HOW = { board: ['How to connect the motor driver board and the battery', '1HuO3UGS6HNZ9Bp2jVL5uKZvW3JKtCTRa'], dc: ['How to add a DC motor', '1JDyMZrNffXmWifKKLwLBEkK0w1y5jSbc'],
-                pulse: ['How to attach the heartbeat sensor', '1I_rsZwo90GtnRHC1yjCOBqhmuGFDpYVM'], dist: ['How to build the distance detector circuit', '1XCll6Gr3bFgPJ6mU5pwy6VJw2iXSVvbv'] };
-  const WHERE = { 'servo-robot': { 'Plug in the servos': ['board'] }, 'dc-robot': { 'Connect the motors and the battery': ['board', 'dc'] },
+                pulse: ['How to attach the heartbeat sensor', '1I_rsZwo90GtnRHC1yjCOBqhmuGFDpYVM'], dist: ['How to build the distance detector circuit', '1XCll6Gr3bFgPJ6mU5pwy6VJw2iXSVvbv'],
+                robot: ['How to build your starter robot', '1aYaYkEtRrdjblf7bukowIUL7Q3_O0Cqe'] };
+  const WHERE = { 'servo-robot': { 'Plug in the servos': ['board'], 'Build your starter robot': ['robot'] }, 'dc-robot': { 'Connect the motors and the battery': ['board', 'dc'], 'Build your starter robot': ['robot'] },
                   'heartbeat-monitor': { 'Wire it to the micro:bit': ['pulse'] }, 'robot-eyes': { 'Wire the sensor': ['board'] },
                   'distance-detector': { 'Plug the sensor into the breadboard': ['dist'], 'Wire it to the micro:bit': ['dist'] } };
   for (const id of Object.keys(WHERE)) {
@@ -151,7 +152,7 @@ const { chromium } = require('playwright');
       assert.ok(want, id + ': no video expected on "' + title + '"');
       found[title] = 1;
       assert.deepStrictEqual(await cards.locator('b').allInnerTexts(), want.map((k) => '🎬 Watch how: ' + HOW[k][0]), id + ' ' + title);
-      assert.ok(await f.evaluate(() => document.querySelector('.step-video').compareDocumentPosition(document.querySelector('.box-what')) & 4), 'the video is above the wiring list');
+      assert.ok(await f.evaluate(() => document.querySelector('.step-video').compareDocumentPosition(document.querySelector('.box-what, .box-test')) & 4), 'the video is above the wiring list (or the test, on a step with no list)');
       // ⚠️ the steps that connect the battery open with the big safety box, above everything else in the step
       if (want.includes('board') && id !== 'robot-eyes') {      // (Robot with Eyes adds a sensor to a board that is already wired: the video is a reminder)
         const danger = await f.locator('.danger-box').innerText();

@@ -35,7 +35,7 @@ const assert = require('assert');
       await fr().click('.tell-more summary'); assert.ok(await fr().locator('.tell-more-text').isVisible(), lesson + ': one tap opens it');
       assert.match(await fr().innerText('.tell-more-text'), /starter robot/, lesson);
       await fr().click('.tell-more summary');
-      assert.strictEqual(await fr().locator('.step-video').count(), 0, lesson + ': no video card until the teacher adds the link');
+      assert.match(await fr().locator('.step-video').innerText(), /How to build your starter robot/, lesson + ': the teacher\'s build video');
       assert.ok(await fr().evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), lesson + ' ' + tag + ': nothing sticks out sideways');
       if (out) await p.screenshot({ path: `${out}/${lesson}-${tag}.png`, fullPage: true });
     }

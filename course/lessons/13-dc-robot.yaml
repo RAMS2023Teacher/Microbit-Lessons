@@ -665,8 +665,8 @@ teacher_notes: |
   * **The starter robot (Step 4, December 2026).** Students build a simple robot that carries everything: your VEX
     4x12 plate with a motor mount pinned on each end, plus the printed **board mount** and **battery mount** and the
     extra pieces you choose. **The lesson does not say where the board mount and battery mount go, or which extra
-    pieces to use. Your video and your example robot do.** Step 4 has a place for your video: it appears when its
-    link is added to `course/videos.py` (HOW_TO, "starter-robot"). Students design their own body later, in
+    pieces to use. Your video and your example robot do.** Your video plays on Step 4
+    (`course/videos.py`, HOW_TO "starter-robot"). Students design their own body later, in
     **Final Assembly**.
   * **Sizes worth knowing before you build one:** the board mount is 7 x 6 holes and the battery mount is 6 x 5
     holes. The plate is 4 x 12, and the motor mounts cover its ends. Both mounts will not lie flat side by side on

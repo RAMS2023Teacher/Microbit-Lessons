@@ -243,13 +243,20 @@ CAD_STUDIO_URL = "https://script.google.com/a/macros/holliston.k12.ma.us/s/AKfyc
 #   id: the picture hardware/vexiq/pictures/web/<id>.webp     size: the plate, in VEX IQ holes
 # 📷 Photos a lesson step can show: `picture: {type: photo, show: [chassis-pins, chassis-servos]}` (docs/LESSONS.md).
 # The files are hardware/vexiq/pictures/lab/<id>.webp. Keep each under about 30 KB: they are packed into Assets.gs,
-# which has to stay small enough to paste into the Apps Script editor. These two are photos of the first two stages of the
+# which has to stay small enough to paste into the Apps Script editor. The two chassis ones are photos of the first two stages of the
 # starter robot (the plate with a motor mount on each end) as it is built at RAMS (December 2026): a VEX IQ 4x12 plate, four 2x1 pins and two printed servo mounts.
 LESSON_PHOTOS = {
     "chassis-pins": {"title": "1. Four pins in the plate", "text": "One near each corner.",
                      "alt": "A dark gray VEX plate, 4 holes wide and 12 long, with four blue pins standing in it, one near each corner."},
     "chassis-servos": {"title": "2. A mount on each end", "text": "This one holds servos. The wheels point out.",
                        "alt": "The plate with a green printed mount pinned on each end. A small blue servo sits in each mount, with a black wheel on the outside."},
+    # Screenshots of the MakeCode editor in Python (December 2026), with an orange ring around what to click.
+    "makecode-extensions": {"title": "1. Click Extensions", "text": "It is under Math in the list.",
+                            "alt": "The list of drawers in MakeCode, from Music down to Math. An orange ring marks Extensions, under Math."},
+    "makecode-servo-search": {"title": "2. Search servo, then click it", "text": "Pick the red card named servo.",
+                              "alt": "The Extensions page in MakeCode with servo typed in the search box. An orange ring marks the first result, a red card named servo."},
+    "makecode-servo-added": {"title": "3. Look for Servos", "text": "A new Servos drawer means it worked.",
+                             "alt": "The list of drawers in MakeCode again. An orange ring marks the new Servos drawer, between Radio and Loops."},
 }
 
 ROBOT_BODY = {

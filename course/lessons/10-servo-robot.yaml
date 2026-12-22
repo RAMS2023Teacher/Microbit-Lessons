@@ -142,6 +142,10 @@ build:
       The **servo extension** adds servo commands to MakeCode. `left.run(100)` is full speed. `left.run(-100)` is full speed the other way.
 
       Make a **New Project** named **Robot**, in Python. Click **Extensions**, search **servo** and click it. Type this code and download it. Put the batteries in and switch the pack on. Hold A, then B.
+    picture:
+      type: photo
+      show: [makecode-extensions, makecode-servo-search, makecode-servo-added]
+      caption: Add the servo extension once in each project.
     code: |
       left = servos.P2
 
@@ -494,6 +498,7 @@ teacher_notes: |
   * **The servo extension (December 2026).** Students add MakeCode's own **servo** extension in Step 4 (Extensions,
     search "servo") and drive each wheel with `left.run(speed)` and `left.stop()`. Speed runs from -100 to 100.
     `stop()` switches the signal off, so a wheel really stops and there are **no stop numbers to find** any more.
+    The three pictures on that step are from MakeCode itself (December 2026).
     Add the extension once per project. A red mark under `servos` means it is missing.
   * **The long line for pin 8.** The extension has ready-made names for pins 0, 1 and 2 only. The right servo is on
     column 8, so Step 5 makes one: `right = servos.PinServo(MicrobitPin(DigitalPin.P8))`. Students type it once.
@@ -509,8 +514,8 @@ teacher_notes: |
   * **The starter robot (Step 3, December 2026).** Students build a simple robot that carries everything: your VEX
     4x12 plate with a servo mount pinned on each end (your two photos), plus the printed **board mount** and
     **battery mount** and the extra pieces you choose. **The lesson does not say where the board mount and battery
-    mount go, or which extra pieces to use. Your video and your example robot do.** Step 3 has a place for your
-    video: it appears when its link is added to `course/videos.py` (HOW_TO, "starter-robot").
+    mount go, or which extra pieces to use. Your video and your example robot do.** Your video plays on
+    Step 3 (`course/videos.py`, HOW_TO "starter-robot").
   * **Sizes worth knowing before you build one:** the board mount is 7 x 6 holes and the battery mount is 6 x 5
     holes. The plate is 4 x 12, and the servo mounts cover its ends. Both mounts will not lie flat side by side on
     it. One has to overhang, stack, or go on an extra piece. This was worked out from the sizes, not tried.

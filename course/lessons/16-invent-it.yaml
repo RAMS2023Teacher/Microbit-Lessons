@@ -336,6 +336,10 @@ build:
       Stage 1 is moving only. Button A stays the pretend sensor.
 
       Paste in your motor project's settings and move functions. Make `react()` and `carry_on()` call your moves. Download, then test with wheels in the air.
+    picture:
+      type: photo
+      show: [makecode-extensions, makecode-servo-search, makecode-servo-added]
+      caption: "Servo robots only: this is a new project, so add the servo extension again before you paste."
     code: |
       # 1. SETTINGS: paste your numbers here (like your turn time)
 
