@@ -27,6 +27,12 @@ body.simple-lesson { min-height: 100vh; }
 .sl-lead { font-size: 1.15rem; margin: 4px 0; }
 .sl-body { min-width: 0; }
 .sl-body figure.vz, .simple-lesson .panel .vz { max-width: none; margin: 0; }
+.sl-body figure.vz svg { max-height: calc(100vh - 310px); }
+.sl-body .vz-caption { display: none; }
+.sl-body .photo-card img { aspect-ratio: auto; height: calc(100vh - 400px); min-height: 150px; }
+/* the mounts are only pictures and names here, and a step with photos shows just the photos */
+.sl-body .mount-card p, .sl-body .vz-photos ~ .vz-mounts { display: none; }
+.sl-body .mount-card h3 { text-align: center; }
 .sl-wire { background: #eef1f7; border: 2px solid var(--line); border-radius: 12px; padding: 6px; }
 .sl-wire .bb-svg { max-height: min(330px, calc(100vh - 310px)); min-height: 180px; }
 .sl-code { margin: 0; }
@@ -37,6 +43,7 @@ body.simple-lesson { min-height: 100vh; }
 .sl-msg { min-height: 1.4em; margin: 0; text-align: center; font-weight: 800; color: var(--warn); }
 .sl-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sl-stuck { background: #ffe9a8; color: var(--ink); }
+.sl-stuck:hover { background: #ffdf80; color: var(--ink); border-color: var(--outline); }
 .sl-stuck.on { background: var(--good-soft); }
 .sl-choices { display: grid; gap: 10px; }
 .sl-choices.two { grid-template-columns: 1fr 1fr; }
@@ -76,6 +83,8 @@ body.simple-lesson { min-height: 100vh; }
   .simple-lesson .sl-card { padding: 8px 24px 12px; }
   .sl-title h1 { font-size: 1.75rem; }
   .sl-mid { padding: 2px 0; }
+  .sl-parts .need-list { font-size: 1rem; line-height: 1.35; margin: 2px 0 4px; }
+  .sl-parts label { padding: 1px 0; }
   .sl-code.small pre { font-size: .78rem; line-height: 1.2; }
   .simple-lesson main.lesson-main { padding: 6px 20px 10px; }
 }

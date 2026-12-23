@@ -16,7 +16,7 @@ These files are **generated** by `python tools/build.py`. Don't edit them here: 
 | `Assets.gs` | Script (+ → Script), name it `Assets` | 815 KB |
 | `Code.gs` | Script (+ → Script), name it `Code` | 282 KB |
 | `Data.gs` | Script (+ → Script), name it `Data` | 734 KB |
-| `Screens.gs` | Script (+ → Script), name it `Screens` | 70 KB |
+| `Screens.gs` | Script (+ → Script), name it `Screens` | 259 KB |
 
    **Updating from a version before the no-scroll lessons?** `Screens.gs` is new: add it as a Script file named `Screens`.
 

@@ -390,20 +390,40 @@ video the page shows "Video not playing? Open it in a new tab", which opens the 
 ## No-scroll lessons (`course/simple/`)
 
 A lesson can have a second, **no-scroll version**: one small action on each screen, answers to tap, and almost no typing.
-It was made because the 7th graders got lost scrolling and in open questions (December 2026). Distance Detector is the
-first: `course/simple/distance-detector.yaml` is the model to copy.
+It was made because the 7th graders got lost scrolling and in open questions (December 2026). All 16 lessons of the
+7th grade course have one, in `course/simple/<lesson id>.yaml`. Copy the one that is closest to what you need.
 
-* **Turning it on.** A class page has **📱 No-scroll lessons** with a box for each one. It is off until the teacher ticks
-  it, and it is on for that class only. A teacher can try it at any time: *Try it* on the class page or on the lesson.
+* **Turning it on.** A class page has **📱 No-scroll lessons** with a box for each one, and a button for all of them. It is
+  off until the teacher turns it on, and it is on for that class only. A teacher can try it at any time: *Try it* on the class page or on the lesson.
 * **Same lesson underneath.** `steps` has one list of screens for each build step of the lesson, in the same order.
   Finished steps, XP, the quiz, the review page and the gradebook are shared, so a class can switch in the middle.
-* **A screen** is one of: `title` (do something: with `lines`, and a `picture`, `wire`, `code` or `makecode`), `tap`
-  (a question with `choices`, `answer` and a hint for every wrong choice), `number` (type a reading; `field` is the
-  blank in the lesson's step) or `sensor` (which way round the ultrasonic sensor is; the later pictures follow it).
+* **A screen** is one of:
+
+  | Key | What the student does |
+  |---|---|
+  | `title` | one thing to do, with `lines` and one of `picture`, `wire`, `code`, `makecode: true` or `open: /robot-help` |
+  | `tap` | taps the right answer: `choices`, `answer: 0` (write the right one first, the build mixes them) and a hint for every wrong one |
+  | `pick` | taps a choice with no wrong answer. It is saved in the step's blank number `field` |
+  | `number`, `write` | types a reading, or a few words, into blank number `field` |
+  | `sensor` | says which way round the ultrasonic sensor is; the later pictures follow it |
+
+  If a step has any of the last three, every blank of that step needs a screen.
+* **Short ways to write screens many lessons share:** `start: Project Name` (new project, then Python), `download: what to
+  look for`, `sim: what to look for`, `unplug: true`, `check_wires: true`, and `match: ""` (the whole program).
+* **Pictures and wiring.** `picture: lesson` is the step's own picture. `wire: 3` draws the first 3 parts of the step's
+  wiring picture and the last one glows, `"4-6"` makes parts 4 to 6 glow, and `all` is the finished picture.
+* **Code.** `code: lesson` is the lesson's code for that step, so a change in the lesson changes both versions. `only: "1-8"`
+  leaves lines out, `swap: {"== 0": "== 1"}` changes words, and `code: ["9:1-15", "10"]` joins pieces of steps 9 and 10.
+  `copy_all: true` makes the button copy the whole program (over 20 lines, only the button shows). `copy: false` is for
+  code to find and delete.
+* **`when: [[1, 0, Servo]]`** shows a screen only to students whose pick in step 1, blank 0, starts with "Servo". The
+  last screen of a step can't have one.
+* **`own_code: true`** (Final Assembly) is for a lesson where every team ends with a different program.
 * **Keep it short.** At most 2 lines of 17 words, 9 lines of code beside them (`show` picks which), and 1 to 3 `stuck`
   lines. The build checks this, and that the code a student ends each step with is exactly the lesson's code.
 * **✋ I'm stuck** shows the screen's `stuck` lines, then says to ask a partner, and only then calls the teacher.
 * `addons` are 2 or 3 of the lesson's extensions, with no blanks to fill in. `reflect` is one sentence to finish.
 * The first answer a student taps is saved with the step, so the teacher sees it on the student's page.
-* `tests/browser/simple_lesson.js` walks every screen at 1366 x 600 and 1280 x 600 and fails if one doesn't fit.
-  The code is `client/lib/simple.js`, `client/css/simple.css` and `course/simple_lessons.py`.
+* `tests/browser/simple_all.js` opens every screen of every lesson at 1366 x 600 and 1280 x 600, fails if one doesn't fit,
+  and then finishes each lesson as a student. `simple_lesson.js` tests the details, on Distance Detector.
+* The screens are in their own Script file, `Screens.gs`. The code is `client/lib/simple.js`, `client/css/simple.css` and `course/simple_lessons.py`.

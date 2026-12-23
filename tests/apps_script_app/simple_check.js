@@ -3,7 +3,7 @@
 const assert = require('assert');
 const { makeWorld } = require('./fake_google');
 const w = makeWorld(process.argv[2]);
-const LID = 'distance-detector', L = w.g.DATA.lessons[LID], D = w.g.DATA.simple[LID];
+const LID = 'distance-detector', L = w.g.DATA.lessons[LID], D = w.g.SCREENS[LID];
 const T = w.owner, S = 'sam@students.school.org', S2 = 'ava@students.school.org', S3 = 'eli@students.school.org';
 const api = (who, action, body) => w.call(who, 'api', [`/api/lessons/${LID}/${action}`, JSON.stringify(body || {})]).body;
 const run = (fn, args) => w.call(T, 'api', ['/api/run', JSON.stringify({ fn, args })]).body;
@@ -28,11 +28,13 @@ const before = api(S, 'step', oldStep(3));
 
 // the teacher can always try it, and turns it on for one class
 assert.ok(page(T, `/lessons/${LID}/simple`).simple && !page(T, '/lessons/' + LID).simple && page(T, '/lessons/' + LID).has_simple);
-assert.ok(page(T, `/lessons/name-badge/simple`).simple === null);
+assert.ok(page(T, '/lessons/hello-microbit/simple').simple === null, 'a lesson with no no-scroll version');
 assert.ok(run('setSimple', [a.id, LID, true]).value.on);
-assert.strictEqual(run('setSimple', [a.id, 'name-badge', true]).ok, false);
+assert.strictEqual(run('setSimple', [a.id, 'hello-microbit', true]).ok, false);
 assert.strictEqual(w.call(S, 'api', ['/api/run', JSON.stringify({ fn: 'setSimple', args: [a.id, LID, false] })]).body.ok, false, 'only a teacher');
-assert.deepStrictEqual(page(T, '/teacher/classes/' + a.id).simple_lessons.map((x) => [x.id, x.on]), [[LID, true]]);
+const course = w.g.DATA.courses[w.g.DATA.lessons[LID].course].order;
+const switches = () => page(T, '/teacher/classes/' + a.id).simple_lessons.map((x) => [x.id, x.on]);
+assert.deepStrictEqual(switches(), [...course].map((id) => [id, id === LID]), 'every lesson of the course has a no-scroll version');
 assert.ok(page(S, '/lessons/' + LID).simple && !page(S2, '/lessons/' + LID).simple && !page(S, '/lessons/name-badge').simple);
 
 // Sam's saved work is all there, and going on in the new version finishes the same build
@@ -54,6 +56,12 @@ assert.ok(api(S3, 'ship', Object.assign({}, ship, { reflect: [''], submit: true 
 assert.ok(api(S3, 'ship', Object.assign({}, ship, { simple: false, submit: true })).missing.length > 0, 'the full version still asks every question');
 assert.ok(api(S3, 'ship', Object.assign({}, ship, { submit: true })).shipped);
 assert.strictEqual(w.call(T, 'reviewWork', [S3, LID]).reflect[0].a, ship.reflect[0]);
+
+// every lesson at once
+run('setSimple', [a.id, '*', true]); assert.ok(switches().every((x) => x[1]));
+assert.ok(page(S, '/lessons/name-badge').simple && !page(S2, '/lessons/name-badge').simple);
+run('setSimple', [a.id, '*', false]); assert.ok(!switches().some((x) => x[1]));
+run('setSimple', [a.id, LID, true]);
 
 // turned off again: finished steps stay finished, even when the student opens and saves one
 run('setSimple', [a.id, LID, false]);

@@ -19,7 +19,7 @@ steps:
     - sim: You should see 0, 1, 2, 3, 4, then **Done!**
     - tap: Why did it stop before 5?
       choices:
-        - "Line 2 says keep going while count is **less than** 5"
+        - Line 2 says keep going under 5
         - The micro:bit can't show a 5
         - It ran out of time
       answer: 0

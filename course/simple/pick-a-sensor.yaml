@@ -1,0 +1,354 @@
+# The no-scroll version of Pick a Sensor (course/lessons/15-pick-a-sensor.yaml). How to write one: docs/LESSONS.md.
+# `when` shows a student only the screens for their kind of sensor: digital (0 or 1) or analog (many numbers).
+id: pick-a-sensor
+mission:
+  title: Give your robot a new sense
+  lines:
+    - Pick any sensor. Find out how it works.
+    - Then make an alarm that goes off when it senses something.
+steps:
+  - - title: Pick one sensor
+      lines:
+        - Look at the sensors at **Station 4**.
+        - Pick **one** with your partner. Bring it back.
+      picture:
+        type: compare
+        items:
+          - {icon: "👆", title: "Touch", text: "button, touch, tilt, knock"}
+          - {icon: "👀", title: "See", text: "motion, line, magnet"}
+          - {icon: "🔆", title: "Light, sound", text: "photocell, sound"}
+          - {icon: "💧", title: "Water, heat", text: "water, temperature, knob"}
+      button: We have one
+      stuck:
+        - Can't choose? The button, the knob and the sound sensor are easy.
+        - The name is printed on the sensor or on its box.
+    - write: What is your sensor called?
+      lines: [Type its name. It is on the sensor or on the box.]
+      field: 0
+      stuck:
+        - Can't find the name? Ask another pair with the same one.
+        - You can make up a name, like magnet sensor.
+    - pick: What kind is it?
+      lines: ["Yes or no kind. Button, touch, tilt, knock, motion, line, magnet.", "How much kind. Light, sound, water, heat, squeeze, knob."]
+      choices:
+        - Digital. It says yes or no
+        - Analog. It says how much
+      field: 1
+      stuck: &kind
+        - Find your sensor in the two lists.
+        - Not sure? Take a guess. You will test it soon.
+    - pick: Why did you pick it?
+      choices:
+        - It looks fun
+        - My robot could use it
+        - I want to know how it works
+      field: 2
+      stuck:
+        - There is no wrong answer.
+        - Ask your partner what they think.
+  - - unplug: true
+    - title: Add the black wire
+      lines:
+        - Push the socket end on **G** on the sensor.
+        - Clip the other end on **GND** on the micro:bit.
+      wire: 2
+      button: Next wire
+      stuck: &sock
+        - The socket end has a small hole. The pin goes inside it.
+        - Go by the letters on your sensor, not the picture.
+    - title: Add the red wire
+      lines:
+        - Push the socket end on **V** on the sensor.
+        - Clip the other end on **3V** on the micro:bit.
+      wire: 3
+      button: Next wire
+      stuck: *sock
+    - title: Add the yellow wire
+      lines:
+        - Push the socket end on **S** on the sensor.
+        - Clip the other end on **1** on the micro:bit.
+      wire: 4
+      button: All three are on
+      stuck: *sock
+    - check_wires: true
+  - - start: My Sensor
+    - title: Test it for yes or no
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - It shows a **0** or a **1**.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - title: Set it off
+      lines:
+        - Click **Download**. Then make your sensor feel something.
+        - Press it, tap it, tilt it, cover it, clap, or use a magnet or light.
+      button: I tried it
+      stuck:
+        - First time? Click the three dots by Download. Pick Connect Device.
+        - The number never changes? That is OK. Go to the next screen.
+    - pick: What shows when **nothing** is happening?
+      choices: &bit ["0", "1"]
+      field: 0
+      stuck: &watch
+        - Take your hands away. Read the screen.
+        - It changes back and forth? Pick the one you see most.
+    - pick: What shows when you **set it off**?
+      choices: *bit
+      field: 1
+      stuck: *watch
+  - - title: Test it for how much
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Now it shows a number from **0 to 1023**.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - download: Set it off a little. Then set it off a lot.
+      button: I saw the numbers
+      stuck:
+        - Wait for each number to go all the way across.
+    - number: What was the **smallest** number?
+      lines: [Try it a few times.]
+      field: 0
+      stuck: &num
+        - A close number is fine.
+        - Wait for the number to go all the way across.
+    - number: What was the **biggest** number?
+      lines: [Try it a few times.]
+      field: 1
+      stuck: *num
+    - pick: Did you see numbers **in between**?
+      choices:
+        - No. Only very small or very big
+        - Yes. Lots of different numbers
+      field: 2
+      stuck: &mid
+        - Set it off slowly, a little at a time. Watch the numbers.
+        - Like 5, 300, 600? That is lots of different numbers.
+    - pick: So what kind is your sensor?
+      lines: ["Only small or big means **digital**. Lots of numbers means **analog**."]
+      choices:
+        - Digital
+        - Analog
+      field: 3
+      stuck: *mid
+  - - title: Show yes or no
+      when: [[4, 3, Digital], [3, 1, "0"]]
+      lines: &yes
+        - Delete all your code. Copy this and paste it.
+        - A check mark means it feels something.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - title: Show yes or no
+      when: [[4, 3, Digital], [3, 1, "1"]]
+      lines: *yes
+      code: lesson
+      copy_all: true
+      swap: {"== 0": "== 1"}
+      button: I pasted it
+      stuck: *paste
+    - download: Set it off. You should see a check mark.
+      when: &dig [[4, 3, Digital]]
+      button: I see a check mark
+      stuck:
+        - Backward? On line 2, change 0 to 1, or 1 to 0.
+    - tap: Why did you test your sensor first?
+      choices:
+        - To find out what its numbers mean
+        - To warm it up
+        - To use up the battery
+      answer: 0
+      hints:
+        1: It works right away. What did you learn from the test?
+        2: No way! What did you learn from the test?
+  - - title: Pick a number in the middle
+      when: &ana [[4, 3, Analog]]
+      lines:
+        - Over your number means yes. Under it means no.
+        - It goes between your smallest and biggest numbers.
+      picture: lesson
+      button: I have my number
+      stuck:
+        - Add your two numbers. Then divide by 2.
+        - Small is 100 and big is 700? Then 400 is good.
+    - title: Show yes or no
+      when: *ana
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - On line 2, change **500** to your number.
+      code: lesson
+      copy_all: true
+      new: "2"
+      button: My number is in
+      stuck: *paste
+    - download: Set it off. You should see a check mark.
+      when: *ana
+      button: I see a check mark
+      stuck:
+        - Always a check mark? Use a bigger number on line 2.
+        - Backward? On line 2, change > to <
+    - tap: A sensor says 200 when quiet and 800 when loud. Which number is good?
+      choices:
+        - "500"
+        - "100"
+        - "900"
+      answer: 0
+      hints:
+        1: 200 is already over 100. It would always say yes.
+        2: It never gets to 900. It would never say yes.
+  - - title: Teach it to answer
+      when: [[4, 3, Digital], [3, 1, "0"]]
+      lines: &ask
+        - Delete all your code. Copy this and paste it.
+        - "`sensed()` answers yes or no."
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - title: Teach it to answer
+      when: [[4, 3, Digital], [3, 1, "1"]]
+      lines: *ask
+      code: lesson
+      copy_all: true
+      swap: {"== 0": "== 1"}
+      button: I pasted it
+      stuck: *paste
+    - title: Teach it to answer
+      when: *ana
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - On line 2, change **500** to your number.
+      code: lesson
+      copy_all: true
+      new: "2"
+      swap: {"pins.digital_read_pin(DigitalPin.P1) == 0": "pins.analog_read_pin(AnalogPin.P1) > 500"}
+      button: My number is in
+      stuck: *paste
+    - download: Set it off. It should work just like before.
+      button: It still works
+      stuck:
+        - Backward? Fix line 2 the same way you did before.
+    - tap: You set it off. What does `sensed()` answer?
+      choices:
+        - "`True`"
+        - "`False`"
+      answer: 0
+      hints:
+        1: False means no. Did it feel something?
+  - - title: Add a face and a sound
+      lines:
+        - "Delete everything from `while True:` down."
+        - Copy this. Paste it at the bottom.
+      code: lesson
+      only: "7-13"
+      new: "1-7"
+      button: I pasted it
+      stuck: &keep
+        - "Keep the def sensed(): part at the top."
+        - The word while must touch the left edge.
+    - download: Set it off. You should see a surprised face and hear a sound.
+      button: It works
+      stuck:
+        - No sound? An older micro:bit needs headphones to make sound.
+    - title: Make it yours
+      lines:
+        - "Change `SURPRISED` to a face you like."
+        - Change **262** to a new sound. Bigger is higher.
+      code: lesson
+      only: "7-13"
+      new: "3,4"
+      button: I like it
+      stuck:
+        - Try HAPPY, ANGRY, GHOST or SKULL.
+        - Try 440, 523 or 880 for the sound.
+  - - title: Make an alarm
+      lines:
+        - "Delete everything from `while True:` down."
+        - Copy this. Paste it at the bottom.
+      code: lesson
+      only: "7-14"
+      new: "1-8"
+      button: I pasted it
+      stuck: *keep
+    - download: Wait. Then set it off. The alarm should not stop.
+      button: The alarm goes off
+      stuck:
+        - To stop it, press the reset button on the back.
+        - Goes off right away? Check line 2 again.
+    - tap: What does the first loop do?
+      choices:
+        - It waits until something sets it off
+        - It makes the noise
+        - It turns the micro:bit off
+      answer: 0
+      hints:
+        1: The second loop makes the noise. What happens before that?
+        2: It is still on. What is it doing before the alarm?
+  - - write: What is your sensor called?
+      lines: [You are making a card to help the next person.]
+      field: 0
+      stuck:
+        - Type the same name as before.
+        - It is on the sensor or on the box.
+    - pick: What kind is it?
+      choices:
+        - Digital
+        - Analog
+      field: 1
+      stuck: *mid
+    - write: What do its numbers mean?
+      lines: ["Like this. **0 means pressed.** Or this. **Over 400 means loud.**"]
+      field: 2
+      stuck:
+        - What shows when you set it off? Type that.
+        - One short sentence is enough.
+    - write: How could a robot use it?
+      lines: ["Like this. **To stop when it bumps a wall.**"]
+      field: 3
+      stuck:
+        - What does it feel? When would a robot need that?
+        - One short sentence is enough.
+  - - match: ""
+      lines:
+        - Works already? Then you are done.
+        - Not working? Click Copy, paste it over all your code, and fix line 2.
+      button: My alarm works
+      stuck:
+        - Line 2 must match your sensor. Look back at step 7.
+        - Click Download again after you paste.
+    - title: Clean up
+      lines:
+        - Unplug the USB cable. Take off the three wires.
+        - Put your sensor back at Station 4.
+      button: It's put away
+      stuck:
+        - Pull on the socket, not on the wire.
+        - Put it back where you found it, for the next person.
+addons:
+  - ext: 3
+    icon: "🔢"
+    about: It counts each time you set it off.
+    lines: &tail
+      - Keep the first 5 lines. Delete everything under them.
+      - Copy this. Paste it at the bottom. Click **Download**.
+    stuck: &k
+      - "The part that starts with def sensed(): must stay at the top."
+      - The words count, before and while must touch the left edge.
+  - ext: 2
+    icon: "📈"
+    about: See your sensor as a graph.
+    lines: *tail
+    stuck:
+      - Click Show data Device under the micro:bit to see the graph.
+      - No Show data button? Click the three dots by Download. Pick Connect Device.
+reflect:
+  ask: What does your alarm do?
+  starter: When something sets off my sensor, the alarm ...

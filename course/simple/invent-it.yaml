@@ -1,0 +1,569 @@
+# The no-scroll version of Final Assembly (course/lessons/16-invent-it.yaml). How to write one: docs/LESSONS.md.
+# Every team's robot is different, so there is no one program to end with (own_code). Teams start from their starter
+# robot and the starter code for their challenge in Build help, then test and tune it one part at a time.
+id: invent-it
+own_code: true
+mission:
+  title: Make one robot that does a job
+  lines:
+    - You will put your parts on one robot.
+    - Then it will do your challenge all by itself.
+steps:
+  - - pick: What kind of wheels does your robot have?
+      choices:
+        - Servo motors, three wires each
+        - DC motors, two wires each
+      field: 0
+      stuck:
+        - Count the wires on one motor.
+        - Yellow box motors are DC motors.
+    - pick: What is one thing your robot can **sense**?
+      lines: [Pick one from a lesson you finished.]
+      choices: &sense
+        - Something close
+        - Light or dark
+        - Dirt, water or heat
+        - A tilt, a pulse or a call
+      field: 1
+      stuck: &lessons
+        - Which lessons did you finish? Look at your home page.
+        - Pick the one that helps your challenge the most.
+    - pick: What is a second thing it can sense?
+      choices: *sense
+      field: 2
+      stuck: *lessons
+    - pick: How can your robot **tell** people something?
+      choices:
+        - A face on the screen
+        - A sound
+        - A radio message
+      field: 3
+      stuck:
+        - Every robot can show a face.
+        - There is no wrong answer.
+  - - title: Look at your challenge
+      lines:
+        - Open **Build your robot**. Read the challenge you picked.
+        - Read the list under **You pass when**.
+      open: /robot
+      button: I read it
+      stuck:
+        - No challenge yet? Pick one on that page.
+        - It opens in a new tab. Close that tab to come back here.
+    - write: What is your robot's name?
+      lines: [Make one up with your team.]
+      field: 0
+      stuck: ["Can't think of one? Use a pet's name."]
+    - write: Who does your robot help?
+      lines: ["Like this. **People in a museum.**"]
+      field: 1
+      stuck:
+        - Read the story in your challenge. Who is in it?
+        - One or two words is enough.
+    - pick: What does it have to **sense** first?
+      choices: *sense
+      field: 2
+      stuck: &story
+        - Read your challenge again. What makes the robot do something?
+        - Ask your partner what they think.
+    - pick: What does it do when it senses that?
+      choices:
+        - Stops and makes a sound
+        - Stops and shows a face
+        - Turns away
+        - Sends a radio message
+      field: 3
+      stuck: *story
+  - - start: My Robot
+    - title: Put in this code
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - Button **A** is a pretend sensor for now.
+      code: lesson
+      copy_all: true
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - sim: Hold down button **A**. The face should change.
+      button: The face changes
+      stuck: [Keep holding A until the face changes.]
+    - tap: Which part of a robot's loop picks what to do?
+      choices:
+        - The `if`
+        - The sensor
+        - The wheels
+      answer: 0
+      hints:
+        1: The sensor only gives a number. What uses that number?
+        2: The wheels only do what they are told. What picks?
+  - - title: Say your plan out loud
+      lines:
+        - Tell your partner. **If my robot senses ..., it will ...**
+        - Then say. **If not, it will ...**
+      picture:
+        type: flow
+        loop: true
+        steps:
+          - {icon: "👀", label: Sense}
+          - {icon: "🧠", label: Decide}
+          - {icon: "⚡", label: Act}
+      button: My partner gets it
+      stuck:
+        - Like this. If my robot senses a person, it will sound an alarm.
+        - Like this. If not, it will keep driving.
+    - tap: How many times does the robot do sense, decide, act?
+      choices:
+        - Over and over
+        - One time
+        - Only when you press reset
+      answer: 0
+      hints:
+        1: Then it would miss things that happen later. What does a loop do?
+        2: A loop runs by itself. What does a loop do?
+  - - title: Each part needs its own pin
+      lines:
+        - Two parts can't share one pin.
+        - The starter code already picks pins that don't clash.
+      picture:
+        type: compare
+        items:
+          - {icon: "🔌", title: "Needs a pin", text: "wheels, eyes, a sensor with wires"}
+          - {icon: "🆓", title: "Needs no pin", text: "light, tilt, radio, buttons"}
+      button: Got it
+      stuck:
+        - A pin is a number on the board where a wire goes.
+        - The light sensor, tilt and radio are inside. They need no pin.
+    - pick: What is your **left** wheel plugged into?
+      choices: ["Servo, pin 2", "DC, pins 12 and 13"]
+      field: 0
+      stuck: &wheel
+        - Look at your robot. Three wires is a servo. Two wires is DC.
+        - DC motors use pins inside the driver board.
+    - pick: What is your **right** wheel plugged into?
+      choices: ["Servo, pin 8", "DC, pins 15 and 16"]
+      field: 1
+      stuck: *wheel
+    - pick: Which pins does your **first** sensor use?
+      choices: &pins
+        - Built in, no pin
+        - Eyes, pins 15 and 14
+        - Eyes on a DC robot, pins 14 and 2
+        - Another sensor, pin 1
+      field: 2
+      stuck: &pinhelp
+        - Light, tilt, buttons and radio are built in.
+        - Not sure? Build help shows it. Tap My challenge, then Wire.
+    - pick: Which pins does your **second** sensor use?
+      choices: *pins
+      field: 3
+      stuck: *pinhelp
+  - - title: Start with your starter robot
+      lines:
+        - Get the robot you built in your motor lesson.
+        - Want a new shape? You can move the mounts.
+      picture: lesson
+      button: We have it
+      stuck:
+        - Look in your team's bin.
+        - A skid is a smooth part that slides, like a third leg.
+    - pick: Where is the **front** of your robot?
+      choices:
+        - The end with the wheels
+        - The end with no wheels
+      field: 0
+      stuck: &shape
+        - The front is the end that goes first when it drives forward.
+        - Ask your partner. You both have to agree.
+    - pick: Where do your wheels go?
+      choices: [At the front, In the middle, At the back]
+      field: 1
+      stuck: *shape
+    - pick: What else touches the floor, so it won't tip?
+      choices:
+        - A smooth VEX part that slides
+        - A small wheel
+        - Two parts, one at each end
+      field: 2
+      stuck:
+        - Two wheels alone will tip over. It needs one more thing.
+        - Put your robot on the table. What touches?
+  - - title: Take the batteries out
+      lines:
+        - Take the batteries **out**. Unplug the USB cable.
+        - Now it is safe to build.
+      button: They're out
+      stuck: [Slide the battery pack open. Your teacher can show you.]
+    - title: Check the wheels
+      lines:
+        - Push on each motor mount. It should not wiggle.
+        - Turn each wheel with your finger. Nothing should rub.
+      picture: lesson
+      button: Both are good
+      video: starter-robot
+      stuck:
+        - It wiggles? Add one more pin.
+        - Use the pin remover to take a pin out. Never your teeth.
+    - number: How many holes apart are your two wheels?
+      lines: [Count the holes in the plate, from one mount to the other.]
+      field: 0
+      stuck:
+        - Point to each hole and count out loud.
+        - A close number is fine.
+  - - title: Check the board and battery
+      lines:
+        - Push on both mounts. They should not wiggle.
+        - Can you reach the battery switch and the buttons?
+      picture: lesson
+      button: Yes to all
+      video: starter-robot
+      stuck:
+        - Board slides around? Put a rubber band over each end.
+        - Battery pack falls out? Push it down until both hooks click.
+    - pick: Where is your battery pack?
+      lines: [It is the heaviest part.]
+      choices:
+        - Near the wheels
+        - In the middle
+        - Far from the wheels
+      field: 0
+      stuck:
+        - Near the wheels is best. It helps them grip.
+        - Far away? You can move it now.
+  - - title: Add your sensors
+      lines:
+        - Pin or band each sensor to the robot. **No wires yet.**
+        - Point it at the thing it senses.
+      picture: lesson
+      button: They're on
+      stuck:
+        - No mount? Use a rubber band.
+        - Eyes look straight ahead, not at the floor.
+    - pick: Where is your **first** sensor?
+      choices: &spot
+        - On the front
+        - On the top
+        - On the side
+        - Inside the micro:bit
+      field: 0
+      stuck: &where
+        - Light, tilt and radio are inside the micro:bit.
+        - Can the sensor see or touch what it needs?
+    - pick: Where is your **second** sensor?
+      choices: *spot
+      field: 1
+      stuck: *where
+  - - title: Shake it
+      lines:
+        - Hold your robot over the table. Shake it a little.
+        - Then look at it from the side. All parts that roll or slide should touch.
+      picture: lesson
+      button: Nothing fell off
+      stuck:
+        - Something fell off? Add a pin or a rubber band. Shake again.
+        - It rocks? Make the sliding part a little taller or shorter.
+    - pick: What did you fix?
+      choices:
+        - A loose part
+        - A wheel that rubbed
+        - It rocked or tipped
+        - Nothing. It passed
+      field: 0
+      stuck: [There is no wrong answer. Tap what you did.]
+  - - title: Open your motor project
+      lines:
+        - In MakeCode, click **Home**. Open your robot from the motor lesson.
+        - Click **Download**. It should drive a square.
+      makecode: true
+      button: It's on my robot
+      stuck:
+        - Look for the project called Robot or DC Robot.
+        - Not there? Open that lesson. Copy the whole program at the end.
+    - title: Drive on the floor
+      lines:
+        - Put it on the floor by some tape. Unplug it. Turn the pack on.
+        - Press **A**. It should drive a square.
+      button: It drove
+      stuck:
+        - Nothing moves? Put the batteries back in. Turn the pack on.
+        - Always use the floor. It could fall off a table.
+    - pick: How were the turns?
+      choices: &turns
+        - Just right
+        - Too far
+        - Not far enough
+      field: 1
+      stuck: ["Look at one corner. Did it turn like the corner of a book?"]
+    - title: Make it turn less
+      when: [[11, 1, Too far]]
+      lines: &fix
+        - "Find `turn_time` near the top of your code. Change it by **50**."
+        - Download. Try again. Do this until it looks right.
+      button: Good corners now
+      stuck:
+        - Smaller number means it turns less.
+        - Different each time? The batteries may be weak.
+    - title: Make it turn more
+      when: [[11, 1, Not far enough]]
+      lines: *fix
+      button: Good corners now
+      stuck:
+        - Bigger number means it turns more.
+        - Different each time? The batteries may be weak.
+    - number: What is your `turn_time` now?
+      lines: [Look near the top of your code. You need this number soon.]
+      field: 0
+      stuck:
+        - "Look for the line that starts with `turn_time`."
+        - Never changed it? Type the number that is there.
+  - - title: Add the servo extension
+      when: &servo [[1, 0, Servo]]
+      lines:
+        - Go back to **My Robot** in MakeCode. Click the **gear**, then **Extensions**.
+        - Search for **servo**. Click it.
+      makecode: true
+      button: I added it
+      stuck:
+        - The gear is at the top right.
+        - It worked if you see Servos in the list on the left.
+    - title: Get the code for your challenge
+      lines:
+        - Tap **My challenge**, then **Code**. Pick your kind of motors.
+        - Copy the starter code. Paste it over everything in **My Robot**.
+      open: /robot-help
+      button: I pasted it
+      stuck:
+        - In MakeCode, click in the code. Press Ctrl + A, then Ctrl + V.
+        - It opens in a new tab. Come back here when you are done.
+    - title: Put in your turn number
+      lines:
+        - "Find `turn_time` near the top. Change it to **your** number."
+        - Robot curved before? Copy your other numbers too.
+      button: My number is in
+      stuck:
+        - You typed your number on the last step. Press Back to see it.
+        - Your old project has your other numbers at the top.
+    - title: Test it in the air
+      lines:
+        - Click **Download**. Hold the wheels **off** the table.
+        - Turn the pack on. Press **A**.
+      button: The wheels move
+      stuck:
+        - Red lines? Copy the starter code again and paste it over everything.
+        - Nothing moves? Is the battery pack on?
+  - - title: Take the batteries out
+      lines:
+        - Batteries **out**. USB cable **out**.
+        - Do this every time you move a wire.
+      button: They're out
+      stuck: [The micro:bit should be dark.]
+    - title: Wire your sensors
+      lines:
+        - Tap **My challenge**, then **Wire**. Do one wire at a time.
+        - Ask your partner to check each one.
+      open: /robot-help
+      button: My wires match
+      stuck:
+        - Go by the letters on your sensor.
+        - "Power for a sensor comes from **3V**, never 5V."
+    - title: Do test 1
+      lines:
+        - Tap **My challenge**, then **Test**. Do the **first** test.
+        - Wheels in the air first. Then try it on the floor.
+      open: /robot-help
+      button: Test 1 works
+      stuck: &fixit
+        - Tap Fix on that page. Then tap your problem.
+        - Change one thing. Download. Test again.
+    - pick: What did you add?
+      choices: &added
+        - Eyes, to sense how close
+        - A light, tilt or radio part
+        - Another sensor
+      field: 0
+      stuck: &best
+        - Pick the closest one.
+        - There is no wrong answer.
+    - pick: How did you test it?
+      choices:
+        - In the air, then on the floor
+        - Only in the air
+        - Only on the floor
+      field: 1
+      stuck: *best
+  - - title: Do test 2
+      lines:
+        - Do the **second** test on that page. Set off the sensor.
+        - The robot should do its thing by itself.
+      open: /robot-help
+      button: Test 2 works
+      stuck: *fixit
+    - title: Do the rest of the tests
+      lines:
+        - Finish each test on that page, one at a time.
+        - Tick each one when it works.
+      open: /robot-help
+      button: All the tests work
+      stuck: *fixit
+    - pick: What did you add this time?
+      choices: *added
+      field: 0
+      stuck: *best
+    - pick: What did you test **again**?
+      choices:
+        - The driving
+        - The first sensor
+        - Both
+      field: 1
+      stuck: *best
+    - tap: Why test the old parts again?
+      choices:
+        - A new part can break an old one
+        - To use up the battery
+        - To make it go faster
+      answer: 0
+      hints:
+        1: No way! What could a new wire or new code do to the old parts?
+        2: Testing doesn't change the speed. What could a new part do?
+  - - pick: What is the biggest problem right now?
+      choices:
+        - It doesn't notice things
+        - It drives the wrong way
+        - It stops or turns off
+        - A part came loose
+      field: 0
+      stuck: &run
+        - Run your robot one more time and watch it closely.
+        - No problems? Pick the last thing you fixed.
+    - pick: What do you think causes it?
+      choices:
+        - A wire or a pin
+        - A number in the code
+        - Weak batteries
+        - A loose part
+      field: 1
+      stuck:
+        - Turns off by itself? That is often weak batteries.
+        - Drives the wrong way? That is often a number.
+    - title: Change one thing
+      lines:
+        - Fix that **one** thing. Then run it again.
+        - Tap **My challenge**, then **Fix** for ideas.
+      open: /robot-help
+      button: I tried a fix
+      stuck:
+        - Not better? Put it back. Then try one other thing.
+        - Two changes at once? You won't know which one worked.
+    - pick: What did you change?
+      choices:
+        - A wire
+        - A number in the code
+        - The batteries
+        - A pin, band or mount
+      field: 2
+      stuck: *best
+  - - title: Set up your course
+      lines:
+        - Tap **My challenge**, then **Finish**. Read what you need to pass.
+        - Put tape on the floor where your robot starts.
+      open: /robot-help
+      button: We're ready
+      stuck:
+        - The page called Build your robot has a map of your course.
+        - Start on the tape every time.
+    - pick: Run 1. How did it go?
+      lines: [Start it. Then don't touch it.]
+      choices: &went
+        - It did the whole job
+        - It did part of the job
+        - It didn't work
+      field: 0
+      stuck: *run
+    - pick: Run 2. How did it go?
+      choices: *went
+      field: 1
+      stuck: *run
+    - pick: Run 3. How did it go?
+      choices: *went
+      field: 2
+      stuck: *run
+    - pick: What **one** thing will you make better?
+      lines: [Change it. Then run it again.]
+      choices:
+        - The turns
+        - How far it drives
+        - When it notices things
+        - The body
+      field: 3
+      stuck:
+        - What went wrong the most? Fix that.
+        - Tap Fix on the Build help page for ideas.
+  - - title: Get ready to show it
+      lines:
+        - Say its **name**. Say who it **helps**. Say what it **senses**.
+        - Then turn it on and show the job.
+      button: I can say it
+      stuck:
+        - Like this. This is Max. Max helps a museum. Max senses people.
+        - Take turns. One person talks and one person runs the robot.
+    - title: Practice with your partner
+      lines:
+        - Do it one time all the way, with the robot running.
+        - End with one thing that was **hard**.
+      button: We practiced
+      stuck:
+        - Like this. The hard part was the turns.
+        - It only has to be one minute.
+  - - title: Look at your code
+      lines:
+        - Every robot program has the same three parts.
+        - Find each part in **your** code.
+      picture:
+        type: flow
+        steps:
+          - {icon: "🔢", label: "1. Your numbers"}
+          - {icon: "🧩", label: "2. Your functions"}
+          - {icon: "🔁", label: "3. Your job"}
+      button: I found all three
+      stuck:
+        - Your numbers are at the very top.
+        - Functions start with the word def.
+    - title: Put it away
+      lines:
+        - Take the batteries **out**.
+        - Keep your robot in one piece. Put it in your team's bin.
+      button: Batteries are out
+      stuck:
+        - Batteries left in can get hot. Always take them out.
+        - Can't find your bin? Ask your partner, then your teacher.
+addons:
+  - ext: 1
+    icon: "🙂"
+    about: Your robot smiles when you turn it on.
+    lines: &end
+      - "Near the bottom, find the last `stop()` at the left edge."
+      - Copy this. Paste it right **above** that line. Click **Download**.
+    code: |
+      basic.show_icon(IconNames.HAPPY)
+    stuck:
+      - It must touch the left edge, like stop() does.
+      - "Try GHOST, HEART or COW in place of HAPPY."
+  - ext: 4
+    icon: "🎉"
+    about: Press A and B together for a happy tune.
+    lines: *end
+    code: |
+      def celebrate():
+          stop()
+          basic.show_icon(IconNames.HAPPY)
+          music.play_tone(Note.C, 150)
+          music.play_tone(Note.E, 150)
+          music.play_tone(Note.G, 150)
+          music.play_tone(Note.C5, 300)
+      input.on_button_pressed(Button.AB, celebrate)
+    stuck:
+      - Press both buttons at the same time.
+      - No sound? An older micro:bit needs headphones to make sound.
+reflect:
+  ask: What does your robot do by itself?
+  starter: My robot senses something, and then it ...

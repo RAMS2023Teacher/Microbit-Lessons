@@ -64,7 +64,7 @@ H.shelves.forEach((s) => { assert.match(s.photo, /^pic:robot_help\.shelves\./); 
 // the photos themselves are in Assets.gs, so that no file is too big to paste into the editor: with them in Data.gs
 // it passed 1 MB and arrived cut short (a syntax error). Every file stays well under that, on lines of a sane length.
 const fs = require('fs'), path = require('path');
-['Code.gs', 'Data.gs', 'Assets.gs'].forEach((f) => {
+['Code.gs', 'Data.gs', 'Assets.gs', 'Screens.gs'].forEach((f) => {
   const text = fs.readFileSync(path.join(process.argv[2], f), 'utf8');
   assert.ok(Buffer.byteLength(text) < 800 * 1024, f + ' is ' + Math.round(Buffer.byteLength(text) / 1024) + ' KB');
   assert.ok(text.split('\n').every((line) => line.length < 300000), f + ' has no enormous line');

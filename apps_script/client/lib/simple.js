@@ -72,15 +72,22 @@
       if ($('sl-jump')) $('sl-jump').value = s.id;
       if (window.Visuals) window.Visuals.renderAll(stage);
       h.wire(stage);
-      $('sl-back').addEventListener('click', () => go(at - 1));
+      $('sl-back').addEventListener('click', () => go(at - 1, -1));
       $('help-ask').addEventListener('click', () => stuck(o.stuck || ['Read this screen again, slowly.', 'Go back one screen. Is that part finished?'], s.card && s.card.video));
       if ($('sl-next')) { ready(isReady); $('sl-next').addEventListener('click', () => next(o)); }
     }
     function ready(on) { h.setLocked($('sl-next'), !on); }
     const say = (t) => h.put('sl-msg', t);
-    function go(i) {
+    /** `when`: a screen for some students only, like the ones with DC motors. It goes by what they tapped in an earlier
+     *  `pick`: [[step, blank, how the choice starts]]. Nothing tapped yet, or typed in the full version: everyone sees it. */
+    const hidden = (s) => !!s.card && (s.card.when || []).some(([st, f, starts]) => {
+      const v = String((row(st - 1).fields || [])[f] || ''), q = D.steps[st - 1].find((c) => c.kind === 'pick' && c.field === f);
+      return q.choices.map(flat).includes(v) && !v.startsWith(starts);
+    });
+    function go(i, way) {
       partnerHome();
       at = Math.max(0, Math.min(list.length - 1, i));
+      while (way !== 0 && hidden(list[at])) at += way || 1;
       const s = list[at];
       ML.ctx = { lesson: L.id, stage: s.stage, step: s.stage === 'build' ? s.step : null };
       if (s.stage === 'build' && !ML.teacher) store({ step: s.step, no: s.no });
@@ -161,20 +168,23 @@
     }
     function doScreen(s) {
       const c = s.card, wired = c.wire !== undefined;
-      frame({ title: c.title, lines: c.lines.map(fill), next: c.button, big: !wired && !c.code && !c.makecode && !c.picture, stuck: (c.stuck || []).map(fill),
-        body: wired ? '<div class="sl-wire" id="sl-wire"></div>' : c.code ? code(c) : c.makecode ? `<a class="btn go big sl-make" href="${E(d.makecode)}" target="_blank" rel="noopener">🧰 Open MakeCode ↗</a>` : h.picture(c.picture === 'lesson' ? L.build[s.step].picture : c.picture) });
+      frame({ title: c.title, lines: c.lines.map(fill), next: c.button, big: !wired && !c.code && !c.makecode && !c.open && !c.picture, stuck: (c.stuck || []).map(fill),
+        body: wired ? '<div class="sl-wire" id="sl-wire"></div>' : c.code ? code(c) : c.makecode ? `<a class="btn go big sl-make" href="${E(d.makecode)}" target="_blank" rel="noopener">🧰 Open MakeCode ↗</a>` : c.open ? `<a class="btn go big sl-make" href="${E(c.open[0])}" target="_blank">${E(c.open[1])}</a>` : h.picture(c.picture === 'lesson' ? L.build[s.step].picture : c.picture) });
       if (c.video) stage.querySelector('.sl-lines').appendChild(videoButton(c.video[0].title, { kind: 'iframe', src: c.video[0].src, title: c.video[0].title, url: c.video[0].open }));
       if (wired) drawWires(c.wire, s.step);
     }
-    /** The first n parts of this step's own wiring picture; the last one glows. */
+    /** The first n parts of this step's own wiring picture; the last one glows ('4-6': parts 4 to 6 do). */
     function drawParts(n, step) {
-      const bb = L.build[step].breadboard, last = bb.steps[bb.steps.length - 1].add, all = n === 'all', count = all ? last.length : n;
-      const parts = bb.steps.slice(0, -1).concat(last.slice(0, count).map((p) => ({ add: [p] })));
+      const bb = L.build[step].breadboard, last = bb.steps[bb.steps.length - 1].add, all = n === 'all', group = /^(\d+)-(\d+)$/.exec(n), count = all ? last.length : group ? +group[2] : n;
+      const from = group ? +group[1] - 1 : count - 1;             // the parts that glow
+      const parts = bb.steps.slice(0, -1).concat(from > 0 ? [{ add: last.slice(0, from) }] : [], count ? [{ add: last.slice(Math.max(0, from), count) }] : []);
       if (!parts.length) parts.push({ add: [] });
+      const now = parts.length - 1;
+      if (bb.board === 'driver' && count < last.length) parts.push({ add: last.slice(count) });      // not drawn yet, but it keeps every motor in the same place on each screen
       const used = [].concat(...bb.steps.map((x) => x.add)).filter((p) => p.type === 'wire'), ends = [].concat(...used.map((p) => [p.from, p.to])).map(String);
       const clips = ends.filter((x) => /^mb\./.test(x)).every((x) => ['P0', 'P1', 'P2', '3V', 'GND'].includes(x.slice(3)));
       const off = !bb.steps.some((x) => x.add.some((p) => Object.keys(p).some((k) => typeof p[k] === 'string' && /^([a-j]\d+|[TB][+-]\d+)$/.test(p[k]))));
-      window.Breadboard.render($('sl-wire'), Object.assign({}, bb, { steps: parts, mb: clips ? 'clips' : 'breakout' }, clips && off && bb.board === undefined ? { board: false } : {}), parts.length - 1, { crop: true, plain: all || !count });
+      window.Breadboard.render($('sl-wire'), Object.assign({}, bb, { steps: parts, mb: clips ? 'clips' : 'breakout' }, clips && off && bb.board === undefined ? { board: false } : {}), now, { crop: true, plain: all || !count });
       $('sl-wire').querySelector('svg').setAttribute('aria-label', 'Wiring picture: ' + last.slice(0, count).map((p) => (p.type === 'wire' ? `${p.color} wire from ${p.from} to ${p.to}` : p.label || p.type)).join('; '));
     }
     function drawWires(n, step) {
@@ -385,7 +395,7 @@
     if (ML.teacher || ML.preview) {                          // the teacher can jump to any screen
       const j = $('sl-jump'); j.hidden = false;
       list.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = `${label(s)}: ${s.card ? flat(s.card.title) : s.q != null ? 'question' : s.id}`; j.appendChild(o); });
-      j.addEventListener('change', () => go(find(j.value)));
+      j.addEventListener('change', () => go(find(j.value), 0));
     }
     if (helpOn) watchHelp();
     go(firstScreen());
