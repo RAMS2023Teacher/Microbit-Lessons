@@ -54,6 +54,23 @@ function setRobotOpen(cid, on) {
   return { ok: true, robot_open: !!c.robot_open };
 }
 
+/** The lessons of a course that have a no-scroll version, in lesson order. */
+function simpleOf_(course) {
+  return DATA.courses[course].order.filter(function (id) { return !!SCREENS[id]; });
+}
+
+/** Turns the no-scroll version of a lesson ('*': of every lesson) on or off for a class. Saved work counts in both versions. */
+function setSimple(cid, lid, on) {
+  var cfg = teacher_(), c = cfg.classes[cid];
+  if (!c) throw new Error('No such class.');
+  if (lid !== '*' && !SCREENS[lid]) throw new Error('That lesson has no no-scroll version.');
+  var list = lid === '*' ? [] : (c.simple || []).filter(function (x) { return x !== lid; });
+  if (on) list = list.concat(lid === '*' ? simpleOf_(courseOfClass_(cfg, cid)) : [lid]);
+  if (list.length) c.simple = list; else delete c.simple;
+  saveConfig_(cfg);
+  return { ok: true, on: !!on };
+}
+
 function deleteClass(cid, typedName) {
   var cfg = teacher_(), c = cfg.classes[cid];
   if (!c) throw new Error('No such class.');

@@ -13,7 +13,8 @@ work stays in the teacher's Google Drive. **To install or update it, follow
 
 ## How it's built
 
-* `tools/build.py` checks `course/lessons/*.yaml`, turns their Markdown into HTML, and writes `Data.gs`.
+* `tools/build.py` checks `course/lessons/*.yaml`, turns their Markdown into HTML, and writes `Data.gs`. The no-scroll versions
+  (`course/simple/*.yaml`) go in `Screens.gs`.
 * The CSS and browser code are gzip-compressed into `Assets.gs`, and every page has only two small scripts with no
   slashes, because Apps Script strips `//` and `/* */` from `<script>` and `<style>` blocks even inside strings.
 * `tests/apps_script_app/` has fake Google services (they strip comments the same way), the app test, and a local

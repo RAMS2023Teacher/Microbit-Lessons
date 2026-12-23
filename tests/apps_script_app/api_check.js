@@ -283,6 +283,7 @@ assert.match(broken((d) => fs.writeFileSync(path.join(d, 'Assets.gs'), fs.readFi
   /Assets\.gs is missing or was cut short/);
 assert.match(broken((d) => fs.writeFileSync(path.join(d, 'Data.gs'), fs.readFileSync(path.join(d, 'Data.gs'), 'utf8').replace(/BUILD_STAMPS\["Data"\] = "\w+"/, 'BUILD_STAMPS["Data"] = "old"'))),
   /Data\.gs is from a different version/);
+assert.match(broken((d) => fs.unlinkSync(path.join(d, 'Screens.gs'))), /Screens\.gs is missing/);
 
 // what reaches the browser survives Apps Script's comment stripping: only the two slash-free scripts
 const served = w.page(S, '/lessons/' + LID).getContent();

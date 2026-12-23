@@ -6,6 +6,7 @@
 //   quiz_answers, quiz_score, quiz_best, quiz_total, quiz_attempts
 //   ext: { "0": true }, reflect: [...], share, shipped_at (sent to the teacher), review (62_review.js)
 //   partner, partner2 (the others in a pair or a group of three: 40_api.js), started_at, updated_at, completed_at
+//   steps[i].by_screens: that step was done in the no-scroll version (simpleFor_)
 //   layout: which layout of the build the steps are numbered for (fixLayout_), when the lesson's steps have moved
 
 var STAGES_ = [['mission', 'Mission', '🎯'], ['build', 'Build', '🛠️'], ['quiz', 'Quiz', '🧠'], ['ship', 'Ship it', '🚀']];
@@ -77,6 +78,7 @@ function lessonStars_(L, p) {
 
 /** A step counts when every Test it box is ticked, its question is answered and its blanks are filled. */
 function stepComplete_(S, row) {
+  if (row.by_screens) return true;             // every screen of the no-scroll version was done
   var ticked = row.tests || [];
   for (var t = 0; t < (S.test || []).length; t++) if (ticked.indexOf(t) < 0) return false;
   if (S.ask && String(row.answer || '').trim().length < 2) return false;
@@ -85,15 +87,21 @@ function stepComplete_(S, row) {
 }
 
 /** What's still missing before a project can be shipped (empty when it's ready). */
-function shipMissing_(L, p) {
+function shipMissing_(L, p, simple) {
   var out = [], ship = L.ship || {};
   if (!SHARE_RE_.test(String(p.share || ''))) out.push('Paste your MakeCode share link (it starts with https://makecode.microbit.org/).');
   else if (!makecodeId_(p.share)) out.push('That is the editor\'s address, not a share link. In MakeCode click Share, then Share Project, and copy the link it gives you (like https://makecode.microbit.org/_Ab12Cd34Ef56).');
   if ((ship.extensions || []).length && !Object.keys(p.ext || {}).some(function (k) { return p.ext[k]; })) out.push('Check at least one extension you added.');
   (ship.reflect || []).forEach(function (q, i) {
+    if (simple && i) return;                     // the no-scroll version asks for one sentence
     if (String((p.reflect || [])[i] || '').trim().length < 3) out.push('Answer: ' + q);
   });
   return out;
+}
+
+/** Does this student see the no-scroll version of a lesson? The teacher turns it on for one class at a time. */
+function simpleFor_(rec, cfg, lid) {
+  return !!SCREENS[lid] && !!rec && studentClassIds_(rec, cfg).some(function (c) { return (cfg.classes[c].simple || []).indexOf(lid) >= 0; });
 }
 
 function gradeQuiz_(L, answers) {

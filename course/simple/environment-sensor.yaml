@@ -1,0 +1,252 @@
+# The no-scroll version of Plant Doctor (course/lessons/14-environment-sensor.yaml). How to write one: docs/LESSONS.md.
+id: environment-sensor
+mission:
+  title: Make a plant doctor
+  lines:
+    - A sensor feels how wet the dirt is.
+    - A sad face means the plant needs water.
+steps:
+  - - title: Find the two ends
+      lines:
+        - The two long legs go in the dirt.
+        - The top end must stay **dry**.
+      picture: lesson
+      button: I found both ends
+      stuck:
+        - The sensor looks like a small fork.
+        - No sensor? Get one from Station 4.
+    - title: Find the three letters
+      lines:
+        - Look at the three pins on the top end.
+        - Find **G**, **V** and **S**.
+      button: I found all three
+      stuck:
+        - The letters are tiny. Look right next to the pins.
+        - Hold it close to a light.
+    - tap: What does the sensor do for the micro:bit?
+      choices:
+        - It tells the micro:bit a number (input)
+        - It shows a number (output)
+      answer: 0
+      hints:
+        1: The screen shows things. The sensor feels the dirt.
+  - - unplug: true
+    - title: Add the black wire
+      lines:
+        - Push the socket end on **G** on the sensor.
+        - Clip the other end on **GND** on the micro:bit.
+      wire: 2
+      button: Next wire
+      stuck: &sock
+        - The socket end has a small hole. The pin goes inside it.
+        - Go by the letters on your sensor, not the picture.
+    - title: Add the red wire
+      lines:
+        - Push the socket end on **V** on the sensor.
+        - Clip the other end on **3V** on the micro:bit.
+      wire: 3
+      button: Next wire
+      stuck: *sock
+    - title: Add the yellow wire
+      lines:
+        - Push the socket end on **S** on the sensor.
+        - Clip the other end on **1** on the micro:bit.
+      wire: 4
+      button: All three are on
+      stuck: *sock
+    - check_wires: true
+  - - start: Plant Doctor
+    - title: Read the sensor
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - It shows a number from the sensor.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - download: Hold the sensor in the air. You should see a number.
+      button: I see a number
+      stuck:
+        - First time? Click the three dots by Download. Pick Connect Device.
+  - - number: What number shows in the air?
+      lines: [Don't touch the two legs.]
+      field: 0
+      stuck: &wait
+        - Wait for the number to go all the way across.
+        - The number moves a little. Pick one you see a lot.
+    - number: What number shows in the **dry** cup?
+      lines: [Push only the two legs into the dry dirt.]
+      field: 1
+      stuck: *wait
+    - number: What number shows in the **wet** cup?
+      lines: [Wipe the legs. Then push them into the wet dirt.]
+      field: 2
+      stuck: *wait
+    - tap: What does a bigger number mean?
+      choices:
+        - The dirt is wetter
+        - The dirt is drier
+      answer: 0
+      hints:
+        1: Look at your dry number and your wet number. Which is bigger?
+  - - title: Pick a number in the middle
+      lines:
+        - Under your number means the plant is thirsty.
+        - It goes **between** your dry number and your wet number.
+      picture: lesson
+      button: Got it
+      stuck:
+        - Look at the dashed line. It is between the low part and the high part.
+        - These are only example numbers. Yours will be different.
+    - number: What was your dry number?
+      lines: [Type it again here.]
+      field: 0
+      stuck: &again
+        - Forgot it? Press Back a few times to see it.
+        - Or measure it again.
+    - number: What was your wet number?
+      lines: [Type it again here.]
+      field: 1
+      stuck: *again
+    - number: What number is in the middle?
+      lines: [Pick a number about halfway between your two numbers.]
+      field: 2
+      stuck:
+        - Add your two numbers. Then divide by 2.
+        - Dry is 200 and wet is 600? Then 400 is in the middle.
+  - - title: Sad plant, happy plant
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Dry dirt shows a sad face.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - title: Put in your number
+      lines:
+        - On line 1, change **400** to your middle number.
+      code: lesson
+      new: "1"
+      button: My number is in
+      stuck: &mine
+        - It is the number you found on the last step.
+        - Only change the number. Keep the words.
+    - download: Try the dry cup. Then try the wet cup.
+      button: I saw both faces
+      stuck:
+        - Always sad? Use a smaller number on line 1.
+        - Never sad? Use a bigger number on line 1.
+    - tap: The face is sad. What does the plant need?
+      choices:
+        - Water
+        - Nothing
+        - Less water
+      answer: 0
+      hints:
+        1: Sad means the number is low. Is the dirt dry or wet?
+        2: Try the dry cup again. Is the face sad or happy?
+  - - title: Show how wet it is
+      lines:
+        - Delete line 7. Type the yellow line there.
+        - More dots means more water.
+      code: lesson
+      button: I changed it
+      stuck:
+        - It starts with led, not basic.
+        - It is pushed in the same as the line it replaces.
+    - download: The wet cup should show dots now.
+      button: I see dots
+      stuck:
+        - The dry cup still shows a sad face.
+  - - title: Teach it to answer
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "`is_dry()` answers yes or no."
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - title: Put your number back
+      lines:
+        - On line 1, change **400** to your middle number.
+      code: lesson
+      only: "1-7"
+      new: "1"
+      button: My number is in
+      stuck: *mine
+    - download: It should work just like before.
+      button: It still works
+    - tap: The dirt is dry. What does `is_dry()` answer?
+      choices:
+        - "`True`"
+        - "`False`"
+      answer: 0
+      hints:
+        1: False means no. Is the dirt dry?
+  - - title: Now test it for real
+      lines:
+        - Pick 3 places. Wipe the legs between each one.
+      picture:
+        type: compare
+        items:
+          - {icon: "🪴", title: "1", text: "a real plant, or dirt outside"}
+          - {icon: "🟤", title: "2", text: "the dry cup"}
+          - {icon: "💧", title: "3", text: "the wet cup"}
+      button: I'm ready
+      stuck:
+        - No plant? Try another pair's cup.
+        - Only the two legs go in the dirt.
+    - pick: Place 1. What did it show?
+      choices: &saw ["Sad face, dry", "Dots, wet"]
+      field: 0
+      stuck: &look
+        - Wait a second after you put it in.
+        - There is no wrong answer. Tap what you see.
+    - pick: Place 2. What did it show?
+      choices: *saw
+      field: 1
+      stuck: *look
+    - pick: Place 3. What did it show?
+      choices: *saw
+      field: 2
+      stuck: *look
+  - - match: ""
+      lines:
+        - Works already? Then you are done.
+        - Not working? Click Copy, paste it over all your code, and fix line 1.
+      button: My plant doctor works
+    - title: Clean up
+      lines:
+        - Unplug the USB cable.
+        - Dry the two legs with a paper towel.
+      button: It's clean and dry
+      stuck:
+        - Leave no dirt on the legs.
+        - Put the sensor back at Station 4.
+addons:
+  - ext: 1
+    icon: "🔔"
+    about: It beeps when a plant is thirsty.
+    lines:
+      - "Find `IconNames.SAD`. Add this line right under it."
+      - Click **Download**. Try the dry cup.
+    code: |
+      music.play_tone(262, 500)
+    stuck:
+      - It is pushed in the same as the line above it.
+      - No sound? An older micro:bit needs headphones to make sound.
+  - ext: 0
+    icon: "🅰️"
+    about: It only checks when you press A.
+    lines:
+      - "Delete everything from `while True:` down."
+      - Copy this. Paste it at the bottom. Click **Download**.
+    stuck:
+      - Keep line 1 and the def is_dry part.
+      - The words def and input must touch the left edge.
+reflect:
+  ask: How does your plant doctor help a plant?
+  starter: When the dirt is dry, it ...

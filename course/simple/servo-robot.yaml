@@ -1,0 +1,406 @@
+# The no-scroll version of Servo Motors (course/lessons/10-servo-robot.yaml). How to write one: docs/LESSONS.md.
+# The wiring may change (December 2026: the servos stutter). The pictures and code come from the lesson, so change them
+# there; then fix the words of step 2 here, which name the board, the columns and the screws.
+id: servo-robot
+mission:
+  title: Make a robot that drives
+  lines:
+    - You will plug in two motors and build a small robot.
+    - Then your code will make it drive in a square.
+steps:
+  - - title: Find your two servos
+      lines:
+        - A **servo** is a small motor. Yours spin like wheels.
+        - Each one has a plug with three wires.
+      picture:
+        type: compare
+        items:
+          - {icon: "🟤", title: "Brown or black", text: "G"}
+          - {icon: "🔴", title: "Red", text: "5V"}
+          - {icon: "🟠", title: "Orange or yellow", text: "S"}
+      button: I found both plugs
+      stuck:
+        - The servos are small boxes at Station 5.
+        - The three wires are stuck together side by side.
+    - title: A number sets the speed
+      lines:
+        - "**0** means stop. **100** is full speed."
+        - "**-100** is full speed the other way."
+      picture: lesson
+      button: Got it
+      stuck:
+        - Look at the needle. It points at 0, so the wheel is stopped.
+        - A minus sign makes it spin the other way.
+    - tap: What would 50 do?
+      choices:
+        - Spin at half speed
+        - Stop
+        - Spin the other way
+      answer: 0
+      hints:
+        1: 0 means stop. Is 50 the same as 0?
+        2: You need a minus sign for that. Does 50 have one?
+  - - title: Take the batteries out
+      lines:
+        - Take the batteries **out** of the pack. Unplug the USB cable.
+        - Keep them out until your teacher checks your wires.
+      button: They're out
+      stuck:
+        - Slide the battery pack open. Your teacher can show you.
+        - Never let the bare red and black wires touch.
+    - title: Push in the micro:bit
+      lines:
+        - Push it all the way into the slot on the driver board.
+        - Ask your teacher which way it faces.
+      wire: 0
+      button: It's in
+      video: driver-board
+      stuck:
+        - The gold edge goes down into the slot.
+        - Push it in straight. It should feel tight.
+    - title: Plug in the left servo
+      lines:
+        - Find column **2** on the board. Push the plug onto its three pins.
+        - "**Brown or black** goes on **G**."
+      wire: "4-6"
+      button: The left one is in
+      video: driver-board
+      stuck: &plug
+        - Use the block of pins that has a 5V row, not the 3V row.
+        - Orange or yellow goes on S. Brown or black goes on G.
+    - title: Plug in the right servo
+      lines:
+        - Find column **8**. Push the plug onto its three pins.
+        - "**Brown or black** goes on **G**."
+      wire: "7-9"
+      button: The right one is in
+      video: driver-board
+      stuck: *plug
+    - title: Connect the battery pack
+      lines:
+        - Red wire to **VM**. Black wire to **G**.
+        - Loosen the screw, push the wire in, tighten the screw.
+      wire: "10-11"
+      button: Both are tight
+      video: driver-board
+      stuck:
+        - Look for the blue block with two screws.
+        - Pull each wire softly. It should not come out.
+    - pick: Which column is your **left** servo on?
+      choices: &cols ["Column 2", "Column 8"]
+      field: 0
+      stuck: &trace
+        - Follow the wire from the servo to the board with your finger.
+        - Look for the small number printed by the pins.
+    - pick: Which column is your **right** servo on?
+      choices: *cols
+      field: 1
+      stuck: *trace
+    - title: Show your teacher
+      lines:
+        - Ask your teacher to check the plugs and the battery wires.
+        - Keep the batteries **out**.
+      wire: all
+      button: My teacher checked it
+      stuck:
+        - Check it with your partner first. Does every wire match the picture?
+        - Left on 2, right on 8, red on VM, black on G.
+  - - title: Pin on the servo mounts
+      lines:
+        - Get a flat plate. Put one servo mount on each end.
+        - Push the pins in until they click.
+      picture: lesson
+      button: Both are on
+      video: starter-robot
+      stuck:
+        - Pin in the wrong hole? Use the pin remover. Never your teeth.
+        - Wheels point in? Swap the two mounts.
+    - title: Pin on the other two mounts
+      lines:
+        - Add the board mount and the battery mount.
+        - None of them should wiggle.
+      button: All four are on
+      video: starter-robot
+      stuck:
+        - Watch the video to see where they go.
+        - Push the pins in from the bottom.
+    - title: Click in the servos
+      lines:
+        - Lay each servo on its side in its mount. Push until it clicks.
+        - The servo on column **2** goes on your left.
+      button: Both clicked in
+      video: starter-robot
+      stuck:
+        - Sit behind your robot. Your left is its left.
+        - Two small ears drop into the grooves first.
+    - title: Add the rest
+      lines:
+        - Click in the board and the battery pack.
+        - Push on the two wheels.
+      button: My robot is built
+      video: starter-robot
+      stuck:
+        - Board slides around? Put a rubber band over each end.
+        - The wheels should turn freely and not rub.
+    - tap: How do you know a wheel rolls forward?
+      choices:
+        - Its top moves away from me
+        - Its top moves toward me
+      answer: 0
+      hints:
+        1: Sit behind the robot. Turn a wheel with your finger. Which way would it roll?
+  - - start: Robot
+    - title: Add the servo extension
+      lines:
+        - Click the **gear** at the top right. Click **Extensions**.
+        - Search for **servo**. Click it.
+      makecode: true
+      button: I added it
+      stuck:
+        - The gear is the settings button.
+        - It worked if you see Servos in the list on the left.
+    - title: Put in this code
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - Button A spins the left wheel.
+      code: lesson
+      copy_all: true
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red line under servos? Go Back and add the servo extension.
+    - title: Power it up
+      lines:
+        - Plug in the USB cable. Click **Download**.
+        - Put the batteries in. Turn the pack on.
+      button: It's on
+      stuck:
+        - First time? Click the three dots by Download. Pick Connect Device.
+        - Something hot? Take the batteries out and call your teacher.
+    - title: Spin the left wheel
+      lines:
+        - Hold the robot **up in the air**.
+        - Hold **A**. Then hold **B**.
+      button: It spins both ways
+      stuck:
+        - Nothing? Check that the batteries are in and the pack is on.
+        - The right wheel spins? The two plugs are swapped. Batteries out first, then swap them.
+  - - title: Use both wheels
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Now your code knows **left** and **right**.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - download: Lift the robot. Hold **A**. Both wheels should spin.
+      button: Both spin
+      stuck:
+        - Only one spins? Check that the plugs are on columns 2 and 8.
+    - pick: Hold A. Which way does the top of the **left** wheel move?
+      choices: &way ["Away from me", "Toward me"]
+      field: 0
+      stuck: &behind
+        - Sit behind your robot. Look at the very top of the wheel.
+        - There is no wrong answer. Tap what you see.
+    - pick: Hold A. Which way does the top of the **right** wheel move?
+      choices: *way
+      field: 1
+      stuck: *behind
+    - tap: Both got the same speed. Why do they roll opposite ways?
+      choices:
+        - The servos face opposite ways
+        - One is broken
+        - One has less power
+      answer: 0
+      hints:
+        1: They both work. Look at how the servos sit on the plate.
+        2: They get the same power. Look at how the servos sit on the plate.
+  - - title: Teach it to go forward
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "Now `forward()` runs both wheels the right way."
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: Lift it. Press **A**. Both tops should move **away** from you.
+      button: They go forward
+      stuck:
+        - Both come toward you? On line 6 add a minus, and on line 7 take it away.
+    - title: Did yours go backward?
+      lines:
+        - "No? Press the green button. Yes? Change `speed` to `-speed` on line 6."
+        - "Then change `-speed` to `speed` on line 7."
+      code: lesson
+      new: "6,7"
+      show: "3-8"
+      button: It goes forward
+      stuck:
+        - Only one of the two lines has a minus sign.
+        - Click Download again after you change it.
+    - tap: What makes the wheels go?
+      choices:
+        - "`forward()`"
+        - "`def forward():`"
+      answer: 0
+      hints:
+        1: The def lines only teach it what forward means. Which one tells it to go now?
+  - - title: Find the lonely stop()
+      lines:
+        - "Look for `stop()` alone, right above `while True:`."
+        - Delete it and **everything under it**.
+      copy: false
+      code: |
+        def stop():
+            left.stop()
+            right.stop()
+
+        stop()
+        while True:
+      new: "5,6"
+      button: It's deleted
+      stuck:
+        - "Keep the part that starts with def stop():"
+        - Click before stop(). Hold Shift and Ctrl and press End. Then Backspace.
+    - title: Add back and turns
+      lines:
+        - Copy this. Paste it at the bottom of your code.
+        - Now it knows how to back up and turn.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck:
+        - Your def forward and def stop parts must still be above it.
+        - The word def must touch the left edge.
+    - download: Lift it. Press **A** to back up. Press **B** to turn.
+      button: Both work
+      stuck:
+        - Red line under forward or stop? Those parts must be at the top.
+    - tap: When it turns, what do the wheels do?
+      choices:
+        - One goes forward and one goes back
+        - Both go forward
+        - Both stop
+      answer: 0
+      hints:
+        1: Then it would drive straight. Press B and look at each wheel.
+        2: Press B and look at each wheel.
+  - - title: Delete the loop again
+      lines:
+        - "Look for `stop()` alone, right above `while True:`."
+        - Delete it and **everything under it**.
+      copy: false
+      code: |
+        def turn_right():
+            left.run(speed)
+            right.run(speed)
+
+        stop()
+        while True:
+      new: "5,6"
+      button: It's deleted
+      stuck:
+        - Keep all the def parts.
+        - Click before stop(). Hold Shift and Ctrl and press End. Then Backspace.
+    - title: Add the square
+      lines:
+        - Copy this. Paste it at the bottom of your code.
+        - "`range(4)` does it 4 times. A square has 4 sides."
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck:
+        - All the def parts must still be above it.
+        - The words turn_time and def must touch the left edge.
+    - download: Lift it. Press **A**. Watch the wheels do 4 sides.
+      button: It works in the air
+      stuck:
+        - It never stops? Copy the square code and paste it again.
+    - pick: What does it do on each side?
+      choices:
+        - forward, stop, turn right, stop
+        - turn left, back up, stop
+        - forward, forward, forward
+      field: 0
+      stuck:
+        - Read the lines under range(4), one at a time.
+        - Press A and watch one side.
+    - title: Try it on the floor
+      lines:
+        - Unplug the USB cable. Put it on the floor. Press **A**.
+        - "Turns too far? Make `turn_time` smaller. Not enough? Make it bigger."
+      button: It drives a square
+      stuck:
+        - Change it by 50 each time. Then download again.
+        - It won't be perfect. Close is good.
+  - - match: ""
+      lines:
+        - Works already? Then you are done.
+        - Not working? Click Copy and paste it over all of your code.
+      button: My robot works
+      stuck:
+        - Click in your code. Press Ctrl + A. Then press Ctrl + V to paste over it.
+        - Goes backward now? Move the minus sign in forward() again.
+        - Robot turns off or twitches? The batteries may be weak.
+    - title: Put it away
+      lines:
+        - Take the batteries **out**.
+        - Keep your robot in one piece. Put it in your team's bin.
+      button: Batteries are out
+      stuck:
+        - Batteries left in can get hot. Always take them out.
+        - Can't find your bin? Ask your partner, then your teacher.
+addons:
+  - ext: 0
+    icon: "💃"
+    about: Press B and your robot dances.
+    lines: &tail
+      - "Delete from the last `while True:` down."
+      - Copy this. Paste it at the bottom. Click **Download**.
+    code: |
+      def dance():
+          turn_left()
+          basic.pause(300)
+          turn_right()
+          basic.pause(300)
+          backward()
+          basic.pause(300)
+          stop()
+          basic.show_icon(IconNames.HAPPY)
+
+      while True:
+          if input.button_is_pressed(Button.A):
+              square()
+          elif input.button_is_pressed(Button.B):
+              dance()
+          basic.pause(20)
+    stuck: &keep
+      - Keep all the other def parts above it.
+      - Lift the robot up the first time you try it.
+  - ext: 2
+    icon: "🔺"
+    about: Press B to drive a triangle.
+    lines: *tail
+    code: |
+      def triangle():
+          for i in range(3):
+              forward()
+              basic.pause(1000)
+              stop()
+              turn_right()
+              basic.pause(turn_time * 1.33)
+              stop()
+
+      while True:
+          if input.button_is_pressed(Button.A):
+              square()
+          elif input.button_is_pressed(Button.B):
+              triangle()
+          basic.pause(20)
+    stuck: *keep
+reflect:
+  ask: What can your robot do?
+  starter: When I press A, my robot ...

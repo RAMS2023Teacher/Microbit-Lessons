@@ -13,9 +13,12 @@ These files are **generated** by `python tools/build.py`. Don't edit them here: 
 
 | File | Add it as | Size |
 |---|---|---|
-| `Assets.gs` | Script (+ → Script), name it `Assets` | 798 KB |
-| `Code.gs` | Script (+ → Script), name it `Code` | 280 KB |
-| `Data.gs` | Script (+ → Script), name it `Data` | 735 KB |
+| `Assets.gs` | Script (+ → Script), name it `Assets` | 815 KB |
+| `Code.gs` | Script (+ → Script), name it `Code` | 282 KB |
+| `Data.gs` | Script (+ → Script), name it `Data` | 734 KB |
+| `Screens.gs` | Script (+ → Script), name it `Screens` | 259 KB |
+
+   **Updating from a version before the no-scroll lessons?** `Screens.gs` is new: add it as a Script file named `Screens`.
 
    **Updating from the earlier version?** Delete the old `Pages1` file (and any `Styles`, `App` or `Editor` HTML files).
 

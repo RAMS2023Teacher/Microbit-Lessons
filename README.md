@@ -5,7 +5,7 @@ A project-based micro:bit course for middle school: **13 projects**, each teachi
 step by step, checks their progress, and collects their finished projects. It runs as a **Google Apps Script web app**
 in the teacher's school Google account, and student work stays in the teacher's Drive.
 
-**To install or update it, follow [dist/apps-script/INSTALL.md](dist/apps-script/INSTALL.md)** (paste 3 Script files).
+**To install or update it, follow [dist/apps-script/INSTALL.md](dist/apps-script/INSTALL.md)** (paste 4 Script files).
 
 ## How a lesson works (like the App Inventor curriculum)
 
@@ -42,6 +42,9 @@ in the teacher's school Google account, and student work stays in the teacher's 
 * **🧯 "Not working?"** starts closed, so a step is the instruction, the code, the test and the question.
 * **🌿 A calmer look.** Flat pale background, thin light outlines and soft shadows in place of thick navy borders, and
   one colored edge on each box so the eye has one place to start.
+
+* **📱 No-scroll lessons.** Every 7th grade lesson also comes one small action at a time, with nothing to scroll and
+  answers to tap. It is off until you turn it on on a class page, for one lesson or all of them, one class at a time. See "No-scroll lessons" in docs/LESSONS.md.
 
 ### Teacher review (like Pixel Trail)
 

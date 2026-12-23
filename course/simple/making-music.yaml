@@ -1,0 +1,318 @@
+# The no-scroll version of Making Music (course/lessons/05-making-music.yaml). How to write one: docs/LESSONS.md.
+id: making-music
+mission:
+  title: Make the micro:bit play music
+  lines:
+    - You will play notes, a whole song and a siren.
+    - A loop plays notes again so you type less.
+steps:
+  - - start: Making Music
+  - - title: Play three notes
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - The first number is how high the note is.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - sim: You should hear three notes.
+      button: I hear them
+      stuck:
+        - Turn up the sound on your Chromebook.
+        - Click the speaker button under the micro:bit on the screen.
+    - tap: Which note is the highest?
+      choices:
+        - "523"
+        - "440"
+        - "262"
+      answer: 0
+      hints:
+        1: Listen to the second and third notes. Which one is higher?
+        2: 262 is the first note. A bigger number makes a higher sound.
+  - - title: See the sound
+      lines:
+        - Sounds have shapes. The micro:bit makes the **square** one.
+        - It turns on and off very fast.
+      picture: lesson
+      button: I found the square
+      stuck:
+        - Look at the second box.
+        - A square wave sounds buzzy, like an old video game.
+    - pick: Note C is 262. How many times does it turn on each second?
+      choices:
+        - 262 times
+        - 1 time
+      field: 0
+      stuck: &hz
+        - The number of the note is how many times it turns on.
+        - Look for the same number in the question.
+    - pick: Note A is 440. How many times does it turn on each second?
+      choices:
+        - 440 times
+        - 262 times
+      field: 1
+      stuck: *hz
+  - - title: Does your micro:bit have a speaker?
+      lines:
+        - Look at the front. A gold **micro:bit logo** you can touch means yes.
+        - "Yes? You can skip the wires. Press the button until **Listen**."
+      button: I checked
+      stuck:
+        - A newer micro:bit (V2) has a gold logo at the top.
+        - Not sure? Use the headphones.
+    - title: Add the yellow wire
+      lines:
+        - Clip one end on **0** on the micro:bit.
+        - Clip the other end on the very **end** of the headphone plug.
+      wire: 2
+      button: Next wire
+      stuck: &plug
+        - The plug has black rings around it. The part past the last ring is the tip.
+        - Have a speaker? You don't need this wire.
+    - title: Add the black wire
+      lines:
+        - Clip one end on **GND** on the micro:bit.
+        - Clip the other end on the plug's long part, by the cord.
+      wire: 3
+      button: Both wires are on
+      stuck:
+        - The clips must not touch each other.
+        - Have a speaker? You don't need this wire.
+    - title: Listen
+      lines:
+        - Plug in the USB cable. Click **Download**.
+        - Hold the headphones **away** from your ears first. It can be loud.
+      button: I hear three notes
+      stuck:
+        - No sound? Move the yellow clip closer to the end of the plug.
+        - First time? Click the three dots by Download. Pick Connect Device.
+  - - title: Add a rest
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Now the notes have names. **C**, **E** and **G**.
+      code: lesson
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - sim: Listen for a short quiet part after the first note.
+      button: I hear it
+      stuck: &sound
+        - Turn up the sound on your Chromebook.
+    - title: Change the speed
+      lines:
+        - On line 1, change **120** to **240**. Listen.
+        - Then try **60**.
+      code: lesson
+      new: "1"
+      button: I tried both
+      stuck:
+        - Only change the number in the ( ) on line 1.
+        - Click the circle arrow under the micro:bit to play it again.
+    - tap: Which number makes the song faster?
+      choices:
+        - "240"
+        - "60"
+      answer: 0
+      hints:
+        1: Try 60 again. Is it fast or slow?
+  - - title: Use a loop
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "`range(4)` means do it 4 times."
+      code: lesson
+      button: I pasted it
+      stuck: *paste
+    - sim: Count the notes. You should hear four short ones, then one longer one.
+      button: I counted them
+      stuck: *sound
+    - tap: How do you play the first note 8 times?
+      choices:
+        - Change `range(4)` to `range(8)`
+        - Change 120 to 8
+        - Paste line 4 again
+      answer: 0
+      hints:
+        1: 120 is the speed. Which number says how many times?
+        2: Line 4 is the last note. Look at line 2.
+  - - title: Start a real song
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - The song is Hot Cross Buns.
+      code: lesson
+      button: I pasted it
+      stuck: *paste
+    - sim: You should hear the same three notes two times.
+      button: I hear it
+      stuck: *sound
+    - tap: Which lines play two times?
+      choices:
+        - The lines that are pushed in
+        - All the lines
+        - The last line
+      answer: 0
+      hints:
+        1: Line 1 only sets the speed. Look at which lines are under the word for.
+        2: More than one line plays again. Look at the spaces at the start.
+  - - title: Finish the song
+      lines:
+        - Click at the end of line 5. Press **Enter**.
+        - Copy the yellow lines. Paste them there.
+      code: lesson
+      show: 5-12
+      button: I pasted them
+      stuck:
+        - The word for must touch the left edge. Press Backspace if it doesn't.
+        - Messy? Go Back, paste the first part again, then add these.
+    - sim: You should hear the whole song.
+      button: I hear the whole song
+      stuck: *sound
+    - number: How many notes are in the song?
+      lines:
+        - Play it again and count.
+      field: 0
+      stuck:
+        - Count on your fingers with your partner. Part one has 6 notes.
+        - Part one is 6. The fast part is 8. The end is 3. Add them.
+    - number: How many lines say play_tone?
+      lines:
+        - Look in your code and count them.
+      field: 1
+      stuck:
+        - Count only the lines with the word play_tone.
+        - There are 3 at the start, 2 in the middle and 3 at the end.
+  - - title: Make a sound slide up
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "`i` counts up. 0, 1, 2, 3 and so on."
+      code: lesson
+      button: I pasted it
+      stuck: *paste
+    - sim: You should hear a sound that slides up.
+      button: It slides up
+      stuck: *sound
+    - pick: "The first time, `i` is 0. What number plays first?"
+      choices:
+        - "400"
+        - "430"
+      field: 0
+      stuck:
+        - Do the math. 0 times 30 is 0. Then add 400.
+        - Look at line 2. It starts at 400.
+    - pick: "The last time, `i` is 19. What number plays last?"
+      lines: ["19 × 30 = 570. Now add 400."]
+      choices:
+        - "970"
+        - "570"
+      field: 1
+      stuck:
+        - Add 570 and 400.
+        - It should be bigger than 570.
+  - - title: Make a siren
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - It slides up, then down, 3 times.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - sim: You should hear a siren go up and down 3 times.
+      button: I hear a siren
+      stuck: *sound
+    - tap: What does the 3 on line 2 do?
+      choices:
+        - It plays the siren 3 times
+        - It makes it louder
+        - It waits 3 seconds
+      answer: 0
+      hints:
+        1: Change the 3 to a 1 and listen. What is different?
+        2: Change the 3 to a 1 and listen. What is different?
+  - - title: One micro:bit, one sound
+      lines:
+        - Your micro:bit plays **one** note at a time.
+        - Old video games had four sounds playing together.
+      picture: lesson
+      button: Got it
+      stuck:
+        - Each box is one sound in the game.
+        - One sound is called a channel.
+    - tap: How can you play two notes at the same time?
+      choices:
+        - Use two micro:bits
+        - Turn up the sound
+        - Use a bigger number
+      answer: 0
+      hints:
+        1: That makes it louder, but it is still one note.
+        2: That makes one higher note. You need two sounds.
+  - - title: Now make your own song
+      lines:
+        - Copy this. Paste it over your siren.
+        - It is a start. You will change it next.
+      code: |
+        music.set_tempo(120)
+        for i in range(2):
+            music.play_tone(Note.C, music.beat(BeatFraction.WHOLE))
+            music.play_tone(Note.E, music.beat(BeatFraction.WHOLE))
+        for i in range(4):
+            music.play_tone(Note.G, music.beat(BeatFraction.HALF))
+      button: I pasted it
+      stuck: *paste
+    - title: Change the notes
+      lines:
+        - Change the letters after `Note.` to any of these.
+        - "**C  D  E  F  G  A  B**"
+      code: |
+        music.set_tempo(120)
+        for i in range(2):
+            music.play_tone(Note.C, music.beat(BeatFraction.WHOLE))
+            music.play_tone(Note.E, music.beat(BeatFraction.WHOLE))
+        for i in range(4):
+            music.play_tone(Note.G, music.beat(BeatFraction.HALF))
+      new: "3,4,6"
+      button: I like my song
+      stuck:
+        - Change one letter. Listen. Then change the next one.
+        - Use capital letters.
+    - title: Play it for your partner
+      lines:
+        - Change the speed on line 1 if you want.
+        - Then play your song for your partner.
+      button: They heard it
+      stuck:
+        - To play it again, click the circle arrow under the micro:bit.
+        - On a real micro:bit, click Download first.
+addons:
+  - ext: 1
+    icon: "🔫"
+    about: Press B to hear a laser.
+    lines: &bottom
+      - Copy this. Paste it at the bottom of your code.
+      - Click **Download**. Try it.
+    code: |
+      def on_button_pressed_b():
+          for i in range(15):
+              music.play_tone(1500 - i * 80, 20)
+      input.on_button_pressed(Button.B, on_button_pressed_b)
+    stuck:
+      - The word def must touch the left edge.
+      - Wait for your song to end. Then press B.
+  - ext: 2
+    icon: "🥁"
+    about: Numbers count the beat.
+    lines: *bottom
+    stuck:
+      - The word for must touch the left edge.
+      - The two lines under for are pushed in the same.
+  - ext: 4
+    icon: "📜"
+    about: Put your notes in one list.
+    lines: *bottom
+    stuck:
+      - The words notes and for must touch the left edge.
+      - Change the letters in the list to make a new song.
+reflect:
+  ask: What does your song sound like?
+  starter: My song goes ...
