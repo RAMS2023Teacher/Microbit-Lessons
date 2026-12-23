@@ -1,0 +1,551 @@
+# The no-scroll version of Distance Detector: one small action on each screen, answers to tap, almost no typing.
+# How it works and how to write one: docs/LESSONS.md, "No-scroll lessons".
+# It goes with course/lessons/08-distance-detector.yaml: `steps` has one list of screens for each build step there,
+# in the same order, so a student's saved steps, XP and the gradebook mean the same thing in both versions.
+id: distance-detector
+
+circuit:                      # the wires, in order: color, micro:bit pin, sensor pin
+  - [red, 3V, VCC]
+  - [yellow, P1, Trig]
+  - [green, P2, Echo]
+  - [black, GND, GND]
+
+mission:
+  title: Make a distance detector
+  lines:
+    - It measures how far away your hand is.
+    - When your hand is too close, it shows an **X**.
+
+steps:
+  # 1 · Meet the ultrasonic sensor
+  - - title: Find the two eyes
+      lines:
+        - One eye sends out a sound you can't hear.
+        - The other eye listens for the echo.
+      picture:
+        type: compare
+        items:
+          - {icon: "📢", title: "Eye 1", text: "sends a sound"}
+          - {icon: "🧱", title: "Your hand", text: "the sound bounces back"}
+          - {icon: "👂", title: "Eye 2", text: "hears the echo"}
+      button: I found the eyes
+      stuck:
+        - Look for a small board with two silver circles. Those are the eyes.
+        - No sensor? Get one from Station 4.
+    - title: Find the four labels
+      lines:
+        - Look next to the four metal pins.
+        - Find **VCC**, **Trig**, **Echo** and **GND**.
+      picture:
+        type: compare
+        items:
+          - {icon: "🔋", title: "VCC", text: "power"}
+          - {icon: "📢", title: "Trig", text: "send a sound"}
+          - {icon: "👂", title: "Echo", text: "hear the echo"}
+          - {icon: "⏚", title: "GND", text: "ground"}
+      button: I found all four
+      stuck:
+        - The labels are tiny. Turn the sensor over and check both sides.
+        - Hold it close to a light.
+    - tap: What does the sensor do for the micro:bit?
+      choices:
+        - It tells the micro:bit something (input)
+        - It shows something for the micro:bit (output)
+      answer: 0
+      hints:
+        1: The LED screen shows things. The sensor listens for an echo. Try again.
+
+  # 2 · Plug the sensor into the breadboard
+  - - title: Unplug the USB cable
+      lines:
+        - Pull the USB cable out of the micro:bit.
+        - Always unplug before you move wires.
+      button: It's unplugged
+      stuck:
+        - The micro:bit's lights should be off.
+        - Is a battery pack plugged in? Unplug that too.
+    - title: Push in the sensor
+      lines:
+        - Use **column j**, rows **26, 27, 28 and 29**.
+        - The eyes point **away** from the breadboard.
+      wire: 0
+      button: It's in
+      video: distance-circuit
+      stuck:
+        - Find the letter j on the edge. Then count along to row 26.
+        - One pin goes in each row. Push gently until it stands up by itself.
+    - sensor: Which label is in row 26?
+      lines:
+        - Read the label on **your** sensor.
+
+  # 3 · Wire it to the micro:bit
+  - - title: Add the red wire
+      lines:
+        - Clip it on **3V** on the micro:bit.
+        - Push the pin end into **row {VCC}**. That is VCC.
+      wire: 1
+      button: Next wire
+      video: distance-circuit
+      stuck:
+        - The clip grabs the big gold pad marked 3V.
+        - Use any empty hole in row {VCC}. Use f, g, h or i.
+    - title: Add the yellow wire
+      lines:
+        - Clip it on **1** on the micro:bit.
+        - Push the pin end into **row {Trig}**. That is Trig.
+      wire: 2
+      button: Next wire
+      video: distance-circuit
+      stuck:
+        - The clip grabs the big gold pad marked 1, not 0 or 2.
+        - Use any empty hole in row {Trig}. Use f, g, h or i.
+    - title: Add the green wire
+      lines:
+        - Clip it on **2** on the micro:bit.
+        - Push the pin end into **row {Echo}**. That is Echo.
+      wire: 3
+      button: Next wire
+      video: distance-circuit
+      stuck:
+        - The clip grabs the big gold pad marked 2.
+        - Use any empty hole in row {Echo}. Use f, g, h or i.
+    - title: Add the black wire
+      lines:
+        - Clip it on **GND** on the micro:bit.
+        - Push the pin end into **row {GND}**. That is GND.
+      wire: 4
+      button: All four wires are in
+      video: distance-circuit
+      stuck:
+        - The clip grabs the big gold pad marked GND.
+        - Use any empty hole in row {GND}. Use f, g, h or i.
+    - title: Ask your partner to check
+      lines:
+        - Do all four wires match the picture?
+        - Make sure no metal clips touch.
+      wire: all
+      button: My partner checked
+      video: distance-circuit
+      stuck:
+        - Follow one wire at a time with your finger, from the micro:bit to its row.
+        - Working alone? Check each wire against the picture yourself.
+
+  # 4 · Send a ping and time the echo
+  - - title: Start a new project
+      lines:
+        - Click **Open MakeCode**, then **New Project**.
+        - Name it **Distance Detector**. Click **Create**.
+      makecode: true
+      button: I made it
+      stuck:
+        - MakeCode opens in a new tab at the top of your screen.
+        - New Project is the big box with a + sign, under My Projects.
+    - title: Switch to Python
+      lines:
+        - At the top, click the arrow next to **JavaScript**. Pick **Python**.
+        - Delete all the code you see.
+      makecode: true
+      button: It's empty
+      stuck:
+        - The switch is at the top, in the middle. It says Blocks and JavaScript, or Python.
+        - To delete it all, click in the code, press Ctrl + A, then Backspace.
+    - title: Put in this code
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - It sends a sound and times the echo.
+      code: |
+        while True:
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            basic.show_number(echo)
+      new: "1-8"
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - title: Send it to the micro:bit
+      lines:
+        - Plug in the USB cable.
+        - Click **Download** in MakeCode. Wait for numbers.
+      button: I see numbers
+      stuck:
+        - Click the three dots next to Download. Choose Connect Device.
+        - Only a real micro:bit can hear echoes. The one on the screen can't.
+    - tap: Move your hand closer. What happens to the number?
+      choices:
+        - It gets smaller
+        - It gets bigger
+        - It is always 0
+      answer: 0
+      hints:
+        1: Hold your hand flat in front of the eyes. Move it in slowly and watch again.
+        2: "No echo came back. Unplug. Check yellow: 1 to Trig. Check green: 2 to Echo."
+
+  # 5 · Turn the echo into centimeters
+  - - title: Add a line for centimeters
+      lines:
+        - Click at the end of line 7. Press **Enter**.
+        - Type the yellow line.
+      code: |
+        while True:
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            cm = Math.round(echo / 58)
+            basic.show_number(echo)
+      new: "8"
+      show: "6-9"
+      button: I added it
+      stuck:
+        - The new line starts right under the word echo, not at the edge.
+        - Math has a capital M. The slash is the key next to the right Shift.
+    - title: Show centimeters
+      lines:
+        - "On line 9, change `echo` to `cm`."
+      code: |
+        while True:
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            cm = Math.round(echo / 58)
+            basic.show_number(cm)
+      new: "9"
+      show: "7-9"
+      button: I changed it
+      stuck:
+        - Only change the word inside the ( ) on line 9.
+        - Keep both of the ( ) marks.
+    - title: Add a short rest
+      lines:
+        - Click at the end of line 9. Press **Enter**.
+        - Type the yellow line.
+      code: |
+        while True:
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            cm = Math.round(echo / 58)
+            basic.show_number(cm)
+            basic.pause(100)
+      new: "10"
+      show: "8-10"
+      button: I added it
+      stuck:
+        - The new line starts right under the word basic.
+        - Red lines? Check for the dot and both ( ) marks.
+    - title: Download and test
+      lines:
+        - Click **Download**.
+        - Hold your hand in front of the eyes.
+      button: Close is a small number
+      stuck:
+        - Did you click Download again? The micro:bit keeps the old code until you do.
+        - Red lines in MakeCode? Compare lines 7 to 10 with the last screen.
+    - tap: The echo is 580. Divide by 58. How far away is it?
+      choices:
+        - 1 cm
+        - 10 cm
+        - 58 cm
+      answer: 1
+      hints:
+        0: 58 ÷ 58 is 1. But 580 is ten times bigger. Try again.
+        2: 58 is the number we divide by. What is 580 ÷ 58?
+
+  # 6 · Is it telling the truth? Test it with a ruler
+  - - title: Set up the ruler
+      lines:
+        - Put the **0** end at the front of the sensor.
+        - Stand a book up on the ruler.
+      picture:
+        type: flow
+        steps:
+          - {icon: "👀", label: "Sensor at 0"}
+          - {icon: "📏", label: "Ruler, flat"}
+          - {icon: "📕", label: "Book, standing up"}
+        caption: This checks if your sensor is right. It is called calibration.
+      button: It's set up
+      stuck:
+        - The ruler lies flat on the table. It points away from the eyes.
+        - Use the cm side of the ruler, not inches.
+    - number: What does it show at 5 cm?
+      lines: ["Put the book at **5 cm**. Hold it still."]
+      field: 0
+      unit: cm
+      stuck: &ruler
+        - Hold the book straight up. Wait for the same number a few times.
+        - It doesn't have to match the ruler. Type what you see.
+    - number: What does it show at 10 cm?
+      lines: ["Move the book to **10 cm**. Hold it still."]
+      field: 1
+      unit: cm
+      stuck: *ruler
+    - number: What does it show at 20 cm?
+      lines: ["Move the book to **20 cm**. Hold it still."]
+      field: 2
+      unit: cm
+      stuck: *ruler
+    - number: What does it show at 30 cm?
+      lines: ["Move the book to **30 cm**. Hold it still."]
+      field: 3
+      unit: cm
+      stuck: *ruler
+
+  # 7 · Make your own command
+  - - title: Name your code
+      lines:
+        - Delete line 1. Type the yellow line there.
+        - "Now these lines have a name: **distance**."
+      code: |
+        def distance():
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            cm = Math.round(echo / 58)
+            basic.show_number(cm)
+            basic.pause(100)
+      new: "1"
+      show: "1-4"
+      button: I changed line 1
+      stuck:
+        - "Line 1 used to say while True: and now it says def distance():"
+        - "Don't forget the colon : at the end."
+    - title: Send back the answer
+      lines:
+        - "On line 8, change `cm =` to `return`."
+      code: |
+        def distance():
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            return Math.round(echo / 58)
+            basic.show_number(cm)
+            basic.pause(100)
+      new: "8"
+      show: "6-9"
+      button: I changed line 8
+      stuck:
+        - Delete cm and the = sign. Type return and a space.
+        - Red lines are OK for now. You fix them on the next screens.
+    - title: Delete the last two lines
+      lines:
+        - Delete lines 9 and 10.
+        - Now line 8 is the last line.
+      code: |
+        def distance():
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            return Math.round(echo / 58)
+      show: "5-8"
+      button: They're gone
+      stuck:
+        - Delete the show_number line and the pause line.
+        - Deleted too much? Press Ctrl + Z to undo.
+    - title: Add the loop
+      lines:
+        - Click after line 8. Press **Enter** twice.
+        - Copy the yellow lines. Paste them there.
+      code: |
+        def distance():
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            return Math.round(echo / 58)
+
+        while True:
+            cm = distance()
+            basic.show_number(cm)
+            basic.pause(100)
+      new: "10-13"
+      show: "7-13"
+      button: I added the loop
+      stuck:
+        - The word while must touch the left edge. Press Backspace if it doesn't.
+        - The three lines under while are pushed in.
+    - title: Download and test
+      lines:
+        - Click **Download**. Move your hand.
+        - It should work just like before.
+      button: It still works
+      stuck:
+        - Did you click Download again?
+        - "Red lines? Check that while touches the left edge and ends with a colon :"
+    - tap: Why did we put the code in a function?
+      choices:
+        - To make the sound louder
+        - Because the sensor only works in a function
+        - So one word, distance(), does it all
+      answer: 2
+      hints:
+        0: The sound didn't change. Look at your loop. How does it measure now?
+        1: The sensor worked before we made the function. Look at your loop again.
+
+  # 8 · Make the micro:bit react
+  - - title: Make it react
+      lines:
+        - Delete line 12, the `show_number` line.
+        - Copy the yellow lines. Paste them there.
+      code: |
+        def distance():
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            return Math.round(echo / 58)
+
+        while True:
+            cm = distance()
+            if cm < 10:
+                basic.show_icon(IconNames.NO)
+            elif cm < 30:
+                basic.show_icon(IconNames.SMALL_SQUARE)
+            else:
+                basic.show_icon(IconNames.YES)
+            basic.pause(100)
+      new: "12-17"
+      show: "10-18"
+      button: I pasted them
+      stuck:
+        - The word if lines up right under cm.
+        - Click at the very start of the empty line before you paste.
+    - title: Download and test
+      lines:
+        - Click **Download**.
+        - Start far away. Move your hand in slowly.
+      picture:
+        type: compare
+        items:
+          - {icon: "✅", title: "Far", text: "a check mark"}
+          - {icon: "◻️", title: "Closer", text: "a small square"}
+          - {icon: "❌", title: "Very close", text: "an X"}
+      button: I saw all three
+      stuck:
+        - Did you click Download again?
+        - Only see an X? Point the eyes at something flat, about an arm away.
+    - tap: Your hand is 20 cm away. What shows?
+      choices:
+        - The X
+        - The small square
+        - The check mark
+      answer: 1
+      hints:
+        0: The X needs a number under 10. Is 20 under 10?
+        2: The check mark needs 30 or more. Is 20 that big?
+
+  # 9 · Checkpoint: the whole program
+  - - title: Does it match?
+      lines:
+        - Here is the whole program.
+        - Not the same as yours? Click **Copy** and paste it over all of your code.
+      code: |
+        def distance():
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            control.wait_micros(2)
+            pins.digital_write_pin(DigitalPin.P1, 1)
+            control.wait_micros(10)
+            pins.digital_write_pin(DigitalPin.P1, 0)
+            echo = pins.pulse_in(DigitalPin.P2, PulseValue.HIGH)
+            return Math.round(echo / 58)
+
+        while True:
+            cm = distance()
+            if cm < 10:
+                basic.show_icon(IconNames.NO)
+            elif cm < 30:
+                basic.show_icon(IconNames.SMALL_SQUARE)
+            else:
+                basic.show_icon(IconNames.YES)
+            basic.pause(100)
+      copy_all: true
+      button: My detector works
+      stuck:
+        - Click in your code. Press Ctrl + A. Then press Ctrl + V to paste over it.
+        - Click Download again after you paste.
+
+# Ship it: pick one add-on. `ext` is its place in the lesson's `ship.extensions` (0 is the first), so what a student
+# picks shows on the review page as usual. Every blank is filled in: nothing to work out alone.
+addons:
+  - ext: 0
+    icon: "📏"
+    title: Digital ruler
+    about: Press A to measure.
+    lines:
+      - "Delete everything from `while True:` down."
+      - Copy this. Paste it at the bottom. Click **Download**.
+    code: |
+      while True:
+          if input.button_is_pressed(Button.A):
+              cm = distance()
+              basic.show_number(cm)
+          basic.pause(20)
+    stuck: &addon
+      - "Keep the def distance(): part at the top. Only change what is under it."
+      - The word while must touch the left edge.
+  - ext: 1
+    icon: "🚨"
+    title: Intruder alarm
+    about: It goes off when something comes close.
+    lines:
+      - "Delete everything from `while True:` down."
+      - Copy this. Paste it at the bottom. Click **Download**.
+    code: |
+      basic.show_icon(IconNames.ASLEEP)
+      while distance() > 30:
+          basic.pause(100)
+      while True:
+          basic.show_icon(IconNames.ANGRY)
+          music.play_tone(Note.C5, 200)
+          basic.clear_screen()
+          basic.pause(100)
+    stuck:
+      - Point it at a clear space first. Then press the reset button on the back.
+      - No sound? An older micro:bit needs headphones to make sound.
+  - ext: 2
+    icon: "🚗"
+    title: Parking sensor
+    about: It beeps faster when you get close.
+    lines:
+      - "Delete everything from `while True:` down."
+      - Copy this. Paste it at the bottom. Click **Download**.
+    code: |
+      while True:
+          cm = distance()
+          if cm < 50:
+              music.play_tone(Note.C, 50)
+              basic.pause(cm * 10)
+          else:
+              basic.pause(100)
+    stuck:
+      - "Keep the def distance(): part at the top. Only change what is under it."
+      - No sound? An older micro:bit needs headphones to make sound.
+
+reflect:
+  ask: What does your detector do now?
+  starter: When something gets close, my detector ...

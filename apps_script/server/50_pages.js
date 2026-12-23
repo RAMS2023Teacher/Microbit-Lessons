@@ -114,6 +114,7 @@ function teacherPage_(path) {
     tab_icons: TAB_ICONS_.map(function (t) { return { id: t[0], label: t[2] }; }), tab_icon: cfg.tab_icon || 'logo', tab_icon_url: faviconUrl_(),
     logo_refused: !!PropertiesService.getScriptProperties().getProperty('logo:refused') })) };
   if ((m = /^\/teacher\/classes\/(\w+)$/.exec(path))) return { name: 'classroom', title: 'Class', data: merge_(base, merge_(gradebook(m[1]), { course: courseCards_(null, courseOfClass_(cfg, m[1])),
+    simple_lessons: simpleOf_(courseOfClass_(cfg, m[1])).map(function (id) { return { id: id, title: DATA.lessons[id].title, on: (cfg.classes[m[1]].simple || []).indexOf(id) >= 0 }; }),
     grade: courseOfClass_(cfg, m[1]), grades: DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].name }; }), arcade: arcadeTeacher_(cfg, m[1]),
     classes: classPicker_(cfg) })) };
   if ((m = /^\/teacher\/classes\/(\w+)\/students\/(.+)$/.exec(path))) return { name: 'student', title: 'Student', data: merge_(base, studentDetail(m[1], decodeURIComponent(m[2]))) };
@@ -145,7 +146,7 @@ function teacherPage_(path) {
     map.nodes.forEach(function (n) { if (!n.soon) n.state = 'open'; });
     return { name: 'map', title: 'Skill tree', data: merge_(base, { map: map }) };
   }
-  if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], null, cfg, base, true);
+  if ((m = /^\/lessons\/([\w-]+?)(\/simple)?$/.exec(path))) return lessonPage_(m[1], null, cfg, base, true, !!m[2]);
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
 }
 
@@ -272,7 +273,7 @@ function lessonPhotos_(L) {
   return out;
 }
 
-function lessonPage_(lid, rec, cfg, base, teacher) {
+function lessonPage_(lid, rec, cfg, base, teacher, simple) {
   var L = DATA.lessons[lid];
   var c = DATA.course_by_id[lid];
   if (L && rec && !teacher && L.course !== courseOf_(rec, cfg))
@@ -282,7 +283,8 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
   var state = p ? JSON.parse(JSON.stringify(p)) : newProgress_(L);
   if (p && p.quiz_answers) state.quiz_results = gradeQuiz_(L, p.quiz_answers);
   return { name: 'lesson', title: L.title, mainClass: 'lesson-main',
-           data: merge_(base, { lesson: publicLesson_(L), mounts: lessonMounts_(L), photos: lessonPhotos_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
+           data: merge_(base, { simple: simple || simpleFor_(rec, cfg, lid) ? SCREENS[lid] || null : null, has_simple: teacher && !!SCREENS[lid],
+                                lesson: publicLesson_(L), mounts: lessonMounts_(L), photos: lessonPhotos_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
                                 lesson_xp: rec ? lessonXp_(rec, lid) : 0, xp_possible: possibleXp_(L), stars: lessonStars_(L, p),
                                 pct: percent_(p, L), feedback: rec ? ((cfg.feedback[rec.email] || {})[lid] || '') : '',
                                 ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),

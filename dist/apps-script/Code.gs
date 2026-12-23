@@ -349,6 +349,7 @@ function recentWins_(rec) {
 //   quiz_answers, quiz_score, quiz_best, quiz_total, quiz_attempts
 //   ext: { "0": true }, reflect: [...], share, shipped_at (sent to the teacher), review (62_review.js)
 //   partner, partner2 (the others in a pair or a group of three: 40_api.js), started_at, updated_at, completed_at
+//   steps[i].by_screens: that step was done in the no-scroll version (simpleFor_)
 //   layout: which layout of the build the steps are numbered for (fixLayout_), when the lesson's steps have moved
 
 var STAGES_ = [['mission', 'Mission', '🎯'], ['build', 'Build', '🛠️'], ['quiz', 'Quiz', '🧠'], ['ship', 'Ship it', '🚀']];
@@ -420,6 +421,7 @@ function lessonStars_(L, p) {
 
 /** A step counts when every Test it box is ticked, its question is answered and its blanks are filled. */
 function stepComplete_(S, row) {
+  if (row.by_screens) return true;             // every screen of the no-scroll version was done
   var ticked = row.tests || [];
   for (var t = 0; t < (S.test || []).length; t++) if (ticked.indexOf(t) < 0) return false;
   if (S.ask && String(row.answer || '').trim().length < 2) return false;
@@ -428,15 +430,21 @@ function stepComplete_(S, row) {
 }
 
 /** What's still missing before a project can be shipped (empty when it's ready). */
-function shipMissing_(L, p) {
+function shipMissing_(L, p, simple) {
   var out = [], ship = L.ship || {};
   if (!SHARE_RE_.test(String(p.share || ''))) out.push('Paste your MakeCode share link (it starts with https://makecode.microbit.org/).');
   else if (!makecodeId_(p.share)) out.push('That is the editor\'s address, not a share link. In MakeCode click Share, then Share Project, and copy the link it gives you (like https://makecode.microbit.org/_Ab12Cd34Ef56).');
   if ((ship.extensions || []).length && !Object.keys(p.ext || {}).some(function (k) { return p.ext[k]; })) out.push('Check at least one extension you added.');
   (ship.reflect || []).forEach(function (q, i) {
+    if (simple && i) return;                     // the no-scroll version asks for one sentence
     if (String((p.reflect || [])[i] || '').trim().length < 3) out.push('Answer: ' + q);
   });
   return out;
+}
+
+/** Does this student see the no-scroll version of a lesson? The teacher turns it on for one class at a time. */
+function simpleFor_(rec, cfg, lid) {
+  return !!SCREENS[lid] && !!rec && studentClassIds_(rec, cfg).some(function (c) { return (cfg.classes[c].simple || []).indexOf(lid) >= 0; });
 }
 
 function gradeQuiz_(L, answers) {
@@ -1959,6 +1967,7 @@ var RUN_ = {
   classroomPackage: function (a) { return classroomPackage(a[0], a[1], a[2]); },
   classroomPush: function (a) { return classroomPush(a[0]); },
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
+  setSimple: function (a) { return setSimple(a[0], a[1], a[2]); },
   pickRobotChallenge: function (a) { return pickRobotChallenge(a[0], a[1]); },
   robotTeam: function (a) { return robotTeam(a[0], a[1]); },
   nameRobot: function (a) { return nameRobot(a[0], a[1]); },
@@ -1993,7 +2002,7 @@ var RUN_ = {
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
 var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, postRobotBuild: 1, setRobotDue: 1, renameRobotBuild: 1, updateAssignment: 1, removeStudent: 1,
-                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1, setDiagnostic: 1, robotTeam: 1 };
+                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1, setSimple: 1, setDiagnostic: 1, robotTeam: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
   if (!fn) return { status: 404, body: { ok: false, error: 'Maker Lab doesn\'t know "' + name + '". Reload the page; if it keeps happening, the files may be from different versions.' } };
@@ -2006,8 +2015,8 @@ function badRequest_(msg) { var e = new Error(msg); e.status = 400; return e; }
 
 var API_ = {
   mission: function (ctx, L, p, d) {
-    p.talk = text_(d.talk, 2000);
-    p.mission_done = p.talk.trim().length >= 3;
+    if (d.talk !== undefined || !d.simple) p.talk = text_(d.talk, 2000);
+    p.mission_done = String(p.talk || '').trim().length >= 3 || (!!d.simple && simpleFor_(ctx.rec, ctx.cfg, L.id));   // the no-scroll version has no partner question
     return finish_(ctx, L, p);
   },
 
@@ -2021,6 +2030,7 @@ var API_ = {
     });
     if (d.answer !== undefined) row.answer = text_(d.answer, 2000);
     if (d.fields !== undefined) row.fields = (d.fields || []).slice(0, (S.fields || []).length).map(function (f) { return text_(String(f == null ? '' : f), 200); });
+    if (d.screens && simpleFor_(ctx.rec, ctx.cfg, L.id)) row.by_screens = true;      // the no-scroll version sends a step when its last screen is done
     row.done = stepComplete_(S, row);
     p.steps[i] = row;
     p.step_at = Math.max(p.step_at || 0, row.done ? Math.min(i + 1, L.build.length - 1) : i);
@@ -2051,7 +2061,7 @@ var API_ = {
       (d.ext || []).forEach(function (k) { if (typeof k === 'number' && ((L.ship || {}).extensions || [])[k]) p.ext[k] = true; });
     }
     if (d.reflect !== undefined) p.reflect = (d.reflect || []).slice(0, ((L.ship || {}).reflect || []).length).map(function (r) { return text_(String(r || ''), 2000); });
-    var missing = shipMissing_(L, p);
+    var missing = shipMissing_(L, p, !!d.simple && simpleFor_(ctx.rec, ctx.cfg, L.id));
     if (d.submit) {
       if (missing.length) return finish_(ctx, L, p, { ok: false, missing: missing });
       var old = p.review || {}, again = status === 'returned' || status === 'draft';
@@ -2325,6 +2335,23 @@ function setRobotOpen(cid, on) {
   if (on) c.robot_open = true; else delete c.robot_open;
   saveConfig_(cfg);
   return { ok: true, robot_open: !!c.robot_open };
+}
+
+/** The lessons of a course that have a no-scroll version, in lesson order. */
+function simpleOf_(course) {
+  return DATA.courses[course].order.filter(function (id) { return !!SCREENS[id]; });
+}
+
+/** Turns the no-scroll version of a lesson ('*': of every lesson) on or off for a class. Saved work counts in both versions. */
+function setSimple(cid, lid, on) {
+  var cfg = teacher_(), c = cfg.classes[cid];
+  if (!c) throw new Error('No such class.');
+  if (lid !== '*' && !SCREENS[lid]) throw new Error('That lesson has no no-scroll version.');
+  var list = lid === '*' ? [] : (c.simple || []).filter(function (x) { return x !== lid; });
+  if (on) list = list.concat(lid === '*' ? simpleOf_(courseOfClass_(cfg, cid)) : [lid]);
+  if (list.length) c.simple = list; else delete c.simple;
+  saveConfig_(cfg);
+  return { ok: true, on: !!on };
 }
 
 function deleteClass(cid, typedName) {
@@ -3564,6 +3591,7 @@ function teacherPage_(path) {
     tab_icons: TAB_ICONS_.map(function (t) { return { id: t[0], label: t[2] }; }), tab_icon: cfg.tab_icon || 'logo', tab_icon_url: faviconUrl_(),
     logo_refused: !!PropertiesService.getScriptProperties().getProperty('logo:refused') })) };
   if ((m = /^\/teacher\/classes\/(\w+)$/.exec(path))) return { name: 'classroom', title: 'Class', data: merge_(base, merge_(gradebook(m[1]), { course: courseCards_(null, courseOfClass_(cfg, m[1])),
+    simple_lessons: simpleOf_(courseOfClass_(cfg, m[1])).map(function (id) { return { id: id, title: DATA.lessons[id].title, on: (cfg.classes[m[1]].simple || []).indexOf(id) >= 0 }; }),
     grade: courseOfClass_(cfg, m[1]), grades: DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].name }; }), arcade: arcadeTeacher_(cfg, m[1]),
     classes: classPicker_(cfg) })) };
   if ((m = /^\/teacher\/classes\/(\w+)\/students\/(.+)$/.exec(path))) return { name: 'student', title: 'Student', data: merge_(base, studentDetail(m[1], decodeURIComponent(m[2]))) };
@@ -3595,7 +3623,7 @@ function teacherPage_(path) {
     map.nodes.forEach(function (n) { if (!n.soon) n.state = 'open'; });
     return { name: 'map', title: 'Skill tree', data: merge_(base, { map: map }) };
   }
-  if ((m = /^\/lessons\/([\w-]+)$/.exec(path))) return lessonPage_(m[1], null, cfg, base, true);
+  if ((m = /^\/lessons\/([\w-]+?)(\/simple)?$/.exec(path))) return lessonPage_(m[1], null, cfg, base, true, !!m[2]);
   return { name: 'error', title: 'Not found', data: { message: "We couldn't find that page." } };
 }
 
@@ -3722,7 +3750,7 @@ function lessonPhotos_(L) {
   return out;
 }
 
-function lessonPage_(lid, rec, cfg, base, teacher) {
+function lessonPage_(lid, rec, cfg, base, teacher, simple) {
   var L = DATA.lessons[lid];
   var c = DATA.course_by_id[lid];
   if (L && rec && !teacher && L.course !== courseOf_(rec, cfg))
@@ -3732,7 +3760,8 @@ function lessonPage_(lid, rec, cfg, base, teacher) {
   var state = p ? JSON.parse(JSON.stringify(p)) : newProgress_(L);
   if (p && p.quiz_answers) state.quiz_results = gradeQuiz_(L, p.quiz_answers);
   return { name: 'lesson', title: L.title, mainClass: 'lesson-main',
-           data: merge_(base, { lesson: publicLesson_(L), mounts: lessonMounts_(L), photos: lessonPhotos_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
+           data: merge_(base, { simple: simple || simpleFor_(rec, cfg, lid) ? SCREENS[lid] || null : null, has_simple: teacher && !!SCREENS[lid],
+                                lesson: publicLesson_(L), mounts: lessonMounts_(L), photos: lessonPhotos_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
                                 lesson_xp: rec ? lessonXp_(rec, lid) : 0, xp_possible: possibleXp_(L), stars: lessonStars_(L, p),
                                 pct: percent_(p, L), feedback: rec ? ((cfg.feedback[rec.email] || {})[lid] || '') : '',
                                 ability: (function () { var rb = robotState_(L.course, rec ? rec.progress : {}); return (rb && rb.ability_of[lid]) || null; })(),
@@ -4561,7 +4590,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "bd533fa77d";
-var BUILD_EXPECT = {"Assets": "7545e0c4ed", "Data": "a2a585ad14"};
-var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
+var BUILD_ID = "265850bd89";
+var BUILD_EXPECT = {"Assets": "14bae24d7f", "Data": "a3b042c42f", "Screens": "dbd8da7480"};
+var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs", "Screens.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

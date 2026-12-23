@@ -1,0 +1,249 @@
+# The no-scroll version of Blink an LED (course/lessons/02-blink-an-led.yaml). How to write one: docs/LESSONS.md.
+id: blink-an-led
+mission:
+  title: Make a real light blink
+  lines:
+    - You will build a circuit with a small light.
+    - Then your code will make it blink forever.
+steps:
+  - - start: Blink
+    - title: Put in this code
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - "`while True:` means do this forever."
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - sim: A square should blink on and off.
+    - tap: When does the square stop blinking?
+      choices:
+        - After one blink
+        - After 500 blinks
+        - It never stops
+      answer: 2
+      hints:
+        0: Watch it a little longer. Did it blink again?
+        1: 500 is how long it waits. Look at line 1. What does it say?
+  - - title: Find the long leg
+      lines:
+        - Hold up your light. It is called an **LED**.
+        - The **long** leg is **+**. The short leg is **–**.
+      picture: lesson
+      button: I found the long leg
+      stuck:
+        - Hold the legs side by side. One sticks out farther.
+        - Same length? The round edge is flat on the – side.
+    - tap: Which leg is +?
+      choices:
+        - The long leg
+        - The short leg
+      answer: 0
+      hints:
+        1: Look at the picture again. Plus means more, so it is longer.
+  - - title: Find the resistor
+      lines:
+        - It is a tiny tube with colored stripes.
+        - It keeps too much power from burning out the LED.
+      picture: lesson
+      button: I found it
+      stuck:
+        - It has a thin wire at each end.
+        - No resistor? Get one from Station 3.
+    - title: Bend its legs
+      lines:
+        - Bend both legs down, like a table.
+        - It has no + or –. Any way round is fine.
+      button: They're bent
+      stuck:
+        - Bend each leg close to the tube.
+        - Be gentle, so the legs don't snap.
+  - - title: Meet the breadboard
+      lines:
+        - Five holes in a short row are joined inside.
+        - The holes on the two sides of the middle gap are **not** joined.
+      picture: lesson
+      button: I see the rows
+      stuck:
+        - Find the numbers along the edge. Each number is one row.
+        - The gap is the long groove down the middle.
+    - tap: How do you join two parts on a breadboard?
+      choices:
+        - Put them in the same short row
+        - Put them far apart
+        - Twist their legs together
+      answer: 0
+      hints:
+        1: The holes in one short row are joined inside. Try again.
+        2: You don't have to twist anything. The breadboard joins them for you.
+  - - unplug: true
+    - title: Add the black wire
+      lines:
+        - Clip it on **GND** on the micro:bit.
+        - Push the pin end into the **blue – line**, hole **1**.
+      wire: 1
+      button: Next part
+      stuck: &rail
+        - The clip grabs the big gold pad marked GND.
+        - The blue line runs along the edge. Any hole on that line is fine.
+    - title: Add the green wire
+      lines:
+        - Clip it on **0** on the micro:bit.
+        - Push the pin end into hole **e5**.
+      wire: 2
+      button: Next part
+      stuck:
+        - Find the letter e at the end. Then count to 5.
+        - Your wire can be any color. Just use the right holes.
+    - title: Add the resistor
+      lines:
+        - Put one leg in hole **c5**.
+        - Put the other leg in hole **c9**.
+      wire: 3
+      button: Next part
+      stuck:
+        - One leg goes in the same row as the green wire, row 5.
+        - Push gently until both legs are in.
+    - title: Add the LED
+      lines:
+        - Put the **long** leg in hole **a9**.
+        - Put the **short** leg in the **blue – line**.
+      wire: 4
+      button: The LED is in
+      stuck:
+        - The long leg goes in the same row as the resistor, row 9.
+        - The short leg goes on the same blue line as the black wire.
+    - check_wires: true
+  - - title: Turn on the light
+      lines:
+        - Delete your code. Type this line.
+        - The **1** at the end means **on**.
+      code: lesson
+      button: I typed it
+      stuck:
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Watch the capitals in DigitalPin.P0
+    - download: Look at your LED. It should be on.
+      button: It's on!
+      stuck:
+        - Dark? Turn the LED around. The long leg goes in row 9.
+        - Still dark? Check that the green wire is on 0.
+    - tap: What number turns the light off?
+      choices:
+        - "0"
+        - "1"
+        - "500"
+      answer: 0
+      hints:
+        1: 1 is on. That is what you have now.
+        2: This pin only knows two numbers. One is on and one is off.
+  - - title: Make it blink
+      lines:
+        - Delete your code. Copy this and paste it.
+        - It goes on, waits, goes off, and waits.
+      code: lesson
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - download: Your LED should blink on and off.
+      button: It blinks!
+      stuck:
+        - Always on? Check that line 4 ends with 0.
+        - Always off? Check your wires with the picture in the last step.
+    - tap: Which line turns the LED off?
+      choices:
+        - Line 2
+        - Line 3
+        - Line 4
+      answer: 2
+      hints:
+        0: Line 2 ends with a 1. That means on.
+        1: Line 3 waits. Look for the line that ends with a 0.
+  - - title: Make it faster
+      lines:
+        - Change **both** 500s to **100**.
+        - A small number is a short wait.
+      code: lesson
+      button: I changed both
+      stuck:
+        - Change line 3 and line 5.
+        - Only change the number. Keep the ( ) marks.
+    - download: It should blink fast now.
+      button: It's faster
+    - number: What is the fastest blink you can see?
+      lines:
+        - Try **50**, then **20**. Change both lines and download.
+        - Type the smallest number that still looks like blinking.
+      field: 0
+      stuck: &try
+        - Change lines 3 and 5 to the same number. Then download.
+        - There is no wrong answer. Type the number you like.
+    - number: What speed do you like best?
+      lines:
+        - Try some numbers. Type your favorite here.
+      field: 1
+      stuck: *try
+  - - title: Blink the screen too
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - The two yellow lines are new. They show a heart.
+      code: lesson
+      copy_all: true
+      new: "3,6"
+      button: I pasted it
+      stuck: *paste
+    - download: The heart and the LED should blink together.
+      button: They blink together
+    - tap: What makes the heart go away?
+      choices:
+        - "`basic.clear_screen()`"
+        - "`basic.pause(500)`"
+        - "`basic.show_icon(IconNames.HEART)`"
+      answer: 0
+      hints:
+        1: Pause only waits. Which line clears the screen?
+        2: That line shows the heart. Look for the one that clears it.
+  - - match: ""
+      button: My blinker works
+    - title: Follow the power
+      lines:
+        - Trace the path with your finger.
+        - Start at **0**. End at **GND**.
+      picture:
+        type: flow
+        steps:
+          - {icon: "🔌", label: "Pin 0"}
+          - {icon: "🟫", label: "Resistor"}
+          - {icon: "💡", label: "LED"}
+          - {icon: "⏚", label: "GND"}
+      button: I followed it
+      stuck:
+        - Start at the green wire. Which row does it go to? What else is in that row?
+        - It goes through the resistor, then the LED, then the black wire.
+addons:
+  - ext: 0
+    icon: "💓"
+    about: Two quick blinks, then a rest.
+    lines: &all
+      - Delete all your code. Copy this and paste it.
+      - Click **Download**. Watch your LED.
+    stuck: *paste
+  - ext: 2
+    icon: "🅰️"
+    about: It blinks only while you hold A.
+    lines: *all
+    stuck:
+      - Hold button A down. Don't just tap it.
+      - All the lines must stay pushed in, just like you see here.
+  - ext: 3
+    icon: "🔆"
+    about: The light goes dim, medium, then bright.
+    lines: *all
+    stuck:
+      - It says AnalogPin here, not DigitalPin.
+      - Hard to see? Cover the LED with your hand.
+reflect:
+  ask: What does your light do?
+  starter: My LED blinks because the code ...

@@ -296,7 +296,17 @@
 
     // ------------------------------------------------------------ page frame
     const xpPossible = d.xp_possible;
-    main.innerHTML =
+    const side = needSide(L.mission) + wordsSide() +
+      (ML.teacher || d.simple ? '' : `<div class="side-panel help-panel" id="help-box"></div>`) +
+      (d.feedback ? `<div class="side-panel"><h3>💬 From your teacher</h3><div id="fb"></div></div>` : '') +
+      `<div class="side-panel" id="partner-panel" ${ML.teacher ? 'hidden' : ''}><h3>👥 Partner or group</h3><div id="partner-box"></div></div>` +
+      `<div class="side-panel"><h3>🎁 Rewards</h3><div class="side-row">⭐ This lesson <b id="xp-side">${d.lesson_xp} XP</b></div>` +
+      `<div class="side-row">🏅 Stars <span id="stars">${'★'.repeat(d.stars)}${'☆'.repeat(3 - d.stars)}</span></div>` +
+      `<p class="muted small">Stars: perfect quiz · an extension · shipped.</p></div>` +
+      `<a class="small" href="/help">❓ How do I use MakeCode?</a>` + (d.key ? teacherKey() : '');
+    if (d.simple) { document.body.classList.add('simple-lesson'); main.innerHTML = window.SimpleLesson.html(d, side, E); }
+    else main.innerHTML =
+      (d.has_simple ? `<p class="small simple-link">📱 This lesson has a no-scroll version. <a href="/lessons/${E(L.id)}/simple">Try it →</a> Turn it on for students on a class page.</p>` : '') +
       `<section class="banner ${E(L.color)}"><div class="banner-icon">${E(L.icon)}</div><div>` +
       `<h1>${E(L.title)}</h1><p>${E(L.tagline)}</p><div class="pills"><span class="pill">Lesson ${E(L.number)}</span>` +
       (d.ability ? `<span class="pill ability-pill">${E(d.ability.icon)} Robot ability: ${E(d.ability.name)}</span>` : '') +
@@ -306,15 +316,7 @@
       `<div class="lesson-grid"><div id="stage-view"></div><aside class="lesson-side">` +
       `<a class="btn go makecode-btn" href="${E(d.makecode)}" target="_blank" rel="noopener">🧰 Open MakeCode ↗</a>` +
       (d.build_help ? `<a class="btn ghost build-help-btn" href="/robot-help" target="_blank">🧭 Build help: parts, your walkthrough, videos ↗</a>` : '') +
-      needSide(L.mission) + wordsSide() +
-      (ML.teacher ? '' : `<div class="side-panel help-panel" id="help-box"></div>`) +
-      (d.feedback ? `<div class="side-panel"><h3>💬 From your teacher</h3><div id="fb"></div></div>` : '') +
-      `<div class="side-panel" id="partner-panel" ${ML.teacher ? 'hidden' : ''}><h3>👥 Partner or group</h3><div id="partner-box"></div></div>` +
-      `<div class="side-panel"><h3>🎁 Rewards</h3><div class="side-row">⭐ This lesson <b id="xp-side">${d.lesson_xp} XP</b></div>` +
-      `<div class="side-row">🏅 Stars <span id="stars">${'★'.repeat(d.stars)}${'☆'.repeat(3 - d.stars)}</span></div>` +
-      `<p class="muted small">Stars: perfect quiz · an extension · shipped.</p></div>` +
-      `<a class="small" href="/help">❓ How do I use MakeCode?</a>` +
-      (d.key ? teacherKey() : '') + `</aside></div>`;
+      side + `</aside></div>`;
     if (d.feedback) $('fb').textContent = d.feedback;
 
     function teacherKey() {
@@ -324,13 +326,14 @@
         k.standards.map((s) => `<li><b>${E(s.code)}</b> ${E(s.how)}</li>`).join('') + '</ul></details>';
     }
     function drawXp(xp, stars) {
-      $('xp-chip').textContent = `⭐ ${xp} / ${xpPossible} XP`;
+      if ($('xp-chip')) $('xp-chip').textContent = `⭐ ${xp} / ${xpPossible} XP`;
       $('xp-side').textContent = xp + ' XP';
       if (typeof stars === 'number') $('stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     }
     const shipTag = () => { const t = (review || {}).status; return t === 'submitted' ? ' <small>⏳ with teacher</small>' : t === 'returned' ? ' <small>🔧 fix it</small>' : ''; };
     function drawStages() {
       const nav = $('stages');
+      if (!nav) return;                              // the no-scroll version has its own progress bar
       nav.innerHTML = STAGES.map((st, i) => {
         const done = stagesDone[st[0]], here = view === st[0];
         return (i ? `<span class="stage-bar${stagesDone[STAGES[i - 1][0]] ? ' done' : ''}"></span>` : '') +
@@ -730,7 +733,7 @@
         if (st === 'returned' && b.share && b.share === sentLink &&
             !confirm('This is the same share link you sent before. MakeCode links don\'t change when you edit, so your teacher would see your old code.\n\nIn MakeCode, click Share again and paste the new link.\n\nShip it with the old link anyway?')) return;
         // not linked to a partner yet: they say "just me" or pick their partner first
-        if (!ML.teacher && partnerNow && partnerNow.status !== 'paired' && $('sp-solo') && !$('sp-solo').checked) {
+        if (partnerUnanswered()) {
           $('ship-missing').textContent = $('sp-check').checked ? 'Pick your partner at the top and press "Link us as partners" first.'
             : 'First answer the question at the top: did you work with a partner?';
           $('ship-partner').scrollIntoView({ block: 'center' });
@@ -818,6 +821,7 @@
         return localStorage.getItem('ml-solo:' + L.id) === '1';
       } catch (e) { return !!(document.getElementById('sp-solo') || {}).checked; }
     }
+    const partnerUnanswered = () => !ML.teacher && !!partnerNow && partnerNow.status !== 'paired' && !!$('sp-solo') && !$('sp-solo').checked;
     function drawShipPartner() {
       const box = $('ship-partner');
       if (!box || ML.teacher || !partnerNow) return;
@@ -934,7 +938,15 @@
     }
 
     drawStages();
-    show(view);
+    if (d.simple) {
+      const nextLink = (st) => ((st === 'submitted' || st === 'approved') && !d.next ? '<p><a class="btn small" href="/">Back to Home ▶</a></p>' : '');
+      window.SimpleLesson.start({ d, L, S, E, C, $, ML, api, put, setLocked, highlight, picture, needGroups, needHead, needTicks, drawVideo, openLink, drawShipPartner, nextFor: nextLink,
+        wire: (root) => { root.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', () => copy(b))); root.querySelectorAll('[data-read]').forEach((b) => b.addEventListener('click', () => readAloud(b))); },
+        saveNeed: (list) => { try { localStorage.setItem(needKey, JSON.stringify(list)); } catch (e) { /* the ticks still show */ } },
+        stages: () => stagesDone, reviewStatus: () => (review ? review.status : (S.shipped_at ? 'submitted' : '')),
+        reviewBanner: (st) => (st ? reviewBanner(st).replace(/Paste it below and press <b>Ship it again<\/b>/, 'Press <b>I fixed it</b>, paste it, and send it again').replace(/<p class="small muted">Changed something\?.*?<\/p>/, '') : ''),
+        partnerUnanswered, partnered: () => !!partnerNow && (partnerNow.status === 'paired' || !!partnerNow.team_wait), shipped: () => { shippedBy = null; S.shipped_at = new Date().toISOString(); review = Object.assign({}, review || {}, { status: 'submitted' }); } });
+    } else show(view);
     if (!ML.teacher) { if (d.partner) drawPartner(d.partner); else partner(); }      // it usually comes with the page (50_pages.js)
 
     // ------------------------------------------------------------ ✋ I'm stuck: rings on the teacher's class display

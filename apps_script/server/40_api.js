@@ -112,6 +112,7 @@ var RUN_ = {
   classroomPackage: function (a) { return classroomPackage(a[0], a[1], a[2]); },
   classroomPush: function (a) { return classroomPush(a[0]); },
   setRobotOpen: function (a) { return setRobotOpen(a[0], a[1]); },
+  setSimple: function (a) { return setSimple(a[0], a[1], a[2]); },
   pickRobotChallenge: function (a) { return pickRobotChallenge(a[0], a[1]); },
   robotTeam: function (a) { return robotTeam(a[0], a[1]); },
   nameRobot: function (a) { return nameRobot(a[0], a[1]); },
@@ -146,7 +147,7 @@ var RUN_ = {
 // Teacher actions that read, change and save the settings file take turns (two tabs, like the class display and the
 // class page, could otherwise save over each other). Slow ones (Google Classroom, giving everyone play time) don't.
 var RUN_LOCKED_ = { createClass: 1, setClassGrade: 1, deleteClass: 1, assignLessons: 1, setDueDates: 1, linkPartners: 1, postRobotBuild: 1, setRobotDue: 1, renameRobotBuild: 1, updateAssignment: 1, removeStudent: 1,
-                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1, setDiagnostic: 1, robotTeam: 1 };
+                    saveFeedback: 1, giveBonus: 1, saveVideos: 1, screenSave: 1, setTabIcon: 1, postToClassroom: 1, setRobotOpen: 1, setSimple: 1, setDiagnostic: 1, robotTeam: 1 };
 function runCall_(d) {
   var name = d && d.fn, fn = RUN_[name];
   if (!fn) return { status: 404, body: { ok: false, error: 'Maker Lab doesn\'t know "' + name + '". Reload the page; if it keeps happening, the files may be from different versions.' } };
@@ -159,8 +160,8 @@ function badRequest_(msg) { var e = new Error(msg); e.status = 400; return e; }
 
 var API_ = {
   mission: function (ctx, L, p, d) {
-    p.talk = text_(d.talk, 2000);
-    p.mission_done = p.talk.trim().length >= 3;
+    if (d.talk !== undefined || !d.simple) p.talk = text_(d.talk, 2000);
+    p.mission_done = String(p.talk || '').trim().length >= 3 || (!!d.simple && simpleFor_(ctx.rec, ctx.cfg, L.id));   // the no-scroll version has no partner question
     return finish_(ctx, L, p);
   },
 
@@ -174,6 +175,7 @@ var API_ = {
     });
     if (d.answer !== undefined) row.answer = text_(d.answer, 2000);
     if (d.fields !== undefined) row.fields = (d.fields || []).slice(0, (S.fields || []).length).map(function (f) { return text_(String(f == null ? '' : f), 200); });
+    if (d.screens && simpleFor_(ctx.rec, ctx.cfg, L.id)) row.by_screens = true;      // the no-scroll version sends a step when its last screen is done
     row.done = stepComplete_(S, row);
     p.steps[i] = row;
     p.step_at = Math.max(p.step_at || 0, row.done ? Math.min(i + 1, L.build.length - 1) : i);
@@ -204,7 +206,7 @@ var API_ = {
       (d.ext || []).forEach(function (k) { if (typeof k === 'number' && ((L.ship || {}).extensions || [])[k]) p.ext[k] = true; });
     }
     if (d.reflect !== undefined) p.reflect = (d.reflect || []).slice(0, ((L.ship || {}).reflect || []).length).map(function (r) { return text_(String(r || ''), 2000); });
-    var missing = shipMissing_(L, p);
+    var missing = shipMissing_(L, p, !!d.simple && simpleFor_(ctx.rec, ctx.cfg, L.id));
     if (d.submit) {
       if (missing.length) return finish_(ctx, L, p, { ok: false, missing: missing });
       var old = p.review || {}, again = status === 'returned' || status === 'draft';

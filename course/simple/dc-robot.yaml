@@ -1,0 +1,416 @@
+# The no-scroll version of DC Motors (course/lessons/13-dc-robot.yaml). How to write one: docs/LESSONS.md.
+# A wheel that rolls the wrong way is fixed on the board (swap its two wires), not in the code. So everyone's code is
+# the same, and a student can always delete everything and paste the next version.
+id: dc-robot
+mission:
+  title: Make a robot that drives
+  lines:
+    - You will connect two motors and build a small robot.
+    - Then your code will make it drive in a square.
+steps:
+  - - title: Find your two motors
+      lines:
+        - They are the yellow boxes. Each one has **two wires**.
+        - More power makes them spin faster.
+      picture: lesson
+      button: I found both
+      stuck:
+        - The motors are at Station 5.
+        - Three wires on yours? That is a servo. Do the Servo Motors lesson.
+    - tap: How do you make a motor spin backward?
+      choices:
+        - Send the power the other way
+        - Give it more power
+        - Turn the power off
+      answer: 0
+      hints:
+        1: More power makes it faster, but it still spins the same way.
+        2: Then it stops. How do you flip the way it spins?
+  - - title: Find the driver board
+      lines:
+        - A motor needs lots of power. This board gives it power from the batteries.
+        - Find the long **slot** and the blue **screws**.
+      picture: lesson
+      button: I found them
+      stuck:
+        - The micro:bit fits in the slot.
+        - The screws sit on small blue boxes by the edge. Each has a label.
+    - tap: Where does the power for the motors come from?
+      choices:
+        - The battery pack
+        - The micro:bit
+        - The Chromebook
+      answer: 0
+      hints:
+        1: The micro:bit is too weak. What has lots of power?
+        2: The Chromebook only sends code. What has lots of power?
+  - - title: Take the batteries out
+      lines:
+        - Take the batteries **out** of the pack. Unplug the USB cable.
+        - Keep them out until your teacher checks your wires.
+      button: They're out
+      stuck:
+        - Slide the battery pack open. Your teacher can show you.
+        - Never let the bare red and black wires touch.
+    - title: Push in the micro:bit
+      lines:
+        - Push it all the way into the slot on the driver board.
+        - Ask your teacher which way it faces.
+      wire: 0
+      button: It's in
+      video: driver-board
+      stuck:
+        - The gold edge goes down into the slot.
+        - Push it in straight. It should feel tight.
+    - title: Connect the right motor
+      lines:
+        - Put its two wires in **B1** and **B2**.
+        - Loosen the screw, push the wire in, tighten the screw.
+      wire: "4-5"
+      button: The right one is in
+      video: dc-motor
+      stuck: &screw
+        - Either wire can go in either hole.
+        - Pull each wire softly. It should not come out.
+    - title: Connect the left motor
+      lines:
+        - Put its two wires in **A1** and **A2**.
+        - Loosen the screw, push the wire in, tighten the screw.
+      wire: "6-7"
+      button: The left one is in
+      video: dc-motor
+      stuck: *screw
+    - title: Connect the battery pack
+      lines:
+        - Red wire to **VM**. Black wire to **G**.
+        - Don't let the bare ends touch.
+      wire: "8-9"
+      button: Both are tight
+      video: driver-board
+      stuck:
+        - The labels are printed next to the screws.
+        - Pull each wire softly. It should not come out.
+    - title: Show your teacher
+      lines:
+        - Ask your teacher to check all six wires.
+        - Keep the batteries **out**.
+      wire: all
+      button: My teacher checked it
+      stuck:
+        - Check it with your partner first. Does every wire match the picture?
+        - Left on A, right on B, red on VM, black on G.
+  - - title: Pin on the motor mounts
+      lines:
+        - Get a flat plate. Put one motor mount on each end.
+        - Push the pins in until they click.
+      picture: lesson
+      button: Both are on
+      video: starter-robot
+      stuck:
+        - Pin in the wrong hole? Use the pin remover. Never your teeth.
+        - Wheels point in? Turn that mount around.
+    - title: Pin on the other two mounts
+      lines:
+        - Add the board mount and the battery mount.
+        - None of them should wiggle.
+      button: All four are on
+      video: starter-robot
+      stuck:
+        - Watch the video to see where they go.
+        - Push the pins in from the bottom.
+    - title: Click in the motors
+      lines:
+        - Push each motor straight down until it clicks.
+        - The motor on **A** goes on your left.
+      button: Both clicked in
+      video: starter-robot
+      stuck:
+        - Sit behind your robot. Your left is its left.
+        - The part that holds the wheel sticks out past the edge.
+    - title: Add the rest
+      lines:
+        - Click in the board and the battery pack.
+        - Push on the two wheels.
+      button: My robot is built
+      video: starter-robot
+      stuck:
+        - Board slides around? Put a rubber band over each end.
+        - The wheels should not rub on anything.
+    - tap: How do you know a wheel rolls forward?
+      choices:
+        - Its top moves away from me
+        - Its top moves toward me
+      answer: 0
+      hints:
+        1: Sit behind the robot. Turn a wheel with your finger. Which way would it roll?
+  - - start: DC Robot
+    - title: Put in this code
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - It turns on one wheel.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - title: Power it up
+      lines:
+        - Plug in the USB cable. Click **Download**.
+        - Lift the robot. Put the batteries in. Turn the pack on.
+      button: A wheel spins
+      stuck:
+        - Nothing spins? Is the pack on? Is the micro:bit pushed all the way in?
+        - It hums but won't spin? Change 600 to 800 and download again.
+    - pick: Which wheel spins?
+      choices: [Left, Right]
+      field: 0
+      stuck: &behind
+        - Sit behind your robot. Your left is its left.
+        - There is no wrong answer. Tap what you see.
+    - title: Swap the two motors
+      when: [[5, 0, Right]]
+      lines:
+        - Batteries **out**. Put the left motor on **A** and the right one on **B**.
+        - Batteries in. Now the **left** wheel should spin.
+      button: Now the left one spins
+      stuck: *screw
+    - pick: Which way does the left wheel roll?
+      lines: [Look at the very top of the wheel.]
+      choices:
+        - Forward. The top moves away from me
+        - Backward. The top moves toward me
+      field: 1
+      stuck: *behind
+    - title: Fix the left wheel
+      when: [[5, 1, Backward]]
+      lines:
+        - Batteries **out**. Swap the two wires in **A1** and **A2**.
+        - Batteries in. Now it should roll forward.
+      button: It rolls forward
+      stuck: *screw
+    - title: Turn the pack off
+      lines:
+        - Turn off the battery pack, so the wheel stops.
+        - Turn it on again each time you test.
+      button: It's off
+      stuck:
+        - Look for a small switch on the battery pack.
+        - No switch? Take one battery out.
+  - - title: Make it faster
+      lines:
+        - On line 2, change **600** to **1023**.
+        - That is the most power.
+      code: lesson
+      button: I changed it
+      stuck:
+        - Only change the number. Keep the ( ) marks.
+        - Line 1 stays the same.
+    - download: Lift the robot. Turn the pack on. The wheel should spin faster.
+      button: It's faster
+      stuck:
+        - Is the battery pack on?
+    - number: What is the smallest number that still spins it?
+      lines:
+        - Try **300**, then smaller numbers. Download each time.
+        - Type the smallest one that works.
+      field: 0
+      stuck:
+        - Go down by 50 each time. Stop when the wheel won't turn.
+        - It hums but won't spin? That number is too small. Go up.
+  - - title: One way, then the other
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Now it waits for button **A**.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - download: Lift it. Turn the pack on. Press **A**.
+      button: It spun both ways
+      stuck: &pack
+        - Is the battery pack on?
+        - Red lines in MakeCode? Go Back and paste the code again.
+    - tap: What stops the wheel at the end?
+      choices:
+        - Both pins get a 0
+        - The battery runs out
+        - Button B
+      answer: 0
+      hints:
+        1: Press A again. Does it still work? Look at lines 8 and 9.
+        2: You didn't press B. Look at lines 8 and 9.
+  - - title: Teach it a new word
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "Now `left_forward(500)` rolls the left wheel."
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: Lift it. Press **A**. The wheel goes slow, then fast.
+      button: Slow, then fast
+      stuck: *pack
+    - tap: What does the number in the ( ) do?
+      choices:
+        - It sets the speed
+        - It sets the time
+        - It picks the wheel
+      answer: 0
+      hints:
+        1: The pause lines set the time. Watch the wheel. What changes from 500 to 1000?
+        2: It is always the left wheel. What changes from 500 to 1000?
+  - - title: Teach it both wheels
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Now it knows left and right, forward and back.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: Lift it. Press **A**. The **right** wheel goes first.
+      button: The right wheel spins
+      stuck: *pack
+    - title: Check the right wheel
+      lines:
+        - Did it roll **forward**? Great. Press the green button.
+        - Backward? Batteries **out**. Swap the two wires in **B1** and **B2**.
+      button: It rolls forward
+      stuck: *screw
+    - pick: In `left_forward`, which pin gets the speed?
+      lines: ["Look for `AnalogPin` in `left_forward`."]
+      choices: [P13, P12]
+      field: 0
+      stuck: &an
+        - Look at line 3 for left. Look at line 11 for right.
+        - It is on the line with the word speed at the end.
+    - pick: In `right_forward`, which pin gets the speed?
+      lines: ["Look for `AnalogPin` in `right_forward`."]
+      choices: [P15, P16]
+      field: 1
+      stuck: *an
+  - - title: Teach it to go forward
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "`forward(600)` rolls **both** wheels."
+      code: ["9:1-15", "10"]
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: Lift it. Press **A**. Both tops should move away from you.
+      button: They go forward
+      stuck: *pack
+    - tap: What makes the wheels stop?
+      choices:
+        - "`stop()`"
+        - "`forward(600)`"
+        - "`basic.pause(1000)`"
+      answer: 0
+      hints:
+        1: That one makes them go. Look for the one that ends it.
+        2: That one waits for 1 second. What comes after it?
+  - - title: Teach it to turn
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Now it can back up and turn.
+      code: ["9:1-15", "10:1-9", "11"]
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: Lift it. Press **A** to back up. Press **B** to turn.
+      button: Both work
+      stuck: *pack
+    - tap: When it turns, what do the wheels do?
+      choices:
+        - One goes forward and one goes back
+        - Both go forward
+        - Both stop
+      answer: 0
+      hints:
+        1: Then it would drive straight. Press B and look at each wheel.
+        2: Press B and look at each wheel.
+  - - title: Drive a square
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "`side()` does one side. It runs 4 times."
+      code: ["13"]
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: Lift it. Press **A**. Watch the wheels do 4 sides.
+      button: It works in the air
+      stuck: *pack
+    - pick: What does it do on each side?
+      choices:
+        - forward, stop, turn right, stop
+        - turn left, back up, stop
+        - forward, forward, forward
+      field: 0
+      stuck:
+        - Read the lines under def side, one at a time.
+        - Press A and watch one side.
+    - title: Try it on the floor
+      lines:
+        - Unplug the USB cable. Put it on the floor. Press **A**.
+        - "Turns too far? Make `turn_time` smaller. Not enough? Make it bigger."
+      button: It drives a square
+      stuck:
+        - turn_time is on line 3. Change it by 50 each time. Then download again.
+        - It won't be perfect. Close is good.
+  - - match: ""
+      lines:
+        - Works already? Then you are done.
+        - Not working? Click Copy and paste it over all of your code.
+      button: My robot works
+      stuck:
+        - Click in your code. Press Ctrl + A. Then press Ctrl + V to paste over it.
+        - Robot turns off or twitches? The batteries may be weak.
+    - title: Put it away
+      lines:
+        - Take the batteries **out**.
+        - Keep your robot in one piece. Put it in your team's bin.
+      button: Batteries are out
+      stuck:
+        - Batteries left in can get hot. Always take them out.
+        - Can't find your bin? Ask your partner, then your teacher.
+addons:
+  - ext: 1
+    icon: "💃"
+    about: Press B and your robot dances.
+    lines: &bottom
+      - Copy this. Paste it at the bottom of your code.
+      - Click **Download**. Lift it. Press **B**.
+    stuck: &keep
+      - Keep all your other code above it.
+      - The word def must touch the left edge.
+  - ext: 3
+    icon: "➰"
+    about: Press B to drive a figure 8.
+    lines: *bottom
+    code: |
+      def curve(left, right):
+          left_forward(left)
+          right_forward(right)
+
+      def figure_8():
+          curve(800, 450)
+          basic.pause(3000)
+          curve(450, 800)
+          basic.pause(3000)
+          stop()
+
+      def on_button_pressed_b():
+          figure_8()
+      input.on_button_pressed(Button.B, on_button_pressed_b)
+    stuck: *keep
+  - ext: 0
+    icon: "🚀"
+    about: It counts 3, 2, 1 before it goes.
+    lines:
+      - "Find `def on_button_pressed_a():`. Delete from there down."
+      - Copy this. Paste it at the bottom. Click **Download**.
+    stuck: *keep
+reflect:
+  ask: What can your robot do?
+  starter: When I press A, my robot ...

@@ -1,0 +1,292 @@
+# The no-scroll version of Radio Messenger (course/lessons/12-radio-messenger.yaml). How to write one: docs/LESSONS.md.
+id: radio-messenger
+mission:
+  title: Send secret messages
+  lines:
+    - Press a button. A message pops up on your partner's micro:bit.
+    - There are no wires between them!
+steps:
+  - - start: Radio Messenger
+    - number: Pick a group number with your partner
+      lines:
+        - Pick any number from **1 to 255**.
+        - Ask the pairs near you. Nobody should have the same one.
+      field: 0
+      stuck:
+        - Try the day one of you was born, plus 100.
+        - You both use the same number.
+  - - title: Wait for button A
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - Nothing happens until you press **A**.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - sim: Press **A**. A happy face should flash.
+      stuck:
+        - Button A is the round button on the left side.
+  - - title: Send a message
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Line 1 sets your group. Line 4 sends **Hi**.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - title: Put in your group number
+      lines:
+        - On line 1, change **7** to your number.
+        - Your partner uses the same number.
+      code: lesson
+      new: "1"
+      button: My number is in
+      stuck: &group
+        - Only change the number in the ( ) marks.
+        - Forgot your number? Ask your partner.
+    - sim: Press **A**. Now you see **two** micro:bits.
+      button: I see two
+      stuck:
+        - The second one shows up after you press A.
+    - tap: Why does nothing show on the second one?
+      choices:
+        - It doesn't know what to do with a message yet
+        - It is off
+        - It is too far away
+      answer: 0
+      hints:
+        1: It is on. Is there any code that shows a message?
+        2: Distance doesn't matter here. Is there any code that shows a message?
+  - - title: Get a message
+      lines:
+        - Copy the yellow lines. Paste them at the bottom.
+        - Now it shows any message it gets.
+      code: lesson
+      button: I added them
+      stuck:
+        - Leave one empty line above them.
+        - The word def must touch the left edge.
+    - sim: Press **A** on the first one. Watch the **second** one.
+      button: It shows Hi
+      stuck:
+        - Press A on the first one again and wait. The word goes by slowly.
+    - tap: You press A. Where does Hi show?
+      choices:
+        - On the other micro:bit
+        - On my micro:bit
+        - On both
+      answer: 0
+      hints:
+        1: Press A again and watch both screens.
+        2: Press A again and watch both screens.
+  - - title: Put it on the real ones
+      lines:
+        - Plug in your micro:bit. Click **Download**.
+        - Your partner puts the **same code** on theirs.
+      button: Both have it
+      stuck:
+        - Share your code with your partner, or download it to both micro:bits yourself.
+        - First time? Click the three dots by Download. Pick Connect Device.
+    - title: Send your partner a message
+      lines:
+        - Press **A**. Did your partner see it?
+        - Now your partner presses **A**.
+      button: We both got one
+      stuck:
+        - Do you both have the same group number on line 1?
+        - Both micro:bits need power, from a cable or a battery pack.
+    - pick: Walk apart and keep sending. How far did it work?
+      choices:
+        - Across the table
+        - Across the room
+        - Out in the hallway
+        - It never stopped
+      field: 0
+      stuck:
+        - One person stays. The other one walks away with a battery pack.
+        - No battery pack? Use the longest cable you have, or tap Across the table.
+  - - title: Add button B
+      lines:
+        - Click after line 5. Press **Enter** twice.
+        - Copy the yellow lines. Paste them there.
+      code: lesson
+      button: I added them
+      stuck:
+        - The word def must touch the left edge.
+        - Messy? Press Ctrl + Z to undo and try again.
+    - title: Write your own messages
+      lines:
+        - Change **Hi** on line 4 and **Bye** on line 8.
+        - Use short words. Keep them kind.
+      code: lesson
+      new: "4,8"
+      show: "3-9"
+      button: Mine are in
+      stuck:
+        - Only change the letters between the two quote marks.
+        - Try YES and NO, or LOL and BRB.
+    - write: What does button A say?
+      lines: [Type your message from line 4.]
+      field: 0
+      stuck: &msg
+        - Look at your code. It is between the quote marks.
+        - It is Hi or Bye if you didn't change it.
+    - write: What does button B say?
+      lines: [Type your message from line 8.]
+      field: 1
+      stuck: *msg
+    - sim: Press **A**, then **B**. Watch the second micro:bit.
+      button: Both messages work
+  - - title: Send a number
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - A number is faster than a word.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - title: Put your group number back
+      lines:
+        - On line 1, change **7** to your number.
+      code: lesson
+      only: "1-5"
+      new: "1"
+      button: My number is in
+      stuck: *group
+    - sim: Press **A**, then **B**. Watch the second micro:bit.
+      button: I see a heart and a smile
+    - tap: What does the number 1 mean here?
+      choices:
+        - Show a heart
+        - Show a smile
+        - Show the number 1
+      answer: 0
+      hints:
+        1: That is number 2. Look at the line under == 1.
+        2: Press A and watch the second one. What shows?
+  - - title: Listen to another pair
+      lines:
+        - Ask a pair near you for their group number. Put it on line 1.
+        - Click **Download**. Ask them to press a button.
+      button: I saw their message
+      stuck:
+        - You need the same number as them on line 1.
+        - Both pairs need the newest code.
+    - title: Go back to your number
+      lines:
+        - Put your **own** number back on line 1.
+        - Click **Download**.
+      button: It's back
+      stuck:
+        - Forgot it? Ask your partner.
+        - Click Download, or the old number stays on the micro:bit.
+    - tap: What should you never send this way?
+      choices:
+        - A password
+        - A heart
+        - The word Hi
+      answer: 0
+      hints:
+        1: A heart is fine for anyone to see. What would you keep secret?
+        2: Anyone can see Hi. What would you keep secret?
+  - - title: Make a remote control
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Each button sends one letter.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - title: Put your group number back
+      lines:
+        - On line 1, change **7** to your number.
+      code: lesson
+      only: "1-5"
+      new: "1"
+      button: My number is in
+      stuck: *group
+    - title: Try all four
+      lines:
+        - Do these on the first micro:bit.
+        - Watch the second one.
+      picture:
+        type: compare
+        items:
+          - {icon: "⬅️", title: "A", text: "left"}
+          - {icon: "➡️", title: "B", text: "right"}
+          - {icon: "⬆️", title: "A+B", text: "forward"}
+          - {icon: "❌", title: "Shake", text: "stop"}
+      button: All four work
+      stuck:
+        - The A+B and SHAKE buttons are under the micro:bit on the screen.
+        - Press A and B once first. Then A+B shows up.
+    - tap: What letter does button A send?
+      choices:
+        - "L"
+        - "A"
+        - "F"
+      answer: 0
+      hints:
+        1: Look at line 4. What is between the quote marks?
+        2: F is for forward. That is A+B. Look at line 4.
+  - - title: Test it on the real ones
+      lines:
+        - Click **Download** on **both** micro:bits.
+        - Try A, B, A+B and a shake.
+      button: All four work
+      stuck:
+        - Do you both have the same group number on line 1?
+        - For A+B, press both at the same time.
+addons:
+  - ext: 4
+    icon: "🔐"
+    about: Hide your message with a secret number.
+    lines: &all
+      - Delete all your code. Copy this and paste it.
+      - Put your group number on line 1. Click **Download** on both.
+    code: |
+      radio.set_group(7)
+      key = 13
+
+      def on_button_pressed_a():
+          radio.send_number(1 + key)
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+
+      def on_received_number(receivedNumber):
+          code = receivedNumber - key
+          if code == 1:
+              basic.show_icon(IconNames.HEART)
+      radio.on_received_number(on_received_number)
+    stuck: &same
+      - You and your partner need the same group number and the same key.
+      - Press A. The heart shows on the other micro:bit.
+  - ext: 0
+    icon: "🔢"
+    about: It counts the messages you get.
+    lines: *all
+    code: |
+      radio.set_group(7)
+      count = 0
+
+      def on_button_pressed_a():
+          radio.send_string("Hi")
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+
+      def on_received_string(receivedString):
+          global count
+          count += 1
+          basic.show_string(receivedString)
+      radio.on_received_string(on_received_string)
+
+      def on_button_pressed_b():
+          basic.show_number(count)
+      input.on_button_pressed(Button.B, on_button_pressed_b)
+    stuck:
+      - Your partner presses A a few times. Then you press B.
+      - You both need the same group number.
+reflect:
+  ask: What can your two micro:bits do?
+  starter: When I press a button, my partner's micro:bit ...

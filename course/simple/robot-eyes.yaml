@@ -1,0 +1,458 @@
+# The no-scroll version of Robot Eyes (course/lessons/11-robot-eyes.yaml). How to write one: docs/LESSONS.md.
+# A DC motor robot uses other pins (Trig P14, Echo P2) and moves that take a speed, so some screens come in two kinds.
+# `when` picks one by what the student tapped in step 1.
+id: robot-eyes
+mission:
+  title: Give your robot eyes
+  lines:
+    - Your robot will see a wall in front of it.
+    - Then it will back up and turn by itself.
+steps:
+  - - title: Get your robot
+      lines:
+        - Get your robot from your team's bin.
+        - Look at the motors. Do they have **three** wires or **two**?
+      picture:
+        type: compare
+        items:
+          - {icon: "🟧", title: "Servo robot", text: "each motor has 3 wires"}
+          - {icon: "🟨", title: "DC robot", text: "each motor has 2 wires"}
+      button: I know which one I have
+      stuck:
+        - A servo plug is one flat plug with three wires.
+        - Think back. Did you do the Servo Motors lesson or the DC Motors lesson?
+    - pick: What is your **left** wheel plugged into?
+      choices: ["Servo robot, pin 2", "DC robot, pins 12 and 13"]
+      field: 0
+      stuck: &kind
+        - Three wires on a motor means servo. Two means DC.
+        - Follow the wire from the wheel to the board.
+    - pick: What is your **right** wheel plugged into?
+      choices: ["Servo robot, pin 8", "DC robot, pins 15 and 16"]
+      field: 1
+      stuck: *kind
+    - pick: Which free pin will **Trig** use?
+      lines: ["Servo robot uses 15. DC robot uses 14."]
+      choices: ["Pin 15", "Pin 14"]
+      field: 2
+      stuck: *kind
+    - pick: Which free pin will **Echo** use?
+      lines: ["Servo robot uses 14. DC robot uses 2."]
+      choices: ["Pin 14", "Pin 2"]
+      field: 3
+      stuck: *kind
+    - tap: Why can't you use the wheel's pin for the sensor?
+      choices:
+        - One pin can only do one job
+        - The sensor is too small
+        - It is the wrong color
+      answer: 0
+      hints:
+        1: Size is not the problem. That pin already has a job. What is it?
+        2: Color doesn't matter. That pin already has a job. What is it?
+  - - title: Take the batteries out
+      lines:
+        - Take the batteries **out**. Unplug the USB cable.
+        - Get 4 wires with a **socket** on both ends.
+      button: I'm ready
+      stuck:
+        - A socket has a small hole, not a pin.
+        - The wires are at Station 2.
+    - title: Add the red wire
+      lines:
+        - Push one end on **VCC** on the sensor.
+        - Push the other end on the **3V** row. **Never 5V.**
+      wire: 2
+      button: Next wire
+      video: driver-board
+      stuck:
+        - The labels are printed next to the sensor's pins.
+        - Any pin in the 3V row is fine.
+    - title: Add the yellow wire
+      when: &servo [[1, 0, Servo]]
+      lines:
+        - Push one end on **Trig** on the sensor.
+        - Push the other end on **S** in column **15**.
+      wire: 3
+      button: Next wire
+      video: driver-board
+      stuck: &s
+        - S is the row for signals. Find the letter at the end of the row.
+        - The column number is printed by the pins.
+    - title: Add the yellow wire
+      when: &dc [[1, 0, DC]]
+      lines:
+        - Push one end on **Trig** on the sensor.
+        - Push the other end on **S** in column **14**.
+      button: Next wire
+      video: driver-board
+      stuck: *s
+    - title: Add the blue wire
+      when: *servo
+      lines:
+        - Push one end on **Echo** on the sensor.
+        - Push the other end on **S** in column **14**.
+      wire: 4
+      button: Next wire
+      video: driver-board
+      stuck: *s
+    - title: Add the blue wire
+      when: *dc
+      lines:
+        - Push one end on **Echo** on the sensor.
+        - Push the other end on **S** in column **2**.
+      button: Next wire
+      video: driver-board
+      stuck: *s
+    - title: Add the black wire
+      lines:
+        - Push one end on **GND** on the sensor.
+        - Push the other end on the **G** row.
+      button: All four are on
+      video: driver-board
+      stuck:
+        - Any pin in the G row is fine.
+        - Use the same block of pins as the red wire.
+    - check_wires: true
+      when: *servo
+      lines:
+        - Does every wire match its label?
+        - Is the red wire on **3V**, not 5V?
+    - title: Ask your partner to check
+      when: *dc
+      lines:
+        - Trig is on **14**. Echo is on **2**. Black is on **G**.
+        - Is the red wire on **3V**, not 5V?
+      button: My partner checked
+      stuck: *s
+    - title: Put the eyes in front
+      lines:
+        - Hold the sensor on the front of your robot.
+        - The two eyes look **away** from you.
+      button: The eyes look forward
+      stuck:
+        - Use tape or a rubber band if you have one.
+        - Keep the wires away from the wheels.
+  - - title: Open your robot project
+      lines:
+        - Click **Open MakeCode**. Open the project from your motor lesson.
+        - You will add to that code.
+      makecode: true
+      button: I see my robot code
+      stuck:
+        - Your projects are under My Projects on the MakeCode home page.
+        - Can't find it? Your partner may have it.
+    - title: Find the lonely stop()
+      when: *servo
+      lines:
+        - "Look for `stop()` alone, right above `while True:`."
+        - Delete it and **everything under it**.
+      copy: false
+      code: |
+        def stop():
+            left.stop()
+            right.stop()
+
+        stop()
+        while True:
+      new: "5,6"
+      button: It's deleted
+      stuck: &end
+        - Keep all the def parts.
+        - Click where you start. Hold Shift and Ctrl and press End. Then Backspace.
+    - title: Delete the button part
+      when: *dc
+      lines:
+        - "Find `def on_button_pressed_a():`."
+        - Delete it and **everything under it**.
+      copy: false
+      code: |
+        def on_button_pressed_a():
+            side()
+            side()
+            side()
+            side()
+        input.on_button_pressed(Button.A, on_button_pressed_a)
+      new: "1-6"
+      button: It's deleted
+      stuck: *end
+    - title: Add the eyes
+      when: *servo
+      lines:
+        - Copy this. Paste it at the bottom of your code.
+        - It is the same code as your Distance Detector.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck:
+        - Keep your forward and stop parts at the top.
+        - The word def must touch the left edge.
+    - title: Add the eyes
+      when: *dc
+      lines:
+        - Copy this. Paste it at the bottom of your code.
+        - It is the same code as your Distance Detector.
+      code: lesson
+      copy_all: true
+      swap: {DigitalPin.P14: DigitalPin.ECHO, DigitalPin.P15: DigitalPin.P14, DigitalPin.ECHO: DigitalPin.P2}
+      button: I pasted it
+      stuck:
+        - Keep your forward and stop parts at the top.
+        - The word def must touch the left edge.
+    - title: Test the eyes
+      lines:
+        - Click **Download**. Put the batteries in.
+        - Move your hand in front of the eyes. Watch the number.
+      button: The number changes
+      stuck:
+        - Always 0? Trig and Echo may be swapped.
+        - Did you click Download again?
+    - number: Put your hand close. What number shows?
+      lines: [Hold your hand flat and still.]
+      field: 0
+      unit: cm
+      stuck: &num
+        - Wait for the same number a few times.
+        - Any number close to what you see is fine.
+    - number: Take everything away. What number shows?
+      lines: [Point the eyes at an empty space.]
+      field: 1
+      unit: cm
+      stuck: *num
+  - - title: Delete the test
+      lines:
+        - "Look for `stop()` alone, right above `while True:`."
+        - Delete it and **everything under it**.
+      copy: false
+      code: |
+        def distance():
+            return Math.round(echo / 58)
+
+        stop()
+        while True:
+      new: "4,5"
+      button: It's deleted
+      stuck:
+        - Keep all the def parts.
+        - Click before stop(). Hold Shift and Ctrl and press End. Then Backspace.
+    - title: Stop for a wall
+      when: *servo
+      lines: &wall
+        - Copy this. Paste it at the bottom of your code.
+        - Closer than **20** cm means stop.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: &under
+        - All your def parts must still be above it.
+        - The word while must touch the left edge both times.
+    - title: Stop for a wall
+      when: *dc
+      lines: *wall
+      code: lesson
+      copy_all: true
+      swap: {forward(): forward(600)}
+      button: I pasted it
+      stuck: *under
+    - title: Try it in the air
+      lines:
+        - Click **Download**. Lift your robot. Press **A**.
+        - Move a big book close to the eyes. The wheels should stop.
+      button: They stop
+      stuck:
+        - Nothing moves? Press A first.
+        - Use a book or a box. A hand is too soft and small.
+    - tap: You take the book away. What do the wheels do?
+      choices:
+        - They roll again
+        - They stay stopped
+        - They go backward
+      answer: 0
+      hints:
+        1: Try it. Move the book away and watch.
+        2: Try it. Move the book away and watch.
+  - - title: Sometimes it says 0
+      lines:
+        - 0 means the sound never came back.
+        - It does **not** mean a wall is there.
+      picture: lesson
+      button: Got it
+      stuck:
+        - Look at the two low dots at 0. No wall was there.
+        - Far or soft things don't send the sound back.
+    - title: Fix the 0
+      lines:
+        - "Find `if cm < 20:` in your code."
+        - Change it to match the yellow line.
+      code: lesson
+      button: I changed it
+      stuck:
+        - "Add cm > 0 and   right after the word if."
+        - "Keep the : at the end."
+    - download: Point it at an empty space. The wheels should keep rolling.
+      button: They keep rolling
+      stuck:
+        - Press A to start.
+    - tap: Why did you add `cm > 0`?
+      choices:
+        - So a 0 doesn't count as a wall
+        - So it goes faster
+        - So it stops more
+      answer: 0
+      hints:
+        1: The speed didn't change. What did a 0 do before?
+        2: It stops less now. What did a 0 do before?
+  - - title: Delete the last loop
+      lines:
+        - "Find the last `while True:` in your code."
+        - Delete it and **everything under it**.
+      copy: false
+      code: |
+        while not input.button_is_pressed(Button.A):
+            basic.pause(20)
+        while True:
+      new: "3"
+      button: It's deleted
+      stuck:
+        - "Keep the part that says while not. It waits for button A."
+        - Click before while True. Hold Shift and Ctrl and press End. Then Backspace.
+    - title: Back up and turn
+      when: *servo
+      lines: &avoid
+        - Copy this. Paste it at the bottom of your code.
+        - "`avoid()` backs up, then turns."
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *under
+    - title: Back up and turn
+      when: *dc
+      lines: *avoid
+      code: lesson
+      copy_all: true
+      swap: {forward(): forward(600), backward(): backward(600), turn_right(): turn_right(600)}
+      button: I pasted it
+      stuck: *under
+    - title: Try it in the air
+      lines:
+        - Click **Download**. Lift your robot. Press **A**.
+        - Move the book close. The wheels should back up, then turn.
+      button: It backs up and turns
+      stuck:
+        - Red lines? Check that every def part is above the loops.
+        - Red line under turn_time? That comes from your motor lesson, at the top.
+    - tap: Why does it back up before it turns?
+      choices:
+        - So it doesn't hit the wall
+        - To save the battery
+        - To look at the wall
+      answer: 0
+      hints:
+        1: Backing up uses battery too. What if it turned right next to a wall?
+        2: It already saw the wall. What if it turned right next to it?
+  - - title: Get ready to test
+      lines:
+        - Lift the robot. Press **A**.
+        - Slide the book in **slowly**. Stop when the wheels change.
+      picture:
+        type: flow
+        steps:
+          - {icon: "🤖", label: "Robot, in the air"}
+          - {icon: "📏", label: "Ruler"}
+          - {icon: "📕", label: "Book, slides in"}
+      button: I'm ready
+      stuck:
+        - One person lifts the robot. The other one moves the book.
+        - Hold the book flat, facing the eyes.
+    - number: How far away was the book?
+      lines: [Measure from the eyes to the book.]
+      field: 0
+      unit: cm
+      stuck: &ruler
+        - Use the cm side of the ruler.
+        - It should be close to 20. A little different is OK.
+    - pick: Now change **one** number. Which one?
+      choices:
+        - Make the 20 bigger
+        - Make the 20 smaller
+        - Make the 400 bigger
+      field: 1
+      stuck:
+        - 20 is how close the wall gets. 400 is how long it backs up.
+        - Can't choose? Make the 20 bigger. Try 30.
+    - title: Change it and test
+      lines:
+        - Change that number in your code. Click **Download**.
+        - Do the same test again.
+      button: I tested it again
+      stuck:
+        - "20 is in the line that starts with if cm"
+        - 400 is under backward, in the avoid part.
+    - number: How far away was the book this time?
+      lines: [Measure from the eyes to the book.]
+      field: 2
+      unit: cm
+      stuck: *ruler
+  - - title: Does it work?
+      lines:
+        - Works already? Then you are done. DC robot? Don't paste this one.
+        - Servo robot not working? Click Copy and paste it over all of your code.
+      code: lesson
+      copy_all: true
+      button: My robot can see
+      stuck:
+        - Click in your code. Press Ctrl + A. Then press Ctrl + V to paste over it.
+        - Wheels never move? Press A. Check that the battery pack is on.
+    - title: Does it work?
+      when: *servo
+      lines:
+        - Works already? Then you are done.
+        - Not working? Click Copy and paste it over all of your code.
+      code: lesson
+      copy_all: true
+      button: My robot can see
+      stuck:
+        - Click in your code. Press Ctrl + A. Then press Ctrl + V to paste over it.
+        - Wheels never move? Press A. Check that the battery pack is on.
+    - title: Does it work?
+      when: *dc
+      lines:
+        - Lift it. Press **A**. Move a book close.
+        - It should back up, turn, and roll again.
+      button: My robot can see
+      stuck:
+        - Nothing moves? Press A. Check that the battery pack is on.
+        - Red lines? Every def part must be above the loops.
+    - title: Put it away
+      lines:
+        - Take the batteries **out**.
+        - Put your robot and the sensor in your team's bin.
+      button: Batteries are out
+      stuck:
+        - Leave the sensor wires on for next time.
+        - Batteries left in can get hot. Always take them out.
+addons:
+  - ext: 1
+    icon: "🔔"
+    about: It beeps when it sees a wall.
+    lines:
+      - "Find `def avoid():`. Add these lines right under `stop()`."
+      - Click **Download**. Move a book close.
+    code: |
+      music.play_tone(Note.C5, 100)
+      music.play_tone(Note.C5, 100)
+    stuck:
+      - They are pushed in the same as stop().
+      - An older micro:bit has no speaker. Pick the other one.
+  - ext: 0
+    icon: "🎲"
+    about: It turns left or right by surprise.
+    lines:
+      - "In `avoid()`, delete `turn_right()` and the pause under it. Paste this there."
+      - DC robot? Put **600** in the ( ) of both turns.
+    stuck:
+      - Red lines? Select these lines and press Tab one time.
+      - Red line under turn_left? You need that part from your motor lesson.
+reflect:
+  ask: What does your robot do now?
+  starter: When my robot sees a wall, it ...
