@@ -386,3 +386,24 @@ video the page shows "Video not playing? Open it in a new tab", which opens the 
 | `starter-robot` | Building the starter robot | Servo Motors and DC Motors, "Build your starter robot" |
 | `pulse-sensor` | Attaching the heartbeat sensor | Heartbeat Monitor, "Wire it to the micro:bit" |
 | `distance-circuit` | Building the distance detector circuit | Distance Detector, both circuit steps |
+
+## No-scroll lessons (`course/simple/`)
+
+A lesson can have a second, **no-scroll version**: one small action on each screen, answers to tap, and almost no typing.
+It was made because the 7th graders got lost scrolling and in open questions (December 2026). Distance Detector is the
+first: `course/simple/distance-detector.yaml` is the model to copy.
+
+* **Turning it on.** A class page has **📱 No-scroll lessons** with a box for each one. It is off until the teacher ticks
+  it, and it is on for that class only. A teacher can try it at any time: *Try it* on the class page or on the lesson.
+* **Same lesson underneath.** `steps` has one list of screens for each build step of the lesson, in the same order.
+  Finished steps, XP, the quiz, the review page and the gradebook are shared, so a class can switch in the middle.
+* **A screen** is one of: `title` (do something: with `lines`, and a `picture`, `wire`, `code` or `makecode`), `tap`
+  (a question with `choices`, `answer` and a hint for every wrong choice), `number` (type a reading; `field` is the
+  blank in the lesson's step) or `sensor` (which way round the ultrasonic sensor is; the later pictures follow it).
+* **Keep it short.** At most 2 lines of 17 words, 9 lines of code beside them (`show` picks which), and 1 to 3 `stuck`
+  lines. The build checks this, and that the code a student ends each step with is exactly the lesson's code.
+* **✋ I'm stuck** shows the screen's `stuck` lines, then says to ask a partner, and only then calls the teacher.
+* `addons` are 2 or 3 of the lesson's extensions, with no blanks to fill in. `reflect` is one sentence to finish.
+* The first answer a student taps is saved with the step, so the teacher sees it on the student's page.
+* `tests/browser/simple_lesson.js` walks every screen at 1366 x 600 and 1280 x 600 and fails if one doesn't fit.
+  The code is `client/lib/simple.js`, `client/css/simple.css` and `course/simple_lessons.py`.

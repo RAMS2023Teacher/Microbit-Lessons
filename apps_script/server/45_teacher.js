@@ -54,6 +54,18 @@ function setRobotOpen(cid, on) {
   return { ok: true, robot_open: !!c.robot_open };
 }
 
+/** Turns the no-scroll version of a lesson on or off for a class. Saved work counts in both versions. */
+function setSimple(cid, lid, on) {
+  var cfg = teacher_(), c = cfg.classes[cid];
+  if (!c) throw new Error('No such class.');
+  if (!(DATA.simple || {})[lid]) throw new Error('That lesson has no no-scroll version.');
+  var list = (c.simple || []).filter(function (x) { return x !== lid; });
+  if (on) list.push(lid);
+  if (list.length) c.simple = list; else delete c.simple;
+  saveConfig_(cfg);
+  return { ok: true, on: !!on };
+}
+
 function deleteClass(cid, typedName) {
   var cfg = teacher_(), c = cfg.classes[cid];
   if (!c) throw new Error('No such class.');

@@ -321,7 +321,7 @@
     const top = down ? by : by - 46, cx = (x0 + x1) / 2;
     el('rect', { x: cx - 56, y: top, width: 112, height: 46, rx: 5, fill: '#1565c0', stroke: '#0d3c75', 'stroke-width': 1.5 }, g);
     [cx - 28, cx + 28].forEach((ex) => { el('circle', { cx: ex, cy: top + (down ? 29 : 17), r: 12, fill: '#cfd8dc', stroke: '#455a64', 'stroke-width': 2 }, g); el('circle', { cx: ex, cy: top + (down ? 29 : 17), r: 7, fill: '#78909c' }, g); });
-    ['VCC', 'Trig', 'Echo', 'GND'].forEach((L, i) => text(g, pts[i][0] + (i - 1.5) * 9, (down ? top + 10 : top + 42), L, { class: 'part-label', 'text-anchor': 'middle' }));   // spread out so they don't overlap
+    ['VCC', 'Trig', 'Echo', 'GND'].forEach((L, i) => text(g, pts[i][0] + (pts[i][0] - cx) * 9 / 16, (down ? top + 10 : top + 42), L, { class: 'part-label', 'text-anchor': 'middle' }));   // spread out so they don't overlap
     text(g, cx, down ? top + 58 : top - 5, p.label || 'distance sensor', { class: 'col-label', 'text-anchor': 'middle' });
   }
 

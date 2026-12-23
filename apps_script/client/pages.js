@@ -1458,6 +1458,11 @@
         'Students choose robot abilities straight away, without finishing lessons 1-4 first.</label> <small class="muted" id="robot-open-msg" role="status">' +
         (c.robot_open ? 'On: every ability is open for this class.' : 'Off: lessons 1-4 come first.') + '</small>' +
         (d.robot_body ? ' <a class="small" href="/robot-body">🛠️ The robot\'s body: starter model and mounts →</a>' : '') + '</p>' : ''));
+    if ((d.simple_lessons || []).length) h.push('<div class="simple-pick"><b>📱 No-scroll lessons.</b> <small class="muted">One small step on each screen. Saved work counts in both versions.</small>' +
+      d.simple_lessons.map(function (l) {
+        return '<p><label class="check"><input type="checkbox" data-simple="' + E(l.id) + '"' + (l.on ? ' checked' : '') + '> Use it for <b>' + E(l.title) + '</b> in this class</label> ' +
+          '<a class="small" href="/lessons/' + E(l.id) + '/simple">Try it yourself →</a> <small class="muted" role="status"></small></p>';
+      }).join('') + '</div>');
     if (d.unit_check && ((c.diag || {}).pre || (c.diag || {}).post)) h.push('<p class="unit-check-link"><a class="btn small" href="/teacher/classes/' + E(c.id) + '/check">📊 Unit check</a> ' +
       '<small class="muted"><b>Open for students now: ' + [(c.diag || {}).pre ? 'before' : '', (c.diag || {}).post ? 'after' : ''].filter(Boolean).join(' and ') + '.</b></small></p>');
     if (c.classroom) {
@@ -1585,6 +1590,14 @@
       act(box, 'setRobotOpen', [c.id, box.checked], function (r) {
         box.disabled = false; box.checked = r.robot_open;
         $('robot-open-msg').textContent = r.robot_open ? 'On: every ability is open for this class. Students see it the next time they open Maker Lab.' : 'Off: lessons 1-4 come first.';
+      });
+    });
+    main.querySelectorAll('[data-simple]').forEach(function (box) {
+      box.addEventListener('change', function () {
+        act(box, 'setSimple', [c.id, box.getAttribute('data-simple'), box.checked], function (r) {
+          box.disabled = false; box.checked = r.on;
+          box.closest('p').querySelector('[role=status]').textContent = r.on ? 'On. Students see it the next time they open the lesson.' : 'Off. Students see the full version.';
+        });
       });
     });
     classBarWire();

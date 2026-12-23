@@ -43,6 +43,9 @@ in the teacher's school Google account, and student work stays in the teacher's 
 * **🌿 A calmer look.** Flat pale background, thin light outlines and soft shadows in place of thick navy borders, and
   one colored edge on each box so the eye has one place to start.
 
+* **📱 No-scroll lessons.** Distance Detector also comes one small action at a time, with nothing to scroll and answers to
+  tap. It is off until you tick it on a class page, for one class at a time. See "No-scroll lessons" in docs/LESSONS.md.
+
 ### Teacher review (like Pixel Trail)
 
 - **📨 Review** in the teacher's top bar lists shipped projects, oldest first (a project from a pair or a group of three shows once).
