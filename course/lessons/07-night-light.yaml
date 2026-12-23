@@ -192,18 +192,17 @@ build:
     say: |
       Engineers put important numbers in a **variable** at the top, with a clear name. Then there's one place to change it, and readers know what it means.
 
-      Add line 1 with your threshold, and line 3. Change the `if` line to `if light_level < threshold:`. Run it. Then change only line 1 to try a new threshold.
+      Add line 1 with your threshold. In the `if` line, change your number to `threshold`. Run it. Then change only line 1 to try a new threshold.
     code: |
       threshold = 90
       while True:
-          light_level = input.light_level()
-          if light_level < threshold:
+          if input.light_level() < threshold:
               pins.digital_write_pin(DigitalPin.P0, 1)
           else:
               pins.digital_write_pin(DigitalPin.P0, 0)
           basic.pause(100)
-    new: "1,3-4"
-    what: "`light_level` holds the reading. `threshold` holds the cutoff. The `if` line now reads almost like English: **if light level is less than threshold**."
+    new: "1,3"
+    what: "`input.light_level()` takes the reading. `threshold` holds the cutoff. The `if` line now reads almost like English: **if light level is less than threshold**."
     test:
       - The night light still works
       - Changing only line 1 changes when the LED turns on
@@ -233,8 +232,7 @@ build:
     code: |
       threshold = 90
       while True:
-          light_level = input.light_level()
-          if light_level < threshold:
+          if input.light_level() < threshold:
               pins.digital_write_pin(DigitalPin.P0, 1)
           else:
               pins.digital_write_pin(DigitalPin.P0, 0)
@@ -275,7 +273,7 @@ ship:
       goal: Show a picture on the LED display when the night light is on.
       where: Inside the if and the else.
       code: |
-        if light_level < threshold:
+        if input.light_level() < threshold:
             pins.digital_write_pin(DigitalPin.P0, 1)
             basic.show_icon(IconNames.ASLEEP)
         else:
@@ -299,12 +297,11 @@ ship:
       where: Replace your whole loop with this one. The two highlighted lines take the place of the if / else.
       code: |
         while True:
-            light_level = input.light_level()
-            brightness = 1023 - light_level * 4
+            brightness = 1023 - input.light_level() * 4
             pins.analog_write_pin(AnalogPin.P0, brightness)
             basic.pause(100)
-      new: "3-4"
-      hints: ["analog_write_pin takes 0 (off) to 1023 (full power), not just 0 or 1.", "light_level × 4 turns 0 to 255 into 0 to 1020. Subtracting from 1023 flips it, so dark = bright."]
+      new: "2-3"
+      hints: ["analog_write_pin takes 0 (off) to 1023 (full power), not just 0 or 1.", "The light level × 4 turns 0 to 255 into 0 to 1020. Subtracting from 1023 flips it, so dark = bright."]
     - title: Count the nights
       level: Medium
       goal: Count how many times it gets dark. Press A to show the count.
@@ -316,10 +313,12 @@ ship:
             basic.show_number(nights)
         input.on_button_pressed(Button.A, on_button_pressed_a)
         while True:
-            light_level = input.light_level()
-            if light_level < threshold and not was_dark:
-                nights += 1
-            was_dark = light_level < threshold
+            if input.light_level() < threshold:
+                if not was_dark:
+                    nights += 1
+                was_dark = True
+            else:
+                was_dark = False
             basic.pause(100)
       hints: ["`was_dark` remembers the last reading, so one dark spell counts once.", "Keep your LED lines in the loop too."]
     - title: Stop the flicker
@@ -327,9 +326,9 @@ ship:
       goal: When the light is right at the threshold, the LED can flicker on and off. Use two thresholds to stop it.
       where: Replace your if / else.
       code: |
-        if light_level < 80:
+        if input.light_level() < 80:
             pins.digital_write_pin(DigitalPin.P0, 1)
-        elif light_level > 100:
+        elif input.light_level() > 100:
             pins.digital_write_pin(DigitalPin.P0, 0)
       hints: ["Between 80 and 100, neither line runs, so the LED stays the way it was. Use numbers just below and above your own threshold.", "Thermostats use the same trick. It's called hysteresis."]
   reflect:
@@ -344,7 +343,7 @@ teacher_notes: |
     means dark (LED on). A phone flashlight held close reads around 150-255. Accept any threshold between a pair's room
     light and flashlight readings; in most rooms the night light is on in normal room light, which is correct.
   * The first `input.light_level()` reading after power-on can be 0.
-  * **Simulator:** a sun slider appears when the code uses `light_level`.
+  * **Simulator:** a sun slider appears when the code uses `input.light_level()`.
   * **Wiring:** the same LED circuit as Blink an LED (P0 → 220 Ω → LED long leg; short leg → GND).
   * Showing icons on the LED display while reading light can shift the readings a little (the extension mentions this).
   * The **Smooth dimmer** extension uses `analog_write_pin` (PWM, 0-1023).

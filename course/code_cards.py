@@ -123,8 +123,7 @@ elif x > 300:
      "does": "Measure how bright it is. Do something when it gets dark.",
      "code": '''threshold = 90
 
-light_level = input.light_level()
-if light_level < threshold:
+if input.light_level() < threshold:
     pins.digital_write_pin(DigitalPin.P0, 1)
 else:
     pins.digital_write_pin(DigitalPin.P0, 0)
