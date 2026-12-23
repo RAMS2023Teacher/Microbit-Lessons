@@ -1,0 +1,306 @@
+# The no-scroll version of Traffic Light (course/lessons/03-traffic-light.yaml). How to write one: docs/LESSONS.md.
+id: traffic-light
+mission:
+  title: Build a traffic light
+  lines:
+    - You will wire a red, a yellow and a green light.
+    - Your code will turn them on in order, forever.
+steps:
+  - - unplug: true
+    - title: Add the black wire
+      lines:
+        - Clip it on **GND** on the micro:bit.
+        - Push the pin end into the **blue – line**, hole **1**.
+      wire: 1
+      button: Next part
+      stuck:
+        - The clip grabs the big gold pad marked GND.
+        - The blue line runs along the edge. Any hole on that line is fine.
+    - title: Add the wire for red
+      lines:
+        - Clip it on **0** on the micro:bit.
+        - Push the pin end into hole **e5**.
+      wire: 2
+      button: Next part
+      stuck: &hole
+        - Find the letter at the end of the breadboard. Then count to the number.
+        - Your wire can be any color. Just use the right holes.
+    - title: Add a resistor
+      lines:
+        - One leg goes in hole **c5**.
+        - The other leg goes in hole **c9**.
+      wire: 3
+      button: Next part
+      stuck: &res
+        - Bend both legs down first, like a table.
+        - A resistor works any way round.
+    - title: Add the red LED
+      lines:
+        - The **long** leg goes in hole **a9**.
+        - The **short** leg goes in the **blue – line**.
+      wire: 4
+      button: Red is in
+      stuck: &led
+        - The long leg shares a row with the resistor.
+        - The short leg goes on the same blue line as the black wire.
+  - - title: Add the wire for yellow
+      lines:
+        - Clip it on **1** on the micro:bit.
+        - Push the pin end into hole **e13**.
+      wire: 1
+      button: Next part
+      stuck: *hole
+    - title: Add a resistor
+      lines:
+        - One leg goes in hole **c13**.
+        - The other leg goes in hole **c17**.
+      wire: 2
+      button: Next part
+      stuck: *res
+    - title: Add the yellow LED
+      lines:
+        - The **long** leg goes in hole **a17**.
+        - The **short** leg goes in the **blue – line**.
+      wire: 3
+      button: Yellow is in
+      stuck: *led
+    - title: Add the wire for green
+      lines:
+        - Clip it on **2** on the micro:bit.
+        - Push the pin end into hole **e21**.
+      wire: 4
+      button: Next part
+      stuck: *hole
+    - title: Add the last resistor
+      lines:
+        - One leg goes in hole **c21**.
+        - The other leg goes in hole **c25**.
+      wire: 5
+      button: Next part
+      stuck: *res
+    - title: Add the green LED
+      lines:
+        - The **long** leg goes in hole **a25**.
+        - The **short** leg goes in the **blue – line**.
+      wire: 6
+      button: Green is in
+      stuck: *led
+    - check_wires: true
+  - - start: Traffic Light
+    - title: Turn on all three
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - This tests your wires.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - download: All three lights should be on.
+      button: All three are on
+      stuck:
+        - One is dark? Turn that LED around.
+        - Still dark? Check that its wire is on the right pin, 0, 1 or 2.
+  - - title: Give your code a name
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "Now `all_off()` turns off all three lights."
+      code: lesson
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - download: All three lights should be off.
+      button: They're all off
+    - tap: What does `all_off()` do?
+      choices:
+        - It turns off all three lights
+        - It turns off the micro:bit
+        - It turns on the red light
+      answer: 0
+      hints:
+        1: The micro:bit is still on. Look at your lights.
+        2: Look at the end of lines 2, 3 and 4. Is 0 on or off?
+  - - title: Add the red light
+      lines:
+        - Delete the last line, `all_off()`.
+        - Copy the yellow lines. Paste them at the bottom.
+      code: lesson
+      new: "6-10"
+      button: I added them
+      stuck:
+        - Only delete line 6. Keep lines 1 to 4.
+        - The word def must touch the left edge.
+    - download: Only the red light should be on.
+      button: Only red is on
+      stuck:
+        - All off? Check that the last line says red_light()
+        - The last line must touch the left edge.
+    - tap: What does `red_light()` do first?
+      choices:
+        - It turns off all the lights
+        - It turns on green
+        - It waits
+      answer: 0
+      hints:
+        1: Look at line 7, the first line under red_light.
+        2: There is no pause in this code. Look at line 7.
+  - - title: Add yellow and green
+      lines:
+        - Delete the last line, `red_light()`.
+        - Copy the yellow lines. Paste them at the bottom.
+      code: lesson
+      new: "10-18"
+      button: I added them
+      stuck:
+        - Only delete the very last line. Keep the rest.
+        - The word def must touch the left edge both times.
+    - download: Only the green light should be on.
+      button: Only green is on
+      stuck:
+        - Check that the last line says green_light()
+        - Wrong color? Check which wire is on which pin.
+    - tap: How would you turn on yellow?
+      choices:
+        - Change the last line to `yellow_light()`
+        - Move the yellow wire
+        - Delete `all_off()`
+      answer: 0
+      hints:
+        1: The wires are fine. The last line picks the color. What does it say now?
+        2: Then too many lights stay on. Look at the last line.
+  - - title: Add the loop
+      lines:
+        - Delete the last line, `green_light()`.
+        - Copy this. Paste it at the bottom.
+      code: lesson
+      button: I added the loop
+      stuck:
+        - Keep everything above it. Only the last line goes away.
+        - The word while must touch the left edge.
+    - download: Watch for green, then yellow, then red.
+      button: It works
+      stuck:
+        - "Red line under a name? Check that all the def parts are still above the loop."
+    - tap: How long does green stay on?
+      choices:
+        - 3 seconds
+        - 1 second
+        - 3000 seconds
+      answer: 0
+      hints:
+        1: Yellow is 1 second. Look at the number under green_light()
+        2: That is almost an hour! 1000 means 1 second. So what is 3000?
+  - - title: Pick your own times
+      lines:
+        - "Change the numbers in the `basic.pause` lines."
+        - "**1000** means 1 second."
+      picture:
+        type: compare
+        items:
+          - {icon: "⚡", title: "500", text: "half a second"}
+          - {icon: "🕐", title: "1000", text: "1 second"}
+          - {icon: "🕔", title: "5000", text: "5 seconds"}
+      button: I changed them
+      stuck:
+        - Only change the numbers in the loop at the bottom.
+        - Click Download after you change them.
+    - number: How long is your green light?
+      lines: [Type the number from your code.]
+      field: 0
+      stuck: &time
+        - Look at the number in the pause line under that color.
+        - It might be 3000 or 1000. Type what your code says.
+    - number: How long is your yellow light?
+      lines: [Type the number from your code.]
+      field: 1
+      stuck: *time
+    - number: How long is your red light?
+      lines: [Type the number from your code.]
+      field: 2
+      stuck: *time
+  - - title: Clear the screen
+      lines:
+        - Click at the end of line 4. Press **Enter**.
+        - Type the yellow line.
+      code: lesson
+      only: "1-9"
+      new: "5"
+      show: "1-6"
+      button: I added it
+      stuck:
+        - It goes inside all_off, under the three pin lines.
+        - It is pushed in the same as the line above it.
+    - title: Add a walk sign
+      lines:
+        - Click at the end of line 9. Press **Enter**.
+        - Type the yellow line.
+      code: lesson
+      new: "10"
+      show: "7-10"
+      button: I added it
+      stuck:
+        - It goes inside red_light, at the end.
+        - It is pushed in the same as the line above it.
+    - download: On red, a walking person should show.
+      button: I see the walk sign
+    - tap: When does the walking person show?
+      choices:
+        - When the light is red
+        - When the light is green
+        - All the time
+      answer: 0
+      hints:
+        1: Cars go on green. Is it safe to walk? Watch the screen again.
+        2: Watch the screen when green comes on. Is the person still there?
+  - - match: ""
+      button: My traffic light works
+    - title: Show your partner
+      lines:
+        - Let them watch it go around two times.
+        - Is only one light on at a time?
+      button: It works for them too
+      stuck:
+        - Two lights on? Each color must call all_off() first.
+        - Go Back and paste the whole program again.
+addons:
+  - ext: 1
+    icon: "🔔"
+    about: It beeps when it is safe to walk.
+    lines:
+      - "Find `red_light()` in your code. Add the last line from here."
+      - Click **Download**. Listen on red.
+    stuck:
+      - It goes right under the show_icon line, pushed in the same.
+      - No sound? An older micro:bit needs headphones to make sound.
+  - ext: 2
+    icon: "🚶"
+    about: It stays green until you press A.
+    lines:
+      - "Delete everything from `while True:` down."
+      - Copy this. Paste it at the bottom. Click **Download**.
+    stuck:
+      - Keep all the def parts at the top.
+      - Hold button A for a second.
+  - ext: 0
+    icon: "🌙"
+    about: Yellow flashes, like late at night.
+    lines:
+      - "Delete everything from `while True:` down."
+      - Copy this. Paste it at the bottom. Click **Download**.
+    code: |
+      def night_mode():
+          all_off()
+          pins.digital_write_pin(DigitalPin.P1, 1)
+          basic.pause(500)
+          all_off()
+          basic.pause(500)
+
+      while True:
+          night_mode()
+    stuck:
+      - Keep all the def parts at the top.
+      - The word while must touch the left edge.
+reflect:
+  ask: What does your traffic light do?
+  starter: First the green light turns on. Then ...

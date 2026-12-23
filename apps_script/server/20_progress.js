@@ -101,7 +101,7 @@ function shipMissing_(L, p, simple) {
 
 /** Does this student see the no-scroll version of a lesson? The teacher turns it on for one class at a time. */
 function simpleFor_(rec, cfg, lid) {
-  return !!(DATA.simple || {})[lid] && !!rec && studentClassIds_(rec, cfg).some(function (c) { return (cfg.classes[c].simple || []).indexOf(lid) >= 0; });
+  return !!SCREENS[lid] && !!rec && studentClassIds_(rec, cfg).some(function (c) { return (cfg.classes[c].simple || []).indexOf(lid) >= 0; });
 }
 
 function gradeQuiz_(L, answers) {

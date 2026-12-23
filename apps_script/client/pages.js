@@ -1458,7 +1458,8 @@
         'Students choose robot abilities straight away, without finishing lessons 1-4 first.</label> <small class="muted" id="robot-open-msg" role="status">' +
         (c.robot_open ? 'On: every ability is open for this class.' : 'Off: lessons 1-4 come first.') + '</small>' +
         (d.robot_body ? ' <a class="small" href="/robot-body">🛠️ The robot\'s body: starter model and mounts →</a>' : '') + '</p>' : ''));
-    if ((d.simple_lessons || []).length) h.push('<div class="simple-pick"><b>📱 No-scroll lessons.</b> <small class="muted">One small step on each screen. Saved work counts in both versions.</small>' +
+    if ((d.simple_lessons || []).length) h.push('<div class="simple-pick"><b>📱 No-scroll lessons.</b> <small class="muted">One small step on each screen. Saved work counts in both versions.</small> ' +
+      '<button type="button" class="btn small ghost" data-simple-all="1">Turn on for every lesson</button> <button type="button" class="btn small ghost" data-simple-all="">Turn all off</button><small class="muted" id="simple-msg" role="status"></small>' +
       d.simple_lessons.map(function (l) {
         return '<p><label class="check"><input type="checkbox" data-simple="' + E(l.id) + '"' + (l.on ? ' checked' : '') + '> Use it for <b>' + E(l.title) + '</b> in this class</label> ' +
           '<a class="small" href="/lessons/' + E(l.id) + '/simple">Try it yourself →</a> <small class="muted" role="status"></small></p>';
@@ -1590,6 +1591,16 @@
       act(box, 'setRobotOpen', [c.id, box.checked], function (r) {
         box.disabled = false; box.checked = r.robot_open;
         $('robot-open-msg').textContent = r.robot_open ? 'On: every ability is open for this class. Students see it the next time they open Maker Lab.' : 'Off: lessons 1-4 come first.';
+      });
+    });
+    main.querySelectorAll('[data-simple-all]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var on = !!b.getAttribute('data-simple-all');
+        act(b, 'setSimple', [c.id, '*', on], function () {
+          b.disabled = false;
+          main.querySelectorAll('[data-simple]').forEach(function (x) { x.checked = on; x.closest('p').querySelector('[role=status]').textContent = ''; });
+          $('simple-msg').textContent = on ? ' On for every lesson in this class.' : ' Off. Students see the full versions.';
+        });
       });
     });
     main.querySelectorAll('[data-simple]').forEach(function (box) {

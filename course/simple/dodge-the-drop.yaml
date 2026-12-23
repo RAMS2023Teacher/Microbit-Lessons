@@ -1,0 +1,324 @@
+# The no-scroll version of Dodge the Drop (course/lessons/06-dodge-the-drop.yaml). How to write one: docs/LESSONS.md.
+id: dodge-the-drop
+mission:
+  title: Make your first game
+  lines:
+    - You are the light at the bottom. A raindrop falls.
+    - Tilt the micro:bit to get out of the way!
+steps:
+  - - start: Warm-ups
+  - - title: Count to 4
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - It adds 1 again and again until it gets to 5.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - sim: You should see 0, 1, 2, 3, 4, then **Done!**
+    - tap: Why did it stop before 5?
+      choices:
+        - "Line 2 says keep going while count is **less than** 5"
+        - The micro:bit can't show a 5
+        - It ran out of time
+      answer: 0
+      hints:
+        1: It can show any number. Read line 2 out loud.
+        2: There is no clock in this code. Read line 2 out loud.
+  - - title: Make a heart beat
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "`while True:` means do this forever."
+      code: lesson
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - sim: The heart should beat and never stop.
+    - title: Make it faster
+      lines:
+        - Change **both** 500s to **200**.
+        - Watch the heart.
+      code: lesson
+      new: "3,5"
+      button: It's faster
+      stuck:
+        - Change the numbers on line 3 and line 5.
+        - A small number is a short wait.
+  - - title: Wait for a button
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Now it waits for you to press **A**.
+      code: lesson
+      button: I pasted it
+      stuck: *paste
+    - sim: Press **A**. A check mark should show.
+      stuck:
+        - Wait for the words to finish. Then press A.
+    - tap: What if nobody presses A?
+      choices:
+        - It keeps waiting
+        - The check mark shows
+        - The game ends
+      answer: 0
+      hints:
+        1: Click the circle arrow and don't press anything. What shows?
+        2: Click the circle arrow and don't press anything. What happens?
+  - - title: Read the tilt
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - It shows a number for how much you lean.
+      code: lesson
+      button: I pasted it
+      stuck: *paste
+    - title: Lean it
+      lines:
+        - Move your mouse over the micro:bit on the screen. It leans.
+        - Hold still while a number goes by.
+      picture: lesson
+      button: The number changes
+      stuck:
+        - Move the mouse to the left side, then the right side.
+        - Using a real one? Click Download, then lean it with your hands.
+    - number: What number shows when you lean left?
+      lines: [Hold still until the number goes by.]
+      field: 0
+      stuck: &lean
+        - A minus sign counts. Type it too, like -500.
+        - Any number close to what you see is fine.
+    - number: What number shows when it is flat?
+      lines: [Don't lean at all. Wait for the number.]
+      field: 1
+      stuck: *lean
+    - number: What number shows when you lean right?
+      lines: [Hold still until the number goes by.]
+      field: 2
+      stuck: *lean
+    - tap: How do you know it leans left?
+      choices:
+        - The number has a minus sign
+        - The number is 0
+        - The number is very big
+      answer: 0
+      hints:
+        1: 0 means flat. Lean left and look again.
+        2: Leaning right gives big numbers too. What is different on the left?
+  - - title: Show an arrow
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - A big lean shows an arrow.
+      code: lesson
+      button: I pasted it
+      stuck: *paste
+    - sim: Lean left, then right. The arrow should point that way.
+      stuck:
+        - Move your mouse over the micro:bit on the screen to lean it.
+    - tap: The tilt number is 100. What shows?
+      choices:
+        - Nothing
+        - The right arrow
+        - The left arrow
+      answer: 0
+      hints:
+        1: The right arrow needs a number bigger than 300.
+        2: The left arrow needs a number under -300.
+  - - title: Every light has an address
+      lines:
+        - Count **across** first. That is **x**.
+        - Count **down** next. That is **y**. Start at 0.
+      picture: lesson
+      button: I see how it works
+      stuck:
+        - Put your finger on the top left light. That is 0, 0.
+        - The numbers go 0, 1, 2, 3, 4.
+    - number: "Find the 🙂. How far across is it?"
+      lines: &pic ["The 🙂 is in the bottom row, second from the left."]
+      field: 0
+      stuck: &count
+        - Start at 0, not 1. The first one is 0.
+        - Go Back one screen to see the picture.
+    - number: "Find the 🙂. How far down is it?"
+      lines: *pic
+      field: 1
+      stuck: *count
+    - number: "Find the 💧. How far across is it?"
+      lines: &pic2 ["The 💧 is in the top row, fourth from the left."]
+      field: 2
+      stuck: *count
+    - number: "Find the 💧. How far down is it?"
+      lines: *pic2
+      field: 3
+      stuck: *count
+    - title: Start the game project
+      makecode: true
+      lines:
+        - Go to the MakeCode home page. Click **New Project**.
+        - Name it **Dodge the Drop**. Pick **Python**. Delete the code.
+      button: It's empty
+      stuck:
+        - The home page is the house button at the top.
+        - To delete it all, click in the code, press Ctrl + A, then Backspace.
+    - title: Light up both
+      lines:
+        - Type these two lines.
+        - The numbers are the addresses you just found.
+      code: lesson
+      button: Two lights are on
+      stuck:
+        - Your numbers from before should match. Did you get 1, 4 and 3, 0?
+        - Check the dot, the comma and the ( ) marks.
+  - - title: Make the player and the drop
+      lines:
+        - Delete both lines. Copy this and paste it.
+        - "`randint` picks where the drop starts."
+      code: lesson
+      button: I pasted it
+      stuck: *paste
+    - sim: You should see one light at the bottom and one at the top.
+    - tap: Run it 3 times. What changes?
+      choices:
+        - Where the drop starts
+        - Where the player starts
+        - Nothing
+      answer: 0
+      hints:
+        1: The player always starts in the middle. Watch the top row.
+        2: Click the circle arrow a few more times. Watch the top row.
+  - - title: Tilt to move
+      lines:
+        - Click after line 2. Press **Enter**.
+        - Copy the yellow lines. Paste them there.
+      code: lesson
+      button: I pasted them
+      stuck:
+        - The word while must touch the left edge. Press Backspace if it doesn't.
+        - Keep lines 1 and 2 at the top.
+    - sim: Lean left and right. The bottom light should move.
+      button: It moves
+      stuck:
+        - Move your mouse over the micro:bit on the screen to lean it.
+    - tap: What does the -1 do?
+      choices:
+        - It moves you one step left
+        - It takes away a point
+        - It moves you one step right
+      answer: 0
+      hints:
+        1: There are no points yet. Lean left and watch the light.
+        2: Look at the line above it. Does it need a left lean or a right lean?
+  - - title: Make the drop fall
+      lines:
+        - Click at the end of line 9. Press **Enter**.
+        - Type the yellow line.
+      code: lesson
+      show: 3-10
+      button: I added it
+      stuck:
+        - It lines up right under the word basic.
+        - It says Y here, not X. Y means up and down.
+    - sim: The drop should fall to the bottom and stay there.
+      button: It falls
+    - tap: What do we need next?
+      choices:
+        - Send the drop back to the top
+        - Make the drop bigger
+        - Stop the player
+      answer: 0
+      hints:
+        1: Watch the drop. What happens when it gets to the bottom?
+        2: The player works great. Watch the drop at the bottom.
+  - - title: Get a point
+      lines:
+        - Click at the end of line 10. Press **Enter**.
+        - Copy the yellow lines. Paste them there.
+      code: lesson
+      button: I pasted them
+      stuck:
+        - Click at the very start of the empty line before you paste.
+        - The word if lines up under the word drop.
+    - sim: The drop should fall, then start again at the top.
+      button: It starts again
+    - tap: When do you get a point?
+      choices:
+        - When the drop gets to the bottom
+        - When the drop starts at the top
+        - Every second
+      answer: 0
+      hints:
+        1: Look at line 11. It checks for row 4. Is that the top or the bottom?
+        2: There is no clock here. Look at line 11.
+  - - title: End the game
+      lines:
+        - Delete line 11, the last `if` line.
+        - Copy the yellow lines. Paste them there.
+      code: lesson
+      button: I pasted them
+      stuck:
+        - Click at the very start of the empty line before you paste.
+        - The words if and elif line up with each other.
+    - sim: Let a drop hit you. The game should end.
+      button: The game ends
+      stuck:
+        - Stay right under the drop.
+    - tap: What happens when the drop hits you?
+      choices:
+        - The game ends and shows your score
+        - You get a point
+        - The drop goes back up
+      answer: 0
+      hints:
+        1: You get points when you dodge. Let a drop hit you and watch.
+        2: That happens when you dodge. Let a drop hit you and watch.
+  - - match: ""
+      button: My game works
+    - title: Play it on the real one
+      lines:
+        - Plug in the micro:bit. Click **Download**.
+        - Tilt it with your hands. Let your partner try too.
+      button: We both played
+      stuck:
+        - First time? Click the three dots by Download. Pick Connect Device.
+        - No micro:bit today? The one on the screen counts.
+addons:
+  - ext: 1
+    icon: "🔔"
+    about: It beeps when you dodge a drop.
+    lines:
+      - "Find `game.add_score(1)`. Add this line right under it."
+      - Click **Download**. Dodge a drop.
+    code: |
+      music.play_tone(Note.C, 100)
+    stuck:
+      - It is pushed in the same as the game.add_score line.
+      - No sound? An older micro:bit needs headphones to make sound.
+  - ext: 0
+    icon: "🅰️"
+    about: The game waits for you to press A.
+    lines:
+      - Copy this. Paste it at the very **top**, above line 1.
+      - Click **Download**. Press A to play.
+    code: |
+      basic.show_string("A")
+      while not input.button_is_pressed(Button.A):
+          basic.pause(20)
+    stuck:
+      - Click at the start of line 1 and press Enter first.
+      - The word player must stay on its own line, at the left edge.
+  - ext: 3
+    icon: "⏩"
+    about: It gets faster when you score.
+    lines:
+      - "Delete the line `basic.pause(300)`. Paste this there."
+      - Click **Download**. Play until it gets fast.
+    code: |
+      speed = 300 - game.score() * 10
+      if speed < 100:
+          speed = 100
+      basic.pause(speed)
+    stuck:
+      - The words speed, if and basic line up under the word if above them.
+      - Red lines? Press Tab to push all four lines in one step.
+reflect:
+  ask: How do you play your game?
+  starter: You tilt the micro:bit to ...

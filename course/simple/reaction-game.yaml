@@ -1,0 +1,300 @@
+# The no-scroll version of Reaction Game (course/lessons/04-reaction-game.yaml). How to write one: docs/LESSONS.md.
+id: reaction-game
+mission:
+  title: How fast can you press?
+  lines:
+    - Wait for the target. Then hit the button!
+    - The micro:bit shows how fast you were.
+steps:
+  - - start: Reaction Game
+  - - unplug: true
+    - title: Push in the button
+      lines:
+        - Put it across the **middle gap**, in rows **25** and **27**.
+        - Press down until it sits flat.
+      wire: 1
+      button: It's in
+      stuck:
+        - Two legs go on each side of the gap.
+        - Won't go in? Turn the button a quarter turn.
+    - title: Add the yellow wire
+      lines:
+        - Clip it on **1** on the micro:bit.
+        - Push the pin end into hole **a25**.
+      wire: 2
+      button: Next wire
+      stuck: &hole
+        - Find the letter at the end of the breadboard. Then count to the number.
+        - The wire goes in the same row as one leg of the button.
+    - title: Add the black wire
+      lines:
+        - Clip it on **GND** on the micro:bit.
+        - Push the pin end into hole **j27**.
+      wire: 3
+      button: Both wires are in
+      stuck: *hole
+    - check_wires: true
+  - - title: Read the button
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - The screen will show a number for your button.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - download: Hold the button down. The number should change.
+      button: The number changes
+      stuck:
+        - Always 1? Check that both wires share a row with a button leg.
+        - Always 0? Turn the button a quarter turn.
+    - number: What number shows when you let go?
+      lines: [Don't touch the button. Read the screen.]
+      field: 0
+      stuck: &read
+        - Wait a second or two for the number to change.
+        - It is a 0 or a 1.
+    - number: What number shows when you press?
+      lines: [Hold the button down. Read the screen.]
+      field: 1
+      stuck: *read
+    - tap: So what does 0 mean?
+      choices:
+        - The button is pressed
+        - The button is not pressed
+        - The button is broken
+      answer: 0
+      hints:
+        1: Hold the button down and look at the screen again.
+        2: It works! Hold the button down and look at the screen again.
+  - - title: Pick between two faces
+      lines:
+        - Delete line 3. Copy the yellow lines.
+        - Paste them there.
+      code: lesson
+      button: I pasted them
+      stuck:
+        - Click at the very start of the empty line before you paste.
+        - "The word if is pushed in under while."
+    - download: Press the button. The face should change.
+      button: The face changes
+    - tap: You press the button. Which face shows?
+      choices:
+        - Happy
+        - Sad
+        - Both
+      answer: 0
+      hints:
+        1: Hold the button down and look. Pressed means 0.
+        2: It only runs one part, if or else. Hold the button and look.
+  - - title: Roll some dice
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - "`randint(1, 6)` picks any number from 1 to 6."
+      code: lesson
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - sim: Click button **A** a few times. The number should change.
+      stuck:
+        - Button A is the round button on the left side.
+        - The same number can come up two times. Try five times.
+    - tap: How do you roll 1 to 20?
+      choices:
+        - "`randint(1, 20)`"
+        - "`randint(20)`"
+        - "`randint(6, 1)`"
+      answer: 0
+      hints:
+        1: It needs two numbers, the smallest and the biggest.
+        2: The first number is the smallest. The second one is the biggest.
+  - - title: Make a stopwatch
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - It starts when you press A. Your button stops it.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: Press **A**. Count to 3. Then press **your** button.
+      button: I see a number
+      stuck:
+        - A is on the micro:bit. Your button is on the breadboard.
+        - No number? Check your two wires.
+    - tap: The number is 3000. How long was that?
+      choices:
+        - 3 seconds
+        - 30 seconds
+        - 3000 seconds
+      answer: 0
+      hints:
+        1: 1000 is 1 second. How many thousands are in 3000?
+        2: 1000 is 1 second. How many thousands are in 3000?
+  - - title: Here is the game
+      lines:
+        - Look at the plan. You will build it one part at a time.
+        - Delete all your code, so you are ready.
+      picture: lesson
+      button: My code is empty
+      stuck:
+        - Press Ctrl + A, then Backspace.
+        - Stay in the same project. Only the code goes away.
+  - - title: Wait, then show a target
+      lines:
+        - Copy this. Paste it in MakeCode.
+        - "`randint` picks how long to wait, so nobody can guess."
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - sim: Press **A**. Wait for the target to show.
+      stuck:
+        - It can take up to 4 seconds. Keep watching.
+    - tap: Why is the wait different every time?
+      choices:
+        - So you can't guess when it shows
+        - To save the battery
+        - The micro:bit is slow
+      answer: 0
+      hints:
+        1: Think about playing. What if it was always 2 seconds?
+        2: The code picks the wait. What if it was always 2 seconds?
+  - - title: Add the stopwatch
+      lines:
+        - Click at the end of line 5. Press **Enter**.
+        - Copy the yellow lines. Paste them there.
+      code: lesson
+      button: I pasted them
+      stuck:
+        - Click at the very start of the empty line before you paste.
+        - The last line of the program must stay last.
+    - download: Press **A**. Hit your button when the target shows.
+      button: I see my time
+      stuck:
+        - Your button is the one on the breadboard.
+    - number: What was your best time?
+      lines: ["Play 3 times. Type your **smallest** number."]
+      field: 0
+      stuck:
+        - Smaller is faster.
+        - Most people get a number from 200 to 600.
+    - number: What was your partner's best time?
+      lines: ["Let them play 3 times. Type their smallest number."]
+      field: 1
+      stuck:
+        - Working alone? Play 3 more times and type your best one.
+        - Smaller is faster.
+  - - title: Fast or slow?
+      lines:
+        - Click at the end of line 10. Press **Enter**.
+        - Copy the yellow lines. Paste them there.
+      code: lesson
+      button: I pasted them
+      stuck:
+        - Click at the very start of the empty line before you paste.
+        - The word if lines up under the word basic.
+    - download: Play one fast round. Then play one slow round.
+      button: I saw both faces
+      stuck:
+        - The face shows after the number goes by.
+    - tap: Your time is 350. Which face shows?
+      choices:
+        - Happy
+        - Sad
+      answer: 0
+      hints:
+        1: Under 400 is happy. Is 350 under 400?
+  - - title: Catch the cheaters
+      lines:
+        - Delete all your code. Copy the new code. Paste it.
+        - The yellow lines catch people who hold the button down.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: "**Hold** your button. Then press **A**."
+      button: It says TOO SOON
+      stuck:
+        - Hold your button the whole time until the words show.
+        - Says TOO SOON every time? Check your wires.
+    - tap: What if you don't cheat?
+      choices:
+        - The game plays like normal
+        - It says TOO SOON
+        - Nothing happens
+      answer: 0
+      hints:
+        1: That only shows when the button is held down. Play a normal round.
+        2: Play a normal round and see.
+  - - title: Play the whole game
+      lines:
+        - Play 3 rounds with your partner.
+        - Try one cheat, one fast press and one slow press.
+      picture:
+        type: compare
+        items:
+          - {icon: "🚫", title: "Cheat", text: "TOO SOON"}
+          - {icon: "🙂", title: "Fast", text: "happy face"}
+          - {icon: "🙁", title: "Slow", text: "sad face"}
+      button: I saw all three
+      stuck:
+        - Something is wrong? Go Back and paste the whole program again.
+        - Check that you clicked Download after you pasted.
+addons:
+  - ext: 1
+    icon: "⭐"
+    about: Three faces for fast, OK and slow.
+    lines: &all
+      - Delete all your code. Copy this and paste it.
+      - Click **Download**. Play a few rounds.
+    code: |
+      pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
+      def on_button_pressed_a():
+          basic.clear_screen()
+          basic.pause(randint(1000, 4000))
+          if pins.digital_read_pin(DigitalPin.P1) == 0:
+              basic.show_string("TOO SOON")
+          else:
+              basic.show_icon(IconNames.TARGET, 0)
+              start = input.running_time()
+              while pins.digital_read_pin(DigitalPin.P1) == 1:
+                  basic.pause(1)
+              reaction = input.running_time() - start
+              basic.show_number(reaction)
+              if reaction < 300:
+                  basic.show_icon(IconNames.HAPPY)
+              elif reaction < 500:
+                  basic.show_icon(IconNames.ASLEEP)
+              else:
+                  basic.show_icon(IconNames.SAD)
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    stuck: *paste
+  - ext: 2
+    icon: "🏆"
+    about: It remembers your best time.
+    lines: *all
+    code: |
+      best = 9999
+      pins.set_pull(DigitalPin.P1, PinPullMode.PULL_UP)
+      def on_button_pressed_a():
+          global best
+          basic.clear_screen()
+          basic.pause(randint(1000, 4000))
+          if pins.digital_read_pin(DigitalPin.P1) == 0:
+              basic.show_string("TOO SOON")
+          else:
+              basic.show_icon(IconNames.TARGET, 0)
+              start = input.running_time()
+              while pins.digital_read_pin(DigitalPin.P1) == 1:
+                  basic.pause(1)
+              reaction = input.running_time() - start
+              basic.show_number(reaction)
+              if reaction < best:
+                  best = reaction
+                  basic.show_string("NEW BEST")
+      input.on_button_pressed(Button.A, on_button_pressed_a)
+    stuck: *paste
+reflect:
+  ask: How does your game work?
+  starter: When the target shows, you ...

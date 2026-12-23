@@ -87,3 +87,5 @@ body.simple-lesson { min-height: 100vh; }
 .simple-lesson #reward-stack { right: auto; bottom: auto; left: 210px; top: 4px; align-items: flex-start; pointer-events: none; }
 .simple-lesson .reward-toast.xp { padding: 3px 14px; } .simple-lesson .reward-toast.xp ul { display: none; }
 .simple-lesson .xp-pop { font-size: 1.15rem; }
+.sl-number.words input { width: min(480px, 80vw); text-align: left; font-size: 1.3rem; }
+.sl-whole { text-align: center; } .sl-whole p { margin: 14px 0 0; color: var(--muted, #55608a); }

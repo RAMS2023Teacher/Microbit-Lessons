@@ -1,0 +1,246 @@
+# The no-scroll version of Night Light (course/lessons/07-night-light.yaml). How to write one: docs/LESSONS.md.
+id: night-light
+mission:
+  title: Make a night light
+  lines:
+    - When it gets dark, your light turns on.
+    - When it is bright, your light turns off.
+steps:
+  - - start: Night Light
+  - - title: Measure the light
+      lines:
+        - Click **Copy**. Paste it in MakeCode.
+        - The micro:bit's lights can also feel light.
+      code: lesson
+      button: It's in MakeCode
+      stuck:
+        - Click in the empty code area, then press Ctrl + V.
+        - Red lines? Delete everything, copy again and paste again.
+    - download: You should see a number.
+      button: I see a number
+      stuck:
+        - The first number can be 0. Wait a few seconds.
+        - First time? Click the three dots by Download. Pick Connect Device.
+    - number: What number shows in our room?
+      lines: [Hold it still. No flashlight yet.]
+      field: 0
+      stuck: &read
+        - 0 is OK! Our room can look dark to the micro:bit.
+        - The number moves a little. Pick one you see a lot.
+    - number: What number shows with a flashlight far away?
+      lines: [Hold the flashlight about one arm away.]
+      field: 1
+      stuck: *read
+    - number: What number shows with a flashlight close?
+      lines: [Hold the flashlight right in front of the lights.]
+      field: 2
+      stuck: *read
+    - tap: What does a bigger number mean?
+      choices:
+        - More light
+        - Less light
+      answer: 0
+      hints:
+        1: Hold the flashlight close again. Does the number go up or down?
+  - - title: Show it as bars
+      lines:
+        - Delete line 2. Type the yellow line there.
+        - More light turns on more dots.
+      code: lesson
+      button: I changed it
+      stuck:
+        - It starts with led, not basic.
+        - The line is pushed in under the word while.
+    - download: Move the flashlight close, then far. The bars should change.
+      button: The bars change
+  - - title: Dark or bright?
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Under **90** counts as dark.
+      code: lesson
+      button: I pasted it
+      stuck: &paste
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - title: Pick your own number
+      lines:
+        - Pick a number **between** your room number and your close flashlight number.
+        - Put it on line 2 where it says 90.
+      picture: lesson
+      button: My number is in
+      stuck:
+        - Room was 10 and flashlight was 200? Then 90 is good.
+        - Not sure? Keep 90. It works in most rooms.
+    - number: What number did you use?
+      lines: [Type the number from line 2.]
+      field: 0
+      stuck:
+        - Look at line 2 in your code, after the < sign.
+        - It is 90 if you didn't change it.
+    - download: It should sleep in our room and smile at the flashlight.
+      button: I saw both faces
+      stuck:
+        - Always asleep? Use a smaller number on line 2.
+        - Always happy? Use a bigger number on line 2.
+  - - unplug: true
+    - title: Add the green wire
+      lines:
+        - Clip it on **0** on the micro:bit.
+        - Push the pin end into hole **e5**.
+      wire: 1
+      button: Next part
+      stuck:
+        - Find the letter e at the end of the breadboard. Then count to 5.
+        - Your wire can be any color. Just use the right holes.
+    - title: Add the resistor
+      lines:
+        - One leg goes in hole **c5**.
+        - The other leg goes in hole **c9**.
+      wire: 2
+      button: Next part
+      stuck:
+        - Bend both legs down first, like a table.
+        - It works any way round.
+    - title: Add the LED
+      lines:
+        - The **long** leg goes in hole **b9**.
+        - The **short** leg goes in hole **b10**.
+      wire: 3
+      button: Next part
+      stuck:
+        - The long leg shares row 9 with the resistor.
+        - The two legs go side by side, in rows 9 and 10.
+    - title: Add the black wire
+      lines:
+        - Clip it on **GND** on the micro:bit.
+        - Push the pin end into hole **a10**.
+      wire: 4
+      button: All the parts are in
+      stuck:
+        - The clip grabs the big gold pad marked GND.
+        - It shares row 10 with the short leg.
+    - check_wires: true
+  - - title: Test your light
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - This only turns on the LED.
+      code: lesson
+      button: I pasted it
+      stuck: *paste
+    - download: The LED should be on.
+      button: It's on!
+      stuck:
+        - Check mark, but no light? Turn the LED around.
+        - Still dark? Check that the black wire is on GND, not 3V.
+  - - title: Turn it on in the dark
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - If you picked your own number, put it on line 2.
+      code: lesson
+      copy_all: true
+      button: I pasted it
+      stuck: *paste
+    - download: Shine the flashlight on the micro:bit. The LED should turn off.
+      button: It turns off
+      stuck:
+        - Hold the flashlight close to the front of the micro:bit.
+        - Always off? Use a bigger number on line 2.
+    - tap: It gets dark. What does the LED do?
+      choices:
+        - It turns on
+        - It turns off
+        - It blinks
+      answer: 0
+      hints:
+        1: Take the flashlight away. What does the LED do?
+        2: Take the flashlight away and watch the LED.
+  - - title: Give the number a name
+      lines:
+        - Click at the very start of line 1. Press **Enter**.
+        - Type the yellow line on the empty line.
+      code: lesson
+      new: "1"
+      button: I added it
+      stuck:
+        - It must be the first line, at the left edge.
+        - Put your own number there if it isn't 90.
+    - title: Use the name
+      lines:
+        - "On line 3, change the number to `threshold`."
+        - "Keep the `:` at the end."
+      code: lesson
+      new: "3"
+      button: I changed it
+      stuck:
+        - Spell it just like line 1. T, H, R, E, S, H, O, L, D.
+        - Only change the number after the < sign.
+    - download: It should work just like before.
+      button: It still works
+    - tap: You want a new number. Which line do you change?
+      choices:
+        - Only line 1
+        - Line 3 and line 4
+        - All of them
+      answer: 0
+      hints:
+        1: Line 3 uses the name now. Where is the number?
+        2: The number is in just one place now. Where is it?
+  - - title: Now test it in 3 places
+      lines:
+        - Watch the LED in each place.
+      picture:
+        type: compare
+        items:
+          - {icon: "🪑", title: "1", text: "under a desk"}
+          - {icon: "🏫", title: "2", text: "in the room"}
+          - {icon: "🔦", title: "3", text: "window or flashlight"}
+      button: I'm ready
+      stuck:
+        - Keep the USB cable plugged in, or use a battery pack.
+        - Hold the front of the micro:bit toward the light.
+    - pick: Under a desk, the LED is ...
+      choices: &onoff ["On", "Off"]
+      field: 0
+      stuck: &look
+        - Wait a second after you move it. Then look.
+        - There is no wrong answer. Tap what you see.
+    - pick: In the room, the LED is ...
+      choices: *onoff
+      field: 1
+      stuck: *look
+    - pick: By a window or flashlight, the LED is ...
+      choices: *onoff
+      field: 2
+      stuck: *look
+  - - match: ""
+      button: My night light works
+addons:
+  - ext: 0
+    icon: "😴"
+    about: It shows a sleeping face in the dark.
+    lines: &all
+      - Delete all your code. Copy this and paste it.
+      - Put your own number on line 1. Click **Download**.
+    code: |
+      threshold = 90
+      while True:
+          if input.light_level() < threshold:
+              pins.digital_write_pin(DigitalPin.P0, 1)
+              basic.show_icon(IconNames.ASLEEP)
+          else:
+              pins.digital_write_pin(DigitalPin.P0, 0)
+              basic.clear_screen()
+          basic.pause(100)
+    stuck: *paste
+  - ext: 2
+    icon: "🔆"
+    about: The darker it gets, the more it glows.
+    lines:
+      - Delete all your code. Copy this and paste it.
+      - Click **Download**. Move the flashlight slowly.
+    stuck:
+      - Move the flashlight close, then far. The LED should fade.
+      - It says AnalogPin here, not DigitalPin.
+reflect:
+  ask: What does your night light do?
+  starter: When it gets dark, my night light ...

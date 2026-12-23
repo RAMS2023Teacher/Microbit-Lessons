@@ -444,7 +444,7 @@ function shipMissing_(L, p, simple) {
 
 /** Does this student see the no-scroll version of a lesson? The teacher turns it on for one class at a time. */
 function simpleFor_(rec, cfg, lid) {
-  return !!(DATA.simple || {})[lid] && !!rec && studentClassIds_(rec, cfg).some(function (c) { return (cfg.classes[c].simple || []).indexOf(lid) >= 0; });
+  return !!SCREENS[lid] && !!rec && studentClassIds_(rec, cfg).some(function (c) { return (cfg.classes[c].simple || []).indexOf(lid) >= 0; });
 }
 
 function gradeQuiz_(L, answers) {
@@ -2337,13 +2337,18 @@ function setRobotOpen(cid, on) {
   return { ok: true, robot_open: !!c.robot_open };
 }
 
-/** Turns the no-scroll version of a lesson on or off for a class. Saved work counts in both versions. */
+/** The lessons of a course that have a no-scroll version, in lesson order. */
+function simpleOf_(course) {
+  return DATA.courses[course].order.filter(function (id) { return !!SCREENS[id]; });
+}
+
+/** Turns the no-scroll version of a lesson ('*': of every lesson) on or off for a class. Saved work counts in both versions. */
 function setSimple(cid, lid, on) {
   var cfg = teacher_(), c = cfg.classes[cid];
   if (!c) throw new Error('No such class.');
-  if (!(DATA.simple || {})[lid]) throw new Error('That lesson has no no-scroll version.');
-  var list = (c.simple || []).filter(function (x) { return x !== lid; });
-  if (on) list.push(lid);
+  if (lid !== '*' && !SCREENS[lid]) throw new Error('That lesson has no no-scroll version.');
+  var list = lid === '*' ? [] : (c.simple || []).filter(function (x) { return x !== lid; });
+  if (on) list = list.concat(lid === '*' ? simpleOf_(courseOfClass_(cfg, cid)) : [lid]);
   if (list.length) c.simple = list; else delete c.simple;
   saveConfig_(cfg);
   return { ok: true, on: !!on };
@@ -3586,7 +3591,7 @@ function teacherPage_(path) {
     tab_icons: TAB_ICONS_.map(function (t) { return { id: t[0], label: t[2] }; }), tab_icon: cfg.tab_icon || 'logo', tab_icon_url: faviconUrl_(),
     logo_refused: !!PropertiesService.getScriptProperties().getProperty('logo:refused') })) };
   if ((m = /^\/teacher\/classes\/(\w+)$/.exec(path))) return { name: 'classroom', title: 'Class', data: merge_(base, merge_(gradebook(m[1]), { course: courseCards_(null, courseOfClass_(cfg, m[1])),
-    simple_lessons: Object.keys(DATA.simple || {}).filter(function (id) { return DATA.lessons[id].course === courseOfClass_(cfg, m[1]); }).map(function (id) { return { id: id, title: DATA.lessons[id].title, on: (cfg.classes[m[1]].simple || []).indexOf(id) >= 0 }; }),
+    simple_lessons: simpleOf_(courseOfClass_(cfg, m[1])).map(function (id) { return { id: id, title: DATA.lessons[id].title, on: (cfg.classes[m[1]].simple || []).indexOf(id) >= 0 }; }),
     grade: courseOfClass_(cfg, m[1]), grades: DATA.course_ids.map(function (g) { return { id: g, name: DATA.courses[g].name }; }), arcade: arcadeTeacher_(cfg, m[1]),
     classes: classPicker_(cfg) })) };
   if ((m = /^\/teacher\/classes\/(\w+)\/students\/(.+)$/.exec(path))) return { name: 'student', title: 'Student', data: merge_(base, studentDetail(m[1], decodeURIComponent(m[2]))) };
@@ -3755,7 +3760,7 @@ function lessonPage_(lid, rec, cfg, base, teacher, simple) {
   var state = p ? JSON.parse(JSON.stringify(p)) : newProgress_(L);
   if (p && p.quiz_answers) state.quiz_results = gradeQuiz_(L, p.quiz_answers);
   return { name: 'lesson', title: L.title, mainClass: 'lesson-main',
-           data: merge_(base, { simple: simple || simpleFor_(rec, cfg, lid) ? (DATA.simple || {})[lid] || null : null, has_simple: teacher && !!(DATA.simple || {})[lid],
+           data: merge_(base, { simple: simple || simpleFor_(rec, cfg, lid) ? SCREENS[lid] || null : null, has_simple: teacher && !!SCREENS[lid],
                                 lesson: publicLesson_(L), mounts: lessonMounts_(L), photos: lessonPhotos_(L), state: state, stage: currentStage_(L, p), stages: stagesDone_(L, p),
                                 lesson_xp: rec ? lessonXp_(rec, lid) : 0, xp_possible: possibleXp_(L), stars: lessonStars_(L, p),
                                 pct: percent_(p, L), feedback: rec ? ((cfg.feedback[rec.email] || {})[lid] || '') : '',
@@ -4585,7 +4590,7 @@ function bugUpdate(id, status) {
 function bugCountNew_() {
   try { return readNamed_('bugs', []).filter(function (b) { return b.status === 'new'; }).length; } catch (e) { return 0; }
 }
-var BUILD_ID = "4719854df3";
-var BUILD_EXPECT = {"Assets": "4b962dc5e6", "Data": "1ced669b6a"};
-var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs"];
+var BUILD_ID = "265850bd89";
+var BUILD_EXPECT = {"Assets": "a2583c0637", "Data": "a2a585ad14", "Screens": "fb6a05c754"};
+var BUILD_FILES = ["Assets.gs", "Code.gs", "Data.gs", "Screens.gs"];
 var BUILD_SCOPES = ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/classroom.courses.readonly", "https://www.googleapis.com/auth/classroom.rosters.readonly", "https://www.googleapis.com/auth/classroom.profile.emails", "https://www.googleapis.com/auth/classroom.coursework.students", "https://www.googleapis.com/auth/classroom.topics"];

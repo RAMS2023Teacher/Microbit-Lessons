@@ -283,20 +283,24 @@ steps:
     - number: What does it show at 5 cm?
       lines: ["Put the book at **5 cm**. Hold it still."]
       field: 0
+      unit: cm
       stuck: &ruler
         - Hold the book straight up. Wait for the same number a few times.
         - It doesn't have to match the ruler. Type what you see.
     - number: What does it show at 10 cm?
       lines: ["Move the book to **10 cm**. Hold it still."]
       field: 1
+      unit: cm
       stuck: *ruler
     - number: What does it show at 20 cm?
       lines: ["Move the book to **20 cm**. Hold it still."]
       field: 2
+      unit: cm
       stuck: *ruler
     - number: What does it show at 30 cm?
       lines: ["Move the book to **30 cm**. Hold it still."]
       field: 3
+      unit: cm
       stuck: *ruler
 
   # 7 · Make your own command

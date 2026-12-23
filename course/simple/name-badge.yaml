@@ -1,0 +1,247 @@
+# The no-scroll version of Name Badge (course/lessons/01-name-badge.yaml). How to write one: docs/LESSONS.md.
+id: name-badge
+mission:
+  title: Make a digital name badge
+  lines:
+    - Press a button. Your badge shows your name.
+    - Press another button. It shows a picture.
+steps:
+  - - start: Name Badge
+    - title: Find the pretend micro:bit
+      lines:
+        - Look on the left side of MakeCode.
+        - That micro:bit on the screen runs your code.
+      button: I found it
+      stuck:
+        - Don't see it? Make the window bigger, or click the small arrow at the left edge.
+        - It looks like a small black board with two buttons, A and B.
+  - - title: Say hello
+      lines:
+        - Type this line in MakeCode.
+        - Copy it exactly. Dots, quotes and capitals matter.
+      code: lesson
+      button: I typed it
+      stuck:
+        - Click in the empty code area first. Then type.
+        - The line between basic. and string is an underscore. Press Shift and the minus key.
+    - sim: You should see **Hello!** go across.
+    - tap: Why did "Hello!" show only one time?
+      choices:
+        - The code runs once, then stops
+        - The micro:bit is broken
+        - You have to press A
+      answer: 0
+      hints:
+        1: It works. Think about how many times the code was told to run.
+        2: There is no button in this code yet. Your code has just one line.
+  - - title: Add two more lines
+      lines:
+        - Click after line 1. Press **Enter**.
+        - Copy the yellow lines. Paste them there.
+      code: lesson
+      button: I added them
+      stuck:
+        - The new lines go under line 1, at the left edge.
+        - Red lines? Check the dots and the ( ) marks.
+    - sim: You should see Hello!, then a heart, then 7.
+    - tap: What order does the micro:bit run the lines?
+      choices:
+        - From the top down
+        - From the bottom up
+        - All at the same time
+      answer: 0
+      hints:
+        1: What did you see first? Which line was that?
+        2: Did the heart show at the same time as Hello! ? Watch it again.
+  - - title: Draw a picture
+      lines:
+        - Copy the yellow lines. Paste them at the bottom.
+        - "`#` means the light is on. `.` means it is off."
+      code: lesson
+      show: 3-10
+      button: I pasted them
+      stuck:
+        - Click at the end of line 3 and press Enter. Then paste.
+        - Keep the three quote marks at both ends.
+    - sim: You should see a smiley face at the end.
+    - title: Now draw your own
+      lines:
+        - "Change some `#` and `.` marks."
+        - Watch the micro:bit on the screen. Did your picture change?
+      picture: lesson
+      button: I made my own picture
+      stuck:
+        - "Change one mark at a time. Swap a . for a #"
+        - Keep five marks in every row, with spaces between them.
+  - - title: Start over with a button
+      lines:
+        - Delete all your code. Copy this and paste it.
+        - Now nothing happens until you press **A**.
+      code: lesson
+      button: I pasted it
+      stuck:
+        - To delete it all, press Ctrl + A, then Backspace.
+        - Click in the empty code area. Press Ctrl + V to paste.
+    - title: Put in your name
+      lines:
+        - On line 2, change **Sam** to your name.
+        - Keep the quote marks.
+      code: lesson
+      new: "2"
+      button: My name is in
+      stuck:
+        - Only change the letters between the two quote marks.
+        - "Line 2 must stay pushed in, under the word def."
+    - title: Press A
+      lines:
+        - Click button **A** on the micro:bit on the screen.
+        - Your name should go across. Click it again.
+      button: I see my name
+      stuck:
+        - Button A is the round button on the left side.
+        - Nothing? Check that line 3 is still there.
+    - tap: When does your name show?
+      choices:
+        - Every time I press A
+        - Only one time
+        - All the time
+      answer: 0
+      hints:
+        1: Press A three times. How many times did your name show?
+        2: Wait and don't press anything. Does your name show?
+  - - title: Add button B
+      lines:
+        - Copy the yellow lines. Paste them at the bottom.
+        - Button **B** will show a happy face.
+      code: lesson
+      button: I added them
+      stuck:
+        - The word def must touch the left edge.
+        - Leave one empty line above it.
+    - title: Pick your own icon
+      lines:
+        - "On line 6, delete `HAPPY`. Keep the dot."
+        - Pick a new icon from the list that pops up.
+      code: lesson
+      new: "6"
+      button: I picked one
+      stuck:
+        - No list? Delete the dot and type it again.
+        - Try one of these. HEART, DUCK, GHOST, SKULL or HOUSE.
+    - sim: Press **A**. Then press **B**. Both should work.
+  - - title: Add A and B together
+      lines:
+        - Copy the yellow lines. Paste them at the bottom.
+        - This runs when you press **both** buttons.
+      code: lesson
+      button: I added them
+      stuck:
+        - The word def must touch the left edge.
+        - Leave one empty line above it.
+    - title: Add a fun fact
+      lines:
+        - On line 10, change **Grade 7** to a fun fact.
+        - It can be your favorite food or game.
+      code: lesson
+      new: "10"
+      button: My fact is in
+      stuck:
+        - Only change the words between the two quote marks.
+        - Keep it short. Long words take a long time to go by.
+    - sim: Click the **A+B** button under the micro:bit.
+      stuck:
+        - Click B once first. Then the A+B button shows up.
+        - Red lines in MakeCode? Go Back and compare your code.
+    - tap: Your fact goes by. What happens next?
+      choices:
+        - The screen goes blank
+        - Your name shows
+        - The fact starts over
+      answer: 0
+      hints:
+        1: Your name needs button A. Look at line 11. What does it say?
+        2: Press A+B and watch until the end. Look at line 11.
+  - - title: Say hi when it starts
+      lines:
+        - Go to the bottom. Type the yellow line.
+        - Start at the **left edge**.
+      code: lesson
+      show: 9-14
+      button: I added it
+      stuck:
+        - Not at the left edge? Press Backspace until it is.
+        - Leave one empty line above it.
+    - sim: You should see **Hi!** one time. Then try A, B and A+B.
+    - tap: Why does "Hi!" show only one time?
+      choices:
+        - It is not part of a button
+        - It is too short
+        - It is the last line
+      answer: 0
+      hints:
+        1: Your name could be short too, and it shows every time. What makes it show?
+        2: Look at where the line starts. Is it pushed in under a button?
+  - - title: Plug in the micro:bit
+      lines:
+        - Put the small end of the cable in the micro:bit.
+        - Put the big end in the Chromebook.
+      button: It's plugged in
+      stuck:
+        - A light should turn on. No light? Try another cable.
+        - No micro:bit today? The one on the screen counts. Press the green button.
+    - title: Connect it
+      lines:
+        - Click the **three dots** next to **Download**. Click **Connect Device**.
+        - Pick your micro:bit from the list.
+      button: It's connected
+      stuck:
+        - Not on the list? Unplug the cable. Plug it back in. Try again.
+        - Some cables only charge. Try a different one.
+    - download: Wait for **Hi!** Then press the real buttons.
+      button: The real one works
+      stuck:
+        - Nothing shows? Press the small reset button on the back.
+  - - match: Check every line. Yours has **your** name, icon and fact.
+      button: My badge works
+      stuck:
+        - "Red line? Look for a missing : or ) or quote mark."
+        - Still broken? Copy all of this. Paste it over yours. Put your name back in.
+    - title: Let your partner try it
+      lines:
+        - Give your badge to your partner.
+        - Can they press **A**, **B** and **A+B**?
+      button: They all worked
+      stuck:
+        - For A+B, press both buttons at the same time.
+        - One doesn't work? Go Back and check that part of the code.
+addons:
+  - ext: 0
+    icon: "👋"
+    about: Shake your badge to say hi.
+    lines: &bottom
+      - Copy this. Paste it at the bottom of your code.
+      - Click **Download**. Try it.
+    stuck:
+      - The word def must touch the left edge.
+      - Shake the micro:bit hard, like a snow globe.
+  - ext: 1
+    icon: "🐢"
+    about: Make your name go by slowly.
+    lines:
+      - "On line 2 of your code, add `, 150` after your name."
+      - Click **Download**. Press A.
+    stuck:
+      - The comma goes after the second quote mark.
+      - A bigger number is slower. Try 200.
+  - ext: 3
+    icon: "🔢"
+    about: Button A shows your name, then counts.
+    lines:
+      - Delete the three lines for button **A**. Paste this there.
+      - Put your name back in. Click **Download**.
+    stuck:
+      - Only one part of your code can use Button.A
+      - All the lines under def are pushed in the same.
+reflect:
+  ask: What does your badge do?
+  starter: When you press A, my badge ...

@@ -14,6 +14,14 @@
     const row = (i) => S.steps[i] || (S.steps[i] = { tests: [], answer: '', fields: [], done: false });
     const flat = (html) => String(html || '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     const passed = new Set(), taps = {};
+    function codeOf(c, all) {                               // a screen that shows the lesson's own code says only which lines
+      const f = c.from; if (!f) return;
+      const src = f.keep.map((n) => all[n - 1]);
+      c.code = f.show.map((n) => [n, src[n - 1], f.new.includes(n) ? 1 : 0]);
+      c.copy = f.copy === 'all' ? src.join('\n') : f.copy ? f.new.map((n) => src[n - 1]).join('\n') : '';
+    }
+    D.steps.forEach((cards, i) => cards.forEach((c) => codeOf(c, (L.build[i].code || '').split('\n'))));
+    D.addons.forEach((a) => { a.copy = a.copy || L.ship.extensions[a.ext].code; a.code = a.copy.split('\n').map((x, k) => [k + 1, x, 1]); });
     let at = 0, helpOn = !!d.help, helpTimer = null, busy = false, picks = [], quiz = null, addon = null, oldLink = false;
     const sentLink = S.share || '';
     Object.keys(S.ext || {}).some((k) => { addon = S.ext[k] ? D.addons.find((a) => a.ext === +k) || null : null; return !!addon; });
@@ -23,7 +31,7 @@
     if (!ML.teacher) list.push({ id: 'partner', stage: 'mission', draw: partnerScreen });
     list[list.length - 1].leave = async () => { if (h.stages().mission) return true; return ok(await api('mission', { simple: true })); };
     D.steps.forEach((cards, i) => cards.forEach((c, j) => list.push({ id: `s${i}.${j}`, stage: 'build', step: i, card: c, no: j, of: cards.length,
-      draw: { do: doScreen, tap: tapScreen, number: numberScreen, sensor: sensorScreen }[c.kind], leave: j === cards.length - 1 ? () => saveStep(i) : null })));
+      draw: { do: doScreen, tap: tapScreen, number: numberScreen, write: numberScreen, pick: pickOne, sensor: sensorScreen }[c.kind], leave: j === cards.length - 1 ? () => saveStep(i) : null })));
     L.quiz.forEach((q, i) => list.push({ id: 'q' + i, stage: 'quiz', q: i, draw: quizScreen, leave: i === L.quiz.length - 1 ? gradeQuiz : null }));
     list.push({ id: 'score', stage: 'quiz', draw: scoreScreen },
       { id: 'pick', stage: 'ship', draw: pickScreen }, { id: 'addon', stage: 'ship', draw: addonScreen },
@@ -145,7 +153,8 @@
     const fill = (t) => String(t).replace(/\{(\w+)\}/g, (m, pin) => (PINS.includes(pin) ? rowOf(pin) : m));
     function code(c) {
       if (!c.code) return '';
-      const cut = c.code[0][0] > 1, small = c.code.length > 9;
+      if (c.code.length > 20) return `<div class="sl-whole"><button type="button" class="btn go big copy copy-all" data-code="${E(c.copy)}">📋 Copy the whole program</button><p>It is ${c.code.length} lines long.</p></div>`;
+      const cut = c.code[0][0] > 1, small = c.code.length > 9 || c.code.some((x) => x[1].length > 52);
       return `<div class="code-box sl-code${small ? ' small' : ''}${cut && c.copy ? ' bar' : ''}">${c.copy ? `<button type="button" class="btn small copy copy-all" data-code="${E(c.copy)}">📋 Copy</button>` : ''}<pre>` +
         (cut ? '<span class="ln sl-cut" data-n="⋮"> </span>' : '') +
         c.code.map(([n, line, isNew]) => `<span class="ln${isNew && c.code.some((x) => !x[2]) ? ' new' : isNew || small ? '' : ' old'}" data-n="${n}">${h.highlight(line) || ' '}</span>`).join('') + '</pre></div>';
@@ -153,11 +162,23 @@
     function doScreen(s) {
       const c = s.card, wired = c.wire !== undefined;
       frame({ title: c.title, lines: c.lines.map(fill), next: c.button, big: !wired && !c.code && !c.makecode && !c.picture, stuck: (c.stuck || []).map(fill),
-        body: wired ? '<div class="sl-wire" id="sl-wire"></div>' : c.code ? code(c) : c.makecode ? `<a class="btn go big sl-make" href="${E(d.makecode)}" target="_blank" rel="noopener">🧰 Open MakeCode ↗</a>` : h.picture(c.picture) });
+        body: wired ? '<div class="sl-wire" id="sl-wire"></div>' : c.code ? code(c) : c.makecode ? `<a class="btn go big sl-make" href="${E(d.makecode)}" target="_blank" rel="noopener">🧰 Open MakeCode ↗</a>` : h.picture(c.picture === 'lesson' ? L.build[s.step].picture : c.picture) });
       if (c.video) stage.querySelector('.sl-lines').appendChild(videoButton(c.video[0].title, { kind: 'iframe', src: c.video[0].src, title: c.video[0].title, url: c.video[0].open }));
-      if (wired) drawWires(c.wire);
+      if (wired) drawWires(c.wire, s.step);
     }
-    function drawWires(n) {
+    /** The first n parts of this step's own wiring picture; the last one glows. */
+    function drawParts(n, step) {
+      const bb = L.build[step].breadboard, last = bb.steps[bb.steps.length - 1].add, all = n === 'all', count = all ? last.length : n;
+      const parts = bb.steps.slice(0, -1).concat(last.slice(0, count).map((p) => ({ add: [p] })));
+      if (!parts.length) parts.push({ add: [] });
+      const used = [].concat(...bb.steps.map((x) => x.add)).filter((p) => p.type === 'wire'), ends = [].concat(...used.map((p) => [p.from, p.to])).map(String);
+      const clips = ends.filter((x) => /^mb\./.test(x)).every((x) => ['P0', 'P1', 'P2', '3V', 'GND'].includes(x.slice(3)));
+      const off = !bb.steps.some((x) => x.add.some((p) => Object.keys(p).some((k) => typeof p[k] === 'string' && /^([a-j]\d+|[TB][+-]\d+)$/.test(p[k]))));
+      window.Breadboard.render($('sl-wire'), Object.assign({}, bb, { steps: parts, mb: clips ? 'clips' : 'breakout' }, clips && off && bb.board === undefined ? { board: false } : {}), parts.length - 1, { crop: true, plain: all || !count });
+      $('sl-wire').querySelector('svg').setAttribute('aria-label', 'Wiring picture: ' + last.slice(0, count).map((p) => (p.type === 'wire' ? `${p.color} wire from ${p.from} to ${p.to}` : p.label || p.type)).join('; '));
+    }
+    function drawWires(n, step) {
+      if (!D.circuit.length) { drawParts(n, step); return; }
       const all = n === 'all', count = all ? D.circuit.length : n, hole = (pin, r) => r + rowOf(pin);
       const steps = [{ add: [{ type: 'hcsr04', id: 'sonar', vcc: hole('VCC', 'j'), trig: hole('Trig', 'j'), echo: hole('Echo', 'j'), gnd: hole('GND', 'j') }] }];
       D.circuit.slice(0, count).forEach(([color, from, pin]) => steps.push({ add: [{ type: 'wire', color, from: 'mb.' + from, to: hole(pin, 'f') }] }));
@@ -194,15 +215,22 @@
         hint.className = 'sl-hint yes'; hint.textContent = 'Got it. The next pictures match your sensor.'; ready(true);
       }));
     }
-    function numberScreen(s) {
-      const c = s.card, r = row(s.step); r.fields = r.fields || [];
-      frame({ title: c.title, lines: c.lines, ready: /\d/.test(r.fields[c.field] || ''), need: 'Type the number you see.', stuck: c.stuck,
-        body: `<label class="sl-number"><input id="sl-num" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="${E(flat(c.title))}"><b>cm</b></label>` });
+    function setField(r, k, v) { r.fields = r.fields || []; for (let j = 0; j < k; j++) if (r.fields[j] === undefined) r.fields[j] = ''; r.fields[k] = v; r.dirty = true; }
+    /** A question with no wrong answer: the tap is saved in one of the step's blanks. */
+    function pickOne(s) {
+      const c = s.card, r = row(s.step), words = c.choices.map(flat);
+      frame({ title: c.title, wide: true, body: `${c.lines.length ? `<p class="sl-lead">${c.lines.join(' ')}</p>` : ''}<div class="sl-choices${words.length > 3 ? ' two' : ''}">${c.choices.map(choice).join('')}</div>`,
+        ready: words.includes((r.fields || [])[c.field]), need: 'Tap the one you want.', stuck: c.stuck });
+      const mark = () => stage.querySelectorAll('.sl-choice').forEach((x) => x.classList.toggle('picked', words[+x.dataset.k] === (r.fields || [])[c.field]));
+      mark();
+      stage.querySelectorAll('.sl-choice').forEach((b) => b.addEventListener('click', () => { setField(r, c.field, words[+b.dataset.k]); C.sound('tick'); mark(); ready(true); }));
+    }
+    function numberScreen(s) {                              // `number` wants a digit, `write` a word or two
+      const c = s.card, r = row(s.step), num = c.kind === 'number', good = (v) => (num ? /\d/ : /\S\S/).test(v || ''); r.fields = r.fields || [];
+      frame({ title: c.title, lines: c.lines, ready: good(r.fields[c.field]), need: num ? 'Type the number you see.' : 'Type your answer in the box.', stuck: c.stuck,
+        body: `<label class="sl-number${num ? '' : ' words'}"><input id="sl-num" ${num ? 'inputmode="decimal" maxlength="6"' : 'maxlength="60"'} autocomplete="off" aria-label="${E(flat(c.title))}">${c.unit ? `<b>${E(c.unit)}</b>` : ''}</label>` });
       const inp = $('sl-num'); inp.value = r.fields[c.field] || '';
-      inp.addEventListener('input', () => {
-        for (let k = 0; k < c.field; k++) if (r.fields[k] === undefined) r.fields[k] = '';
-        r.fields[c.field] = inp.value.trim(); r.dirty = true; ready(/\d/.test(inp.value) || ML.teacher);
-      });
+      inp.addEventListener('input', () => { setField(r, c.field, inp.value.trim()); ready(good(inp.value) || ML.teacher); });
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('sl-next').click(); });
     }
 
@@ -237,7 +265,7 @@
     const shipBody = () => ({ simple: true, share: S.share || '', ext: addon ? [addon.ext] : Object.keys(S.ext || {}).filter((k) => S.ext[k]).map(Number), reflect: S.reflect || [] });
     async function saveShip() { return ok(await api('ship', shipBody())); }
     function pickScreen() {
-      frame({ title: 'Pick one thing to add', wide: true, ready: !!addon, need: 'Tap the one you want.', stuck: ['Can\'t choose? Pick Digital ruler. It is the shortest.'],
+      frame({ title: 'Pick one thing to add', wide: true, ready: !!addon, need: 'Tap the one you want.', stuck: [`Can't choose? Pick ${E(D.addons[0].title)}. It is the shortest.`],
         body: `<div class="sl-tiles">${D.addons.map((a, k) => `<button type="button" class="sl-tile" data-k="${k}"><span aria-hidden="true">${E(a.icon)}</span><b>${E(a.title)}</b><small>${E(a.about)}</small></button>`).join('')}</div>` });
       const mark = () => stage.querySelectorAll('.sl-tile').forEach((x) => x.classList.toggle('picked', D.addons[+x.dataset.k] === addon));
       mark();
@@ -251,7 +279,7 @@
       const start = D.reflect.starter.replace(/\s*\.\.\.$/, '') + ' ';
       const text = (S.reflect || [])[0] || start, good = (t) => t.trim().length >= 3 && t.trim() !== start.trim();
       frame({ title: '✏️ ' + E(D.reflect.ask), wide: true, body: '<textarea id="sl-text" rows="3" maxlength="600" aria-label="Your sentence"></textarea><p class="sl-lead">Finish the sentence.</p>', ready: good(text), need: 'Finish the sentence first.',
-        stuck: ['Move your hand close. What do you see or hear? Type that.'] });
+        stuck: ['Try your project. What do you see or hear? Type that.', 'One short sentence is enough.'] });
       const t = $('sl-text'); t.value = text;
       t.addEventListener('input', () => { S.reflect = [t.value].concat((S.reflect || []).slice(1)); ready(good(t.value) || ML.teacher); });
       t.focus(); t.setSelectionRange(t.value.length, t.value.length);

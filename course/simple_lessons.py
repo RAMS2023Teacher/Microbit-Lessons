@@ -7,6 +7,7 @@ and that the code a student ends each step with is exactly the code in the lesso
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -15,16 +16,74 @@ import yaml
 from . import lessons as L
 
 HERE = Path(__file__).resolve().parent / "simple"
-KINDS = ("title", "tap", "number", "sensor")
-KEYS = {"title": {"title", "lines", "picture", "wire", "code", "new", "show", "copy_all", "makecode", "video", "button", "stuck"},
+KINDS = ("title", "tap", "number", "write", "pick", "sensor")
+KEYS = {"title": {"title", "lines", "picture", "wire", "code", "only", "new", "show", "copy_all", "makecode", "video", "button", "stuck", "_ref"},
         "tap": {"tap", "choices", "answer", "hints"},
-        "number": {"number", "lines", "field", "stuck"},
+        "number": {"number", "lines", "field", "unit", "stuck"},
+        "write": {"write", "lines", "field", "stuck"},
+        "pick": {"pick", "choices", "field", "lines", "stuck"},
         "sensor": {"sensor", "lines"}}
 TITLE_MAX, LINE_MAX, LINES_MAX, STUCK_MAX, CHOICE_MAX, QUESTION_MAX, SHOW_MAX = 8, 17, 2, 18, 10, 14, 9
 
 
 def load() -> list[dict]:
-    return [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(HERE.glob("*.yaml"))]
+    out = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(HERE.glob("*.yaml"))]
+    for S in out:
+        lesson = L.get(S.get("id"))
+        if lesson:
+            for cards, step in zip(S.get("steps") or [], lesson["build"]):
+                cards[:] = [_lesson_code(c, step) for card in cards for c in _expand(card)]
+            for a in S.get("addons") or []:
+                ext = ((lesson.get("ship") or {}).get("extensions") or [])[a["ext"]] if "ext" in a else {}
+                if "code" not in a:                 # the extension's own code, when it has no blanks
+                    a.update(code=ext.get("code", ""), _ref=True)
+                a.setdefault("title", ext.get("title"))
+    return out
+
+
+# ---------------------------------------------------------------- short ways to write screens many lessons share
+def _expand(c: dict) -> list[dict]:
+    own = {k: v for k, v in c.items() if k in ("button", "lines", "stuck", "title", "video")}
+    if "start" in c:                                # start: Project Name
+        return [{"title": "Start a new project", "makecode": True, "button": "I made it",
+                 "lines": ["Click **Open MakeCode**, then **New Project**.", f"Name it **{c['start']}**. Click **Create**."],
+                 "stuck": ["MakeCode opens in a new tab at the top of your screen.", "New Project is the big box with a + sign, under My Projects."]},
+                {"title": "Switch to Python", "makecode": True, "button": "It's empty",
+                 "lines": ["At the top, click the arrow next to **JavaScript**. Pick **Python**.", "Delete all the code you see."],
+                 "stuck": ["The switch is at the top, in the middle. It says Blocks and JavaScript, or Python.",
+                           "To delete it all, click in the code, press Ctrl + A, then Backspace."]}]
+    if "download" in c:                             # download: what to look for
+        return [{"title": "Download and test", "lines": ["Click **Download**.", c["download"]], "button": "It works", **own,
+                 "stuck": ["Did you click Download again? The micro:bit keeps the old code until you do."] + (c.get("stuck") or ["Red lines in MakeCode? Go Back and compare your code."]),
+                 **({"picture": c["picture"]} if c.get("picture") else {})}]
+    if "sim" in c:                                  # sim: what to look for on the micro:bit on the screen
+        return [{"title": "Try it on the screen", "lines": ["Look at the micro:bit on the left in MakeCode.", c["sim"]], "button": "It works", **own,
+                 "stuck": ["To run it again, click the circle arrow under the micro:bit."] + (c.get("stuck") or ["Red lines in MakeCode? Go Back and compare your code."])}]
+    if "unplug" in c:
+        return [{"title": "Unplug the USB cable", "lines": ["Pull the USB cable out of the micro:bit.", "Always unplug before you move wires."], "button": "It's unplugged",
+                 "stuck": ["The micro:bit's lights should be off.", "Is a battery pack plugged in? Unplug that too."]}]
+    if "check_wires" in c:                          # the finished wiring picture, checked by a partner
+        return [{"title": "Ask your partner to check", "lines": ["Does every wire and part match the picture?", "Make sure no metal clips touch."], "wire": "all", "button": "My partner checked",
+                 "stuck": ["Follow one wire at a time with your finger, from one end to the other.", "Working alone? Check each wire against the picture yourself."], **own}]
+    if "match" in c:                                # match: what to say about pasting. The whole program, to compare or paste
+        return [{"title": "Does it match?", "code": "lesson", "copy_all": True, "button": "My project works",
+                 "lines": ["Here is the whole program.", c["match"] or "Not the same as yours? Click **Copy** and paste it over all of your code."],
+                 "stuck": ["Click in your code. Press Ctrl + A. Then press Ctrl + V to paste over it.", "Click Download again after you paste."], **own}]
+    return [c]
+
+
+def _lesson_code(c: dict, step: dict) -> dict:
+    """`code: lesson` is the lesson's code for this step, so a change there changes both versions. `only: "1-8"` leaves
+    out the lines a student hasn't added yet. The new lines are the lesson's, unless the screen says which."""
+    if c.get("code") != "lesson":
+        return c
+    src = (step.get("code") or "").rstrip("\n").split("\n")
+    keep = L.line_set(c["only"], len(src)) if c.get("only") else list(range(1, len(src) + 1))
+    c = dict(c, code="\n".join(src[n - 1] for n in keep or []), _ref=keep)
+    if not c.get("new") and not c.get("copy_all"):
+        fresh = [keep.index(n) + 1 for n in (L.line_set(step["new"], len(src)) if step.get("new") else keep) if n in keep]
+        c["new"] = ",".join(map(str, fresh))
+    return c
 
 
 def kind(card: dict) -> str:
@@ -33,6 +92,13 @@ def kind(card: dict) -> str:
 
 def shown(card: dict) -> list[int]:
     n = len(card["code"].rstrip("\n").split("\n"))
+    if not card.get("show") and card.get("new") and n > SHOW_MAX and not card.get("copy_all"):       # the new lines and what is around them
+        new = L.line_set(card["new"], n) or [1]
+        a, b = new[0], new[-1]
+        while b - a + 1 < min(SHOW_MAX, new[-1] - new[0] + 5) and (a > 1 or b < n):
+            a = a - 1 if a > 1 else a
+            b = b + 1 if b < n and b - a + 1 < SHOW_MAX else b
+        return list(range(a, b + 1))
     return L.line_set(card.get("show") or f"1-{n}", n) or []
 
 
@@ -40,7 +106,7 @@ def _short(where, texts, most):
     return [f"{where}: {L.words(t)} words (max {most}): {str(t)[:50]!r}" for t in texts if L.words(t) > most]
 
 
-def _check_card(where: str, c: dict, step: dict, wires: int) -> list[str]:
+def _check_card(where: str, c: dict, step: dict, circuit: list) -> list[str]:
     k = kind(c)
     if not k:
         return [f"{where}: a screen starts with one of {', '.join(KINDS)}"]
@@ -48,7 +114,7 @@ def _check_card(where: str, c: dict, step: dict, wires: int) -> list[str]:
     errs += _short(where, [c[k]], TITLE_MAX if k == "title" else QUESTION_MAX) + _short(where, c.get("lines") or [], LINE_MAX)
     if len(c.get("lines") or []) > LINES_MAX:
         errs.append(f"{where}: at most {LINES_MAX} lines on a screen")
-    if k in ("title", "number") and not (1 <= len(c.get("stuck") or []) <= 3):
+    if k in ("title", "number", "write", "pick") and not (1 <= len(c.get("stuck") or []) <= 3):
         errs.append(f"{where}: add 1-3 'stuck' lines: what to try before calling the teacher")
     errs += _short(where, c.get("stuck") or [], STUCK_MAX)
     if k == "tap":
@@ -58,10 +124,19 @@ def _check_card(where: str, c: dict, step: dict, wires: int) -> list[str]:
         elif set(c.get("hints") or {}) != set(range(len(ch))) - {c["answer"]}:
             errs.append(f"{where}: every wrong choice needs a hint")
         errs += _short(where, ch, CHOICE_MAX) + _short(where, (c.get("hints") or {}).values(), STUCK_MAX)
-    if k == "number" and c.get("field") not in range(len(step.get("fields") or [])):
+    if k == "pick":
+        if not 2 <= len(c.get("choices") or []) <= 4:
+            errs.append(f"{where}: 2 to 4 choices")
+        errs += _short(where, c.get("choices") or [], CHOICE_MAX)
+    if k in ("number", "write", "pick") and c.get("field") not in range(len(step.get("fields") or [])):
         errs.append(f"{where}: 'field' is the place of a blank in the lesson's step")
+    if c.get("picture") == "lesson" and not step.get("picture"):
+        errs.append(f"{where}: the lesson's step has no picture")
+    wires = len(circuit) if circuit else len((step.get("breadboard") or {}).get("add") or [])
+    if "wire" in c and not wires:
+        errs.append(f"{where}: this step has no wiring picture")
     if c.get("wire") not in (None, "all") and c["wire"] not in range(wires + 1):
-        errs.append(f"{where}: 'wire' is 0 (only the sensor), 1 to {wires}, or all")
+        errs.append(f"{where}: 'wire' is how many parts of the picture are in: 0 to {wires}, or all")
     if c.get("code"):
         n = len(c["code"].rstrip("\n").split("\n"))
         errs += L.check_calls(where, c["code"])
@@ -92,9 +167,9 @@ def validate(S: dict, lesson: dict | None) -> list[str]:
             errs.append(f"step {i}: add at least one screen")
             continue
         for j, c in enumerate(cards, 1):
-            errs += _check_card(f"step {i} screen {j}", c, step, len(S.get("circuit") or []))
-        missing = set(range(len(step.get("fields") or []))) - {c["field"] for c in cards if kind(c) == "number"}
-        if kind_in(cards, "number") and missing:
+            errs += _check_card(f"step {i} screen {j}", c, step, S.get("circuit") or [])
+        missing = set(range(len(step.get("fields") or []))) - {c.get("field") for c in cards}
+        if missing and any(kind(c) in ("number", "write", "pick") for c in cards):
             errs.append(f"step {i}: no screen asks for blank {sorted(missing)}")
         code = [c["code"] for c in cards if c.get("code")]
         if step.get("code") and (not code or code[-1].rstrip() != step["code"].rstrip()):
@@ -114,29 +189,38 @@ def validate(S: dict, lesson: dict | None) -> list[str]:
     return errs
 
 
-def kind_in(cards, k):
-    return any(kind(c) == k for c in cards)
+def _mixed(c: dict, seed: str) -> dict:
+    """Writers put the right answer first, so its place is mixed here (the same way in every build)."""
+    n = len(c["choices"])
+    order = sorted(range(n), key=lambda i: hashlib.sha1(f"{seed}{c['tap']}{i}".encode()).hexdigest())
+    return dict(c, choices=[c["choices"][i] for i in order], answer=order.index(c["answer"]), hints={order.index(i): h for i, h in c["hints"].items()})
 
 
 def data(S: dict, md_inline, how_to) -> dict:
     """The no-scroll version as Data.gs holds it: text as HTML, code cut to the lines a screen shows."""
     def card(c):
         k = kind(c)
+        if k == "tap" and c["answer"] == 0:
+            c = _mixed(c, S["id"])
         out = {"kind": "do" if k == "title" else k, "title": md_inline(c[k]), "lines": [md_inline(x) for x in c.get("lines") or []]}
         if c.get("stuck"):
             out["stuck"] = [md_inline(x) for x in c["stuck"]]
-        for key in ("button", "picture", "wire", "makecode", "field", "answer"):
+        for key in ("button", "picture", "wire", "makecode", "field", "unit", "answer"):
             if key in c:
                 out[key] = c[key]
         if c.get("video"):
             out["video"] = how_to(c["video"])
-        if k == "tap":
+        if k in ("tap", "pick"):
             out["choices"] = [md_inline(x) for x in c["choices"]]
+        if k == "tap":
             out["hints"] = {str(i): md_inline(h) for i, h in c["hints"].items()}
         if c.get("code"):
             src, new = c["code"].rstrip("\n").split("\n"), set(L.line_set(c["new"], len(c["code"].rstrip("\n").split("\n"))) if c.get("new") else [])
+            fresh, ref = sorted(new), c.get("_ref")
+            if ref:                                  # the lesson's own lines: the page has them already (simple.js, codeOf)
+                out["from"] = {"keep": ref, "show": shown(c), "new": fresh, "copy": "all" if c.get("copy_all") or len(fresh) == len(src) else "new" if len(fresh) > 1 or len(src[fresh[0] - 1]) > 45 else ""}
+                return out
             out["code"] = [[n, src[n - 1], int(n in new)] for n in shown(c)]
-            fresh = sorted(new)
             if c.get("copy_all") or len(fresh) == len(src):
                 out["copy"] = c["code"].rstrip("\n")
             elif len(fresh) > 1:                     # one line is quicker (and safer for the spaces) to type
@@ -145,6 +229,6 @@ def data(S: dict, md_inline, how_to) -> dict:
     return {"mission": {"title": md_inline(S["mission"]["title"]), "lines": [md_inline(x) for x in S["mission"]["lines"]]},
             "circuit": S.get("circuit") or [], "steps": [[card(c) for c in cards] for cards in S["steps"]],
             "addons": [{"ext": a["ext"], "icon": a["icon"], "title": a["title"], "about": a["about"], "lines": [md_inline(x) for x in a["lines"]],
-                        "code": [[n, ln, 1] for n, ln in enumerate(a["code"].rstrip("\n").split("\n"), 1)], "copy": a["code"].rstrip("\n"),
+                        **({} if a.get("_ref") else {"copy": a["code"].rstrip("\n")}),
                         "stuck": [md_inline(x) for x in a["stuck"]]} for a in S["addons"]],
             "reflect": {"ask": S["reflect"]["ask"], "starter": S["reflect"]["starter"]}}
